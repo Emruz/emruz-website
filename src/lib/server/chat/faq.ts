@@ -102,13 +102,16 @@ export async function syncFaqs(): Promise<string | null> {
 
 // ---------- Audience ----------
 
-/** The FAQ audiences the current visitor may see. */
-export async function chatAudiences(): Promise<Audience[]> {
+/** The current visitor: their account, if signed in, and the FAQ audiences they may see. */
+export async function chatVisitor(): Promise<{ accountId: string | null; audiences: Audience[] }> {
   const a = await currentAccount();
-  if (!a) return audiencesFor({ signedIn: false });
+  if (!a) return { accountId: null, audiences: audiencesFor({ signedIn: false }) };
   const [staff, partner] = await Promise.all([staffRole(a), partnerRole(a)]);
-  return audiencesFor({ signedIn: true, staff: !!staff, partner: !!partner, admin: isAdmin(a) });
+  // An admin viewing the site as someone is not that person: their questions stay unlinked
+  return { accountId: a.impersonatedBy ? null : a.id, audiences: audiencesFor({ signedIn: true, staff: !!staff, partner: !!partner, admin: isAdmin(a) }) };
 }
+
+export const chatAudiences = async () => (await chatVisitor()).audiences;
 
 // ---------- Synonyms ----------
 

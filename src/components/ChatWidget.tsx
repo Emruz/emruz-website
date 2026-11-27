@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 
 /**
  * Site chat bot (#93): answers from the FAQs and page text the visitor may see. No AI model.
@@ -21,6 +21,18 @@ type Answer =
 interface Reply {
   answer: Answer;
   related: Related[];
+  /** Log row for ratings and clicks (#94); null if the log write failed. */
+  log: string | null;
+}
+
+/** Ratings, clicks and accepted actions (#94). Fire and forget; keepalive lets it finish during navigation. */
+function sendEvent(body: { log: string; kind: 'rate'; rating: 1 | -1 } | { log: string; kind: 'click' | 'action_accepted'; target: string }) {
+  void fetch('/api/chat/event', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => {});
 }
 type Message = { id: number; from: 'you'; text: string } | { id: number; from: 'bot'; reply: Reply } | { id: number; from: 'bot'; error: string };
 
@@ -129,8 +141,9 @@ export default function ChatWidget() {
     [busy],
   );
 
-  // Small screens: close the chat when a link in it is followed
-  const followed = () => {
+  // Log the click, and on small screens close the chat when a link in it is followed
+  const followed = (log: string | null, target: string) => {
+    if (log) sendEvent({ log, kind: 'click', target });
     if (window.innerWidth < 640) setOpen(false);
   };
 
@@ -152,6 +165,9 @@ export default function ChatWidget() {
           </div>
           <div ref={list} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
             <p className="text-gray-700">Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.</p>
+            <p className="text-xs text-gray-500">
+              Chats are saved to improve answers. <Link href="/privacy" className="underline">Privacy</Link>
+            </p>
             {!messages.length && suggestions && suggestions.length > 0 && (
               <ul className="space-y-2" aria-label="Common questions">
                 {suggestions.map((s) => (
@@ -229,17 +245,36 @@ export default function ChatWidget() {
   );
 }
 
-function BotReply({ reply, onAsk, onFollow }: { reply: Reply; onAsk: (q: string, key?: string) => void; onFollow: () => void }) {
+function BotReply({
+  reply,
+  onAsk,
+  onFollow: follow,
+}: {
+  reply: Reply;
+  onAsk: (q: string, key?: string) => void;
+  onFollow: (log: string | null, target: string) => void;
+}) {
   const a = reply.answer;
+  const [rated, setRated] = useState<1 | -1 | null>(null);
+  const rate = (rating: 1 | -1) => {
+    if (!reply.log || rated) return;
+    setRated(rating);
+    sendEvent({ log: reply.log, kind: 'rate', rating });
+  };
   return (
     <div className="mr-8 space-y-2 rounded-lg bg-gray-50 px-3 py-2 text-gray-800">
       {a.kind === 'faq' && (
         <>
           <p className="font-semibold text-gray-900">{a.question}</p>
           {/* Sanitized on the server by renderMarkdown */}
-          <div className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
+          <div
+            onClick={(e) => {
+              const href = (e.target as HTMLElement).closest('a')?.getAttribute('href');
+              if (href?.startsWith('/') && !href.startsWith('//')) follow(reply.log, href);
+            }}
+            className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
           {a.href && (
-            <Link href={a.href} onClick={onFollow} className="inline-block font-semibold text-blue-700 hover:underline">
+            <Link href={a.href} onClick={() => follow(reply.log, a.href!)} className="inline-block font-semibold text-blue-700 hover:underline">
               Read more
             </Link>
           )}
@@ -248,15 +283,32 @@ function BotReply({ reply, onAsk, onFollow }: { reply: Reply; onAsk: (q: string,
       {a.kind === 'page' && (
         <>
           <p>This page covers it:</p>
-          <Link href={a.path} onClick={onFollow} className="font-semibold text-blue-700 hover:underline">{a.title}</Link>
+          <Link href={a.path} onClick={() => follow(reply.log, a.path)} className="font-semibold text-blue-700 hover:underline">{a.title}</Link>
           {a.snippet && <p className="text-gray-600">&ldquo;{a.snippet}&rdquo;</p>}
         </>
       )}
       {a.kind === 'none' && (
         <p>
           I don&apos;t have an answer for that yet.{' '}
-          <Link href="/contact" onClick={onFollow} className="font-semibold text-blue-700 hover:underline">Contact us</Link> and we&apos;ll reply.
+          <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="font-semibold text-blue-700 hover:underline">Contact us</Link> and we&apos;ll reply.
         </p>
+      )}
+      {reply.log && a.kind !== 'none' && (
+        <div className="flex items-center gap-2 text-xs text-gray-500">
+          {rated ? (
+            <span role="status">Thanks for the feedback.</span>
+          ) : (
+            <>
+              <span>Helpful?</span>
+              <button type="button" onClick={() => rate(1)} aria-label="Yes, helpful" className="rounded p-1 hover:bg-gray-200">
+                <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => rate(-1)} aria-label="No, not helpful" className="rounded p-1 hover:bg-gray-200">
+                <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
       )}
       {reply.related.length > 0 && (
         <div>

@@ -2,10 +2,12 @@ import { after } from 'next/server';
 import { clientIp, sameOrigin } from '@/lib/server/api';
 import { rateLimitCheck } from '@/lib/server/db';
 import { MAX_QUERY } from '@/lib/server/chat/core';
-import { ask, chatAudiences, ensureFaqsSynced, faqByKey, featuredQuestions } from '@/lib/server/chat/faq';
+import { ask, chatAudiences, chatVisitor, ensureFaqsSynced, faqByKey, featuredQuestions } from '@/lib/server/chat/faq';
+import { chatSessionId, logQuestion } from '@/lib/server/chat/log';
 import { refreshPageIndex } from '@/lib/server/chat/pages';
 
 // Chat bot (#93): starting questions (GET) and answers (POST), from FAQs and page text.
+// Each answer is logged (#94); the log ID comes back so the widget can send ratings and clicks.
 const NO_STORE = { 'cache-control': 'no-store' };
 const KEY = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
@@ -42,16 +44,23 @@ export async function POST(req: Request) {
   }
   const q = typeof body.q === 'string' ? body.q.trim() : '';
   const key = typeof body.key === 'string' && KEY.test(body.key) ? body.key : null;
-  if (!key && (!q || q.length > MAX_QUERY)) return Response.json({ error: 'invalid' }, { status: 400, headers: NO_STORE });
+  if (!q || q.length > MAX_QUERY) return Response.json({ error: 'invalid' }, { status: 400, headers: NO_STORE });
 
   try {
     const blocked = await limited(req);
     if (blocked) return blocked;
     await ensureFaqsSynced();
     after(() => refreshPageIndex());
-    const audiences = await chatAudiences();
+    const { accountId, audiences } = await chatVisitor();
     const reply = (key && (await faqByKey(key, audiences))) || (await ask(q, audiences));
-    return Response.json(reply, { headers: NO_STORE });
+    let log: string | null = null;
+    try {
+      log = await logQuestion({ question: q, reply, accountId, sessionId: await chatSessionId() });
+    } catch (e) {
+      // An answer is still worth giving when the log write fails
+      console.error('chat log failed', e);
+    }
+    return Response.json({ ...reply, log }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat answer failed', e);
     return Response.json({ error: 'failed' }, { status: 500, headers: NO_STORE });

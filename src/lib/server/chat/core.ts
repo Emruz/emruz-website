@@ -364,3 +364,36 @@ export function sitemapPaths(urls: string[]): string[] {
   }
   return [...out].sort();
 }
+
+// ---------- Logging (#94) ----------
+
+/** Random per-browser ID linking a visitor's questions; set only with improvement consent. */
+export const CHAT_SESSION_COOKIE = 'emruz_chat';
+export const CHAT_SESSION_DAYS = 30;
+/** Ratings, clicks and actions are accepted for this long after the question. */
+export const EVENT_WINDOW_HOURS = 24;
+
+export type ChatEvent =
+  | { log: string; kind: 'rate'; rating: 1 | -1 }
+  | { log: string; kind: 'click'; target: string }
+  | { log: string; kind: 'action_accepted'; target: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A rating, click or accepted action from the widget, or null when it isn't valid. */
+export function parseChatEvent(body: unknown): ChatEvent | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (typeof b.log !== 'string' || !UUID.test(b.log)) return null;
+  const log = b.log.toLowerCase();
+  if (b.kind === 'rate') return b.rating === 1 || b.rating === -1 ? { log, kind: 'rate', rating: b.rating } : null;
+  if (b.kind === 'click') {
+    return typeof b.target === 'string' && SOURCE.test(b.target) && !b.target.startsWith('//') && b.target.length <= 200
+      ? { log, kind: 'click', target: b.target }
+      : null;
+  }
+  if (b.kind === 'action_accepted') {
+    return typeof b.target === 'string' && ACTION.test(b.target) ? { log, kind: 'action_accepted', target: b.target } : null;
+  }
+  return null;
+}

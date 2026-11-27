@@ -34,6 +34,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'email_reply_to', env: 'EMAIL_REPLY_TO', group: 'Email', label: 'Reply-to address', help: 'Reply-to on email the site sends.', kind: 'email', fallback: 'info@emruz.com' },
   { key: 'sales_to', group: 'Email', label: 'Sales leads to', help: 'Where chat leads about services and call requests are sent.', kind: 'email', fallback: 'sales@emruz.com' },
   { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
+  { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
 /** Kept with the site settings but changed on /admin/kits (#71). */
@@ -109,6 +110,8 @@ export interface SiteSettings {
   salesTo: string;
   /** Chat requests about Motiv and kits support (#96). */
   supportTo: string;
+  /** Weekly chat review digest (#97). Empty means the security alert addresses, or admins. */
+  chatDigestTo: string[];
   kitsLaunchDate: string | null;
 }
 
@@ -174,6 +177,7 @@ export function resolveSettings(
     emailReplyTo: get('email_reply_to')!,
     salesTo: get('sales_to')!,
     supportTo: get('support_to')!,
+    chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };
 }

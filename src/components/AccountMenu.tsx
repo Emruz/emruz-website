@@ -98,6 +98,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Emruz kits', href: '/admin/kits', description: 'Kit grants and connected apps' },
     { label: 'Insights', href: '/admin/insights', description: 'Write and publish articles' },
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
+    { label: 'Chat FAQs', href: '/admin/faq', description: 'What the Questions chat answers, and what people asked' },
     { label: 'Chat leads', href: '/admin/leads', description: 'Details and call requests from the Questions chat' },
     { label: 'Privacy', href: '/admin/privacy', description: 'Data requests and deletions' },
     { label: 'Site settings', href: '/admin/settings', description: 'Sales switches, leases and email addresses' },

@@ -6,8 +6,11 @@ import { chatSessionId } from '@/lib/server/chat/log';
 
 // Chat bot (#96): leave your details, or ask for a call. Confirmed by an emailed link.
 const NO_STORE = { 'cache-control': 'no-store' };
+const MAX_BODY = 16_384;
 
 export async function POST(req: Request) {
+  // Chat requests are small; refuse large bodies before parsing (#97 security pass)
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return Response.json({ ok: false }, { status: 413, headers: NO_STORE });
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403, headers: NO_STORE });
   let body: Record<string, unknown>;
   try {

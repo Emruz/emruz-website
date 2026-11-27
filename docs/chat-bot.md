@@ -13,6 +13,24 @@ no outside service and no third-party domain: search is Postgres full-text searc
 - Each FAQ has an audience: `public`, `customer` (signed in), `partner`, `staff` or `admin`. The bot only
   answers from FAQs the visitor may see. Admins see all.
 
+## Admin (/admin/faq)
+
+- **Chat FAQs**: add, edit, retire and restore FAQs. Saving marks the FAQ admin-edited; code sync never
+  overwrites it. A new FAQ made here is an admin FAQ.
+- **Conflicts**: when a deploy changes the code version of an admin-edited FAQ (or deletes its file), the FAQ
+  page shows both versions. "Keep my version" stops flagging that change; "Use the code version" makes the code
+  version live and hands the FAQ back to code sync (for a deleted file, it retires the FAQ).
+- **Review**: the last 30 days of unanswered, low-confidence (under 0.7) and low-rated questions, and
+  conflicts. "Answer this" opens a new FAQ with the question filled in and marks the question done. An admin
+  edit to an FAQ after a question was asked or rated drops it from the list.
+- **Synonyms**: one line per word, `word: synonym, synonym`.
+- **Export / Import**: the whole FAQ as one Markdown file; each FAQ follows a `<!-- faq -->` line in the
+  same format as a file in `content/faq`. Import previews new and changed FAQs before applying; imported
+  FAQs count as admin edits. To move an export into code, run `node scripts/faq-split.mjs <export.md>`,
+  check the diff and commit.
+- **Weekly digest**: `netlify/functions/chat-digest.mts` emails a summary on Mondays to **Chat digest to** on
+  `/admin/settings` (or the security alert addresses, or `ADMIN_EMAILS`). Skipped in a quiet week.
+
 ## Page text
 
 The pages in `src/app/sitemap.ts` are fetched from the site itself, a few at a time after chat requests,

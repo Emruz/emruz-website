@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   // Chat bot FAQs (#93) are read from content/faq at run time and synced to the database
   outputFileTracingIncludes: {
     '/api/chat': ['./content/faq/*.md'],
+    '/admin/faq': ['./content/faq/*.md'],
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

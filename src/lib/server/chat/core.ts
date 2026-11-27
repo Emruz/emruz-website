@@ -94,10 +94,11 @@ export function checkFaq(input: {
   const bad = (problem: string): FaqCheck => ({ ok: false, problem });
   const key = typeof input.key === 'string' ? input.key.trim() : '';
   if (!KEY.test(key)) return bad('key must be lowercase letters, numbers and dashes (up to 80).');
-  const question = typeof input.question === 'string' ? input.question.trim() : '';
+  const question = typeof input.question === 'string' ? input.question.replace(/\s+/g, ' ').trim() : '';
   if (!question || question.length > MAX_QUESTION) return bad(`question is required, up to ${MAX_QUESTION} characters.`);
   const answer = typeof input.answer === 'string' ? input.answer.trim() : '';
   if (!answer || answer.length > MAX_ANSWER) return bad(`answer is required, up to ${MAX_ANSWER} characters. Keep it short and link the page.`);
+  if (answer.includes(EXPORT_MARK)) return bad(`answer can't contain ${EXPORT_MARK}.`);
   const audience = strList(input.audience ?? ['public']);
   if (!audience?.length || !audience.every((a) => (AUDIENCES as readonly string[]).includes(a))) {
     return bad(`audience must be one or more of ${AUDIENCES.join(', ')}.`);
@@ -149,14 +150,15 @@ export const FAQ_DIR = path.join(process.cwd(), 'content', 'faq');
 export function loadFaqDir(dir = FAQ_DIR): { faqs: Faq[]; problems: string[] } {
   let names: string[];
   try {
-    names = readdirSync(dir).filter((n) => n.endsWith('.md') && !n.startsWith('_')).sort();
+    names = readdirSync(/*turbopackIgnore: true*/ dir).filter((n) => n.endsWith('.md') && !n.startsWith('_')).sort();
   } catch {
     return { faqs: [], problems: [`FAQ folder ${dir} not found.`] };
   }
   const faqs: Faq[] = [];
   const problems: string[] = [];
   for (const name of names) {
-    const r = parseFaqFile(name, readFileSync(path.join(dir, name), 'utf8'));
+    // Traced through outputFileTracingIncludes in next.config.ts, not by static analysis
+    const r = parseFaqFile(name, readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, name), 'utf8'));
     if (r.ok) faqs.push(r.faq);
     else problems.push(r.problem);
   }
@@ -595,3 +597,113 @@ export function leadEmail(l: Omit<LeadInput, 'log'>, extra: { question: string |
   lines.push('', 'The visitor confirmed their email. Reply to this email to reach them.', extra.adminUrl);
   return { subject: `${what}: ${topic} from ${l.name}`.slice(0, 200), text: lines.join('\n') };
 }
+
+// ---------- Export and import (#97) ----------
+
+/** Separates FAQs in an export. Each FAQ after it is in the same format as a file in content/faq. */
+export const EXPORT_MARK = '<!-- faq -->';
+
+/** A value that reads back as the same string through parseFrontmatter. */
+function fmValue(v: string): string {
+  const plain = !/^\[.*\]$/.test(v) && v !== 'true' && v !== 'false' && !/^-?\d{1,6}$/.test(v) && !/^(['"]).*\1$/.test(v) && v === v.trim() && v !== '';
+  if (plain) return v;
+  return v.includes('"') ? `'${v}'` : `"${v}"`;
+}
+
+/** One FAQ as the text of its content/faq file. */
+export function faqToMarkdown(f: Faq): string {
+  const lines = [
+    '---',
+    `key: ${f.key}`,
+    `question: ${fmValue(f.question)}`,
+    `audience: [${f.audience.join(', ')}]`,
+    ...(f.source ? [`source: ${f.source}`] : []),
+    ...(f.tags.length ? [`tags: [${f.tags.join(', ')}]`] : []),
+    ...(f.actions.length ? [`actions: [${f.actions.join(', ')}]`] : []),
+    ...(f.featured ? ['featured: true'] : []),
+    ...(f.sort !== 100 ? [`sort: ${f.sort}`] : []),
+    '---',
+    f.answer,
+    '',
+  ];
+  return lines.join('\n');
+}
+
+/** The whole FAQ as one Markdown file. */
+export function exportFaqs(faqs: Faq[], note = ''): string {
+  const head = `# Emruz FAQ export${note ? `\n\n${note}` : ''}\n\nEach FAQ follows a ${EXPORT_MARK} line, in the same format as a file in content/faq.\n`;
+  return [head, ...[...faqs].sort((a, b) => a.key.localeCompare(b.key)).map((f) => `${EXPORT_MARK}\n${faqToMarkdown(f)}`)].join('\n');
+}
+
+export const MAX_IMPORT_BYTES = 1_000_000;
+export const MAX_IMPORT_FAQS = 1000;
+
+/** FAQs from an export, with a problem for each one that doesn't check out. */
+export function parseFaqExport(text: string): { faqs: Faq[]; problems: string[] } {
+  const faqs: Faq[] = [];
+  const problems: string[] = [];
+  if (text.length > MAX_IMPORT_BYTES) return { faqs, problems: ['The file is too large (1 MB at most).'] };
+  const chunks = text.replace(/\r\n?/g, '\n').split(new RegExp(`^${EXPORT_MARK}$`, 'm')).slice(1);
+  if (!chunks.length) return { faqs, problems: [`No FAQs found. Each one follows a ${EXPORT_MARK} line.`] };
+  if (chunks.length > MAX_IMPORT_FAQS) return { faqs, problems: [`Too many FAQs (${MAX_IMPORT_FAQS} at most).`] };
+  const seen = new Set<string>();
+  chunks.forEach((chunk, i) => {
+    const key = /^key:\s*(\S+)/m.exec(chunk)?.[1] ?? `faq ${i + 1}`;
+    const r = parseFaqFile(`${key}.md`, chunk.trim() + '\n');
+    if (!r.ok) problems.push(r.problem);
+    else if (seen.has(r.faq.key)) problems.push(`${r.faq.key}: appears more than once.`);
+    else {
+      seen.add(r.faq.key);
+      faqs.push(r.faq);
+    }
+  });
+  return { faqs, problems };
+}
+
+export interface ImportPlan {
+  add: Faq[];
+  change: Faq[];
+  same: string[];
+}
+
+/** What an import would do against the FAQs in the database (by key). */
+export function planImport(imported: Faq[], current: Map<string, Faq>): ImportPlan {
+  const plan: ImportPlan = { add: [], change: [], same: [] };
+  for (const f of imported) {
+    const now = current.get(f.key);
+    if (!now) plan.add.push(f);
+    else if (faqHash(now) !== faqHash(f)) plan.change.push(f);
+    else plan.same.push(f.key);
+  }
+  return plan;
+}
+
+// ---------- Synonyms editing (#97) ----------
+
+/** One line per row: "term: synonym, synonym". */
+export const synonymsToText = (rows: { term: string; synonyms: string[] }[]) =>
+  [...rows].sort((a, b) => a.term.localeCompare(b.term)).map((r) => `${r.term}: ${r.synonyms.join(', ')}`).join('\n');
+
+export function parseSynonymsText(text: string): { ok: true; rows: { term: string; synonyms: string[] }[] } | { ok: false; error: string } {
+  const rows: { term: string; synonyms: string[] }[] = [];
+  const lines = text.replace(/\r\n?/g, '\n').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  if (lines.length > 500) return { ok: false, error: 'At most 500 lines.' };
+  for (const [i, line] of lines.entries()) {
+    const m = /^([^:]+):(.*)$/.exec(line);
+    const term = m?.[1].trim().toLowerCase() ?? '';
+    if (!m || !WORD.test(term)) return { ok: false, error: `Line ${i + 1}: start with one word and a colon, like "price: cost, pricing".` };
+    if (rows.some((r) => r.term === term)) return { ok: false, error: `Line ${i + 1}: "${term}" is listed twice.` };
+    const syns = [...new Set(m[2].split(',').map((w) => w.trim().toLowerCase()).filter(Boolean))].filter((w) => w !== term);
+    const wrong = syns.find((w) => !WORD.test(w));
+    if (wrong) return { ok: false, error: `Line ${i + 1}: "${wrong.slice(0, 40)}" is not one word (letters and numbers, 2 to 40).` };
+    if (!syns.length || syns.length > 20) return { ok: false, error: `Line ${i + 1}: give 1 to 20 synonyms.` };
+    rows.push({ term, synonyms: syns });
+  }
+  return { ok: true, rows };
+}
+
+// ---------- Review (#97) ----------
+
+/** Below this, an answered question is listed as low confidence on the review page. */
+export const LOW_CONFIDENCE = 0.7;
+export const REVIEW_DAYS = 30;

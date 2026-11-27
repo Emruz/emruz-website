@@ -9,6 +9,7 @@ import { refreshPageIndex } from '@/lib/server/chat/pages';
 // Chat bot (#93): starting questions (GET) and answers (POST), from FAQs and page text.
 // Each answer is logged (#94); the log ID comes back so the widget can send ratings and clicks.
 const NO_STORE = { 'cache-control': 'no-store' };
+const MAX_BODY = 16_384;
 const KEY = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 async function limited(req: Request): Promise<Response | null> {
@@ -34,6 +35,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  // Chat requests are small; refuse large bodies before parsing (#97 security pass)
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return Response.json({ ok: false }, { status: 413, headers: NO_STORE });
   if (!sameOrigin(req)) return Response.json({ error: 'forbidden' }, { status: 403, headers: NO_STORE });
   let body: Record<string, unknown>;
   try {

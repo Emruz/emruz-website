@@ -25,8 +25,25 @@ Each question word, expanded by `chat_synonyms`, is one search group. Confidence
 groups an FAQ or page matches. At 0.5 or more the bot answers; below that it says it isn't sure and offers
 close matches and the contact page.
 
+## Leads and call requests
+
+When the bot has no answer, or an FAQ offers `request-call`, the visitor can leave their details or ask for a
+call (preferred days and times in their own time zone). Nothing is sent to the team until they confirm by the
+emailed link. Confirmed requests go to **Sales leads to** (services and all call requests) or **Support requests
+to** (Motiv and kits support) on `/admin/settings`; "Something else" goes to **Contact form to**. All of them are
+listed on `/admin/leads`. A hidden honeypot field and rate limits (per IP, per email and per visitor) stop spam;
+there is no CAPTCHA.
+
+## Logs and privacy
+
+Each question, its answer, rating, clicks and accepted actions are logged in `chat_logs` and `chat_events`.
+Logs link to the account when signed in and to the lead email once confirmed; a random browser ID
+(`emruz_chat` cookie) links questions only with improvement consent. Logs and leads are kept 13 months
+(unconfirmed leads 7 days) and are included in privacy exports and deletions.
+
 ## Limits
 
-`/api/chat` takes same-origin requests only, 20 a minute and 300 a day per IP.
+`/api/chat` takes same-origin requests only, 20 a minute and 300 a day per IP. Ratings and clicks: 60 a minute per IP.
+Leads: 5 an hour per IP, 3 a day per email, 5 a day per visitor.
 
 No environment variables are needed.

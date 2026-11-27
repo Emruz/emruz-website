@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import ChatLeadForm from './ChatLeadForm';
 
 /**
  * Site chat bot (#93): answers from the FAQs and page text the visitor may see. No AI model.
@@ -42,7 +43,12 @@ function sendEvent(body: { log: string; kind: 'rate'; rating: 1 | -1 } | { log: 
     keepalive: true,
   }).catch(() => {});
 }
-type Message = { id: number; from: 'you'; text: string } | { id: number; from: 'bot'; reply: Reply } | { id: number; from: 'bot'; error: string };
+type Message =
+  | { id: number; from: 'you'; text: string }
+  | { id: number; from: 'bot'; reply: Reply }
+  | { id: number; from: 'bot'; error: string }
+  | { id: number; from: 'bot'; note: string };
+type LeadKind = 'lead' | 'call';
 
 const MAX = 300;
 
@@ -54,6 +60,7 @@ export default function ChatWidget() {
   const [suggestions, setSuggestions] = useState<Related[] | null>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [leadForm, setLeadForm] = useState<{ kind: LeadKind; log: string | null } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -116,7 +123,7 @@ export default function ChatWidget() {
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [messages, busy]);
+  }, [messages, busy, leadForm]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -199,9 +206,23 @@ export default function ChatWidget() {
                 </p>
               ) : 'error' in m ? (
                 <p key={m.id} role="alert" className="mr-8 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{m.error}</p>
+              ) : 'note' in m ? (
+                <p key={m.id} role="status" className="mr-8 rounded-lg bg-green-50 px-3 py-2 text-green-900">{m.note}</p>
               ) : (
-                <BotReply key={m.id} reply={m.reply} onAsk={send} onFollow={followed} />
+                <BotReply key={m.id} reply={m.reply} onAsk={send} onFollow={followed} onForm={(kind, log) => setLeadForm({ kind, log })} />
               ),
+            )}
+            {leadForm && (
+              <ChatLeadForm
+                key={`${leadForm.kind}-${leadForm.log}`}
+                kind={leadForm.kind}
+                log={leadForm.log}
+                onCancel={() => setLeadForm(null)}
+                onDone={(note) => {
+                  setLeadForm(null);
+                  setMessages((ms) => [...ms, { id: nextId.current++, from: 'bot', note }]);
+                }}
+              />
             )}
             {busy && <p className="mr-8 text-gray-500">Looking that up...</p>}
           </div>
@@ -257,10 +278,12 @@ function BotReply({
   reply,
   onAsk,
   onFollow: follow,
+  onForm,
 }: {
   reply: Reply;
   onAsk: (q: string, key?: string) => void;
   onFollow: (log: string | null, target: string) => void;
+  onForm: (kind: LeadKind, log: string | null) => void;
 }) {
   const a = reply.answer;
   const router = useRouter();
@@ -270,6 +293,7 @@ function BotReply({
   const accept = (x: Action) => {
     setActionsDone(true);
     if (reply.log) sendEvent({ log: reply.log, kind: 'action_accepted', target: x.id });
+    if (x.form) return onForm(x.form, reply.log);
     follow(null, x.href);
     router.push(x.href);
   };
@@ -305,10 +329,20 @@ function BotReply({
         </>
       )}
       {a.kind === 'none' && (
-        <p>
-          I don&apos;t have an answer for that yet.{' '}
-          <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="font-semibold text-blue-700 hover:underline">Contact us</Link> and we&apos;ll reply.
-        </p>
+        <>
+          <p>I don&apos;t have an answer for that yet. Leave your details and we&apos;ll reply, or ask for a call.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => onForm('lead', reply.log)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">
+              Leave your details
+            </button>
+            <button type="button" onClick={() => onForm('call', reply.log)} className="rounded-lg border border-blue-600 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+              Request a call
+            </button>
+          </div>
+          <p className="text-xs">
+            Or use the <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="text-blue-700 underline">contact page</Link>.
+          </p>
+        </>
       )}
       {a.kind === 'faq' && a.actions.length > 0 && !actionsDone && (
         <div className="space-y-2 border-t border-gray-200 pt-2">

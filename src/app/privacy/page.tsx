@@ -112,8 +112,9 @@ export default function PrivacyPage() {
         it helpful, and which links or suggested steps you followed, to answer you and improve our answers. When you
         are signed in we link these to your account, and if you leave your email in the chat, to that email. We link
         the questions you ask from the same browser with a random ID only if you allow improvement cookies;
-        otherwise each question is stored on its own. Chat logs are kept for 13 months, and you can get a copy or
-        have them deleted like any other data.
+        otherwise each question is stored on its own. If you leave your details or ask for a call in the chat, we
+        email you a link to confirm, and only then send them to our sales or support team. Chat logs are kept for 13
+        months, and you can get a copy or have them deleted like any other data.
       </p>
 
       <h3>Technical information</h3>
@@ -233,6 +234,7 @@ export default function PrivacyPage() {
           withdrew.
         </li>
         <li>Chat logs: 13 months.</li>
+        <li>Details and call requests left in the chat: 13 months; if you don&apos;t confirm them, 7 days.</li>
         <li>Activity and security logs: 13 months.</li>
         <li>
           Accounts you ask us to delete: until we approve the request, then permanently deleted. Purchase records are

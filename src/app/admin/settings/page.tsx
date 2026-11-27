@@ -56,9 +56,9 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   const current = Object.fromEntries([...stored].map(([k, r]) => [k, r.value]));
   const effective = new Map(SETTINGS.map((s) => [s.key, effectiveSetting(s, current)]));
   // Moved to the database (#74): a variable still set in Netlify applies until the setting is saved here
-  const leftover = SETTINGS.filter((s) => process.env[s.env] !== undefined);
-  const applying = leftover.filter((s) => effective.get(s.key)!.source === 'netlify').map((s) => s.env);
-  const ignored = leftover.filter((s) => effective.get(s.key)!.source !== 'netlify').map((s) => s.env);
+  const leftover = SETTINGS.filter((s) => s.env && process.env[s.env] !== undefined);
+  const applying = leftover.filter((s) => effective.get(s.key)!.source === 'netlify').map((s) => s.env!);
+  const ignored = leftover.filter((s) => effective.get(s.key)!.source !== 'netlify').map((s) => s.env!);
 
   return (
     <>

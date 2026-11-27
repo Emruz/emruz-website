@@ -88,7 +88,7 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
   assert.ok(queries.some((q) => /from chat_logs l where l\.account_id = \? or lower\(l\.lead_email\) = any\(\?\)/.test(q)));
   queries.length = 0;
   const r = await data.eraseSubject(tag as never, subject);
-  assert.equal(r.removed.chat, 3);
+  assert.equal(r.removed.chat, 6, 'chat logs and chat leads (#96)');
   assert.ok(queries.some((q) => /delete from chat_logs where account_id = \? or lower\(lead_email\) = any\(\?\)/.test(q)), 'erasure deletes chat logs');
 }
 

@@ -150,15 +150,19 @@ const core: PrivacySection[] = [
   },
   {
     key: 'chat',
-    // Chat bot questions (#94) linked to the account or an email left in the chat
-    export: async (sql, s) =>
-      sql`select l.at, l.question, l.answer_kind, l.faq_key, l.page_path, l.rating,
+    // Chat bot questions (#94) and leads (#96), linked to the account or an email left in the chat
+    export: async (sql, s) => ({
+      leads: await sql`select kind, name, email, company, topic, time_zone, slots, note, status, created_at, confirmed_at
+          from chat_leads where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
+      questions: await sql`select l.at, l.question, l.answer_kind, l.faq_key, l.page_path, l.rating,
             coalesce((select json_agg(json_build_object('at', e.at, 'kind', e.kind, 'target', e.target) order by e.at)
               from chat_events e where e.log_id = l.id), '[]') as events
           from chat_logs l
           where l.account_id = ${s.accountId} or lower(l.lead_email) = any(${emailsOf(s)}) order by l.at`,
+    }),
     erase: async (tx, s) =>
-      (await tx`delete from chat_logs where account_id = ${s.accountId} or lower(lead_email) = any(${emailsOf(s)})`).count,
+      (await tx`delete from chat_logs where account_id = ${s.accountId} or lower(lead_email) = any(${emailsOf(s)})`).count +
+      (await tx`delete from chat_leads where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)})`).count,
   },
   {
     key: 'privacy_requests',

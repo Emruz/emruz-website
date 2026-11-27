@@ -459,3 +459,139 @@ export function offerActions(actions: string[], who: { signedIn: boolean }, sign
   }
   return out.slice(0, MAX_ACTIONS);
 }
+
+// ---------- Leads and call requests (#96) ----------
+
+export type LeadRoute = 'sales' | 'support' | 'contact';
+
+/** What the visitor wants to talk about, and who gets it. Call requests always go to sales. */
+export const LEAD_TOPICS: Readonly<Record<string, { label: string; route: LeadRoute }>> = {
+  sales: { label: 'Services, assessments or a quote', route: 'sales' },
+  motiv: { label: 'Motiv support', route: 'support' },
+  kits: { label: 'Kits support', route: 'support' },
+  other: { label: 'Something else', route: 'contact' },
+};
+
+export const CALL_WINDOWS: Readonly<Record<string, string>> = {
+  morning: '9:00 to 12:00',
+  midday: '12:00 to 15:00',
+  afternoon: '15:00 to 18:00',
+};
+
+export const MAX_SLOTS = 3;
+export const SLOT_DAYS_AHEAD = 60;
+export const LEAD_UNCONFIRMED_DAYS = 7;
+
+export interface CallSlot {
+  day: string;
+  window: string;
+}
+
+export interface LeadInput {
+  kind: 'lead' | 'call';
+  name: string;
+  email: string;
+  company: string | null;
+  topic: string;
+  timeZone: string | null;
+  slots: CallSlot[];
+  note: string | null;
+  log: string | null;
+}
+
+const LEAD_EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Trimmed text without control characters (line breaks kept only where asked), runs of spaces collapsed. */
+const text = (v: unknown, max: number, lines = false) =>
+  typeof v === 'string'
+    ? v
+        .replace(lines ? /\r\n?/g : /[\r\n]+/g, lines ? '\n' : ' ')
+        .replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim()
+        .slice(0, max)
+    : '';
+
+export function isTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== 'string' || tz.length > 64 || !/^[A-Za-z0-9_+\-/]+$/.test(tz)) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The visitor's calendar day in their time zone, YYYY-MM-DD. */
+export const dayIn = (tz: string, at: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+export type LeadCheck = { ok: true; lead: LeadInput } | { ok: false; error: string };
+
+/** Check a lead or call request from the chat. Slots run from today to SLOT_DAYS_AHEAD days out, in the visitor's time zone. */
+export function parseLead(body: unknown, now = new Date()): LeadCheck {
+  const bad = (error: string): LeadCheck => ({ ok: false, error });
+  if (!body || typeof body !== 'object') return bad('Something went wrong. Try again.');
+  const b = body as Record<string, unknown>;
+  const kind = b.kind === 'call' ? 'call' : b.kind === 'lead' ? 'lead' : null;
+  if (!kind) return bad('Something went wrong. Try again.');
+  const name = text(b.name, 120);
+  if (!name) return bad('Enter your name.');
+  const email = text(b.email, 254).toLowerCase();
+  if (!LEAD_EMAIL.test(email)) return bad('Enter a valid email address.');
+  const company = text(b.company, 160) || null;
+  const topic = typeof b.topic === 'string' && Object.hasOwn(LEAD_TOPICS, b.topic) ? b.topic : null;
+  if (!topic) return bad('Choose a topic.');
+  const note = text(b.note, 1000, true) || null;
+  const log = typeof b.log === 'string' && UUID.test(b.log) ? b.log.toLowerCase() : null;
+  if (kind === 'lead') return { ok: true, lead: { kind, name, email, company, topic, timeZone: null, slots: [], note, log } };
+
+  if (!isTimeZone(b.timeZone)) return bad('Choose your time zone.');
+  const timeZone = b.timeZone;
+  const raw = Array.isArray(b.slots) ? b.slots : [];
+  const today = dayIn(timeZone, now);
+  const last = addDays(today, SLOT_DAYS_AHEAD);
+  const slots: CallSlot[] = [];
+  for (const s of raw.slice(0, 10)) {
+    if (!s || typeof s !== 'object') continue;
+    const { day, window } = s as Record<string, unknown>;
+    if (typeof day !== 'string' || !DAY_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`)) || addDays(day, 0) !== day) continue;
+    if (typeof window !== 'string' || !Object.hasOwn(CALL_WINDOWS, window)) continue;
+    if (day < today || day > last) return bad(`Pick days from today to ${SLOT_DAYS_AHEAD} days out.`);
+    if (!slots.some((x) => x.day === day && x.window === window)) slots.push({ day, window });
+  }
+  if (!slots.length) return bad('Pick at least one day and time.');
+  if (slots.length > MAX_SLOTS) return bad(`Pick up to ${MAX_SLOTS} times.`);
+  slots.sort((x, y) => (x.day + x.window).localeCompare(y.day + y.window));
+  return { ok: true, lead: { kind, name, email, company, topic, timeZone, slots, note, log } };
+}
+
+/** Which address gets a confirmed lead. */
+export function leadRoute(kind: 'lead' | 'call', topic: string): LeadRoute {
+  if (kind === 'call') return 'sales';
+  return LEAD_TOPICS[topic]?.route ?? 'contact';
+}
+
+export function routeAddress(route: LeadRoute, s: { salesTo: string; supportTo: string; contactTo: string }): string {
+  return route === 'sales' ? s.salesTo : route === 'support' ? s.supportTo : s.contactTo;
+}
+
+/** The notification email for a confirmed lead. Plain text; values were checked by parseLead. */
+export function leadEmail(l: Omit<LeadInput, 'log'>, extra: { question: string | null; adminUrl: string }): { subject: string; text: string } {
+  const what = l.kind === 'call' ? 'Call request' : 'Chat lead';
+  const topic = LEAD_TOPICS[l.topic]?.label ?? l.topic;
+  const lines = [
+    `Name: ${l.name}`,
+    `Email: ${l.email}`,
+    `Company: ${l.company ?? '-'}`,
+    `Topic: ${topic}`,
+  ];
+  if (l.kind === 'call') {
+    lines.push(`Time zone: ${l.timeZone}`, 'Preferred times:', ...l.slots.map((s) => `  ${s.day}, ${CALL_WINDOWS[s.window]}`));
+  }
+  if (l.note) lines.push('', 'Note:', l.note);
+  if (extra.question) lines.push('', `Asked the chat: ${extra.question}`);
+  lines.push('', 'The visitor confirmed their email. Reply to this email to reach them.', extra.adminUrl);
+  return { subject: `${what}: ${topic} from ${l.name}`.slice(0, 200), text: lines.join('\n') };
+}

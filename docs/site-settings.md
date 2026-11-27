@@ -16,6 +16,8 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Assessment notices to | `ASSESSMENT_NOTIFY_TO` | sales@emruz.com | One email address |
 | Security alerts to | `ALERT_EMAILS` | Not set (`ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 | Reply-to address | `EMAIL_REPLY_TO` | info@emruz.com | One email address |
+| Sales leads to (#96) | None (new) | sales@emruz.com | One email address |
+| Support requests to (#96) | None (new) | support@emruz.com | One email address |
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

@@ -19,7 +19,8 @@ const MOVED = [
 const RETIRED = ['STRIPE_PRICE_MONTHLY', 'STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_LIFETIME'];
 
 // ---------- Registry ----------
-assert.deepEqual(SETTINGS.map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
+assert.deepEqual(SETTINGS.filter((s) => s.env).map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
+assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['sales_to', 'support_to'], 'settings added since #74 have no variable (#96)');
 assert.equal(new Set(SETTINGS.map((s) => s.key)).size, SETTINGS.length, 'keys are unique');
 for (const s of [...SETTINGS.map((d) => d.key), KITS_LAUNCH_DATE]) assert.match(s, /^[a-z_]{1,40}$/, `${s} fits the migration 027 check`);
 for (const s of SETTINGS) {
@@ -45,6 +46,10 @@ assert.equal(d.contactTo, 'info@emruz.com');
 assert.equal(d.assessmentNotifyTo, 'sales@emruz.com');
 assert.deepEqual(d.alertEmails, []);
 assert.equal(d.emailReplyTo, 'info@emruz.com');
+assert.equal(d.salesTo, 'sales@emruz.com');
+assert.equal(d.supportTo, 'support@emruz.com');
+assert.equal(resolveSettings({ sales_to: 'Leads@Emruz.com' }).salesTo, 'leads@emruz.com');
+assert.equal(resolveSettings({ support_to: 'not an email' }).supportTo, 'support@emruz.com', 'a bad stored value falls back');
 assert.equal(d.kitsLaunchDate, null);
 
 // ---------- Stored values ----------
@@ -284,7 +289,7 @@ console.log('site settings cache passed');
 // Save bar (#89): forms with several fields put one blue Save button at the top, sticky under the header
 {
   const bar = readFileSync('src/components/SaveBar.tsx', 'utf8');
-  assert.match(bar, /sticky top-16/, 'stays in view under the header');
+  assert.match(bar, /sticky \$\{inPanel \? 'top-0' : 'top-16'\}/, 'stays in view under the header (top of the panel in the chat, #96)');
   assert.match(bar, /bg-blue-600/, 'blue');
   const page = readFileSync('src/app/admin/settings/page.tsx', 'utf8');
   const form = page.slice(page.indexOf('<form action={saveSettings}'), page.indexOf('</form>'));

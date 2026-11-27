@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 
 /**
@@ -14,8 +15,15 @@ interface Related {
   key: string;
   question: string;
 }
+interface Action {
+  id: string;
+  prompt: string;
+  label: string;
+  href: string;
+  form?: 'call';
+}
 type Answer =
-  | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: string[]; confidence: number }
+  | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: Action[]; confidence: number }
   | { kind: 'page'; path: string; title: string; snippet: string; confidence: number }
   | { kind: 'none'; confidence: number };
 interface Reply {
@@ -255,7 +263,16 @@ function BotReply({
   onFollow: (log: string | null, target: string) => void;
 }) {
   const a = reply.answer;
+  const router = useRouter();
   const [rated, setRated] = useState<1 | -1 | null>(null);
+  const [actionsDone, setActionsDone] = useState(false);
+  // Actions run only after the visitor says yes (#95)
+  const accept = (x: Action) => {
+    setActionsDone(true);
+    if (reply.log) sendEvent({ log: reply.log, kind: 'action_accepted', target: x.id });
+    follow(null, x.href);
+    router.push(x.href);
+  };
   const rate = (rating: 1 | -1) => {
     if (!reply.log || rated) return;
     setRated(rating);
@@ -292,6 +309,25 @@ function BotReply({
           I don&apos;t have an answer for that yet.{' '}
           <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="font-semibold text-blue-700 hover:underline">Contact us</Link> and we&apos;ll reply.
         </p>
+      )}
+      {a.kind === 'faq' && a.actions.length > 0 && !actionsDone && (
+        <div className="space-y-2 border-t border-gray-200 pt-2">
+          {a.actions.map((x) => (
+            <div key={x.id}>
+              <p>{x.prompt}</p>
+              <button
+                type="button"
+                onClick={() => accept(x)}
+                className="mt-1 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                {x.label}
+              </button>
+            </div>
+          ))}
+          <button type="button" onClick={() => setActionsDone(true)} className="text-xs text-gray-500 underline">
+            No thanks
+          </button>
+        </div>
       )}
       {reply.log && a.kind !== 'none' && (
         <div className="flex items-center gap-2 text-xs text-gray-500">

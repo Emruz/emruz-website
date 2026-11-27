@@ -3,7 +3,7 @@ import { clientIp, sameOrigin } from '@/lib/server/api';
 import { rateLimitCheck } from '@/lib/server/db';
 import { MAX_QUERY } from '@/lib/server/chat/core';
 import { ask, chatAudiences, chatVisitor, ensureFaqsSynced, faqByKey, featuredQuestions } from '@/lib/server/chat/faq';
-import { chatSessionId, logQuestion } from '@/lib/server/chat/log';
+import { chatSessionId, logOffered, logQuestion } from '@/lib/server/chat/log';
 import { refreshPageIndex } from '@/lib/server/chat/pages';
 
 // Chat bot (#93): starting questions (GET) and answers (POST), from FAQs and page text.
@@ -52,10 +52,12 @@ export async function POST(req: Request) {
     await ensureFaqsSynced();
     after(() => refreshPageIndex());
     const { accountId, audiences } = await chatVisitor();
-    const reply = (key && (await faqByKey(key, audiences))) || (await ask(q, audiences));
+    const who = { audiences, signedIn: !!accountId || audiences.includes('customer') };
+    const reply = (key && (await faqByKey(key, who))) || (await ask(q, who));
     let log: string | null = null;
     try {
       log = await logQuestion({ question: q, reply, accountId, sessionId: await chatSessionId() });
+      if (reply.answer.kind === 'faq') await logOffered(log, reply.answer.actions.map((a) => a.id));
     } catch (e) {
       // An answer is still worth giving when the log write fails
       console.error('chat log failed', e);

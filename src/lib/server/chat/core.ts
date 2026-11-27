@@ -113,6 +113,8 @@ export function checkFaq(input: {
   if (!tags || tags.length > MAX_TAGS || !tags.every((t) => WORD.test(t))) return bad(`tags must be up to ${MAX_TAGS} single words.`);
   const actions = strList(input.actions);
   if (!actions || actions.length > MAX_ACTIONS || !actions.every((a) => ACTION.test(a))) return bad(`actions must be up to ${MAX_ACTIONS} action names.`);
+  const unknownAction = actions.find((a) => !isKnownAction(a));
+  if (unknownAction) return bad(`unknown action "${unknownAction}". Use ${Object.keys(ACTIONS).join(', ')} or page:/path.`);
   const featured = input.featured === undefined ? false : input.featured;
   if (typeof featured !== 'boolean') return bad('featured must be true or false.');
   const sort = input.sort === undefined ? 100 : input.sort;
@@ -396,4 +398,64 @@ export function parseChatEvent(body: unknown): ChatEvent | null {
     return typeof b.target === 'string' && ACTION.test(b.target) ? { log, kind: 'action_accepted', target: b.target } : null;
   }
   return null;
+}
+
+// ---------- Actions (#95) ----------
+
+export interface ActionDef {
+  /** Asked before anything happens: the visitor says yes or no. */
+  prompt: string;
+  /** Button text for yes. */
+  label: string;
+  href: string;
+  /** Signed in only; signed-out visitors are offered sign-in that returns here. */
+  signedIn?: boolean;
+  /** Opens a form in the chat instead of following href (#96). */
+  form?: 'call';
+}
+
+export const ACTIONS: Readonly<Record<string, ActionDef>> = {
+  'self-assessment': { prompt: 'Want to start the free self-assessment?', label: 'Start the self-assessment', href: '/assessments/self' },
+  'motiv-pricing': { prompt: 'Want to see the Motiv plans?', label: 'Open Motiv plans', href: '/motiv#plans' },
+  'kits-pricing': { prompt: 'Want to see the kits prices?', label: 'Open kits prices', href: '/kits#pricing' },
+  subscriptions: { prompt: 'Want to open your subscriptions?', label: 'Open my subscriptions', href: '/motiv/account', signedIn: true },
+  'request-call': { prompt: 'Want us to call you?', label: 'Request a call', href: '/contact?topic=Call', form: 'call' },
+};
+
+/** True for a known action name, or page:/path to a page on this site. */
+export function isKnownAction(a: string): boolean {
+  if (Object.hasOwn(ACTIONS, a)) return true;
+  if (!a.startsWith('page:')) return false;
+  const p = a.slice(5);
+  return SOURCE.test(p) && !p.startsWith('//') && p.length <= 200;
+}
+
+export interface OfferedAction {
+  id: string;
+  prompt: string;
+  label: string;
+  href: string;
+  form?: 'call';
+}
+
+/**
+ * The actions to offer this visitor, in order: unknown names are dropped, and signed-in
+ * actions become a sign-in link that returns to the page for signed-out visitors.
+ */
+export function offerActions(actions: string[], who: { signedIn: boolean }, signIn: (next: string) => string): OfferedAction[] {
+  const out: OfferedAction[] = [];
+  for (const id of actions) {
+    if (!isKnownAction(id) || out.some((o) => o.id === id)) continue;
+    if (id.startsWith('page:')) {
+      out.push({ id, prompt: 'Want me to take you to that page?', label: 'Take me there', href: id.slice(5) });
+      continue;
+    }
+    const d = ACTIONS[id];
+    if (d.signedIn && !who.signedIn) {
+      out.push({ id, prompt: `${d.prompt.replace(/\?$/, '')}? Sign in first.`, label: 'Sign in', href: signIn(d.href) });
+    } else {
+      out.push({ id, prompt: d.prompt, label: d.label, href: d.href, ...(d.form ? { form: d.form } : {}) });
+    }
+  }
+  return out.slice(0, MAX_ACTIONS);
 }

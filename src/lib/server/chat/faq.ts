@@ -1,12 +1,13 @@
 import 'server-only';
 import { renderMarkdown } from '@/lib/markdown';
+import { signInHref } from '@/lib/signin-next';
 import { currentAccount, isAdmin } from '../session';
 import { db } from '../db';
 import { staffRole } from '../workbench';
 import { partnerRole } from '../partners';
 import {
-  REMOVED, anyOf, audiencesFor, chooseAnswer, contentHash, faqHash, loadFaqDir, planIsEmpty, planSync, queryGroups, synonymIndex,
-  type Audience, type Faq, type FaqRowState, type Synonyms,
+  REMOVED, anyOf, audiencesFor, offerActions, chooseAnswer, contentHash, faqHash, loadFaqDir, planIsEmpty, planSync, queryGroups, synonymIndex,
+  type Audience, type Faq, type FaqRowState, type OfferedAction, type Synonyms,
 } from './core';
 
 /**
@@ -156,7 +157,7 @@ export interface RelatedQuestion {
 }
 
 export type ChatAnswer =
-  | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: string[]; confidence: number }
+  | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: OfferedAction[]; confidence: number }
   | { kind: 'page'; path: string; title: string; snippet: string; confidence: number }
   | { kind: 'none'; confidence: number };
 
@@ -165,18 +166,24 @@ export interface ChatReply {
   related: RelatedQuestion[];
 }
 
-const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path' | 'actions'>, confidence: number): ChatAnswer => ({
+export interface Asker {
+  audiences: Audience[];
+  signedIn: boolean;
+}
+
+const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path' | 'actions'>, confidence: number, who: Asker): ChatAnswer => ({
   kind: 'faq',
   key: f.key,
   question: f.question,
   html: renderMarkdown(f.answer),
   href: f.source_path,
-  actions: f.actions,
+  actions: offerActions(f.actions, who, signInHref),
   confidence,
 });
 
 /** Answer a visitor's question from the FAQs and pages they may see. */
-export async function ask(q: string, audiences: Audience[]): Promise<ChatReply> {
+export async function ask(q: string, who: Asker): Promise<ChatReply> {
+  const { audiences } = who;
   const groups = queryGroups(q, await synonyms());
   if (!groups.length) return { answer: { kind: 'none', confidence: 0 }, related: [] };
   const sql = db();
@@ -205,7 +212,7 @@ export async function ask(q: string, audiences: Audience[]): Promise<ChatReply> 
     .filter((f) => f.key !== shownKey)
     .slice(0, 3)
     .map((f) => ({ key: f.key, question: f.question }));
-  if (choice.kind === 'faq') return { answer: faqAnswer(choice.faq, choice.confidence), related };
+  if (choice.kind === 'faq') return { answer: faqAnswer(choice.faq, choice.confidence, who), related };
   if (choice.kind === 'page') {
     const p = choice.page;
     return { answer: { kind: 'page', path: p.path, title: p.title, snippet: p.snippet, confidence: choice.confidence }, related };
@@ -214,11 +221,12 @@ export async function ask(q: string, audiences: Audience[]): Promise<ChatReply> 
 }
 
 /** One FAQ by key, when the visitor may see it (a suggested question was picked). */
-export async function faqByKey(key: string, audiences: Audience[]): Promise<ChatReply | null> {
+export async function faqByKey(key: string, who: Asker): Promise<ChatReply | null> {
+  const { audiences } = who;
   const [f] = await db()<FaqHit[]>`
     select key, question, answer, source_path, actions from faqs
     where key = ${key} and retired_at is null and audience && ${audiences}::text[]`;
-  return f ? { answer: faqAnswer(f, 1), related: [] } : null;
+  return f ? { answer: faqAnswer(f, 1, who), related: [] } : null;
 }
 
 /** Starting questions for the visitor's audiences. */

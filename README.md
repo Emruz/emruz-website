@@ -50,6 +50,8 @@ Sales switches, lease length, seats, the kits release hold and contact and alert
 
 ## SCF content
 
+The "Questions?" chat bot answers from FAQs in `content/faq/` and the text of the sitemap pages, with Postgres full-text search; no AI model or outside service. See `docs/chat-bot.md`.
+
 Obligation views use the Secure Controls Framework (CC BY-ND 4.0) unmodified. Refresh it with `python3 scripts/scf-import.py <workbook.xlsx>`; see `docs/scf.md`.
 
 ## Tests

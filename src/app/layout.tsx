@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Header, Footer } from "@/components";
 import SessionGuard from "@/components/SessionGuard";
 import CookieBanner from "@/components/CookieBanner";
+import ChatWidget from "@/components/ChatWidget";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://emruz.com";
@@ -71,6 +72,7 @@ export default async function RootLayout({
         <Footer />
         <SessionGuard />
         <CookieBanner />
+        <ChatWidget />
       </body>
     </html>
   );

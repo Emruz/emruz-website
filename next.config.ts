@@ -22,9 +22,16 @@ const buildSiteUrl =
   process.env.URL ||
   '';
 
+// Identifies this build, so the chat bot re-reads page text after each deploy (#93).
+const buildId = process.env.COMMIT_REF || process.env.DEPLOY_ID || String(Date.now());
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl },
+  env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl, EMRUZ_BUILD_ID: buildId },
+  // Chat bot FAQs (#93) are read from content/faq at run time and synced to the database
+  outputFileTracingIncludes: {
+    '/api/chat': ['./content/faq/*.md'],
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

@@ -1,0 +1,366 @@
+// Chat bot (#93): FAQ files, sync plan, query building, audiences and answer choice.
+// Pure apart from reading the FAQ folder: no database or network, so tests load it directly.
+import 'server-only';
+import crypto from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+export const AUDIENCES = ['public', 'customer', 'partner', 'staff', 'admin'] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
+export const MAX_QUESTION = 300;
+export const MAX_ANSWER = 800;
+export const MAX_TAGS = 20;
+export const MAX_ACTIONS = 5;
+/** Longest question a visitor can type. */
+export const MAX_QUERY = 300;
+/** Words of a visitor's question that are searched. */
+export const MAX_QUERY_WORDS = 12;
+
+const KEY = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const WORD = /^[a-z0-9]{2,40}$/;
+/** Internal links only: a path, optionally with a query or #section. */
+const SOURCE = /^\/[A-Za-z0-9/_#?=&.-]*$/;
+const ACTION = /^[a-z][a-z0-9-]{0,39}(:\/[A-Za-z0-9/_#?=&.-]*)?$/;
+
+export interface Faq {
+  key: string;
+  question: string;
+  /** Markdown, kept short. */
+  answer: string;
+  audience: Audience[];
+  /** Page the answer comes from, e.g. /motiv#plans. */
+  source: string | null;
+  tags: string[];
+  /** Offered after the answer (#95), e.g. motiv-pricing or page:/kits. */
+  actions: string[];
+  /** Offered as a starting question when the chat opens. */
+  featured: boolean;
+  /** Lower first among featured questions. */
+  sort: number;
+}
+
+// ---------- FAQ files ----------
+
+/**
+ * Frontmatter between --- lines: `name: value` per line. A value in [brackets] is a list,
+ * true/false are booleans, whole numbers are numbers, quotes around a value are removed.
+ */
+export function parseFrontmatter(text: string): { data: Record<string, unknown>; body: string } | null {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text.replace(/^﻿/, ''));
+  if (!m) return null;
+  const data: Record<string, unknown> = Object.create(null);
+  for (const raw of m[1].split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const i = line.indexOf(':');
+    if (i < 1) return null;
+    const name = line.slice(0, i).trim();
+    if (!/^[a-z_]+$/.test(name)) return null;
+    data[name] = parseValue(line.slice(i + 1).trim());
+  }
+  return { data, body: m[2].trim() };
+}
+
+const unquote = (v: string) => (/^(['"]).*\1$/.test(v) ? v.slice(1, -1) : v);
+
+function parseValue(v: string): unknown {
+  if (v.startsWith('[') && v.endsWith(']')) {
+    const inner = v.slice(1, -1).trim();
+    return inner ? inner.split(',').map((s) => unquote(s.trim())).filter(Boolean) : [];
+  }
+  if (v === 'true' || v === 'false') return v === 'true';
+  if (/^-?\d{1,6}$/.test(v)) return Number(v);
+  return unquote(v);
+}
+
+const strList = (v: unknown): string[] | null =>
+  v === undefined ? [] : Array.isArray(v) && v.every((s) => typeof s === 'string') ? (v as string[]) : typeof v === 'string' ? [v] : null;
+
+export type FaqCheck = { ok: true; faq: Faq } | { ok: false; problem: string };
+
+/** Check one FAQ, from a file or the admin form. */
+export function checkFaq(input: {
+  key: unknown;
+  question: unknown;
+  answer: unknown;
+  audience?: unknown;
+  source?: unknown;
+  tags?: unknown;
+  actions?: unknown;
+  featured?: unknown;
+  sort?: unknown;
+}): FaqCheck {
+  const bad = (problem: string): FaqCheck => ({ ok: false, problem });
+  const key = typeof input.key === 'string' ? input.key.trim() : '';
+  if (!KEY.test(key)) return bad('key must be lowercase letters, numbers and dashes (up to 80).');
+  const question = typeof input.question === 'string' ? input.question.trim() : '';
+  if (!question || question.length > MAX_QUESTION) return bad(`question is required, up to ${MAX_QUESTION} characters.`);
+  const answer = typeof input.answer === 'string' ? input.answer.trim() : '';
+  if (!answer || answer.length > MAX_ANSWER) return bad(`answer is required, up to ${MAX_ANSWER} characters. Keep it short and link the page.`);
+  const audience = strList(input.audience ?? ['public']);
+  if (!audience?.length || !audience.every((a) => (AUDIENCES as readonly string[]).includes(a))) {
+    return bad(`audience must be one or more of ${AUDIENCES.join(', ')}.`);
+  }
+  let source: string | null = null;
+  if (input.source !== undefined && input.source !== null && input.source !== '') {
+    if (typeof input.source !== 'string' || !SOURCE.test(input.source) || input.source.startsWith('//') || input.source.length > 200) {
+      return bad('source must be a page on this site, like /motiv#plans.');
+    }
+    source = input.source;
+  }
+  const tags = strList(input.tags)?.map((t) => t.toLowerCase());
+  if (!tags || tags.length > MAX_TAGS || !tags.every((t) => WORD.test(t))) return bad(`tags must be up to ${MAX_TAGS} single words.`);
+  const actions = strList(input.actions);
+  if (!actions || actions.length > MAX_ACTIONS || !actions.every((a) => ACTION.test(a))) return bad(`actions must be up to ${MAX_ACTIONS} action names.`);
+  const featured = input.featured === undefined ? false : input.featured;
+  if (typeof featured !== 'boolean') return bad('featured must be true or false.');
+  const sort = input.sort === undefined ? 100 : input.sort;
+  if (typeof sort !== 'number' || !Number.isInteger(sort) || sort < 0 || sort > 10000) return bad('sort must be a whole number from 0 to 10000.');
+  return {
+    ok: true,
+    faq: { key, question, answer, audience: [...new Set(audience)] as Audience[], source, tags: [...new Set(tags)], actions, featured, sort },
+  };
+}
+
+const FRONTMATTER = ['key', 'question', 'audience', 'source', 'tags', 'actions', 'featured', 'sort'];
+
+/** One FAQ file. The file name (without .md) must be its key, so keys stay stable. */
+export function parseFaqFile(name: string, text: string): FaqCheck {
+  const parsed = parseFrontmatter(text);
+  if (!parsed) return { ok: false, problem: `${name}: frontmatter is missing or not "name: value" lines.` };
+  const d = parsed.data;
+  const unknown = Object.keys(d).find((k) => !FRONTMATTER.includes(k));
+  if (unknown) return { ok: false, problem: `${name}: unknown field "${unknown}".` };
+  const r = checkFaq({
+    key: d.key, question: d.question, answer: parsed.body, audience: d.audience, source: d.source,
+    tags: d.tags, actions: d.actions, featured: d.featured, sort: d.sort,
+  });
+  if (!r.ok) return { ok: false, problem: `${name}: ${r.problem}` };
+  if (`${r.faq.key}.md` !== name) return { ok: false, problem: `${name}: file name must be ${r.faq.key}.md.` };
+  return r;
+}
+
+export const FAQ_DIR = path.join(process.cwd(), 'content', 'faq');
+
+/** Every FAQ file in the folder, with any problems. Files starting with _ are skipped. */
+export function loadFaqDir(dir = FAQ_DIR): { faqs: Faq[]; problems: string[] } {
+  let names: string[];
+  try {
+    names = readdirSync(dir).filter((n) => n.endsWith('.md') && !n.startsWith('_')).sort();
+  } catch {
+    return { faqs: [], problems: [`FAQ folder ${dir} not found.`] };
+  }
+  const faqs: Faq[] = [];
+  const problems: string[] = [];
+  for (const name of names) {
+    const r = parseFaqFile(name, readFileSync(path.join(dir, name), 'utf8'));
+    if (r.ok) faqs.push(r.faq);
+    else problems.push(r.problem);
+  }
+  return { faqs, problems };
+}
+
+/** Stable hash of the parts of an FAQ that sync compares. */
+export function faqHash(f: Faq): string {
+  const v = [f.key, f.question, f.answer, [...f.audience].sort(), f.source, f.tags, f.actions, f.featured, f.sort];
+  return crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 32);
+}
+
+/** Hash of the whole set of code FAQs, to tell when a deploy changed them. */
+export const contentHash = (faqs: Faq[]) =>
+  crypto.createHash('sha256').update(faqs.map((f) => `${f.key}:${faqHash(f)}`).sort().join('\n')).digest('hex').slice(0, 32);
+
+// ---------- Sync ----------
+
+export interface FaqRowState {
+  key: string;
+  origin: 'code' | 'admin';
+  code_hash: string | null;
+  pending_hash: string | null;
+  admin_edited: boolean;
+  retired: boolean;
+}
+
+export const REMOVED = 'removed';
+
+export interface SyncPlan {
+  insert: Faq[];
+  /** Code rows no admin has edited: take the code version (and bring back if retired). */
+  update: Faq[];
+  /** Admin-edited rows whose code changed: hold the code version for an admin to decide. */
+  conflict: Faq[];
+  /** Code rows no admin has edited whose file is gone. */
+  retire: string[];
+  /** Admin-edited code rows whose file is gone. */
+  removed: string[];
+}
+
+/**
+ * What a sync changes. The admin version always stays live: an admin-edited row (or one an
+ * admin created) is never overwritten, only flagged with the pending code version.
+ */
+export function planSync(code: Faq[], rows: FaqRowState[]): SyncPlan {
+  const plan: SyncPlan = { insert: [], update: [], conflict: [], retire: [], removed: [] };
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  const inCode = new Set<string>();
+  for (const f of code) {
+    inCode.add(f.key);
+    const row = byKey.get(f.key);
+    const h = faqHash(f);
+    if (!row) plan.insert.push(f);
+    else if (row.admin_edited) {
+      if (h !== row.code_hash && h !== row.pending_hash) plan.conflict.push(f);
+    } else if (h !== row.code_hash || row.retired) plan.update.push(f);
+  }
+  for (const row of rows) {
+    if (inCode.has(row.key) || row.origin !== 'code') continue;
+    if (row.admin_edited) {
+      if (row.code_hash !== null && row.pending_hash !== REMOVED) plan.removed.push(row.key);
+    } else if (!row.retired) plan.retire.push(row.key);
+  }
+  return plan;
+}
+
+export const planIsEmpty = (p: SyncPlan) => !p.insert.length && !p.update.length && !p.conflict.length && !p.retire.length && !p.removed.length;
+
+// ---------- Audiences ----------
+
+/** Who may see what: everyone public, signed-in people customer, plus partner, staff and admin by role. */
+export function audiencesFor(who: { signedIn: boolean; partner?: boolean; staff?: boolean; admin?: boolean }): Audience[] {
+  if (who.admin) return [...AUDIENCES];
+  const out: Audience[] = ['public'];
+  if (who.signedIn) out.push('customer');
+  if (who.partner) out.push('partner');
+  if (who.staff) out.push('staff');
+  return out;
+}
+
+export const canSee = (faqAudience: readonly string[], audiences: readonly string[]) => faqAudience.some((a) => audiences.includes(a));
+
+// ---------- Queries ----------
+
+/** Lowercase words of a question, accents removed, up to MAX_QUERY_WORDS, no repeats. */
+export function queryWords(q: string): string[] {
+  const words = q
+    .slice(0, MAX_QUERY)
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/sign[\s-]+in|log[\s-]+in/g, 'signin')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => WORD.test(w));
+  return [...new Set(words)].slice(0, MAX_QUERY_WORDS);
+}
+
+export type Synonyms = Map<string, string[]>;
+
+/** Synonym rows to a lookup: every word in a row maps to the whole row. */
+export function synonymIndex(rows: { term: string; synonyms: string[] }[]): Synonyms {
+  const index: Synonyms = new Map();
+  for (const r of rows) {
+    const all = [r.term, ...r.synonyms].map((w) => w.toLowerCase()).filter((w) => WORD.test(w));
+    for (const w of all) index.set(w, [...new Set([...(index.get(w) ?? []), ...all])]);
+  }
+  return index;
+}
+
+/**
+ * One tsquery group per question word: the word or any of its synonyms, e.g. "(cost | price)".
+ * Words are [a-z0-9] only, so the groups are safe to pass to to_tsquery.
+ */
+export function queryGroups(q: string, synonyms: Synonyms = new Map()): string[] {
+  return queryWords(q).map((w) => {
+    const alts = [...new Set([w, ...(synonyms.get(w) ?? [])])].slice(0, 20);
+    return alts.length === 1 ? alts[0] : `(${alts.join(' | ')})`;
+  });
+}
+
+/** Any group matches. */
+export const anyOf = (groups: string[]) => groups.join(' | ');
+
+// ---------- Answer choice ----------
+
+export interface Hit {
+  /** Question groups this FAQ or page matched. */
+  hits: number;
+  rank: number;
+}
+
+/**
+ * Confidence from 0 to 1: mostly how many of the question's words matched (after
+ * synonyms), a little from the text rank. `words` counts only groups that are not stop words.
+ */
+export function confidence(h: Hit, words: number): number {
+  if (words <= 0) return 0;
+  const coverage = Math.min(1, h.hits / words);
+  return Math.round((0.85 * coverage + 0.15 * Math.min(1, h.rank / 0.5)) * 100) / 100;
+}
+
+/** At or above this, the bot answers. Below it, it says it isn't sure and offers close matches. */
+export const ANSWER_AT = 0.5;
+
+export type Choice<F, P> =
+  | { kind: 'faq'; faq: F; confidence: number }
+  | { kind: 'page'; page: P; confidence: number }
+  | { kind: 'none'; confidence: number };
+
+/** The best FAQ wins a tie with a page; a page answers only when no FAQ is good enough. */
+export function chooseAnswer<F extends Hit, P extends Hit>(faqs: F[], pages: P[], words: number): Choice<F, P> {
+  const f = faqs[0];
+  const p = pages[0];
+  const fc = f ? confidence(f, words) : 0;
+  const pc = p ? confidence(p, words) : 0;
+  if (f && fc >= ANSWER_AT && fc >= pc) return { kind: 'faq', faq: f, confidence: fc };
+  if (p && pc >= ANSWER_AT) return { kind: 'page', page: p, confidence: pc };
+  if (f && fc >= ANSWER_AT) return { kind: 'faq', faq: f, confidence: fc };
+  return { kind: 'none', confidence: Math.max(fc, pc) };
+}
+
+// ---------- Page text ----------
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '-', ndash: '-', rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', hellip: '...', middot: '·' };
+
+export function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] === '#') {
+      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ' ';
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+}
+
+export const MAX_PAGE_TEXT = 20_000;
+
+/** Title and the visible text of <main> from a page's HTML; scripts, styles and SVG removed. */
+export function pageText(html: string): { title: string; body: string } {
+  const title = decodeEntities((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(/\s+/g, ' ').trim()).replace(/\s*\|\s*Emruz$/, '');
+  const clean = html.replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(clean)?.[1] ?? '';
+  const body = decodeEntities(
+    main
+      .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/dt|\/dd|\/tr)[^>]*>/gi, '. ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/\s+/g, ' ')
+    .replace(/(\s*\.\s*){2,}/g, '. ')
+    .replace(/^[\s.]+/, '')
+    .trim()
+    .slice(0, MAX_PAGE_TEXT);
+  return { title: title.slice(0, 200), body };
+}
+
+/** Paths from the sitemap's full URLs, keeping only plain site paths. */
+export function sitemapPaths(urls: string[]): string[] {
+  const out = new Set<string>();
+  for (const u of urls) {
+    try {
+      const p = new URL(u).pathname.replace(/\/$/, '') || '/';
+      if (/^\/[A-Za-z0-9/_.-]*$/.test(p)) out.add(p);
+    } catch {
+      /* skip */
+    }
+  }
+  return [...out].sort();
+}

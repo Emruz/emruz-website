@@ -1,0 +1,277 @@
+'use client';
+
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
+import { MessageCircle, Send, X } from 'lucide-react';
+
+/**
+ * Site chat bot (#93): answers from the FAQs and page text the visitor may see. No AI model.
+ * The launcher tucks away while someone is in a form or when it would sit over a form's
+ * buttons, and sits above the cookie banner while that shows.
+ */
+
+interface Related {
+  key: string;
+  question: string;
+}
+type Answer =
+  | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: string[]; confidence: number }
+  | { kind: 'page'; path: string; title: string; snippet: string; confidence: number }
+  | { kind: 'none'; confidence: number };
+interface Reply {
+  answer: Answer;
+  related: Related[];
+}
+type Message = { id: number; from: 'you'; text: string } | { id: number; from: 'bot'; reply: Reply } | { id: number; from: 'bot'; error: string };
+
+const MAX = 300;
+
+export default function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const [tucked, setTucked] = useState(false);
+  const [lift, setLift] = useState(0);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [suggestions, setSuggestions] = useState<Related[] | null>(null);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const nextId = useRef(1);
+  const panelId = useId();
+
+  // Tuck the launcher away while someone is in a form, or when it would sit over a form's buttons
+  useEffect(() => {
+    let frame = 0;
+    const overlapsFormButton = () => {
+      const l = launcher.current?.getBoundingClientRect();
+      if (!l?.width) return false;
+      for (const b of document.querySelectorAll('form button, form input[type="submit"], form [role="button"]')) {
+        if (root.current?.contains(b)) continue;
+        const r = b.getBoundingClientRect();
+        if (r.width && r.height && r.left < l.right + 8 && r.right > l.left - 8 && r.top < l.bottom + 8 && r.bottom > l.top - 8) return true;
+      }
+      return false;
+    };
+    const update = () => {
+      frame = 0;
+      const el = document.activeElement;
+      const inForm = el instanceof HTMLElement && !root.current?.contains(el) && !!el.closest('form') && !el.closest('[aria-label="Cookie choice"]');
+      // Sit above the cookie banner while it shows
+      const banner = document.querySelector('[aria-label="Cookie choice"]');
+      setLift(banner ? Math.ceil(banner.getBoundingClientRect().height) : 0);
+      setTucked(inForm || overlapsFormButton());
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    document.addEventListener('focusin', schedule);
+    document.addEventListener('focusout', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener('focusin', schedule);
+      document.removeEventListener('focusout', schedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      mo.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    input.current?.focus();
+    if (suggestions === null) {
+      fetch('/api/chat', { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+        .then((d: { suggestions?: Related[] }) => setSuggestions(d.suggestions ?? []))
+        .catch(() => setSuggestions([]));
+    }
+  }, [open, suggestions]);
+
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [messages, busy]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setTimeout(() => launcher.current?.focus(), 0);
+  }, []);
+
+  const send = useCallback(
+    async (q: string, key?: string) => {
+      const question = q.trim().slice(0, MAX);
+      if (!question || busy) return;
+      setMessages((m) => [...m, { id: nextId.current++, from: 'you', text: question }]);
+      setText('');
+      setBusy(true);
+      let msg: Message;
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(key ? { q: question, key } : { q: question }),
+        });
+        if (res.status === 429) msg = { id: nextId.current++, from: 'bot', error: 'That was a lot of questions at once. Try again in a minute.' };
+        else if (!res.ok) msg = { id: nextId.current++, from: 'bot', error: 'Something went wrong. Try again, or use the contact page.' };
+        else msg = { id: nextId.current++, from: 'bot', reply: (await res.json()) as Reply };
+      } catch {
+        msg = { id: nextId.current++, from: 'bot', error: 'Could not reach the site. Check your connection and try again.' };
+      }
+      setMessages((m) => [...m, msg]);
+      setBusy(false);
+    },
+    [busy],
+  );
+
+  // Small screens: close the chat when a link in it is followed
+  const followed = () => {
+    if (window.innerWidth < 640) setOpen(false);
+  };
+
+  return (
+    <div ref={root} data-chat-widget className="print:hidden">
+      {open ? (
+        <div
+          id={panelId}
+          role="dialog"
+          aria-label="Questions"
+          onKeyDown={(e) => e.key === 'Escape' && close()}
+          className="fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]"
+        >
+          <div className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white">
+            <p className="font-semibold">Questions</p>
+            <button type="button" onClick={close} aria-label="Close questions" className="rounded p-1 hover:bg-blue-700">
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div ref={list} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
+            <p className="text-gray-700">Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.</p>
+            {!messages.length && suggestions && suggestions.length > 0 && (
+              <ul className="space-y-2" aria-label="Common questions">
+                {suggestions.map((s) => (
+                  <li key={s.key}>
+                    <button
+                      type="button"
+                      onClick={() => send(s.question, s.key)}
+                      className="w-full rounded-lg border border-blue-200 px-3 py-2 text-left text-blue-800 hover:bg-blue-50"
+                    >
+                      {s.question}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {messages.map((m) =>
+              m.from === 'you' ? (
+                <p key={m.id} className="ml-8 rounded-lg bg-blue-50 px-3 py-2 text-gray-900">
+                  <span className="sr-only">You: </span>
+                  {m.text}
+                </p>
+              ) : 'error' in m ? (
+                <p key={m.id} role="alert" className="mr-8 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{m.error}</p>
+              ) : (
+                <BotReply key={m.id} reply={m.reply} onAsk={send} onFollow={followed} />
+              ),
+            )}
+            {busy && <p className="mr-8 text-gray-500">Looking that up...</p>}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send(text);
+            }}
+            className="flex gap-2 border-t border-gray-200 p-3"
+          >
+            <label htmlFor={`${panelId}-q`} className="sr-only">Your question</label>
+            <input
+              ref={input}
+              id={`${panelId}-q`}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={MAX}
+              autoComplete="off"
+              placeholder="Type a question"
+              className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
+            <button
+              type="submit"
+              disabled={busy || !text.trim()}
+              aria-label="Ask"
+              className="rounded-lg bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      ) : (
+        <button
+          ref={launcher}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-hidden={tucked || undefined}
+          tabIndex={tucked ? -1 : undefined}
+          style={lift ? { bottom: lift + 8 } : undefined}
+          className={`fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 ${tucked ? 'pointer-events-none opacity-0' : ''}`}
+        >
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <span className="hidden sm:inline">Questions?</span>
+          <span className="sr-only sm:hidden">Questions</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BotReply({ reply, onAsk, onFollow }: { reply: Reply; onAsk: (q: string, key?: string) => void; onFollow: () => void }) {
+  const a = reply.answer;
+  return (
+    <div className="mr-8 space-y-2 rounded-lg bg-gray-50 px-3 py-2 text-gray-800">
+      {a.kind === 'faq' && (
+        <>
+          <p className="font-semibold text-gray-900">{a.question}</p>
+          {/* Sanitized on the server by renderMarkdown */}
+          <div className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
+          {a.href && (
+            <Link href={a.href} onClick={onFollow} className="inline-block font-semibold text-blue-700 hover:underline">
+              Read more
+            </Link>
+          )}
+        </>
+      )}
+      {a.kind === 'page' && (
+        <>
+          <p>This page covers it:</p>
+          <Link href={a.path} onClick={onFollow} className="font-semibold text-blue-700 hover:underline">{a.title}</Link>
+          {a.snippet && <p className="text-gray-600">&ldquo;{a.snippet}&rdquo;</p>}
+        </>
+      )}
+      {a.kind === 'none' && (
+        <p>
+          I don&apos;t have an answer for that yet.{' '}
+          <Link href="/contact" onClick={onFollow} className="font-semibold text-blue-700 hover:underline">Contact us</Link> and we&apos;ll reply.
+        </p>
+      )}
+      {reply.related.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{a.kind === 'none' ? 'Did you mean' : 'Related'}</p>
+          <ul className="mt-1 space-y-1">
+            {reply.related.map((r) => (
+              <li key={r.key}>
+                <button type="button" onClick={() => onAsk(r.question, r.key)} className="text-left text-blue-700 hover:underline">
+                  {r.question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

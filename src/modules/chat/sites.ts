@@ -13,6 +13,9 @@ export const SITE_HEADER = 'x-chat-site';
 export const VISITOR_HEADER = 'x-chat-visitor';
 export const SITE_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
+/** Forget cached sites, after a setting changes (#103). Other server instances catch up within 30 seconds. */
+export const clearSiteCache = () => cache.clear();
+
 export interface ChatSite {
   key: string;
   /** The organization (#100). */
@@ -23,6 +26,8 @@ export interface ChatSite {
   allowed_origins: string[];
   visitor_key: string | null;
   lead_to: string | null;
+  /** The site's own privacy page for its chat (#103). */
+  privacy_url: string | null;
 }
 
 export interface RequestContext {
@@ -41,7 +46,7 @@ export async function getSite(key: string): Promise<ChatSite | null> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.site;
   const [site] = await db()<ChatSite[]>`
-    select s.key, s.org, o.kind = 'host' as host, s.name, s.allowed_origins, s.visitor_key, s.lead_to
+    select s.key, s.org, o.kind = 'host' as host, s.name, s.allowed_origins, s.visitor_key, s.lead_to, s.privacy_url
     from chat_sites s join chat_orgs o on o.key = s.org and o.active where s.key = ${key} and s.active`;
   cache.set(key, { at: Date.now(), site: site ?? null });
   return site ?? null;
@@ -57,7 +62,7 @@ export async function requestContext(req: Request): Promise<RequestContext | nul
   const host = chatHost();
   const key = req.headers.get(SITE_HEADER);
   if (!key || key === host.siteKey) {
-    const site = (await getSite(host.siteKey)) ?? { key: host.siteKey, org: host.siteKey, host: true, name: host.siteKey, allowed_origins: [], visitor_key: null, lead_to: null };
+    const site = (await getSite(host.siteKey)) ?? { key: host.siteKey, org: host.siteKey, host: true, name: host.siteKey, allowed_origins: [], visitor_key: null, lead_to: null, privacy_url: null };
     const v = await host.visitor();
     return { site, embedded: false, accountId: v.accountId, audiences: v.audiences, signedIn: !!v.accountId || v.audiences.includes('customer') };
   }

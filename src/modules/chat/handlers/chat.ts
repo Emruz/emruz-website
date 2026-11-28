@@ -62,7 +62,9 @@ export async function chatGet(req: Request) {
     const u = new URL(req.url).searchParams;
     const bot = await botOf(ctx, u.get('path'), u.get('bot'));
     if (!bot) return Response.json({ suggestions: [], bot: null }, { headers: NO_STORE });
-    return Response.json({ suggestions: await botFeatured(bot, ctx.audiences), bot: botView(bot) }, { headers: NO_STORE });
+    // A customer's chat links to their own privacy page when they set one (#103)
+    const privacy = ctx.embedded ? ctx.site.privacy_url : null;
+    return Response.json({ suggestions: await botFeatured(bot, ctx.audiences), bot: botView(bot), privacy }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat suggestions failed', e);
     return Response.json({ suggestions: [], bot: null }, { headers: NO_STORE });

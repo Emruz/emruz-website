@@ -33,6 +33,8 @@ interface BotView {
   name: string;
   greeting: string | null;
   color: string | null;
+  /** The words on the chat button (#103). */
+  launcher: string | null;
 }
 interface Reply {
   answer: Answer;
@@ -75,6 +77,8 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [suggestions, setSuggestions] = useState<Related[] | null>(null);
   const [bot, setBot] = useState<BotView | null>(null);
+  // A customer's own privacy page (#103)
+  const [privacy, setPrivacy] = useState<string | null>(null);
   const botKey = useRef<string | null>(null);
   const loadedFor = useRef<string | null>(null);
   // The page the visitor is on picks the bot: this site's path, or the framing page's when embedded
@@ -147,15 +151,24 @@ export default function ChatWidget() {
     if (open) input.current?.focus();
   }, [open]);
 
+  // Embedded and closed, the frame is sized to the button, which changes with its text (#103)
+  useEffect(() => {
+    if (!embed || open || !launcher.current) return;
+    const r = launcher.current.getBoundingClientRect();
+    embed.onSize(Math.ceil(r.width), Math.ceil(r.height));
+  }, [embed, open, bot]);
+
   useEffect(() => {
     const want = `${page ?? ''}|${forced ?? ''}`;
-    if (!open || loadedFor.current === want) return;
+    // Embedded, the bot is loaded straight away: its button text and color show before the chat opens (#103)
+    if ((!open && !embed) || loadedFor.current === want) return;
     loadedFor.current = want;
     const qs = new URLSearchParams({ ...(page ? { path: page } : {}), ...(forced ? { bot: forced } : {}) });
     fetch(`/api/chat?${qs}`, { headers: chatHeaders(embed, { accept: 'application/json' }) })
       .then((r) => (r.ok ? r.json() : { suggestions: [] }))
-      .then((d: { suggestions?: Related[]; bot?: BotView | null }) => {
+      .then((d: { suggestions?: Related[]; bot?: BotView | null; privacy?: string | null }) => {
         setSuggestions(d.suggestions ?? []);
+        setPrivacy(typeof d.privacy === 'string' && d.privacy.startsWith('https:') ? d.privacy : null);
         takeBot(d.bot);
       })
       .catch(() => setSuggestions([]));
@@ -237,7 +250,7 @@ export default function ChatWidget() {
               Chats are saved to improve answers.{' '}
               {embed ? (
                 // The chat host keeps the chats, so its notice applies, in a new tab
-                <a href={`${embed.origin}/privacy`} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={privacy ?? `${embed.origin}/privacy`} target="_blank" rel="noopener noreferrer" className="underline">
                   Privacy
                 </a>
               ) : (
@@ -327,12 +340,19 @@ export default function ChatWidget() {
           aria-expanded={false}
           aria-hidden={tucked || undefined}
           tabIndex={tucked ? -1 : undefined}
-          style={lift ? { bottom: lift + 8 } : undefined}
+          style={lift || bot?.color ? { ...(lift ? { bottom: lift + 8 } : {}), ...(bot?.color ? { backgroundColor: bot.color } : {}) } : undefined}
           className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 ${tucked ? 'pointer-events-none opacity-0' : ''}`}
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
-          <span className="hidden sm:inline">Questions?</span>
-          <span className="sr-only sm:hidden">Questions</span>
+          {embed ? (
+            // Embedded, the frame is only as wide as the button, so the text always shows
+            <span>{bot?.launcher ?? 'Questions?'}</span>
+          ) : (
+            <>
+              <span className="hidden sm:inline">{bot?.launcher ?? 'Questions?'}</span>
+              <span className="sr-only sm:hidden">{bot?.launcher ?? 'Questions'}</span>
+            </>
+          )}
         </button>
       )}
     </div>

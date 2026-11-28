@@ -113,7 +113,15 @@ Customers manage their own chat at `/chat-admin` (#102), signed in with an Emruz
 
 Every function in `org-admin.ts` takes an `OrgCtx`, which only `orgContext()` makes after checking membership; every query is scoped to that organization, and `tests/chat-org-admin.test.mts` checks it. Changes need a recent sign-in, and viewing the site as someone shows nothing. emruz.com's own admin (`/admin/faq`, `/admin/leads`) and digest cover only the `emruz` organization.
 
-Bots, routes and site settings are still set with SQL; they get pages in a later issue. To try the admin locally: `DEMO_OWNER=you@example.com npm run chat:demo`, then open `/chat-admin/demo`.
+Settings (#103) are at `/chat-admin/<org>/settings`: owners change them, editors see them.
+
+- **Sites:** key (in the snippet; shared by all organizations, so first come first served), name, allowed origins (exact https origins, http://localhost for testing, up to 10), where leads go, the site's own privacy page (the chat links to it instead of Emruz's), and on or off. Each site shows its snippet with a copy button.
+- **Bots:** name, greeting, color, button text, and up to 5 of the organization's knowledge bases in order. A bot used by a route or as a site's default can't be turned off. Owners can add empty knowledge bases here.
+- **Routes:** per site, rules in order (prefix or pattern) and the default bot, with a "Which bot answers on this path?" check that uses the chat's own matching.
+
+Embedded, the chat loads its bot before it opens, so the button shows the bot's text and color, and the frame is sized to the button. Changes reach the chat within a minute (30-second caches).
+
+To try the admin locally: `DEMO_OWNER=you@example.com npm run chat:demo`, then open `/chat-admin/demo`.
 
 
 - **Rare words count more** (#100). Each question word is weighted by how many entries of the knowledge base (or indexed pages) contain it: a word in nearly every entry ("product" in a product's knowledge base, "Emruz" on emruz.com) counts little, and a word in none counts a lot, so leaving it unmatched costs the answer. Coverage is the weighted share of the question an entry matched.

@@ -19,6 +19,8 @@ export interface ChatEmbed {
   path: string | null;
   bot: string | null;
   onOpenChange(open: boolean): void;
+  /** The closed button's size, so the framing page can fit the frame to it (#103). */
+  onSize(width: number, height: number): void;
 }
 
 const EmbedContext = createContext<ChatEmbed | null>(null);

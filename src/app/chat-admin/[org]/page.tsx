@@ -24,7 +24,7 @@ export default async function OrgHome({ params, searchParams }: { params: Promis
       <section className="py-8">
         <Container className="space-y-8">
           <Notice msg={sp.msg} error={!!sp.err} />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-4">
             <Link href={orgPath(org, '/review')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
               <p className="text-2xl font-bold text-gray-900">{waiting}</p>
               <p className="text-sm text-gray-700">to review</p>
@@ -32,6 +32,10 @@ export default async function OrgHome({ params, searchParams }: { params: Promis
             <Link href={orgPath(org, '/leads')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
               <p className="text-2xl font-bold text-gray-900">{t.leads}</p>
               <p className="text-sm text-gray-700">leads in 30 days</p>
+            </Link>
+            <Link href={orgPath(org, '/settings')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
+              <p className="text-2xl font-bold text-gray-900">Settings</p>
+              <p className="text-sm text-gray-700">sites, bots and routes</p>
             </Link>
             {ctx.role === 'owner' ? (
               <Link href={orgPath(org, '/people')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">

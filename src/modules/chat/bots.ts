@@ -21,6 +21,8 @@ export interface Bot {
   name: string;
   greeting: string | null;
   color: string | null;
+  /** The words on the chat button (#103). */
+  launcher: string | null;
   kbs: BotKb[];
 }
 
@@ -30,9 +32,10 @@ export interface BotView {
   name: string;
   greeting: string | null;
   color: string | null;
+  launcher: string | null;
 }
 
-export const botView = (b: Bot): BotView => ({ key: b.key, name: b.name, greeting: b.greeting, color: b.color && COLOR.test(b.color) ? b.color : null });
+export const botView = (b: Bot): BotView => ({ key: b.key, name: b.name, greeting: b.greeting, color: b.color && COLOR.test(b.color) ? b.color : null, launcher: b.launcher });
 
 interface SiteBots {
   bots: Bot[];
@@ -51,7 +54,7 @@ export async function siteBots(site: Pick<ChatSite, 'key' | 'org'>): Promise<Sit
   const sql = db();
   // Knowledge bases come only from the bot's own organization, in the bot's order
   const bots = await sql<Bot[]>`
-    select b.id, b.org, b.key, b.name, b.greeting, b.color,
+    select b.id, b.org, b.key, b.name, b.greeting, b.color, b.launcher,
       coalesce((select json_agg(json_build_object('id', k.id, 'key', k.key, 'source', k.source) order by array_position(b.kbs, k.id))
         from chat_kbs k where k.id = any(b.kbs) and k.org = b.org), '[]') as kbs
     from chat_bots b where b.org = ${site.org} and b.active`;

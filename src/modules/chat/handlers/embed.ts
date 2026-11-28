@@ -22,6 +22,8 @@ export const EMBED_SCRIPT = `(function () {
   var bot = s.getAttribute('data-bot') || null;
   var path = location.pathname;
   var open = false;
+  // The closed button's size, reported by the chat (#103): the frame fits it, within limits
+  var btnW = 72, btnH = 64;
   var f = document.createElement('iframe');
   f.src = origin + '/chat/embed?site=' + encodeURIComponent(site);
   f.title = 'Questions';
@@ -41,7 +43,7 @@ export const EMBED_SCRIPT = `(function () {
     } else if (open) {
       st.right = '16px'; st.bottom = '16px'; st.width = '384px'; st.height = Math.min(640, window.innerHeight - 32) + 'px';
     } else {
-      st.right = '8px'; st.bottom = '8px'; st.width = '72px'; st.height = '64px';
+      st.right = '8px'; st.bottom = '8px'; st.width = btnW + 'px'; st.height = btnH + 'px';
     }
   }
   size();
@@ -54,6 +56,11 @@ export const EMBED_SCRIPT = `(function () {
     var d = e.data || {};
     if (d.type === 'emruz-chat:ready') hello();
     if (d.type === 'emruz-chat:open') { open = !!d.open; size(); }
+    if (d.type === 'emruz-chat:size' && typeof d.width === 'number' && typeof d.height === 'number') {
+      btnW = Math.max(56, Math.min(320, Math.round(d.width) + 16));
+      btnH = Math.max(56, Math.min(96, Math.round(d.height) + 16));
+      size();
+    }
   });
   // Single-page sites change the path without a page load: tell the chat when it moves
   function moved() {

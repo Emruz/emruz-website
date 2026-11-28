@@ -46,6 +46,7 @@ export default function EmbedFrame({ site, allowedOrigins, origin }: { site: str
         path: parent.path,
         bot: parent.bot,
         onOpenChange: (open) => window.parent.postMessage({ type: 'emruz-chat:open', open }, parent.origin),
+        onSize: (width, height) => window.parent.postMessage({ type: 'emruz-chat:size', width, height }, parent.origin),
       },
     [parent, site, origin],
   );

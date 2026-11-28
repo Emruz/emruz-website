@@ -40,9 +40,14 @@ export default function ChatLeadForm({
   topic: initialTopic = 'sales',
   onDone,
   onCancel,
+  page = null,
+  bot = null,
 }: {
   kind: 'lead' | 'call';
   log: string | null;
+  /** The page and forced bot (#100), so the lead records which bot it came from. */
+  page?: string | null;
+  bot?: string | null;
   topic?: string;
   onDone: (message: string) => void;
   onCancel: () => void;
@@ -70,6 +75,8 @@ export default function ChatLeadForm({
     const body = {
       kind,
       log,
+      ...(page ? { path: page } : {}),
+      ...(bot ? { bot } : {}),
       name: f.get('name'),
       email: f.get('email'),
       company: f.get('company'),

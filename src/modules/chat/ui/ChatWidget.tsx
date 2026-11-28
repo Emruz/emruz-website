@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import ChatLeadForm from './ChatLeadForm';
 import { ChatLink as Link, chatHeaders, hostUrl, useEmbed, type ChatEmbed } from './embed';
@@ -27,9 +27,17 @@ type Answer =
   | { kind: 'faq'; key: string; question: string; html: string; href: string | null; actions: Action[]; confidence: number }
   | { kind: 'page'; path: string; title: string; snippet: string; confidence: number }
   | { kind: 'none'; confidence: number };
+/** The bot answering on this page (#100). */
+interface BotView {
+  key: string;
+  name: string;
+  greeting: string | null;
+  color: string | null;
+}
 interface Reply {
   answer: Answer;
   related: Related[];
+  bot?: BotView;
   /** Log row for ratings and clicks (#94); null if the log write failed. */
   log: string | null;
 }
@@ -66,6 +74,13 @@ export default function ChatWidget() {
   const [lift, setLift] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
   const [suggestions, setSuggestions] = useState<Related[] | null>(null);
+  const [bot, setBot] = useState<BotView | null>(null);
+  const botKey = useRef<string | null>(null);
+  const loadedFor = useRef<string | null>(null);
+  // The page the visitor is on picks the bot: this site's path, or the framing page's when embedded
+  const pathname = usePathname();
+  const page = embed ? embed.path : pathname;
+  const forced = embed?.bot ?? null;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [leadForm, setLeadForm] = useState<{ kind: LeadKind; log: string | null } | null>(null);
@@ -118,16 +133,33 @@ export default function ChatWidget() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    input.current?.focus();
-    if (suggestions === null) {
-      fetch('/api/chat', { headers: chatHeaders(embed, { accept: 'application/json' }) })
-        .then((r) => (r.ok ? r.json() : { suggestions: [] }))
-        .then((d: { suggestions?: Related[] }) => setSuggestions(d.suggestions ?? []))
-        .catch(() => setSuggestions([]));
+  // A new bot can take over as the visitor moves around the site (#100)
+  const takeBot = useCallback((b: BotView | null | undefined) => {
+    if (!b) return;
+    if (botKey.current && botKey.current !== b.key) {
+      setMessages((m) => (m.length ? [...m, { id: nextId.current++, from: 'bot', note: `You're now asking ${b.name}.` }] : m));
     }
-  }, [open, suggestions, embed]);
+    botKey.current = b.key;
+    setBot(b);
+  }, []);
+
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    const want = `${page ?? ''}|${forced ?? ''}`;
+    if (!open || loadedFor.current === want) return;
+    loadedFor.current = want;
+    const qs = new URLSearchParams({ ...(page ? { path: page } : {}), ...(forced ? { bot: forced } : {}) });
+    fetch(`/api/chat?${qs}`, { headers: chatHeaders(embed, { accept: 'application/json' }) })
+      .then((r) => (r.ok ? r.json() : { suggestions: [] }))
+      .then((d: { suggestions?: Related[]; bot?: BotView | null }) => {
+        setSuggestions(d.suggestions ?? []);
+        takeBot(d.bot);
+      })
+      .catch(() => setSuggestions([]));
+  }, [open, page, forced, embed, takeBot]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
@@ -150,18 +182,22 @@ export default function ChatWidget() {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: chatHeaders(embed, { 'content-type': 'application/json' }),
-          body: JSON.stringify(key ? { q: question, key } : { q: question }),
+          body: JSON.stringify({ q: question, ...(key ? { key } : {}), ...(page ? { path: page } : {}), ...(forced ? { bot: forced } : {}) }),
         });
         if (res.status === 429) msg = { id: nextId.current++, from: 'bot', error: 'That was a lot of questions at once. Try again in a minute.' };
         else if (!res.ok) msg = { id: nextId.current++, from: 'bot', error: 'Something went wrong. Try again, or use the contact page.' };
-        else msg = { id: nextId.current++, from: 'bot', reply: (await res.json()) as Reply };
+        else {
+          const reply = (await res.json()) as Reply;
+          takeBot(reply.bot);
+          msg = { id: nextId.current++, from: 'bot', reply };
+        }
       } catch {
         msg = { id: nextId.current++, from: 'bot', error: 'Could not reach the site. Check your connection and try again.' };
       }
       setMessages((m) => [...m, msg]);
       setBusy(false);
     },
-    [busy, embed],
+    [busy, embed, page, forced, takeBot],
   );
 
   // Log the click, and on small screens close the chat when a link in it is followed
@@ -184,14 +220,19 @@ export default function ChatWidget() {
               : 'fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]'
           }
         >
-          <div className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white">
-            <p className="font-semibold">Questions</p>
+          <div
+            style={bot?.color ? { backgroundColor: bot.color } : undefined}
+            className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white"
+          >
+            <p className="font-semibold">{bot?.name ?? 'Questions'}</p>
             <button type="button" onClick={close} aria-label="Close questions" className="rounded p-1 hover:bg-blue-700">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <div ref={list} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
-            <p className="text-gray-700">Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.</p>
+            <p className="text-gray-700">
+              {bot?.greeting ?? (embed ? 'Ask a question. Answers link to the page they come from.' : 'Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.')}
+            </p>
             <p className="text-xs text-gray-500">
               Chats are saved to improve answers. <Link href="/privacy" className="underline">Privacy</Link>
             </p>
@@ -229,6 +270,8 @@ export default function ChatWidget() {
                 key={`${leadForm.kind}-${leadForm.log}`}
                 kind={leadForm.kind}
                 log={leadForm.log}
+                page={page}
+                bot={forced}
                 onCancel={() => setLeadForm(null)}
                 onDone={(note) => {
                   setLeadForm(null);
@@ -359,9 +402,11 @@ function BotReply({
               Request a call
             </button>
           </div>
-          <p className="text-xs">
-            Or use the <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="text-blue-700 underline">contact page</Link>.
-          </p>
+          {!embed && (
+            <p className="text-xs">
+              Or use the <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="text-blue-700 underline">contact page</Link>.
+            </p>
+          )}
         </>
       )}
       {a.kind === 'faq' && a.actions.length > 0 && !actionsDone && (

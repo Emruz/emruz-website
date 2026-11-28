@@ -12,7 +12,7 @@ import { EmbedProvider, type ChatEmbed } from './embed';
 const noSubscribe = () => () => {};
 
 export default function EmbedFrame({ site, allowedOrigins, origin }: { site: string; allowedOrigins: string[]; origin: string }) {
-  const [parent, setParent] = useState<{ origin: string; visitor: string | null } | null>(null);
+  const [parent, setParent] = useState<{ origin: string; visitor: string | null; path: string | null; bot: string | null } | null>(null);
   // Opened on its own rather than framed (false while rendering on the server)
   const alone = useSyncExternalStore(noSubscribe, () => window.parent === window, () => false);
 
@@ -20,10 +20,14 @@ export default function EmbedFrame({ site, allowedOrigins, origin }: { site: str
     if (window.parent === window) return;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== window.parent || !allowedOrigins.includes(e.origin)) return;
-      const d = e.data as { type?: string; site?: string; visitor?: unknown };
+      const d = e.data as { type?: string; site?: string; visitor?: unknown; path?: unknown; bot?: unknown };
+      const path = typeof d?.path === 'string' && d.path.startsWith('/') && d.path.length <= 300 ? d.path : null;
+      const bot = typeof d?.bot === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(d.bot) ? d.bot : null;
       if (d?.type === 'emruz-chat:hello' && d.site === site) {
-        setParent({ origin: e.origin, visitor: typeof d.visitor === 'string' && d.visitor.length <= 2048 ? d.visitor : null });
+        setParent({ origin: e.origin, visitor: typeof d.visitor === 'string' && d.visitor.length <= 2048 ? d.visitor : null, path, bot });
       }
+      // The framing page moved (a single-page site): the bot can change with it (#100)
+      if (d?.type === 'emruz-chat:page') setParent((p) => (p && p.origin === e.origin ? { ...p, path } : p));
     };
     window.addEventListener('message', onMessage);
     // Nothing secret in this message, so any parent may see it; the reply's origin is checked
@@ -38,6 +42,8 @@ export default function EmbedFrame({ site, allowedOrigins, origin }: { site: str
         site,
         visitor: parent.visitor,
         origin,
+        path: parent.path,
+        bot: parent.bot,
         onOpenChange: (open) => window.parent.postMessage({ type: 'emruz-chat:open', open }, parent.origin),
       },
     [parent, site, origin],

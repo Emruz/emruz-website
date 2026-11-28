@@ -58,7 +58,7 @@ insert into chat_sites (key, name, allowed_origins, visitor_key, lead_to)
 values ('acme', 'Acme', '{https://www.acme.example}', '<random 32+ chars>', 'sales@acme.example');
 ```
 
-Every chat log, lead, Ask Emruz question, knowledge base version and entry, indexed page and review mark has a `site` column (`emruz` for all rows before #99). All sites answer from the host's knowledge base for now; a knowledge base per site comes when a second site is onboarded.
+Every chat log, lead, Ask Emruz question, knowledge base version and entry, indexed page and review mark has a `site` column (`emruz` for all rows before #99). Which knowledge base answers is set by the site's organization and routes (below).
 
 ## Embedding on another site
 
@@ -87,6 +87,19 @@ A signed-in visitor can be passed as `data-visitor="<token>"` on the script tag,
 
 A bad, expired or missing token means a public visitor.
 
+## Organizations, knowledge bases and bots
+
+Since #100 the chat is multi-tenant:
+
+- **Organization** (`chat_orgs`): a customer, or Emruz itself (`kind = 'host'`). Only the host keeps audiences, actions, visitor tokens, Ask Emruz and the signed app API; customers' visitors are public. A site belongs to one organization (`chat_sites.org`). Setting an organization inactive stops all its sites.
+- **Knowledge base** (`chat_kbs`): `github` is emruz-kb (`kb_versions`, `kb_entries`, unchanged). Customers' are `db`: entries in `chat_kb_entries` under a `draft` version, published as `v1`, `v2`... (`chat_kb_versions`). `hold` serves an older version. The functions are in `kb-db.ts` (`saveDbEntry`, `removeDbEntry`, `saveDbSynonyms`, `publishDb`, `holdDb`); the customer admin pages come next.
+- **Bot** (`chat_bots`): name, greeting, header color and its knowledge bases in order. The first knowledge base that answers wins; when none does, the chat offers close matches from all of them. emruz.com's bot is `questions`.
+- **Route** (`chat_routes`): per site, by position. `prefix` matches a path and everything under it (`/support` matches `/support/billing`, not `/supported`). `pattern` is a glob: `*` within one segment, `**` across segments. No match: the site's `default_bot`. A bot only answers on sites of its own organization.
+
+The widget sends the page path with each request, and the embed script sends the framing page's path again when a single-page site navigates (checked every second and on back and forward). `data-bot="KEY"` on the script tag forces one of the site's bots on that page. When the bot changes while the chat is open, it says "You're now asking Support." Every log and lead records its organization, site, bot and the knowledge base and version that answered.
+
+`npm run chat:demo` sets up a `demo` organization with three knowledge bases and three bots routed by path. Bots and versions are cached for 30 seconds, so a change shows within half a minute.
+
 ## Search scoring
 
 A question word matched only through a synonym row counts half (`SYNONYM_WEIGHT`), since a row is a topic rather than the same word. When none of the question's own words matched, confidence is capped at 0.45, below the 0.5 needed to answer, and the chat offers the close matches instead.
@@ -98,4 +111,4 @@ npm run local          # the site on http://localhost:3000
 npm run chat:demo      # a demo site on http://localhost:4000
 ```
 
-`chat:demo` adds or updates a `demo` site (allowed origin `http://localhost:4000`, a new visitor key each run) in the local database and serves a page with a strict CSP that embeds the chat. "Sign in as a customer" sends a visitor token signed by the demo server. It refuses to run against a database that isn't on localhost.
+`chat:demo` resets a `demo` organization and site (allowed origin `http://localhost:4000`) in the local database and serves pages with a strict CSP that embed the chat: `/` (Demo Co bot), `/support` (Support) and `/products/a` (Product A), plus a button that moves to `/support` without a reload. It refuses to run against a database that isn't on localhost.

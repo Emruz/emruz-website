@@ -38,11 +38,15 @@ export async function logQuestion(opts: {
   kbVersion?: string | null;
   /** Site key (#99); the host site when left out. */
   site?: string;
+  /** Organization, bot and knowledge base that answered (#100). */
+  org?: string;
+  bot?: string | null;
+  kb?: string | null;
 }): Promise<string> {
   const a = opts.reply.answer;
   const [row] = await db()<{ id: string }[]>`
-    insert into chat_logs (site, question, answer_kind, faq_key, page_path, confidence, signed_in, account_id, session_id, kb_version)
-    values (${opts.site ?? siteKey()}, ${opts.question.slice(0, 300)}, ${a.kind}, ${a.kind === 'faq' ? a.key : null}, ${a.kind === 'page' ? a.path : null},
+    insert into chat_logs (site, org, bot, kb, question, answer_kind, faq_key, page_path, confidence, signed_in, account_id, session_id, kb_version)
+    values (${opts.site ?? siteKey()}, ${opts.org ?? siteKey()}, ${opts.bot ?? null}, ${opts.kb ?? null}, ${opts.question.slice(0, 300)}, ${a.kind}, ${a.kind === 'faq' ? a.key : null}, ${a.kind === 'page' ? a.path : null},
       ${Math.min(1, Math.max(0, a.confidence))}, ${!!opts.accountId}, ${opts.accountId}, ${opts.sessionId}, ${opts.kbVersion ?? null})
     returning id`;
   return row.id;

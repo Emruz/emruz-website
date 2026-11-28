@@ -15,6 +15,10 @@ export const SITE_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 export interface ChatSite {
   key: string;
+  /** The organization (#100). */
+  org: string;
+  /** The host organization (emruz.com) has audiences, actions and Ask Emruz; customers are public only. */
+  host: boolean;
   name: string;
   allowed_origins: string[];
   visitor_key: string | null;
@@ -37,7 +41,8 @@ export async function getSite(key: string): Promise<ChatSite | null> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.site;
   const [site] = await db()<ChatSite[]>`
-    select key, name, allowed_origins, visitor_key, lead_to from chat_sites where key = ${key} and active`;
+    select s.key, s.org, o.kind = 'host' as host, s.name, s.allowed_origins, s.visitor_key, s.lead_to
+    from chat_sites s join chat_orgs o on o.key = s.org and o.active where s.key = ${key} and s.active`;
   cache.set(key, { at: Date.now(), site: site ?? null });
   return site ?? null;
 }
@@ -52,12 +57,13 @@ export async function requestContext(req: Request): Promise<RequestContext | nul
   const host = chatHost();
   const key = req.headers.get(SITE_HEADER);
   if (!key || key === host.siteKey) {
-    const site = (await getSite(host.siteKey)) ?? { key: host.siteKey, name: host.siteKey, allowed_origins: [], visitor_key: null, lead_to: null };
+    const site = (await getSite(host.siteKey)) ?? { key: host.siteKey, org: host.siteKey, host: true, name: host.siteKey, allowed_origins: [], visitor_key: null, lead_to: null };
     const v = await host.visitor();
     return { site, embedded: false, accountId: v.accountId, audiences: v.audiences, signedIn: !!v.accountId || v.audiences.includes('customer') };
   }
   const site = await getSite(key);
   if (!site) return null;
-  const audiences = await visitorAudiences(site, req.headers.get(VISITOR_HEADER));
+  // Customers' visitors are public (#100); visitor tokens are for the host organization's own sites
+  const audiences: Audience[] = site.host ? await visitorAudiences(site, req.headers.get(VISITOR_HEADER)) : ['public'];
   return { site, embedded: true, accountId: null, audiences, signedIn: audiences.includes('customer') };
 }

@@ -8,7 +8,9 @@ import 'server-only';
  * It adds one iframe (the chat on the host, /chat/embed?site=KEY) and resizes it when the chat
  * opens or closes. No inline styles or eval, so it runs under a strict CSP that allows the script
  * and frame-src of the host. A signed-in visitor can be passed with data-visitor="<token>" or
- * window.EmruzChat.setVisitor(token). See docs/chat-module.md.
+ * window.EmruzChat.setVisitor(token). data-bot="KEY" picks a bot on that page; otherwise the
+ * site's routes pick it from the page path, which is sent again when a single-page site navigates.
+ * See docs/chat-module.md.
  */
 export const EMBED_SCRIPT = `(function () {
   var s = document.currentScript;
@@ -17,6 +19,8 @@ export const EMBED_SCRIPT = `(function () {
   if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(site)) return;
   var origin = new URL(s.src).origin;
   var visitor = s.getAttribute('data-visitor') || null;
+  var bot = s.getAttribute('data-bot') || null;
+  var path = location.pathname;
   var open = false;
   var f = document.createElement('iframe');
   f.src = origin + '/chat/embed?site=' + encodeURIComponent(site);
@@ -43,7 +47,7 @@ export const EMBED_SCRIPT = `(function () {
   size();
   window.addEventListener('resize', size);
   function hello() {
-    f.contentWindow && f.contentWindow.postMessage({ type: 'emruz-chat:hello', site: site, visitor: visitor }, origin);
+    f.contentWindow && f.contentWindow.postMessage({ type: 'emruz-chat:hello', site: site, visitor: visitor, path: path, bot: bot }, origin);
   }
   window.addEventListener('message', function (e) {
     if (e.origin !== origin || e.source !== f.contentWindow) return;
@@ -51,6 +55,14 @@ export const EMBED_SCRIPT = `(function () {
     if (d.type === 'emruz-chat:ready') hello();
     if (d.type === 'emruz-chat:open') { open = !!d.open; size(); }
   });
+  // Single-page sites change the path without a page load: tell the chat when it moves
+  function moved() {
+    if (location.pathname === path) return;
+    path = location.pathname;
+    f.contentWindow && f.contentWindow.postMessage({ type: 'emruz-chat:page', path: path }, origin);
+  }
+  window.addEventListener('popstate', moved);
+  setInterval(moved, 1000);
   window.EmruzChat = {
     setVisitor: function (token) { visitor = typeof token === 'string' ? token : null; hello(); },
   };

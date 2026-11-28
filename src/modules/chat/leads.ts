@@ -13,7 +13,7 @@ export async function fileLead(
   ip: string,
   visitor: { accountId: string | null; sessionId: string | null },
   /** The site the lead came from (#99): its name goes in the email. The host site when left out. */
-  site?: { key: string; name: string },
+  site?: { key: string; name: string; org?: string; bot?: string | null },
 ): Promise<'sent' | 'limit'> {
   const from = site ?? { key: siteKey(), name: chatHost().siteName };
   const who = visitor.accountId ? `a:${visitor.accountId}` : visitor.sessionId ? `s:${visitor.sessionId}` : null;
@@ -27,8 +27,8 @@ export async function fileLead(
     ? await sql<{ id: string }[]>`select id from chat_logs where id = ${l.log} and at > now() - interval '1 day'
         and (account_id is null or account_id = ${visitor.accountId})`
     : [];
-  await sql`insert into chat_leads (site, kind, name, email, company, topic, time_zone, slots, note, confirm_token_hash, log_id, account_id, session_id, ip)
-    values (${from.key}, ${l.kind}, ${l.name}, ${l.email}, ${l.company}, ${l.topic}, ${l.timeZone}, ${sql.json(l.slots as never)}, ${l.note},
+  await sql`insert into chat_leads (site, org, bot, kind, name, email, company, topic, time_zone, slots, note, confirm_token_hash, log_id, account_id, session_id, ip)
+    values (${from.key}, ${from.org ?? siteKey()}, ${from.bot ?? null}, ${l.kind}, ${l.name}, ${l.email}, ${l.company}, ${l.topic}, ${l.timeZone}, ${sql.json(l.slots as never)}, ${l.note},
       ${sha256(token)}, ${log?.id ?? null}, ${visitor.accountId}, ${visitor.sessionId}, ${ip})`;
   const what = l.kind === 'call' ? 'call request' : 'request';
   await sendEmail(

@@ -174,7 +174,7 @@ assert.deepEqual(sitemapPaths(['https://emruz.com', 'https://emruz.com/motiv', '
   assert.match(route, /rateLimitCheck\(/);
   assert.match(route, /'retry-after'/);
   assert.match(route, /requestContext\(req\)/);
-  assert.match(route, /const version = await chatVersion\(\)/, 'answers come from the served knowledge base version');
+  assert.match(flat(read('src/modules/chat/bot-answers.ts')), /const versionOf = \(k: BotKb\) => \(k\.source === 'github' \? currentVersion\(\) : liveDbVersion\(k\.id\)\);/, 'answers come from the served knowledge base version');
   assert.match(route, /after\(\(\) => Promise\.all\(\[refreshPageIndex\(\), syncReleases\(\)\]\)\)/, 'pages and new knowledge base releases are read after answering');
   assert.match(route, /cache-control': 'no-store'/);
 

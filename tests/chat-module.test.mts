@@ -80,8 +80,8 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
     assert.match(m, new RegExp(`alter table ${t}\\s+add column if not exists site text not null default 'emruz';`), `${t} gets a site key`);
   }
   assert.match(m, /insert into chat_sites \(key, name\) values \('emruz', 'Emruz'\) on conflict \(key\) do nothing;/);
-  assert.match(flat(read(`${MODULE}/log.ts`)), /insert into chat_logs \(site, question/, 'chat logs carry the site');
-  assert.match(flat(read(`${MODULE}/leads.ts`)), /insert into chat_leads \(site, kind/, 'leads carry the site');
+  assert.match(flat(read(`${MODULE}/log.ts`)), /insert into chat_logs \(site, org, bot, kb, question/, 'chat logs carry the site');
+  assert.match(flat(read(`${MODULE}/leads.ts`)), /insert into chat_leads \(site, org, bot, kind/, 'leads carry the site');
   assert.match(flat(read(`${MODULE}/handlers/kb.ts`)), /insert into ask_emruz \(site, account_id/);
 }
 
@@ -122,13 +122,16 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
   const frameWindow = { postMessage: (msg: unknown, to: string) => posted.push({ msg, to }) };
   const appended: Record<string, unknown>[] = [];
   const iframe: Record<string, unknown> = { style: {}, contentWindow: frameWindow, setAttribute() {} };
+  const intervals: (() => void)[] = [];
   const win: Record<string, unknown> = {
+    location: { pathname: '/pricing' },
+    setInterval: (fn: () => void) => intervals.push(fn),
     innerWidth: 1280,
     innerHeight: 900,
     addEventListener: (type: string, fn: (e: never) => void) => type === 'message' && listeners.push(fn),
   };
   const document = {
-    currentScript: { src: 'https://emruz.com/chat/embed.js', getAttribute: (n: string) => ({ 'data-site': 'acme', 'data-visitor': null })[n] ?? null },
+    currentScript: { src: 'https://emruz.com/chat/embed.js', getAttribute: (n: string) => ({ 'data-site': 'acme', 'data-visitor': null, 'data-bot': 'sales' })[n] ?? null },
     createElement: () => iframe,
     body: { appendChild: (el: Record<string, unknown>) => appended.push(el) },
   };
@@ -146,11 +149,18 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
   send('https://emruz.com', {}, { type: 'emruz-chat:ready' });
   assert.equal(posted.length, 0, 'messages from anywhere but the chat frame are ignored');
   send('https://emruz.com', frameWindow, { type: 'emruz-chat:ready' });
-  assert.equal(JSON.stringify(posted[0]), JSON.stringify({ msg: { type: 'emruz-chat:hello', site: 'acme', visitor: null }, to: 'https://emruz.com' }));
+  assert.equal(JSON.stringify(posted[0]), JSON.stringify({ msg: { type: 'emruz-chat:hello', site: 'acme', visitor: null, path: '/pricing', bot: 'sales' }, to: 'https://emruz.com' }));
   send('https://emruz.com', frameWindow, { type: 'emruz-chat:open', open: true });
   assert.equal(style.width, '384px', 'opens to the panel');
   (win.EmruzChat as { setVisitor(t: string): void }).setVisitor('tok');
   assert.equal((posted.at(-1) as { msg: { visitor: string } }).msg.visitor, 'tok');
+  // A single-page site moves: the chat hears the new path (#100)
+  (win.location as { pathname: string }).pathname = '/support/billing';
+  intervals.forEach((fn) => fn());
+  assert.equal(JSON.stringify(posted.at(-1)), JSON.stringify({ msg: { type: 'emruz-chat:page', path: '/support/billing' }, to: 'https://emruz.com' }));
+  const sent = posted.length;
+  intervals.forEach((fn) => fn());
+  assert.equal(posted.length, sent, 'nothing sent while the path stays the same');
   win.innerWidth = 375;
   send('https://emruz.com', frameWindow, { type: 'emruz-chat:open', open: true });
   assert.equal(style.width, '100vw', 'full screen on a phone');
@@ -159,7 +169,7 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
 
   // A bad site key adds nothing
   const appended2: unknown[] = [];
-  const win2: Record<string, unknown> = { innerWidth: 1280, innerHeight: 900, addEventListener() {}, URL, Math };
+  const win2: Record<string, unknown> = { location: { pathname: '/' }, setInterval() {}, innerWidth: 1280, innerHeight: 900, addEventListener() {}, URL, Math };
   win2.window = win2;
   win2.document = { currentScript: { src: 'https://emruz.com/chat/embed.js', getAttribute: () => '../x' }, createElement: () => ({ style: {}, setAttribute() {} }), body: { appendChild: (e: unknown) => appended2.push(e) } };
   vm.runInNewContext(EMBED_SCRIPT, win2);

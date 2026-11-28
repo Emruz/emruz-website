@@ -12,6 +12,9 @@ export interface ChatEmbed {
   visitor: string | null;
   /** The host site's origin, for links. */
   origin: string;
+  /** The framing page's path, and a bot it forces (data-bot), for routing (#100). */
+  path: string | null;
+  bot: string | null;
   onOpenChange(open: boolean): void;
 }
 

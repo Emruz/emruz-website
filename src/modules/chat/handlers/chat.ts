@@ -2,7 +2,9 @@ import 'server-only';
 import { after } from 'next/server';
 import { clientIp, rateLimit, rateLimitCheck, sameOrigin } from '../host';
 import { MAX_QUERY, parseChatEvent, parseLead } from '../core';
-import { ask, chatVersion, faqByKey, featuredQuestions } from '../answers';
+import { askBot, botFeatured } from '../bot-answers';
+import { botFor, botView, type Bot } from '../bots';
+import { BOT_KEY, cleanPath } from '../routing';
 import { syncReleases } from '../kb-store';
 import { chatSessionId, logOffered, logQuestion, recordChatEvent } from '../log';
 import { fileLead, confirmLead } from '../leads';
@@ -46,16 +48,24 @@ async function jsonBody(req: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
-/** GET /api/chat: starting questions. */
+/** The bot for the page the visitor is on (#100): a forced bot, a route, or the site's default. */
+function botOf(ctx: RequestContext, path: unknown, forced: unknown): Promise<Bot | null> {
+  return botFor(ctx.site, cleanPath(path), typeof forced === 'string' && BOT_KEY.test(forced) ? forced : null);
+}
+
+/** GET /api/chat?path=&bot=: the bot for the page and its starting questions. */
 export async function chatGet(req: Request) {
   try {
     const ctx = await context(req);
     if (ctx instanceof Response) return ctx;
     after(() => syncReleases());
-    return Response.json({ suggestions: await featuredQuestions(ctx.audiences, await chatVersion()) }, { headers: NO_STORE });
+    const u = new URL(req.url).searchParams;
+    const bot = await botOf(ctx, u.get('path'), u.get('bot'));
+    if (!bot) return Response.json({ suggestions: [], bot: null }, { headers: NO_STORE });
+    return Response.json({ suggestions: await botFeatured(bot, ctx.audiences), bot: botView(bot) }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat suggestions failed', e);
-    return Response.json({ suggestions: [] }, { headers: NO_STORE });
+    return Response.json({ suggestions: [], bot: null }, { headers: NO_STORE });
   }
 }
 
@@ -76,18 +86,21 @@ export async function chatPost(req: Request) {
     const blocked = await limited(req);
     if (blocked) return blocked;
     after(() => Promise.all([refreshPageIndex(), syncReleases()]));
-    const version = await chatVersion();
-    const who = { audiences: ctx.audiences, signedIn: ctx.signedIn, version };
-    const reply = (key && (await faqByKey(key, who))) || (await ask(q, who));
+    const bot = await botOf(ctx, body.path, body.bot);
+    if (!bot) return Response.json({ error: 'no_bot' }, { status: 404, headers: NO_STORE });
+    const { kb, kbVersion, ...reply } = await askBot(q, bot, { audiences: ctx.audiences, signedIn: ctx.signedIn }, key);
     let log: string | null = null;
     try {
-      log = await logQuestion({ question: q, reply, accountId: ctx.accountId, sessionId: await sessionOf(ctx), kbVersion: version, site: ctx.site.key });
+      log = await logQuestion({
+        question: q, reply, accountId: ctx.accountId, sessionId: await sessionOf(ctx), kbVersion,
+        site: ctx.site.key, org: ctx.site.org, bot: bot.id, kb,
+      });
       if (reply.answer.kind === 'faq') await logOffered(log, reply.answer.actions.map((a) => a.id));
     } catch (e) {
       // An answer is still worth giving when the log write fails
       console.error('chat log failed', e);
     }
-    return Response.json({ ...reply, log }, { headers: NO_STORE });
+    return Response.json({ ...reply, bot: botView(bot), log }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat answer failed', e);
     return Response.json({ error: 'failed' }, { status: 500, headers: NO_STORE });
@@ -123,7 +136,8 @@ export async function chatLeadPost(req: Request) {
   try {
     const ctx = await requestContext(req);
     if (!ctx) return forbidden();
-    const out = await fileLead(r.lead, clientIp(req), { accountId: ctx.accountId, sessionId: await sessionOf(ctx) }, ctx.site);
+    const bot = await botOf(ctx, body.path, body.bot);
+    const out = await fileLead(r.lead, clientIp(req), { accountId: ctx.accountId, sessionId: await sessionOf(ctx) }, { ...ctx.site, bot: bot?.id ?? null });
     if (out === 'limit') {
       return Response.json({ ok: false, error: 'Too many requests. Try again later, or use the contact page.' }, { status: 429, headers: NO_STORE });
     }

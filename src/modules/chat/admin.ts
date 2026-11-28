@@ -78,24 +78,26 @@ export async function saveEntry(input: Parameters<typeof checkFaq>[0], originalK
   if (!kbConfigured()) return { ok: false, error: 'KB_TOKEN is not set, so the knowledge base can’t be changed from here.' };
   if (!originalKey && (await entriesOf(DRAFT)).some((e) => e.key === f.key)) return { ok: false, error: `An entry with the key ${f.key} already exists.` };
   await ensureDrafts();
-  const changed = await putFile(entryPath(f.key), faqToMarkdown(f), `${originalKey ? 'Update' : 'Add'} ${f.key}`, DRAFTS, author);
-  await refreshDraft();
+  const commit = await putFile(entryPath(f.key), faqToMarkdown(f), `${originalKey ? 'Update' : 'Add'} ${f.key}`, DRAFTS, author);
+  // Read the commit just made; with no change, read the branch again so a stale copy repairs itself
+  await (commit ? refreshDraft(commit) : refreshDraft(undefined, true));
   await logEvent(originalKey ? 'kb_entry_edited' : 'kb_entry_added', { key: f.key }, { actor: `admin:${author.email}` });
-  return { ok: true, key: f.key, changed };
+  return { ok: true, key: f.key, changed: !!commit };
 }
 
 export async function removeEntry(key: string, author: Author): Promise<boolean> {
   await ensureDrafts();
-  const removed = await deleteFile(entryPath(key), `Remove ${key}`, DRAFTS, author);
-  await refreshDraft();
+  const commit = await deleteFile(entryPath(key), `Remove ${key}`, DRAFTS, author);
+  const removed = !!commit;
+  await (commit ? refreshDraft(commit) : refreshDraft(undefined, true));
   if (removed) await logEvent('kb_entry_removed', { key }, { actor: `admin:${author.email}` });
   return removed;
 }
 
 export async function saveSynonymsFile(rows: { term: string; synonyms: string[] }[], author: Author) {
   await ensureDrafts();
-  await putFile(SYNONYMS_FILE, `${synonymsToText(rows)}\n`, 'Update synonyms', DRAFTS, author);
-  await refreshDraft();
+  const commit = await putFile(SYNONYMS_FILE, `${synonymsToText(rows)}\n`, 'Update synonyms', DRAFTS, author);
+  await (commit ? refreshDraft(commit) : refreshDraft(undefined, true));
   await logEvent('kb_synonyms_saved', { terms: rows.length }, { actor: `admin:${author.email}` });
 }
 
@@ -103,8 +105,15 @@ export async function saveSynonymsFile(rows: { term: string; synonyms: string[] 
 export async function importEntries(faqs: Faq[], author: Author): Promise<string[]> {
   await ensureDrafts();
   const changed: string[] = [];
-  for (const f of faqs) if (await putFile(entryPath(f.key), faqToMarkdown(f), `Import ${f.key}`, DRAFTS, author)) changed.push(f.key);
-  await refreshDraft();
+  let last: string | false = false;
+  for (const f of faqs) {
+    const commit = await putFile(entryPath(f.key), faqToMarkdown(f), `Import ${f.key}`, DRAFTS, author);
+    if (commit) {
+      changed.push(f.key);
+      last = commit;
+    }
+  }
+  await (last ? refreshDraft(last) : refreshDraft(undefined, true));
   await logEvent('kb_imported', { changed: changed.length }, { actor: `admin:${author.email}` });
   return changed;
 }

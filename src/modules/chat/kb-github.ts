@@ -80,11 +80,11 @@ export async function getFile(path: string, ref: string): Promise<FileInfo | nul
 
 const encodePath = (p: string) => p.split('/').map(encodeURIComponent).join('/');
 
-/** Create or replace a file on a branch. */
-export async function putFile(path: string, content: string, message: string, branch: string, author: { name: string; email: string }) {
+/** Create or replace a file on a branch. Returns the new commit, or false when the file already had this content. */
+export async function putFile(path: string, content: string, message: string, branch: string, author: { name: string; email: string }): Promise<string | false> {
   const existing = await getFile(path, branch);
   if (existing && existing.content === content) return false;
-  await json(`/contents/${encodePath(path)}`, {
+  const r = await json<{ commit: { sha: string } }>(`/contents/${encodePath(path)}`, {
     method: 'PUT',
     body: JSON.stringify({
       message,
@@ -95,17 +95,18 @@ export async function putFile(path: string, content: string, message: string, br
       committer: author,
     }),
   });
-  return true;
+  return r?.commit.sha ?? (await branchSha(branch)) ?? false;
 }
 
-export async function deleteFile(path: string, message: string, branch: string, author: { name: string; email: string }) {
+/** Delete a file on a branch. Returns the new commit, or false when there was no such file. */
+export async function deleteFile(path: string, message: string, branch: string, author: { name: string; email: string }): Promise<string | false> {
   const existing = await getFile(path, branch);
   if (!existing) return false;
-  await json(`/contents/${encodePath(path)}`, {
+  const r = await json<{ commit: { sha: string } }>(`/contents/${encodePath(path)}`, {
     method: 'DELETE',
     body: JSON.stringify({ message, sha: existing.sha, branch, author, committer: author }),
   });
-  return true;
+  return r?.commit.sha ?? (await branchSha(branch)) ?? false;
 }
 
 export interface Compare {

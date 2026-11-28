@@ -163,11 +163,16 @@ export async function syncReleases(force = false): Promise<string[]> {
 }
 
 /** Re-read the drafts branch as the 'draft' version. */
-export async function refreshDraft(): Promise<VersionRow | null> {
-  const sha = (await branchSha(DRAFTS)) ?? (await branchSha(MAIN));
+/**
+ * Read the drafts branch again. After a save, pass the commit it made: right after a write GitHub
+ * can still report the branch's previous commit, which would leave the draft stale (#100).
+ * `force` reads it again even at the same commit, to repair a stale copy.
+ */
+export async function refreshDraft(commit?: string, force = false): Promise<VersionRow | null> {
+  const sha = commit ?? (await branchSha(DRAFTS)) ?? (await branchSha(MAIN));
   if (!sha) return null;
   const current = await draftRow();
-  if (current?.commit_sha === sha) return current;
+  if (!force && current?.commit_sha === sha) return current;
   return ingest(DRAFT, sha, null);
 }
 

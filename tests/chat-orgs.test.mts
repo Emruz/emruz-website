@@ -213,4 +213,12 @@ const r = await import('../src/modules/chat/routing.ts');
   assert.match(m, /setweight\(to_tsvector\('english', coalesce\(new\.question, ''\) \|\| ' ' \|\| array_to_string\(new\.also, ' '\)\), 'A'\)/, 'searched like the question');
 }
 
+// ---------- The draft is read at the commit a save made (#100) ----------
+{
+  const admin = flat(read('src/modules/chat/admin.ts'));
+  assert.equal((admin.match(/await \((commit|last) \? refreshDraft\((commit|last)\) : refreshDraft\(undefined, true\)\);/g) ?? []).length, 4, 'every save reads its own commit, or repairs a stale copy');
+  const gh = flat(read('src/modules/chat/kb-github.ts'));
+  assert.match(gh, /return r\?\.commit\.sha \?\? \(await branchSha\(branch\)\) \?\? false;/);
+}
+
 console.log('chat orgs tests passed');

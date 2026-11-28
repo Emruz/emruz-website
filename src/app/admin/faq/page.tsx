@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LiveSearch from '@/components/LiveSearch';
 import { Container, DetailHeader } from '@/components';
+import { renderMarkdown } from '@/lib/markdown';
 import { kbStatus, pagesStatus } from '@/lib/server/chat/admin';
 import { DRAFT } from '@/lib/server/kb/core';
 import { entriesOf } from '@/lib/server/kb/store';
@@ -92,10 +93,12 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
             <ul data-search-list className="divide-y divide-gray-200 rounded-xl border border-gray-200">
               {entries.length === 0 && <li data-search-skip className="p-4 text-sm text-gray-600">No entries yet.</li>}
               {entries.map((e) => (
-                <li key={e.key} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="min-w-0">
+                <li key={e.key} className="flex flex-wrap items-start justify-between gap-3 p-4">
+                  <div className="min-w-0 flex-1">
                     <Link href={`/admin/faq/${e.key}`} className="font-semibold text-blue-700 hover:underline">{e.question}</Link>
-                    <p className="text-xs text-gray-500 font-mono">{e.key} · {e.audience.join(', ')} · {e.products.join(', ')}</p>
+                    {/* The answer as the chat shows it, so it can be read without opening the entry; sanitized by renderMarkdown */}
+                    <div className="mt-1 max-w-3xl space-y-1 text-sm text-gray-700 [&_a]:text-blue-700 [&_a]:underline" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.answer) }} />
+                    <p className="mt-1 text-xs text-gray-500 font-mono">{e.key} · {e.audience.join(', ')} · {e.products.join(', ')}{e.source ? ` · ${e.source}` : ''}</p>
                   </div>
                   <div className="flex flex-wrap gap-2" data-search-ignore>
                     {mark(e.key) && <StatusPill tone="warn">{mark(e.key)}</StatusPill>}

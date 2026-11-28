@@ -132,6 +132,7 @@ const faqs = readdirSync(fixtureDir).filter((n) => n.endsWith('.md')).map((n) =>
   for (const p of ['page.tsx', '[key]/page.tsx', 'new/page.tsx', 'synonyms/page.tsx', 'review/page.tsx', 'import/page.tsx', 'versions/page.tsx']) {
     assert.match(read(`src/app/admin/faq/${p}`), /if \(!isAdmin\(account\)\) notFound\(\)/, `${p} is admin only`);
   }
+  assert.match(flat(read('src/app/admin/faq/page.tsx')), /dangerouslySetInnerHTML=\{\{ __html: renderMarkdown\(e\.answer\) \}\}/, 'answers show under each question');
   const review = flat(read('src/app/admin/faq/review/page.tsx'));
   assert.match(review, /version: current \}\), ask\(q\.question, \{ audiences: \[\.\.\.ALL\], signedIn: true, version: DRAFT \}\)/, 'review compares the live version and the draft');
   const exp = flat(read('src/app/admin/faq/export/route.ts'));

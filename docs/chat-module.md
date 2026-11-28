@@ -105,6 +105,7 @@ The widget sends the page path with each request, and the embed script sends the
 - **Rare words count more** (#100). Each question word is weighted by how many entries of the knowledge base (or indexed pages) contain it: a word in nearly every entry ("product" in a product's knowledge base, "Emruz" on emruz.com) counts little, and a word in none counts a lot, so leaving it unmatched costs the answer. Coverage is the weighted share of the question an entry matched.
 - **Synonyms count half** (#99): a word matched only through a synonym row counts half, since a row is a topic rather than the same word.
 - **A strict bar.** The bot answers outright only when at least 60% of the weighted question matched and at least one word matched as itself. The text rank only breaks ties; it never lifts a weak match over the line (confidence is capped at 0.45, under the 0.5 needed to answer).
+- **Other ways to ask** (#100). An entry can list other phrasings ("Other ways to ask it" on the edit page, `also` in emruz-kb). They are searched like the question, and the closest phrasing settles ties, so one entry covers how people actually ask. When testing or Review questions turns up a wording the bot didn't get, add it there.
 - **No guessing between near ties.** When the two best entries have about the same coverage and rank, the bot answers "Did you mean" with both.
 
 So "how many products do you have" on the Product A bot gets "Did you mean" instead of the price. Anything the bot isn't sure of lands on the review page, where an admin adds an entry or synonym.

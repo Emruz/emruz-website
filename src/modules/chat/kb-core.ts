@@ -52,6 +52,8 @@ export function nextVersion(existing: string[], now: Date): string {
 export interface KbEntry {
   key: string;
   question: string;
+  /** Other ways people ask it (#100). Left out of bundles when empty, so older bundles have none. */
+  also?: string[];
   answer: string;
   audience: string[];
   source: string | null;
@@ -74,6 +76,7 @@ export interface BundlePayload {
 export const toEntry = (f: Faq): KbEntry => ({
   key: f.key,
   question: f.question,
+  also: [...f.also],
   answer: f.answer,
   audience: [...f.audience],
   source: f.source,
@@ -84,7 +87,7 @@ export const toEntry = (f: Faq): KbEntry => ({
   sort: f.sort,
 });
 
-export const toFaq = (e: KbEntry): Faq => ({ ...e, audience: e.audience as Faq['audience'] });
+export const toFaq = (e: KbEntry): Faq => ({ ...e, also: e.also ?? [], audience: e.audience as Faq['audience'] });
 
 /**
  * The entries and synonyms in a checkout of emruz-kb: entries/*.md (one file per entry, named by
@@ -130,7 +133,7 @@ export function buildPayload(p: Omit<BundlePayload, 'format'>): string {
     entries: [...p.entries]
       .sort((a, b) => a.key.localeCompare(b.key))
       .map((e) => ({
-        key: e.key, question: e.question, answer: e.answer, audience: e.audience, source: e.source, tags: e.tags,
+        key: e.key, question: e.question, ...(e.also?.length ? { also: e.also } : {}), answer: e.answer, audience: e.audience, source: e.source, tags: e.tags,
         actions: e.actions, products: e.products, featured: e.featured, sort: e.sort,
       })),
     synonyms: [...p.synonyms].sort((a, b) => a.term.localeCompare(b.term)).map((s) => ({ term: s.term, synonyms: s.synonyms })),

@@ -1,6 +1,6 @@
 import 'server-only';
 import { db, renderMarkdown } from './host';
-import { anyOf, byWeightedMatch, groupWeights, questionSimilarity, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
+import { anyOf, bestSimilarity, byWeightedMatch, groupWeights, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
 import { DB_VERSION, nextDbVersion } from './routing';
 import type { ChatReply, RelatedQuestion } from './answers';
 
@@ -16,6 +16,7 @@ export const DB_DRAFT = 'draft';
 export interface DbEntry {
   key: string;
   question: string;
+  also: string[];
   answer: string;
   source_path: string | null;
   tags: string[];
@@ -51,9 +52,9 @@ async function ensureDraft(kb: string) {
 export async function saveDbEntry(kb: string, e: DbEntry) {
   await ensureDraft(kb);
   await db()`
-    insert into chat_kb_entries (kb, version, key, question, answer, source_path, tags, featured, sort)
-    values (${kb}, ${DB_DRAFT}, ${e.key}, ${e.question}, ${e.answer}, ${e.source_path}, ${e.tags}, ${e.featured}, ${e.sort})
-    on conflict (kb, version, key) do update set question = excluded.question, answer = excluded.answer,
+    insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
+    values (${kb}, ${DB_DRAFT}, ${e.key}, ${e.question}, ${e.also}, ${e.answer}, ${e.source_path}, ${e.tags}, ${e.featured}, ${e.sort})
+    on conflict (kb, version, key) do update set question = excluded.question, also = excluded.also, answer = excluded.answer,
       source_path = excluded.source_path, tags = excluded.tags, featured = excluded.featured, sort = excluded.sort`;
 }
 
@@ -81,8 +82,8 @@ export async function publishDb(kb: string, by: string): Promise<{ version: stri
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
     await tx`insert into chat_kb_versions (kb, version, published_at, published_by, entries, synonyms)
       values (${kb}, ${version}, now(), ${by}, ${n}, ${tx.json(d.synonyms as never)})`;
-    await tx`insert into chat_kb_entries (kb, version, key, question, answer, source_path, tags, featured, sort)
-      select kb, ${version}, key, question, answer, source_path, tags, featured, sort from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
+    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
+      select kb, ${version}, key, question, also, answer, source_path, tags, featured, sort from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
     // Publishing serves the new version, so a hold no longer applies
     await tx`update chat_kbs set hold = null where id = ${kb}`;
     return { version, entries: n };
@@ -117,6 +118,7 @@ async function dbSynonyms(kb: string, version: string): Promise<Synonyms> {
 interface Hit {
   key: string;
   question: string;
+  also?: string[];
   answer: string;
   source_path: string | null;
   hits: number;
@@ -155,7 +157,7 @@ export async function askDb(q: string, kb: string, version: string | null): Prom
   const weights = groupWeights(stats.df, stats.total, stats.live);
   const hits = (
     await sql<Hit[]>`
-      select f.key, f.question, f.answer, f.source_path, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
+      select f.key, f.question, f.also, f.answer, f.source_path, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
         (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits,
         (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact,
         array(select (t.i - 1)::int from unnest(${groups}::text[]) with ordinality t(g, i) where f.search @@ to_tsquery('english', t.g)) as matched,
@@ -165,7 +167,7 @@ export async function askDb(q: string, kb: string, version: string | null): Prom
       order by hits desc, rank desc, sort, key
       limit 15`
   )
-    .map((h) => ({ ...h, similar: questionSimilarity(q, h.question) }))
+    .map((h) => ({ ...h, similar: bestSimilarity(q, h.question, h.also) }))
     .sort(byWeightedMatch(weights))
     .slice(0, 5);
   const choice = chooseAnswer(hits, [], words, { faqs: weights });

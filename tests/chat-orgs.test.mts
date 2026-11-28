@@ -2,6 +2,19 @@
 // Run: node --conditions=react-server --experimental-strip-types tests/chat-orgs.test.mts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+
+// Module files import each other without extensions, as Next does
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (spec.startsWith('.') && !/\.[cm]?[jt]sx?$|\.json$/.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
@@ -159,6 +172,45 @@ const r = await import('../src/modules/chat/routing.ts');
   assert.match(flat2(read('src/modules/chat/bot-answers.ts')), /if \(r\.answer\.kind === 'none' && r\.answer\.confidence >= ANSWER_AT\) return/, 'a tie in one knowledge base is not settled by guessing from the next');
   // Stop words count for nothing
   assert.deepEqual(groupWeights([5, 0], 10, [false, true]).map((x) => x > 0), [false, true]);
+}
+
+// ---------- Other ways to ask (#100) ----------
+{
+  const core = await import('../src/modules/chat/core.ts');
+  const kbc = await import('../src/modules/chat/kb-core.ts');
+  const { checkFaq, faqToMarkdown, parseFaqFile, faqHash, bestSimilarity, MAX_ALSO } = core;
+  const base = { key: 'what-is-emruz', question: 'What is Emruz?', answer: 'A consultancy.' };
+  const r = checkFaq({ ...base, also: ['What does Emruz do?', ' Who is  Emruz? ', 'what is emruz?', 'What does Emruz do?'] });
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.deepEqual(r.faq.also, ['What does Emruz do?', 'Who is Emruz?'], 'trimmed, without repeats or the question itself');
+    const md = faqToMarkdown(r.faq);
+    assert.match(md, /^also: What does Emruz do\? \| Who is Emruz\?$/m, 'one line in the file, with | between');
+    const back = parseFaqFile('what-is-emruz.md', md);
+    assert.ok(back.ok && back.ok && JSON.stringify(back.faq.also) === JSON.stringify(r.faq.also), 'files round-trip');
+  }
+  assert.equal(checkFaq({ ...base, also: Array.from({ length: MAX_ALSO + 1 }, (_, i) => `Q${i}`) }).ok, false, 'at most 10');
+  assert.equal(checkFaq({ ...base, also: ['x'.repeat(301)] }).ok, false);
+  // An entry without other phrasings keeps its hash, so nothing looks changed
+  const plain = checkFaq(base);
+  assert.ok(plain.ok);
+  if (plain.ok) {
+    assert.deepEqual(plain.faq.also, []);
+    assert.equal(faqHash(plain.faq), faqHash({ ...plain.faq, also: undefined as never }));
+    assert.doesNotMatch(faqToMarkdown(plain.faq), /^also:/m);
+    // And bundles leave it out, so older apps see the same entries
+    const payload = JSON.parse(kbc.buildPayload({ version: 'v2026.11.2', commit: 'c', published_at: null, entries: [kbc.toEntry(plain.faq)], synonyms: [] }));
+    assert.equal('also' in payload.entries[0], false);
+    const withAlso = JSON.parse(kbc.buildPayload({ version: 'v2026.11.2', commit: 'c', published_at: null, entries: [{ ...kbc.toEntry(plain.faq), also: ['Who is Emruz?'] }], synonyms: [] }));
+    assert.deepEqual(withAlso.entries[0].also, ['Who is Emruz?']);
+  }
+  // Matching takes the closest phrasing
+  assert.equal(bestSimilarity('what does emruz do', 'What is Emruz?', ['What does Emruz do?']), 1);
+  assert.equal(bestSimilarity('what does emruz do', 'What is Emruz?', null), core.questionSimilarity('what does emruz do', 'What is Emruz?'));
+  const m = read('netlify/database/migrations/038_kb_also.sql');
+  assert.doesNotMatch(m, /\bdrop table\b|alter column|\brename\b/i);
+  assert.match(m, /alter table kb_entries\s+add column if not exists also text\[\] not null default '\{\}';/, 'a default the previous deploy can live with');
+  assert.match(m, /setweight\(to_tsvector\('english', coalesce\(new\.question, ''\) \|\| ' ' \|\| array_to_string\(new\.also, ' '\)\), 'A'\)/, 'searched like the question');
 }
 
 console.log('chat orgs tests passed');

@@ -54,8 +54,8 @@ export async function ingest(version: string, commit: string, publishedAt: Date 
       values (${version}, ${commit}, ${publishedAt}, ${entries.length}, ${payload}, ${sha256hex(payload)}, ${env?.kid ?? null},
         ${env?.signature ?? null}, ${tx.json(synonyms as never)}, ${tx.json(problems as never)})`;
     for (const e of entries) {
-      await tx`insert into kb_entries (version, key, question, answer, audience, source_path, tags, actions, products, featured, sort)
-        values (${version}, ${e.key}, ${e.question}, ${e.answer}, ${e.audience}, ${e.source}, ${e.tags}, ${e.actions}, ${e.products},
+      await tx`insert into kb_entries (version, key, question, also, answer, audience, source_path, tags, actions, products, featured, sort)
+        values (${version}, ${e.key}, ${e.question}, ${e.also ?? []}, ${e.answer}, ${e.audience}, ${e.source}, ${e.tags}, ${e.actions}, ${e.products},
           ${e.featured}, ${e.sort})`;
     }
   });
@@ -115,7 +115,7 @@ export async function changesEnvelope(from: string, to: string): Promise<Envelop
 
 export async function entriesOf(version: string): Promise<KbEntry[]> {
   const rows = await db()<(Omit<KbEntry, 'source'> & { source_path: string | null })[]>`
-    select key, question, answer, audience, source_path, tags, actions, products, featured, sort from kb_entries where version = ${version} order by key`;
+    select key, question, also, answer, audience, source_path, tags, actions, products, featured, sort from kb_entries where version = ${version} order by key`;
   return rows.map(({ source_path, ...r }) => ({ ...r, source: source_path }));
 }
 

@@ -52,7 +52,7 @@ export default async function EditEntry({ params, searchParams }: { params: Prom
             original={e.key}
             disabled={locked}
             initial={{
-              key: e.key, question: e.question, answer: e.answer, audience: e.audience, products: e.products, source: e.source ?? '',
+              key: e.key, question: e.question, also: (e.also ?? []).join('\n'), answer: e.answer, audience: e.audience, products: e.products, source: e.source ?? '',
               tags: e.tags.join(', '), actions: e.actions.join(', '), featured: e.featured, sort: String(e.sort),
             }}
           />

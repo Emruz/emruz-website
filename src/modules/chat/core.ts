@@ -13,6 +13,8 @@ export type Product = (typeof PRODUCTS)[number];
 export const MAX_QUESTION = 300;
 export const MAX_ANSWER = 800;
 export const MAX_TAGS = 20;
+/** Other phrasings per entry (#100). */
+export const MAX_ALSO = 10;
 export const MAX_ACTIONS = 5;
 /** Longest question a visitor can type. */
 export const MAX_QUERY = 300;
@@ -28,6 +30,8 @@ const ACTION = /^[a-z][a-z0-9-]{0,39}(:\/[A-Za-z0-9/_#?=&.-]*)?$/;
 export interface Faq {
   key: string;
   question: string;
+  /** Other ways people ask it (#100), matched like the question. */
+  also: string[];
   /** Markdown, kept short. */
   answer: string;
   audience: Audience[];
@@ -87,6 +91,7 @@ export type FaqCheck = { ok: true; faq: Faq } | { ok: false; problem: string };
 export function checkFaq(input: {
   key: unknown;
   question: unknown;
+  also?: unknown;
   answer: unknown;
   audience?: unknown;
   source?: unknown;
@@ -101,6 +106,13 @@ export function checkFaq(input: {
   if (!KEY.test(key)) return bad('key must be lowercase letters, numbers and dashes (up to 80).');
   const question = typeof input.question === 'string' ? input.question.replace(/\s+/g, ' ').trim() : '';
   if (!question || question.length > MAX_QUESTION) return bad(`question is required, up to ${MAX_QUESTION} characters.`);
+  // Other phrasings: a list, or one line with " | " between them
+  const rawAlso = typeof input.also === 'string' ? input.also.split('|') : strList(input.also);
+  if (!rawAlso) return bad('also must be other ways to ask it, separated by |.');
+  const also = [...new Set(rawAlso.map((a) => a.replace(/\s+/g, ' ').trim()).filter((a) => a && a.toLowerCase() !== question.toLowerCase()))];
+  if (also.length > MAX_ALSO || also.some((a) => a.length > MAX_QUESTION || a.includes('|'))) {
+    return bad(`also must be up to ${MAX_ALSO} other ways to ask it, each up to ${MAX_QUESTION} characters.`);
+  }
   const answer = typeof input.answer === 'string' ? input.answer.trim() : '';
   if (!answer || answer.length > MAX_ANSWER) return bad(`answer is required, up to ${MAX_ANSWER} characters. Keep it short and link the page.`);
   if (answer.includes(EXPORT_MARK)) return bad(`answer can't contain ${EXPORT_MARK}.`);
@@ -132,13 +144,13 @@ export function checkFaq(input: {
   return {
     ok: true,
     faq: {
-      key, question, answer, audience: [...new Set(audience)] as Audience[], source, tags: [...new Set(tags)], actions, featured, sort,
+      key, question, also, answer, audience: [...new Set(audience)] as Audience[], source, tags: [...new Set(tags)], actions, featured, sort,
       products: PRODUCTS.filter((p) => products.includes(p)),
     },
   };
 }
 
-const FRONTMATTER = ['key', 'question', 'audience', 'source', 'tags', 'actions', 'featured', 'sort', 'products'];
+const FRONTMATTER = ['key', 'question', 'also', 'audience', 'source', 'tags', 'actions', 'featured', 'sort', 'products'];
 
 /** One FAQ file. The file name (without .md) must be its key, so keys stay stable. */
 export function parseFaqFile(name: string, text: string): FaqCheck {
@@ -148,7 +160,7 @@ export function parseFaqFile(name: string, text: string): FaqCheck {
   const unknown = Object.keys(d).find((k) => !FRONTMATTER.includes(k));
   if (unknown) return { ok: false, problem: `${name}: unknown field "${unknown}".` };
   const r = checkFaq({
-    key: d.key, question: d.question, answer: parsed.body, audience: d.audience, source: d.source,
+    key: d.key, question: d.question, also: d.also, answer: parsed.body, audience: d.audience, source: d.source,
     tags: d.tags, actions: d.actions, featured: d.featured, sort: d.sort, products: d.products,
   });
   if (!r.ok) return { ok: false, problem: `${name}: ${r.problem}` };
@@ -158,7 +170,9 @@ export function parseFaqFile(name: string, text: string): FaqCheck {
 
 /** Stable hash of an FAQ's content, to tell versions of it apart. */
 export function faqHash(f: Faq): string {
-  const v = [f.key, f.question, f.answer, [...f.audience].sort(), f.source, f.tags, f.actions, f.featured, f.sort, f.products];
+  const v: unknown[] = [f.key, f.question, f.answer, [...f.audience].sort(), f.source, f.tags, f.actions, f.featured, f.sort, f.products];
+  // Only when set, so entries without other phrasings keep their hash (#100)
+  if (f.also?.length) v.push(f.also);
   return crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 32);
 }
 
@@ -243,6 +257,10 @@ export function questionSimilarity(a: string, b: string): number {
   for (const w of x) if (y.has(w)) both++;
   return both / (x.size + y.size - both);
 }
+
+/** The closest of an entry's question and its other phrasings (#100). */
+export const bestSimilarity = (q: string, question: string, also: string[] | null | undefined) =>
+  Math.max(questionSimilarity(q, question), ...(also ?? []).map((a) => questionSimilarity(q, a)));
 
 /** A word matched only through a synonym counts this much (#99): a synonym row is a topic, not the same word. */
 export const SYNONYM_WEIGHT = 0.5;
@@ -639,6 +657,7 @@ export function faqToMarkdown(f: Faq): string {
     '---',
     `key: ${f.key}`,
     `question: ${fmValue(f.question)}`,
+    ...(f.also.length ? [`also: ${fmValue(f.also.join(' | '))}`] : []),
     `audience: [${f.audience.join(', ')}]`,
     ...(f.source ? [`source: ${f.source}`] : []),
     ...(f.tags.length ? [`tags: [${f.tags.join(', ')}]`] : []),

@@ -25,6 +25,8 @@ const failure = (e: unknown) => (e instanceof Error ? e.message : 'Something wen
 export interface FaqFormValues {
   key: string;
   question: string;
+  /** Other ways to ask it, one per line (#100). */
+  also: string;
   answer: string;
   audience: string[];
   products: string[];
@@ -46,6 +48,7 @@ export async function saveFaqForm(_prev: FaqFormState, form: FormData): Promise<
   const values: FaqFormValues = {
     key: String(form.get('key') || '').trim(),
     question: String(form.get('question') || ''),
+    also: String(form.get('also') || ''),
     answer: String(form.get('answer') || ''),
     audience: form.getAll('audience').map(String).filter((a) => (AUDIENCES as readonly string[]).includes(a)),
     products: form.getAll('products').map(String).filter((p) => (PRODUCTS as readonly string[]).includes(p)),
@@ -61,6 +64,7 @@ export async function saveFaqForm(_prev: FaqFormState, form: FormData): Promise<
       {
         key: values.key,
         question: values.question,
+        also: values.also.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
         answer: values.answer,
         audience: values.audience,
         products: values.products,

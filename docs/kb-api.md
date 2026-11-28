@@ -23,8 +23,9 @@ entries/<key>.md      one entry per file, same format as below (subfolders allow
 synonyms.txt          word: synonym, synonym   (one line per word)
 ```
 
-Entry frontmatter: `key`, `question`, `audience` (public, customer, partner, staff, admin), `source`,
-`tags`, `actions`, `featured`, `sort`, `products` (website, motiv, motiv-brain; default website).
+Entry frontmatter: `key`, `question`, `also` (other ways people ask it, up to 10, separated by ` | `),
+`audience` (public, customer, partner, staff, admin), `source`, `tags`, `actions`, `featured`, `sort`,
+`products` (website, motiv, motiv-brain; default website).
 The body is the answer, Markdown, 800 characters at most. Check a checkout with
 `npm run kb:check -- ../emruz-kb`.
 
@@ -79,6 +80,10 @@ Public reads need no sign-in and send no cookies (CORS `*`). Rate limited per IP
 | `GET /keys` | The pinned public keys, for checking only |
 | `GET /search?q=` | Answer from the current version, public entries only (what a visitor sees) |
 | `POST /ask` | Ask Emruz (below) |
+
+Each entry in a bundle may carry `also`, a list of other ways people ask it (#100). It is left out when
+empty, so older bundles and entries without it look the same; apps should match it like `question` and
+ignore it if they don't use it.
 
 Apps sync by calling `/versions`, then `/changes?since=<their version>` (or the full bundle), verify, cache,
 and answer locally. They never send questions to Emruz on their own.

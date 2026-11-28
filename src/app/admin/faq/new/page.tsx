@@ -29,7 +29,7 @@ export default async function NewFaq({ searchParams }: { searchParams: Promise<{
             original={null}
             done={sp.done?.slice(0, 300)}
             disabled={needsStepUp(account)}
-            initial={{ key: keyFrom(q), question: q, answer: '', audience: ['public'], products: ['website'], source: '', tags: '', actions: '', featured: false, sort: '100' }}
+            initial={{ key: keyFrom(q), question: q, also: '', answer: '', audience: ['public'], products: ['website'], source: '', tags: '', actions: '', featured: false, sort: '100' }}
           />
         </Container>
       </section>

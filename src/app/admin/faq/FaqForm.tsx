@@ -41,6 +41,13 @@ export default function FaqForm({ initial, original, done, disabled }: { initial
           <input id="faq-question" name="question" defaultValue={v.question} required maxLength={300} className={input} />
         </div>
         <div>
+          <label htmlFor="faq-also" className={label}>Other ways to ask it</label>
+          <textarea id="faq-also" name="also" defaultValue={v.also} rows={3} className={input} aria-describedby="faq-also-help" placeholder={'What does Emruz do?\nWho is Emruz?'} />
+          <p id="faq-also-help" className="mt-1 text-xs text-gray-500">
+            One per line, up to 10. Add the wording visitors actually use, for example from Review questions, so they get this answer.
+          </p>
+        </div>
+        <div>
           <label htmlFor="faq-answer" className={label}>Answer</label>
           <textarea id="faq-answer" name="answer" defaultValue={v.answer} required maxLength={800} rows={5} className={input} aria-describedby="faq-answer-help" />
           <p id="faq-answer-help" className="mt-1 text-xs text-gray-500">Markdown, 800 characters at most. Keep it short and plain; the source link is added for you.</p>

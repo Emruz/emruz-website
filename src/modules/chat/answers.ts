@@ -2,7 +2,7 @@ import 'server-only';
 import { chatHost, db, renderMarkdown, signInHref } from './host';
 import { DRAFT } from './kb-core';
 import { currentVersion } from './kb-store';
-import { byWeightedMatch, groupWeights, questionSimilarity, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
+import { bestSimilarity, byWeightedMatch, groupWeights, questionSimilarity, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
 /**
  * Chat bot answers (#93), from the knowledge base (#98): the entries of the version the site
@@ -44,6 +44,7 @@ export async function synonyms(version: string | null): Promise<Synonyms> {
 export interface FaqHit {
   key: string;
   question: string;
+  also?: string[];
   answer: string;
   source_path: string | null;
   actions: string[];
@@ -121,7 +122,7 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
   const weights = { faqs: groupWeights(stats.df, stats.total, stats.live), pages: groupWeights(stats.pdf, stats.ptotal, stats.live) };
   const faqs = (
     await sql<FaqHit[]>`
-      select f.key, f.question, f.answer, f.source_path, f.actions, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
+      select f.key, f.question, f.also, f.answer, f.source_path, f.actions, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
         (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits,
         (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact,
         array(select (t.i - 1)::int from unnest(${groups}::text[]) with ordinality t(g, i) where f.search @@ to_tsquery('english', t.g)) as matched,
@@ -131,7 +132,7 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
       order by hits desc, rank desc, f.sort, f.key
       limit 15`
   )
-    .map((f) => ({ ...f, similar: questionSimilarity(q, f.question) }))
+    .map((f) => ({ ...f, similar: bestSimilarity(q, f.question, f.also) }))
     .sort(byWeightedMatch(weights.faqs))
     .slice(0, 5);
   const pages = (

@@ -3,7 +3,7 @@ import { ask, faqByKey, featuredQuestions, type ChatReply, type RelatedQuestion 
 import { askDb, dbEntryByKey, dbFeatured, liveDbVersion } from './kb-db';
 import { currentVersion } from './kb-store';
 import type { Bot, BotKb } from './bots';
-import type { Audience } from './core';
+import { ANSWER_AT, type Audience } from './core';
 
 /**
  * A bot's answer (#100): its knowledge bases are searched in order and the first that answers
@@ -38,6 +38,8 @@ export async function askBot(q: string, bot: Bot, who: BotAsker, key: string | n
       if (r) return { ...r, kb: k.id, kbVersion: version };
     }
     const r = await askOne(q, k, version, who);
+    // Two entries here too close to call: ask "Did you mean" rather than look further and guess
+    if (r.answer.kind === 'none' && r.answer.confidence >= ANSWER_AT) return { ...r, kb: k.id, kbVersion: version };
     if (r.answer.kind !== 'none') return { ...r, related: [...r.related, ...related].slice(0, 3), kb: k.id, kbVersion: version };
     first ??= { ...r, kb: k.id, kbVersion: version };
     for (const x of r.related) if (!related.some((y) => y.key === x.key)) related.push(x);

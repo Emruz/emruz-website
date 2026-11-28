@@ -1,6 +1,6 @@
 import 'server-only';
 import { db, renderMarkdown } from './host';
-import { anyOf, byWeightedMatch, groupWeights, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
+import { anyOf, byWeightedMatch, groupWeights, questionSimilarity, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
 import { DB_VERSION, nextDbVersion } from './routing';
 import type { ChatReply, RelatedQuestion } from './answers';
 
@@ -165,6 +165,7 @@ export async function askDb(q: string, kb: string, version: string | null): Prom
       order by hits desc, rank desc, sort, key
       limit 15`
   )
+    .map((h) => ({ ...h, similar: questionSimilarity(q, h.question) }))
     .sort(byWeightedMatch(weights))
     .slice(0, 5);
   const choice = chooseAnswer(hits, [], words, { faqs: weights });

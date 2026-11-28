@@ -146,6 +146,17 @@ const r = await import('../src/modules/chat/routing.ts');
   assert.equal(tie.kind, 'none');
   assert.equal(tie.kind === 'none' && tie.ambiguous, true);
   assert.ok(!tooClose(a, { ...b, rank: 0.2 }, w2), 'a clearly lower rank is not a tie');
+  // The entry whose question reads like the visitor's wins a tie ("what is motiv")
+  const { questionSimilarity, byWeightedMatch } = core;
+  assert.equal(questionSimilarity('what is motiv', 'What is Motiv?'), 1);
+  assert.ok(questionSimilarity('what is motiv', 'Does Motiv send my recordings anywhere?') < 0.2);
+  const exactQ = { ...a, rank: 0.4, similar: 1 };
+  const otherQ = { ...b, rank: 0.5, similar: 0.15 };
+  assert.ok(!tooClose(exactQ, otherQ, w2), 'a matching question is not a tie');
+  assert.deepEqual([otherQ, exactQ].sort(byWeightedMatch(w2)), [exactQ, otherQ], 'and sorts first');
+  assert.equal(chooseAnswer([exactQ, otherQ], [], 2, { faqs: w2 }).kind, 'faq');
+  const flat2 = (x: string) => x.replace(/\s+/g, ' ');
+  assert.match(flat2(read('src/modules/chat/bot-answers.ts')), /if \(r\.answer\.kind === 'none' && r\.answer\.confidence >= ANSWER_AT\) return/, 'a tie in one knowledge base is not settled by guessing from the next');
   // Stop words count for nothing
   assert.deepEqual(groupWeights([5, 0], 10, [false, true]).map((x) => x > 0), [false, true]);
 }

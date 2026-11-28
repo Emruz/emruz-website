@@ -229,6 +229,19 @@ export interface Hit {
   matched?: number[];
   /** Which question words matched as themselves, by position. */
   exactMatched?: number[];
+  /** How closely the entry's question (or page title) reads like the visitor's, 0 to 1 (#100). */
+  similar?: number;
+}
+
+/** Word overlap between the visitor's question and an entry's question, stop words included (#100). */
+export function questionSimilarity(a: string, b: string): number {
+  const words = (s: string) => new Set(s.toLowerCase().normalize('NFKD').split(/[^a-z0-9]+/).filter(Boolean));
+  const x = words(a);
+  const y = words(b);
+  if (!x.size || !y.size) return 0;
+  let both = 0;
+  for (const w of x) if (y.has(w)) both++;
+  return both / (x.size + y.size - both);
 }
 
 /** A word matched only through a synonym counts this much (#99): a synonym row is a topic, not the same word. */
@@ -288,9 +301,15 @@ export const NO_EXACT_CAP = 0.45;
 /** Best first: weighted match, then rank (the SQL orders the same way). */
 export const byMatch = (a: Hit, b: Hit) => matchScore(b) - matchScore(a) || b.rank - a.rank;
 
-/** Best first by weighted coverage, then rank (#100). */
-export const byWeightedMatch = (weights: number[]) => (a: Hit, b: Hit) =>
-  weightedCoverage(b, weights) - weightedCoverage(a, weights) || b.rank - a.rank;
+/** Coverage this close counts as the same. */
+const SAME_COVERAGE = 0.05;
+
+/** Best first by weighted coverage, then the entry whose question reads most like the visitor's, then rank (#100). */
+export const byWeightedMatch = (weights: number[]) => (a: Hit, b: Hit) => {
+  const d = weightedCoverage(b, weights) - weightedCoverage(a, weights);
+  if (Math.abs(d) >= SAME_COVERAGE) return d;
+  return (b.similar ?? 0) - (a.similar ?? 0) || b.rank - a.rank;
+};
 
 /**
  * Two entries too close to tell apart (#100): about the same coverage and rank. The bot then
@@ -301,7 +320,9 @@ export function tooClose(a: Hit, b: Hit | undefined, weights?: number[]): boolea
   const ca = weights && a.matched ? weightedCoverage(a, weights) : matchScore(a);
   const cb = weights && b.matched ? weightedCoverage(b, weights) : matchScore(b);
   const scale = weights ? 1 : Math.max(1, ca);
-  return Math.abs(ca - cb) / scale < 0.05 && b.rank >= 0.8 * a.rank;
+  // An entry whose question reads like the visitor's settles it ("what is motiv" and "What is Motiv?")
+  if (Math.abs((a.similar ?? 0) - (b.similar ?? 0)) >= 0.2) return false;
+  return Math.abs(ca - cb) / scale < SAME_COVERAGE && b.rank >= 0.8 * a.rank;
 }
 
 export type Choice<F, P> = { kind: 'faq'; faq: F; confidence: number } | { kind: 'page'; page: P; confidence: number } | { kind: 'none'; confidence: number; ambiguous?: boolean };

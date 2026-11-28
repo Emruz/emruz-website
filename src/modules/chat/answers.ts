@@ -2,7 +2,7 @@ import 'server-only';
 import { chatHost, db, renderMarkdown, signInHref } from './host';
 import { DRAFT } from './kb-core';
 import { currentVersion } from './kb-store';
-import { byWeightedMatch, groupWeights, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
+import { byWeightedMatch, groupWeights, questionSimilarity, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
 /**
  * Chat bot answers (#93), from the knowledge base (#98): the entries of the version the site
@@ -131,6 +131,7 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
       order by hits desc, rank desc, f.sort, f.key
       limit 15`
   )
+    .map((f) => ({ ...f, similar: questionSimilarity(q, f.question) }))
     .sort(byWeightedMatch(weights.faqs))
     .slice(0, 5);
   const pages = (
@@ -149,6 +150,7 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
         limit 10
       ) m, to_tsquery('english', ${orQuery}) q`
   )
+    .map((p) => ({ ...p, similar: questionSimilarity(q, p.title) }))
     .sort(byWeightedMatch(weights.pages))
     .slice(0, 3);
   const choice = chooseAnswer(faqs, pages, words, weights);

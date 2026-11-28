@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import ChatLeadForm from './ChatLeadForm';
-import { ChatLink as Link, chatHeaders, hostUrl, useEmbed, type ChatEmbed } from './embed';
+import { ChatLink as Link, chatHeaders, openFromEmbed, useEmbed, type ChatEmbed } from './embed';
 
 /**
  * Site chat bot (#93): answers from the FAQs and page text the visitor may see. No AI model.
@@ -234,7 +234,17 @@ export default function ChatWidget() {
               {bot?.greeting ?? (embed ? 'Ask a question. Answers link to the page they come from.' : 'Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.')}
             </p>
             <p className="text-xs text-gray-500">
-              Chats are saved to improve answers. <Link href="/privacy" className="underline">Privacy</Link>
+              Chats are saved to improve answers.{' '}
+              {embed ? (
+                // The chat host keeps the chats, so its notice applies, in a new tab
+                <a href={`${embed.origin}/privacy`} target="_blank" rel="noopener noreferrer" className="underline">
+                  Privacy
+                </a>
+              ) : (
+                <Link href="/privacy" className="underline">
+                  Privacy
+                </Link>
+              )}
             </p>
             {!messages.length && suggestions && suggestions.length > 0 && (
               <ul className="space-y-2" aria-label="Common questions">
@@ -351,7 +361,7 @@ function BotReply({
     if (reply.log) sendEvent(embed, { log: reply.log, kind: 'action_accepted', target: x.id });
     if (x.form) return onForm(x.form, reply.log);
     follow(null, x.href);
-    if (embed) window.open(hostUrl(embed, x.href), '_blank', 'noopener,noreferrer');
+    if (embed) openFromEmbed(embed, x.href);
     else router.push(x.href);
   };
   const rate = (rating: 1 | -1) => {
@@ -370,10 +380,10 @@ function BotReply({
               const href = (e.target as HTMLElement).closest('a')?.getAttribute('href');
               if (!href?.startsWith('/') || href.startsWith('//')) return;
               follow(reply.log, href);
-              // Embedded: site links open on the host site, not inside the iframe
+              // Embedded: site links open on the embedding site, in the same tab
               if (embed) {
                 e.preventDefault();
-                window.open(hostUrl(embed, href), '_blank', 'noopener,noreferrer');
+                openFromEmbed(embed, href);
               }
             }}
             className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />

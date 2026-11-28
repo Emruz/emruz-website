@@ -201,7 +201,13 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
 
   const widget = flat(read(`${MODULE}/ui/ChatWidget.tsx`));
   assert.match(widget, /headers: chatHeaders\(embed, \{ 'content-type': 'application\/json' \}\)/, 'embedded requests carry the site');
-  assert.match(widget, /if \(embed\) window\.open\(hostUrl\(embed, x\.href\), '_blank', 'noopener,noreferrer'\);/, 'actions open on the host, not in the frame');
+  assert.match(widget, /if \(embed\) openFromEmbed\(embed, x\.href\);/, 'actions open on the embedding site, not in the frame');
+  // Links go to the customer's own site in the same tab, never back to the chat host (#100)
+  const embedUi = flat(read(`${MODULE}/ui/embed.tsx`));
+  assert.match(embedUi, /export const pageUrl = \(embed: ChatEmbed, href: string\) => \(sitePath\(href\) \? `\$\{embed\.pageOrigin\}\$\{href\}` : href\);/);
+  assert.match(embedUi, /if \(sitePath\(href\)\) window\.open\(pageUrl\(embed, href\), '_top'\);/);
+  assert.doesNotMatch(embedUi, /embed\.origin\}\$\{href/, 'no link is built on the chat host');
+  assert.match(frame, /pageOrigin: parent\.origin,/, 'the page origin is the one the handshake checked');
   const chat = flat(read(`${MODULE}/handlers/chat.ts`));
   assert.match(chat, /const sessionOf = \(ctx: RequestContext\) => \(ctx\.embedded \? Promise\.resolve\(null\) : chatSessionId\(\)\);/, 'no browser ID for embedded visitors');
   assert.match(chat, /\?\? forbidden\(\{ error: 'unknown_site' \}\)/, 'unknown sites are refused');

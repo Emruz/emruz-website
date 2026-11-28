@@ -5,13 +5,16 @@ import Link from 'next/link';
 
 /**
  * Embedded mode (#99): the widget runs in an iframe on the chat host for another site. Requests
- * carry the site key and the site's visitor token; links open on the host site in a new tab.
+ * carry the site key and the site's visitor token. Links in answers open on the customer's own
+ * site, in the same tab (#100); only the chat's privacy notice opens on the chat host.
  */
 export interface ChatEmbed {
   site: string;
   visitor: string | null;
-  /** The host site's origin, for links. */
+  /** The chat host's origin, for its privacy notice. */
   origin: string;
+  /** The framing page's origin (checked against the site's allowed origins): links go here. */
+  pageOrigin: string;
   /** The framing page's path, and a bot it forces (data-bot), for routing (#100). */
   path: string | null;
   bot: string | null;
@@ -28,15 +31,23 @@ export function chatHeaders(embed: ChatEmbed | null, extra: Record<string, strin
   return { ...extra, 'x-chat-site': embed.site, ...(embed.visitor ? { 'x-chat-visitor': embed.visitor } : {}) };
 }
 
-/** A site path as a full URL on the host, for links out of the iframe. */
-export const hostUrl = (embed: ChatEmbed, href: string) => (href.startsWith('/') && !href.startsWith('//') ? `${embed.origin}${href}` : href);
+const sitePath = (href: string) => href.startsWith('/') && !href.startsWith('//');
 
-/** A link to a page of the host site: a client-side link, or a new tab when embedded. */
+/** A path as a full URL on the site the chat is embedded in. */
+export const pageUrl = (embed: ChatEmbed, href: string) => (sitePath(href) ? `${embed.pageOrigin}${href}` : href);
+
+/** Follow a link from the chat: the embedding site's own pages in the same tab, other sites in a new one. */
+export function openFromEmbed(embed: ChatEmbed, href: string) {
+  if (sitePath(href)) window.open(pageUrl(embed, href), '_top');
+  else window.open(href, '_blank', 'noopener,noreferrer');
+}
+
+/** A link to a page of the site: a client-side link, or the embedding site's page when embedded. */
 export function ChatLink({ href, onClick, className, children }: { href: string; onClick?: () => void; className?: string; children: ReactNode }) {
   const embed = useEmbed();
   if (embed) {
     return (
-      <a href={hostUrl(embed, href)} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className}>
+      <a href={pageUrl(embed, href)} target={sitePath(href) ? '_top' : '_blank'} rel={sitePath(href) ? undefined : 'noopener noreferrer'} onClick={onClick} className={className}>
         {children}
       </a>
     );

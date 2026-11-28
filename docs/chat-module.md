@@ -73,7 +73,7 @@ How it is protected:
 - Only `/chat/embed` may be framed (`frame-ancestors *` there; `'none'` and `X-Frame-Options: DENY` everywhere else).
 - The page in the iframe stays blank until the parent page sends a hello from an origin in `allowed_origins`, so it can't be framed on another site to trick people into clicking. It only posts its open state to that origin. Opened on its own, it says it runs inside another site's page.
 - Chat requests come from the iframe, so they are same-origin with the chat host and carry `x-chat-site`. Unknown sites get 403.
-- The iframe is a third-party context, so it sets no cookies and logs no browser ID. Embedded visitors are never Emruz accounts. Links in answers open on the host site in a new tab.
+- The iframe is a third-party context, so it sets no cookies and logs no browser ID. Embedded visitors are never Emruz accounts. Links to pages in answers and actions open on the embedding site, in the same tab (the frame navigates the top page, which browsers allow after a click); links to other sites open in a new tab. Only the Privacy link opens on the chat host, since it keeps the chats.
 
 This replaces the "shadow DOM" in the issue: an iframe keeps the host site's styles and scripts out of the chat, and the chat's out of the host page, under any CSP.
 

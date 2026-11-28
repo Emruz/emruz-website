@@ -112,4 +112,42 @@ const r = await import('../src/modules/chat/routing.ts');
   assert.match(frame, /if \(d\?\.type === 'emruz-chat:page'\) setParent\(\(p\) => \(p && p\.origin === e\.origin \? \{ \.\.\.p, path \} : p\)\);/);
 }
 
+// ---------- Rare words count more, ties ask (#100) ----------
+{
+  const core = await import('../src/modules/chat/core.ts');
+  const { groupWeights, weightedCoverage, confidence, chooseAnswer, ANSWER_AT, tooClose } = core;
+  // "how many products do you have" in Product A's knowledge base: "products" is in both entries, "many" in none
+  const w = groupWeights([0, 2], 2, [true, true]);
+  assert.ok(w[0] > 5 * w[1], 'a word found nowhere counts far more than one found everywhere');
+  const price = { hits: 1, exact: 1, rank: 0.6, matched: [1], exactMatched: [1] };
+  const what = { hits: 1, exact: 1, rank: 0.6, matched: [1], exactMatched: [1] };
+  assert.ok(weightedCoverage(price, w) < 0.2);
+  assert.ok(confidence(price, 2, w) < ANSWER_AT, 'matching only the common word is not an answer');
+  assert.equal(chooseAnswer([price, what], [], 2, { faqs: w }).kind, 'none');
+  // Without weights the same match used to answer
+  assert.ok(confidence({ hits: 1, exact: 1, rank: 0.6 }, 2) < ANSWER_AT, 'a half match is never lifted over the line by rank');
+
+  // "how much is product a": "much" is rare and matches the price entry
+  const w2 = groupWeights([1, 2], 2, [true, true]);
+  const priceHit = { hits: 2, exact: 2, rank: 0.9, matched: [0, 1], exactMatched: [0, 1] };
+  const whatHit = { hits: 1, exact: 1, rank: 0.5, matched: [1], exactMatched: [1] };
+  const c = chooseAnswer([priceHit, whatHit], [], 2, { faqs: w2 });
+  assert.equal(c.kind, 'faq');
+
+  // A word in every entry ("emruz" on emruz.com) still answers when it is the whole question
+  const w3 = groupWeights([26], 26, [true]);
+  assert.ok(confidence({ hits: 1, exact: 1, rank: 0.8, matched: [0], exactMatched: [0] }, 1, w3) >= ANSWER_AT);
+
+  // Two entries too close to call: "Did you mean" with both
+  const a = { hits: 2, exact: 2, rank: 0.5, matched: [0, 1], exactMatched: [0, 1] };
+  const b = { hits: 2, exact: 2, rank: 0.48, matched: [0, 1], exactMatched: [0, 1] };
+  assert.ok(tooClose(a, b, w2));
+  const tie = chooseAnswer([a, b], [], 2, { faqs: w2 });
+  assert.equal(tie.kind, 'none');
+  assert.equal(tie.kind === 'none' && tie.ambiguous, true);
+  assert.ok(!tooClose(a, { ...b, rank: 0.2 }, w2), 'a clearly lower rank is not a tie');
+  // Stop words count for nothing
+  assert.deepEqual(groupWeights([5, 0], 10, [false, true]).map((x) => x > 0), [false, true]);
+}
+
 console.log('chat orgs tests passed');

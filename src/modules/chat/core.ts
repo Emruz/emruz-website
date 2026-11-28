@@ -225,6 +225,10 @@ export interface Hit {
   /** Question words it matched as the word itself (#99). Left out, every hit counts as exact. */
   exact?: number;
   rank: number;
+  /** Which groups matched, by position (#100); with weights, coverage counts rare words more. */
+  matched?: number[];
+  /** Which question words matched as themselves, by position. */
+  exactMatched?: number[];
 }
 
 /** A word matched only through a synonym counts this much (#99): a synonym row is a topic, not the same word. */
@@ -237,41 +241,85 @@ export function matchScore(h: Hit): number {
 }
 
 /**
- * Confidence from 0 to 1: mostly how many of the question's words matched, a little from the
- * text rank. `words` counts only groups that are not stop words. With no word matched as
- * itself the bot never answers outright (#99): "do you support hipaa" matching an entry that
- * only says "help" and "compliance" is a guess, so it offers close matches instead.
+ * How much each question word counts (#100), from how many entries (or pages) it appears in:
+ * a word in nearly every entry ("product" in a product's knowledge base) says little about
+ * which one fits; a word in none ("many") says a lot, and leaving it unmatched should cost the
+ * answer. `df[i]` entries of `total` match group i; stop-word groups (`live[i]` false) count 0.
  */
-export function confidence(h: Hit, words: number): number {
+export function groupWeights(df: number[], total: number, live: boolean[]): number[] {
+  return df.map((d, i) => (live[i] ? Math.max(0.1, Math.log((total + 1) / (d + 0.5))) : 0));
+}
+
+/** Weighted share of the question's words an entry matched: exact words fully, synonym-only at SYNONYM_WEIGHT. */
+export function weightedCoverage(h: Hit, weights: number[]): number {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return 0;
+  const exact = new Set(h.exactMatched ?? []);
+  const matched = new Set(h.matched ?? []);
+  let got = 0;
+  weights.forEach((w, i) => {
+    if (exact.has(i)) got += w;
+    else if (matched.has(i)) got += SYNONYM_WEIGHT * w;
+  });
+  return Math.min(1, got / sum);
+}
+
+/** The share of a question that must match before the bot answers outright, whatever the rank (#100). */
+export const MIN_COVERAGE = 0.6;
+
+/**
+ * Confidence from 0 to 1: mostly how much of the question matched, a little from the text rank.
+ * With weights, rare words count more (#100); without, every word counts the same. Rank never
+ * lifts a weak match over the line: below MIN_COVERAGE, or with no word matched as itself
+ * (#99), confidence stays under ANSWER_AT and the bot offers close matches instead.
+ */
+export function confidence(h: Hit, words: number, weights?: number[]): number {
   if (words <= 0) return 0;
-  const coverage = Math.min(1, matchScore(h) / words);
+  const coverage = weights && h.matched ? weightedCoverage(h, weights) : Math.min(1, matchScore(h) / words);
   const c = Math.round((0.85 * coverage + 0.15 * Math.min(1, h.rank / 0.5)) * 100) / 100;
-  return h.exact === 0 ? Math.min(c, NO_EXACT_CAP) : c;
+  return h.exact === 0 || coverage < MIN_COVERAGE ? Math.min(c, NO_EXACT_CAP) : c;
 }
 
 /** At or above this, the bot answers. Below it, it says it isn't sure and offers close matches. */
 export const ANSWER_AT = 0.5;
-/** The most confidence an answer gets when none of the question's own words matched. */
+/** The most confidence a weak match gets. */
 export const NO_EXACT_CAP = 0.45;
 
 /** Best first: weighted match, then rank (the SQL orders the same way). */
 export const byMatch = (a: Hit, b: Hit) => matchScore(b) - matchScore(a) || b.rank - a.rank;
 
-export type Choice<F, P> =
-  | { kind: 'faq'; faq: F; confidence: number }
-  | { kind: 'page'; page: P; confidence: number }
-  | { kind: 'none'; confidence: number };
+/** Best first by weighted coverage, then rank (#100). */
+export const byWeightedMatch = (weights: number[]) => (a: Hit, b: Hit) =>
+  weightedCoverage(b, weights) - weightedCoverage(a, weights) || b.rank - a.rank;
 
-/** The best FAQ wins a tie with a page; a page answers only when no FAQ is good enough. */
-export function chooseAnswer<F extends Hit, P extends Hit>(faqs: F[], pages: P[], words: number): Choice<F, P> {
+/**
+ * Two entries too close to tell apart (#100): about the same coverage and rank. The bot then
+ * asks "Did you mean" with both rather than picking one.
+ */
+export function tooClose(a: Hit, b: Hit | undefined, weights?: number[]): boolean {
+  if (!b) return false;
+  const ca = weights && a.matched ? weightedCoverage(a, weights) : matchScore(a);
+  const cb = weights && b.matched ? weightedCoverage(b, weights) : matchScore(b);
+  const scale = weights ? 1 : Math.max(1, ca);
+  return Math.abs(ca - cb) / scale < 0.05 && b.rank >= 0.8 * a.rank;
+}
+
+export type Choice<F, P> = { kind: 'faq'; faq: F; confidence: number } | { kind: 'page'; page: P; confidence: number } | { kind: 'none'; confidence: number; ambiguous?: boolean };
+
+/**
+ * The answer: the best FAQ or page at or above ANSWER_AT, FAQs first on a tie. Lists must be
+ * best first. When the two best FAQs are too close to call, no answer: the caller offers both.
+ */
+export function chooseAnswer<F extends Hit, P extends Hit>(faqs: F[], pages: P[], words: number, weights?: { faqs?: number[]; pages?: number[] }): Choice<F, P> {
   const f = faqs[0];
   const p = pages[0];
-  const fc = f ? confidence(f, words) : 0;
-  const pc = p ? confidence(p, words) : 0;
-  if (f && fc >= ANSWER_AT && fc >= pc) return { kind: 'faq', faq: f, confidence: fc };
-  if (p && pc >= ANSWER_AT) return { kind: 'page', page: p, confidence: pc };
-  if (f && fc >= ANSWER_AT) return { kind: 'faq', faq: f, confidence: fc };
-  return { kind: 'none', confidence: Math.max(fc, pc) };
+  const fc = f ? confidence(f, words, weights?.faqs) : 0;
+  const pc = p ? confidence(p, words, weights?.pages) : 0;
+  const fTie = !!f && fc >= ANSWER_AT && tooClose(f, faqs[1], weights?.faqs) && confidence(faqs[1], words, weights?.faqs) >= ANSWER_AT;
+  if (f && fc >= ANSWER_AT && fc >= pc && !fTie) return { kind: 'faq', faq: f, confidence: fc };
+  if (p && pc >= ANSWER_AT && !fTie) return { kind: 'page', page: p, confidence: pc };
+  if (f && fc >= ANSWER_AT && !fTie) return { kind: 'faq', faq: f, confidence: fc };
+  return { kind: 'none', confidence: Math.max(fc, pc), ...(fTie ? { ambiguous: true } : {}) };
 }
 
 // ---------- Page text ----------

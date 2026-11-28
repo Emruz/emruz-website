@@ -232,7 +232,7 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
   // Hits without exact counts (older callers) count as exact
   assert.equal(matchScore({ hits: 2, rank: 0 }), 2);
   const answers = flat(read(`${MODULE}/answers.ts`));
-  assert.equal((answers.match(/order by least\(exact, hits\) \+ \$\{SYNONYM_WEIGHT\}::float8 \* \(hits - least\(exact, hits\)\) desc/g) ?? []).length, 2, 'entries and pages are ordered by the weighted match');
+  assert.equal((answers.match(/\.sort\(byWeightedMatch\(weights\.(faqs|pages)\)\)/g) ?? []).length, 2, 'entries and pages are ordered by the weighted match');
   console.log('search scoring checks passed');
 }
 

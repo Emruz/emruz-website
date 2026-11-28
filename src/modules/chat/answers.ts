@@ -2,7 +2,7 @@ import 'server-only';
 import { chatHost, db, renderMarkdown, signInHref } from './host';
 import { DRAFT } from './kb-core';
 import { currentVersion } from './kb-store';
-import { SYNONYM_WEIGHT, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
+import { byWeightedMatch, groupWeights, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
 /**
  * Chat bot answers (#93), from the knowledge base (#98): the entries of the version the site
@@ -49,6 +49,8 @@ export interface FaqHit {
   actions: string[];
   hits: number;
   exact?: number;
+  matched?: number[];
+  exactMatched?: number[];
   rank: number;
 }
 
@@ -58,6 +60,8 @@ export interface PageHit {
   snippet: string;
   hits: number;
   exact?: number;
+  matched?: number[];
+  exactMatched?: number[];
   rank: number;
 }
 
@@ -105,31 +109,49 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
   const [{ words }] = await sql<{ words: number }[]>`
     select count(*)::int as words from unnest(${groups}::text[]) g where numnode(to_tsquery('english', g)) > 0`;
   if (!words) return { answer: { kind: 'none', confidence: 0 }, related: [] };
-  const faqs = await sql<FaqHit[]>`
-    select * from (
+  const scope = sql`f.version = ${version ?? ''} and 'website' = any(f.products) and f.audience && ${audiences}::text[]`;
+  // How common each word is among the entries this visitor can see, and among pages (#100)
+  const [stats] = await sql<{ df: number[]; live: boolean[]; total: number; pdf: number[]; ptotal: number }[]>`
+    select
+      array(select (select count(*)::int from kb_entries f where ${scope} and f.search @@ to_tsquery('english', t.g)) from unnest(${groups}::text[]) with ordinality t(g, i) order by t.i) as df,
+      array(select numnode(to_tsquery('english', t.g)) > 0 from unnest(${groups}::text[]) with ordinality t(g, i) order by t.i) as live,
+      (select count(*)::int from kb_entries f where ${scope}) as total,
+      array(select (select count(*)::int from chat_pages p where p.search @@ to_tsquery('english', t.g)) from unnest(${groups}::text[]) with ordinality t(g, i) order by t.i) as pdf,
+      (select count(*)::int from chat_pages) as ptotal`;
+  const weights = { faqs: groupWeights(stats.df, stats.total, stats.live), pages: groupWeights(stats.pdf, stats.ptotal, stats.live) };
+  const faqs = (
+    await sql<FaqHit[]>`
       select f.key, f.question, f.answer, f.source_path, f.actions, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
         (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits,
-        (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact
+        (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact,
+        array(select (t.i - 1)::int from unnest(${groups}::text[]) with ordinality t(g, i) where f.search @@ to_tsquery('english', t.g)) as matched,
+        array(select (t.i - 1)::int from unnest(${plain}::text[]) with ordinality t(w, i) where f.search @@ to_tsquery('english', t.w)) as "exactMatched"
       from kb_entries f, to_tsquery('english', ${orQuery}) q
-      where f.version = ${version ?? ''} and 'website' = any(f.products) and f.audience && ${audiences}::text[] and f.search @@ q
-    ) m
-    order by least(exact, hits) + ${SYNONYM_WEIGHT}::float8 * (hits - least(exact, hits)) desc, rank desc, sort, key
-    limit 5`;
-  const pages = await sql<PageHit[]>`
-    select m.path, m.title, m.rank, m.hits, m.exact,
-      ts_headline('english', m.body, q, 'MaxWords=35, MinWords=15, MaxFragments=1, StartSel="", StopSel=""') as snippet
-    from (
-      select p.path, p.title, p.body, ts_rank_cd(p.search, q)::float8 as rank,
-        (select count(*)::int from unnest(${groups}::text[]) g where p.search @@ to_tsquery('english', g)) as hits,
-        (select count(*)::int from unnest(${plain}::text[]) w where p.search @@ to_tsquery('english', w)) as exact
-      from chat_pages p, to_tsquery('english', ${orQuery}) q
-      where p.search @@ q
-      order by hits desc, rank desc, p.path
-      limit 10
-    ) m, to_tsquery('english', ${orQuery}) q
-    order by least(exact, hits) + ${SYNONYM_WEIGHT}::float8 * (hits - least(exact, hits)) desc, rank desc, path
-    limit 3`;
-  const choice = chooseAnswer(faqs, pages, words);
+      where ${scope} and f.search @@ q
+      order by hits desc, rank desc, f.sort, f.key
+      limit 15`
+  )
+    .sort(byWeightedMatch(weights.faqs))
+    .slice(0, 5);
+  const pages = (
+    await sql<PageHit[]>`
+      select m.path, m.title, m.rank, m.hits, m.exact, m.matched, m."exactMatched",
+        ts_headline('english', m.body, q, 'MaxWords=35, MinWords=15, MaxFragments=1, StartSel="", StopSel=""') as snippet
+      from (
+        select p.path, p.title, p.body, ts_rank_cd(p.search, q)::float8 as rank,
+          (select count(*)::int from unnest(${groups}::text[]) g where p.search @@ to_tsquery('english', g)) as hits,
+          (select count(*)::int from unnest(${plain}::text[]) w where p.search @@ to_tsquery('english', w)) as exact,
+          array(select (t.i - 1)::int from unnest(${groups}::text[]) with ordinality t(g, i) where p.search @@ to_tsquery('english', t.g)) as matched,
+          array(select (t.i - 1)::int from unnest(${plain}::text[]) with ordinality t(w, i) where p.search @@ to_tsquery('english', t.w)) as "exactMatched"
+        from chat_pages p, to_tsquery('english', ${orQuery}) q
+        where p.search @@ q
+        order by hits desc, rank desc, p.path
+        limit 10
+      ) m, to_tsquery('english', ${orQuery}) q`
+  )
+    .sort(byWeightedMatch(weights.pages))
+    .slice(0, 3);
+  const choice = chooseAnswer(faqs, pages, words, weights);
   const shownKey = choice.kind === 'faq' ? choice.faq.key : null;
   const related = faqs
     .filter((f) => f.key !== shownKey)

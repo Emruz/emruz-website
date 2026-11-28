@@ -1,6 +1,6 @@
 import 'server-only';
 import { db, renderMarkdown } from './host';
-import { SYNONYM_WEIGHT, anyOf, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
+import { anyOf, byWeightedMatch, groupWeights, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
 import { DB_VERSION, nextDbVersion } from './routing';
 import type { ChatReply, RelatedQuestion } from './answers';
 
@@ -121,6 +121,8 @@ interface Hit {
   source_path: string | null;
   hits: number;
   exact: number;
+  matched: number[];
+  exactMatched: number[];
   rank: number;
 }
 
@@ -144,17 +146,28 @@ export async function askDb(q: string, kb: string, version: string | null): Prom
   const [{ words }] = await sql<{ words: number }[]>`
     select count(*)::int as words from unnest(${groups}::text[]) g where numnode(to_tsquery('english', g)) > 0`;
   if (!words) return { answer: { kind: 'none', confidence: 0 }, related: [] };
-  const hits = await sql<Hit[]>`
-    select * from (
+  // How common each word is in this knowledge base version (#100)
+  const [stats] = await sql<{ df: number[]; live: boolean[]; total: number }[]>`
+    select
+      array(select (select count(*)::int from chat_kb_entries f where f.kb = ${kb} and f.version = ${version} and f.search @@ to_tsquery('english', t.g)) from unnest(${groups}::text[]) with ordinality t(g, i) order by t.i) as df,
+      array(select numnode(to_tsquery('english', t.g)) > 0 from unnest(${groups}::text[]) with ordinality t(g, i) order by t.i) as live,
+      (select count(*)::int from chat_kb_entries f where f.kb = ${kb} and f.version = ${version}) as total`;
+  const weights = groupWeights(stats.df, stats.total, stats.live);
+  const hits = (
+    await sql<Hit[]>`
       select f.key, f.question, f.answer, f.source_path, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
         (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits,
-        (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact
+        (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact,
+        array(select (t.i - 1)::int from unnest(${groups}::text[]) with ordinality t(g, i) where f.search @@ to_tsquery('english', t.g)) as matched,
+        array(select (t.i - 1)::int from unnest(${plain}::text[]) with ordinality t(w, i) where f.search @@ to_tsquery('english', t.w)) as "exactMatched"
       from chat_kb_entries f, to_tsquery('english', ${anyOf(groups)}) q
       where f.kb = ${kb} and f.version = ${version} and f.search @@ q
-    ) m
-    order by least(exact, hits) + ${SYNONYM_WEIGHT}::float8 * (hits - least(exact, hits)) desc, rank desc, sort, key
-    limit 5`;
-  const choice = chooseAnswer(hits, [], words);
+      order by hits desc, rank desc, sort, key
+      limit 15`
+  )
+    .sort(byWeightedMatch(weights))
+    .slice(0, 5);
+  const choice = chooseAnswer(hits, [], words, { faqs: weights });
   const shown = choice.kind === 'faq' ? choice.faq.key : null;
   const related = hits.filter((h) => h.key !== shown).slice(0, 3).map((h) => ({ key: h.key, question: h.question }));
   if (choice.kind === 'faq') return { answer: entryAnswer(choice.faq, choice.confidence), related };

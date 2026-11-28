@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { Container, DetailHeader } from '@/components';
 import { orgEntries, orgKbs, orgReview } from '@/modules/chat';
 import { fmtDate } from '@/lib/server/queries';
 import { btn, Notice, ReauthBanner } from '@/app/admin/motiv/ui';
-import { kbPath, member, orgPath } from '../../member';
+import { member, orgPath } from '../../member';
 import { addWordingAction, markDoneAction } from '../../actions';
 
 export const metadata = { title: 'Review questions', robots: { index: false } };
@@ -17,7 +16,6 @@ export default async function OrgReview({ params, searchParams }: { params: Prom
   const { ctx, locked } = await member(org, back);
   const [review, kbs] = await Promise.all([orgReview(ctx), orgKbs(ctx)]);
   const options = (await Promise.all(kbs.map(async (k) => (await orgEntries(ctx, k)).entries.map((e) => ({ value: `${k.key}/${e.key}`, label: `${kbs.length > 1 ? `${k.name}: ` : ''}${e.question}` }))))).flat();
-  const firstKb = kbs[0]?.key;
   return (
     <>
       <DetailHeader
@@ -57,8 +55,22 @@ export default async function OrgReview({ params, searchParams }: { params: Prom
                           <button disabled={locked} className="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">Add this wording</button>
                         </form>
                       )}
-                      {firstKb && (
-                        <Link href={`${kbPath(org, firstKb, '/new')}?q=${encodeURIComponent(q.question)}&norm=${encodeURIComponent(q.norm)}`} className={btn}>Answer this</Link>
+                      {kbs.length > 0 && (
+                        <form action={orgPath(org, '/answer')} className="flex flex-wrap items-center gap-2">
+                          <input type="hidden" name="q" value={q.question} />
+                          <input type="hidden" name="norm" value={q.norm} />
+                          {kbs.length === 1 ? (
+                            <input type="hidden" name="kb" value={kbs[0].key} />
+                          ) : (
+                            <>
+                              <label htmlFor={`a-${q.norm}`} className="sr-only">Knowledge base for the new entry</label>
+                              <select id={`a-${q.norm}`} name="kb" defaultValue={kbs[0].key} className="rounded-md border border-gray-300 px-2 py-2 text-sm">
+                                {kbs.map((k) => <option key={k.key} value={k.key}>{k.name}</option>)}
+                              </select>
+                            </>
+                          )}
+                          <button className={btn}>Answer this</button>
+                        </form>
                       )}
                       <form action={markDoneAction}>
                         <input type="hidden" name="org" value={org} />

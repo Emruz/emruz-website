@@ -142,7 +142,7 @@ export async function holdAction(form: FormData) {
   } catch (e) {
     go(back, failure(e), true);
   }
-  go(back, version ? `The chat now answers from ${version}.` : 'The chat answers from the newest version again.');
+  go(back, version ? `The chat answers from ${version} within a minute.` : 'The chat answers from the newest version again within a minute.');
 }
 
 export interface TryState {

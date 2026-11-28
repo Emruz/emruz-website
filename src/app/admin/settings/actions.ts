@@ -1,6 +1,7 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { db } from '@/lib/server/db';
 import { bundleFor } from '@/lib/server/kits/content';
 import { currentAccount, isAdmin, requireRecentSignIn } from '@/lib/server/session';
 import { saveSetting, storedSettings } from '@/lib/server/settings';
@@ -22,6 +23,11 @@ function back(msg: string, error = false): never {
 
 /** A held release must be published and pass its checks, or the kits would stop loading. */
 async function checkRelease(def: SettingDef, ref: string): Promise<string | null> {
+  // Knowledge base (#98): the release must already be read and signed on this site
+  if (def.key === 'kb_hold') {
+    const [row] = await db()`select 1 from kb_versions where version = ${ref} and signature is not null`;
+    return row ? null : `${def.label}: ${ref} is not a knowledge base release this site has read. Pick one from /admin/faq/versions.`;
+  }
   try {
     await bundleFor(ref);
     return null;

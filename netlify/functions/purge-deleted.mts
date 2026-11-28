@@ -41,6 +41,8 @@ const purgeDeleted = async () => {
     // Chat leads (#96): unconfirmed after 7 days, the rest after 13 months
     await sql`delete from chat_leads where status = 'unconfirmed' and created_at < now() - make_interval(days => ${LEAD_UNCONFIRMED_DAYS})`;
     await sql`delete from chat_leads where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
+    // Ask Emruz questions (#98) after 13 months
+    await sql`delete from ask_emruz where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
     await sql`delete from privacy_requests where status = 'unconfirmed' and created_at < now() - make_interval(days => ${UNCONFIRMED_DAYS})`;
     await sql`delete from privacy_requests where status in ('completed', 'rejected')
       and completed_at < now() - make_interval(days => ${REQUEST_RETENTION_DAYS})`;

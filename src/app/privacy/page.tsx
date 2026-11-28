@@ -116,6 +116,11 @@ export default function PrivacyPage() {
         email you a link to confirm, and only then send them to our sales or support team. Chat logs are kept for 13
         months, and you can get a copy or have them deleted like any other data.
       </p>
+      <p>
+        If you use Ask Emruz in Motiv, Motiv Brain or on emruz.com, the app shows you exactly what will be sent before
+        you send it. We store only that, with your account, to answer you by email. Motiv and Motiv Brain never send
+        support questions to us on their own: they answer from a copy of our public help content on your computer.
+      </p>
 
       <h3>Technical information</h3>
       <p>
@@ -234,6 +239,7 @@ export default function PrivacyPage() {
           withdrew.
         </li>
         <li>Chat logs: 13 months.</li>
+        <li>Ask Emruz questions: 13 months.</li>
         <li>Details and call requests left in the chat: 13 months; if you don&apos;t confirm them, 7 days.</li>
         <li>Activity and security logs: 13 months.</li>
         <li>

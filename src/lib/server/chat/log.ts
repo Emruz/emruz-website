@@ -37,12 +37,14 @@ export async function logQuestion(opts: {
   reply: ChatReply;
   accountId: string | null;
   sessionId: string | null;
+  /** Knowledge base version that answered (#98). */
+  kbVersion?: string | null;
 }): Promise<string> {
   const a = opts.reply.answer;
   const [row] = await db()<{ id: string }[]>`
-    insert into chat_logs (question, answer_kind, faq_key, page_path, confidence, signed_in, account_id, session_id)
+    insert into chat_logs (question, answer_kind, faq_key, page_path, confidence, signed_in, account_id, session_id, kb_version)
     values (${opts.question.slice(0, 300)}, ${a.kind}, ${a.kind === 'faq' ? a.key : null}, ${a.kind === 'page' ? a.path : null},
-      ${Math.min(1, Math.max(0, a.confidence))}, ${!!opts.accountId}, ${opts.accountId}, ${opts.sessionId})
+      ${Math.min(1, Math.max(0, a.confidence))}, ${!!opts.accountId}, ${opts.accountId}, ${opts.sessionId}, ${opts.kbVersion ?? null})
     returning id`;
   return row.id;
 }

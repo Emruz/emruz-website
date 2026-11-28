@@ -8,7 +8,7 @@ export interface SettingDef {
   key: string;
   /** The Netlify environment variable this replaced; none for settings added since (#96). */
   env?: string;
-  group: 'Emruz kits' | 'Motiv' | 'Stripe' | 'Email';
+  group: 'Emruz kits' | 'Motiv' | 'Stripe' | 'Email' | 'Knowledge base';
   label: string;
   help: string;
   kind: SettingKind;
@@ -34,6 +34,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'email_reply_to', env: 'EMAIL_REPLY_TO', group: 'Email', label: 'Reply-to address', help: 'Reply-to on email the site sends.', kind: 'email', fallback: 'info@emruz.com' },
   { key: 'sales_to', group: 'Email', label: 'Sales leads to', help: 'Where chat leads about services and call requests are sent.', kind: 'email', fallback: 'sales@emruz.com' },
   { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
+  { key: 'kb_hold', group: 'Knowledge base', label: 'Hold the knowledge base at release', help: 'Serve this emruz-kb release to the chat and the apps instead of the newest, for example to back out a bad one. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
   { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
@@ -112,6 +113,8 @@ export interface SiteSettings {
   supportTo: string;
   /** Weekly chat review digest (#97). Empty means the security alert addresses, or admins. */
   chatDigestTo: string[];
+  /** Knowledge base release to serve instead of the newest (#98). */
+  kbHold: string | null;
   kitsLaunchDate: string | null;
 }
 
@@ -177,6 +180,7 @@ export function resolveSettings(
     emailReplyTo: get('email_reply_to')!,
     salesTo: get('sales_to')!,
     supportTo: get('support_to')!,
+    kbHold: get('kb_hold'),
     chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };

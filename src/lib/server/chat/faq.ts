@@ -5,103 +5,23 @@ import { currentAccount, isAdmin } from '../session';
 import { db } from '../db';
 import { staffRole } from '../workbench';
 import { partnerRole } from '../partners';
-import {
-  REMOVED, anyOf, audiencesFor, offerActions, chooseAnswer, contentHash, faqHash, loadFaqDir, planIsEmpty, planSync, queryGroups, synonymIndex,
-  type Audience, type Faq, type FaqRowState, type OfferedAction, type Synonyms,
-} from './core';
+import { DRAFT } from '../kb/core';
+import { currentVersion } from '../kb/store';
+import { anyOf, audiencesFor, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
 /**
- * Chat bot FAQs (#93). Code FAQs in content/faq/ are synced to the database by key on the
- * first chat request after a deploy changes them; see planSync for the rules.
+ * Chat bot answers (#93), from the knowledge base (#98): the entries of the version the site
+ * serves (the newest emruz-kb release, or the held one) that are for the website, plus page text.
+ * Admins can ask the 'draft' version to try changes before publishing.
  */
 
-let syncedHash: string | null = null;
-let syncing: Promise<void> | null = null;
-
-/** Sync the code FAQs if this deploy changed them. Safe to call on every request. */
-export async function ensureFaqsSynced(): Promise<void> {
-  if (syncedHash) return;
-  if (!syncing) {
-    syncing = syncFaqs()
-      .then((h) => {
-        syncedHash = h ?? 'none';
-      })
-      .catch((e) => console.error('chat: FAQ sync failed', e instanceof Error ? e.message : e))
-      .finally(() => {
-        syncing = null;
-      });
-  }
-  return syncing;
-}
-
-const faqParams = (f: Faq) => ({
-  question: f.question,
-  answer: f.answer,
-  audience: f.audience,
-  source_path: f.source,
-  tags: f.tags,
-  actions: f.actions,
-  featured: f.featured,
-  sort: f.sort,
-});
-
-/** Returns the content hash now in the database, or null when there was nothing to sync from. */
-export async function syncFaqs(): Promise<string | null> {
-  const { faqs, problems } = loadFaqDir();
-  if (problems.length) console.error(`chat: ${problems.length} FAQ file problem(s):\n${problems.join('\n')}`);
-  // Never retire everything because the folder is missing from a build
-  if (!faqs.length) return null;
-  const hash = contentHash(faqs);
-  const sql = db();
-  const [state] = await sql<{ content_hash: string | null }[]>`select content_hash from chat_sync where id = 1`;
-  if (state?.content_hash === hash) return hash;
-  await sql.begin(async (tx) => {
-    await tx`select pg_advisory_xact_lock(hashtext('chat_faq_sync'))`;
-    const [again] = await tx<{ content_hash: string | null }[]>`select content_hash from chat_sync where id = 1`;
-    if (again?.content_hash === hash) return;
-    const rows = await tx<FaqRowState[]>`
-      select key, origin, code_hash, pending_hash, admin_edited_at is not null as admin_edited, retired_at is not null as retired
-      from faqs`;
-    const plan = planSync(faqs, rows);
-    for (const f of plan.insert) {
-      const p = faqParams(f);
-      await tx`insert into faqs (key, question, answer, audience, source_path, tags, actions, featured, sort, origin, code_hash)
-        values (${f.key}, ${p.question}, ${p.answer}, ${p.audience}, ${p.source_path}, ${p.tags}, ${p.actions}, ${p.featured}, ${p.sort},
-          'code', ${faqHash(f)})`;
-    }
-    for (const f of plan.update) {
-      const p = faqParams(f);
-      await tx`update faqs set question = ${p.question}, answer = ${p.answer}, audience = ${p.audience}, source_path = ${p.source_path},
-          tags = ${p.tags}, actions = ${p.actions}, featured = ${p.featured}, sort = ${p.sort}, code_hash = ${faqHash(f)},
-          pending_code = null, pending_hash = null, retired_at = null, updated_at = now()
-        where key = ${f.key} and admin_edited_at is null`;
-    }
-    for (const f of plan.conflict) {
-      await tx`update faqs set pending_code = ${tx.json(f as never)}, pending_hash = ${faqHash(f)}, updated_at = now()
-        where key = ${f.key} and admin_edited_at is not null`;
-    }
-    if (plan.retire.length) {
-      await tx`update faqs set retired_at = now(), updated_at = now()
-        where key in ${tx(plan.retire)} and admin_edited_at is null and origin = 'code' and retired_at is null`;
-    }
-    if (plan.removed.length) {
-      await tx`update faqs set pending_code = null, pending_hash = ${REMOVED}, updated_at = now()
-        where key in ${tx(plan.removed)} and admin_edited_at is not null`;
-    }
-    const detail = {
-      inserted: plan.insert.length,
-      updated: plan.update.length,
-      conflicts: plan.conflict.length + plan.removed.length,
-      retired: plan.retire.length,
-      problems: problems.slice(0, 20),
-    };
-    await tx`update chat_sync set content_hash = ${hash}, synced_at = now(), detail = ${tx.json(detail)} where id = 1`;
-    if (!planIsEmpty(plan)) console.log('chat: FAQs synced', JSON.stringify(detail));
-  });
-  return hash;
+/** Which knowledge base version to answer from: the served one by default, or the draft. */
+export async function chatVersion(draft = false): Promise<string | null> {
+  return draft ? DRAFT : currentVersion();
 }
 
 // ---------- Audience ----------
+
 
 /** The current visitor: their account, if signed in, and the FAQ audiences they may see. */
 export async function chatVisitor(): Promise<{ accountId: string | null; audiences: Audience[] }> {
@@ -117,19 +37,18 @@ export const chatAudiences = async () => (await chatVisitor()).audiences;
 // ---------- Synonyms ----------
 
 const SYN_TTL_MS = 60_000;
-let synCache: { at: number; index: Synonyms } | null = null;
+const synCache = new Map<string, { at: number; index: Synonyms }>();
 
-export async function synonyms(): Promise<Synonyms> {
-  if (synCache && Date.now() - synCache.at < SYN_TTL_MS) return synCache.index;
-  const rows = await db()<{ term: string; synonyms: string[] }[]>`select term, synonyms from chat_synonyms`;
-  synCache = { at: Date.now(), index: synonymIndex(rows) };
-  return synCache.index;
+/** The synonyms of a knowledge base version (synonyms.txt in emruz-kb). */
+export async function synonyms(version: string | null): Promise<Synonyms> {
+  if (!version) return new Map();
+  const hit = synCache.get(version);
+  if (hit && Date.now() - hit.at < SYN_TTL_MS) return hit.index;
+  const [r] = await db()<{ synonyms: { term: string; synonyms: string[] }[] }[]>`select synonyms from kb_versions where version = ${version}`;
+  const index = synonymIndex(r?.synonyms ?? []);
+  synCache.set(version, { at: Date.now(), index });
+  return index;
 }
-
-/** Drop the cached synonyms on this instance, after an admin edit. */
-export const clearSynonymCache = () => {
-  synCache = null;
-};
 
 // ---------- Search and answers ----------
 
@@ -169,6 +88,8 @@ export interface ChatReply {
 export interface Asker {
   audiences: Audience[];
   signedIn: boolean;
+  /** Knowledge base version to answer from; null when none is published yet (pages only). */
+  version: string | null;
 }
 
 const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path' | 'actions'>, confidence: number, who: Asker): ChatAnswer => ({
@@ -181,10 +102,10 @@ const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path'
   confidence,
 });
 
-/** Answer a visitor's question from the FAQs and pages they may see. */
+/** Answer a visitor's question from the knowledge base entries and pages they may see. */
 export async function ask(q: string, who: Asker): Promise<ChatReply> {
-  const { audiences } = who;
-  const groups = queryGroups(q, await synonyms());
+  const { audiences, version } = who;
+  const groups = queryGroups(q, await synonyms(version));
   if (!groups.length) return { answer: { kind: 'none', confidence: 0 }, related: [] };
   const sql = db();
   const orQuery = anyOf(groups);
@@ -194,8 +115,8 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
   const faqs = await sql<FaqHit[]>`
     select f.key, f.question, f.answer, f.source_path, f.actions, ts_rank_cd(f.search, q)::float8 as rank,
       (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits
-    from faqs f, to_tsquery('english', ${orQuery}) q
-    where f.retired_at is null and f.audience && ${audiences}::text[] and f.search @@ q
+    from kb_entries f, to_tsquery('english', ${orQuery}) q
+    where f.version = ${version ?? ''} and 'website' = any(f.products) and f.audience && ${audiences}::text[] and f.search @@ q
     order by hits desc, rank desc, f.sort, f.key
     limit 5`;
   const pages = await sql<PageHit[]>`
@@ -222,19 +143,20 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
 
 /** One FAQ by key, when the visitor may see it (a suggested question was picked). */
 export async function faqByKey(key: string, who: Asker): Promise<ChatReply | null> {
-  const { audiences } = who;
+  const { audiences, version } = who;
   const [f] = await db()<FaqHit[]>`
-    select key, question, answer, source_path, actions from faqs
-    where key = ${key} and retired_at is null and audience && ${audiences}::text[]`;
+    select key, question, answer, source_path, actions from kb_entries
+    where version = ${version ?? ''} and key = ${key} and 'website' = any(products) and audience && ${audiences}::text[]`;
   return f ? { answer: faqAnswer(f, 1, who), related: [] } : null;
 }
 
 /** Starting questions for the visitor's audiences. */
-export async function featuredQuestions(audiences: Audience[], limit = 4): Promise<RelatedQuestion[]> {
+export async function featuredQuestions(audiences: Audience[], version: string | null, limit = 4): Promise<RelatedQuestion[]> {
+  if (!version) return [];
   // Questions for a narrower audience first, so signed-in people see what's specific to them
   return db()<RelatedQuestion[]>`
-    select key, question from faqs
-    where featured and retired_at is null and audience && ${audiences}::text[]
+    select key, question from kb_entries
+    where version = ${version} and featured and 'website' = any(products) and audience && ${audiences}::text[]
     order by 'public' = any(audience), sort, key
     limit ${limit}`;
 }

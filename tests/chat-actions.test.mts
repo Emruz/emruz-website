@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const { ACTIONS, checkFaq, isKnownAction, loadFaqDir, offerActions } = await import('../src/lib/server/chat/core.ts');
+const { ACTIONS, checkFaq, isKnownAction, offerActions } = await import('../src/lib/server/chat/core.ts');
 const { signInHref } = await import('../src/lib/signin-next.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
@@ -38,14 +38,6 @@ assert.equal(checkFaq({ key: 'k', question: 'Q', answer: 'A', actions: ['open-th
   assert.equal(signedIn[0].label, 'Open my subscriptions');
   assert.equal(offerActions(['request-call'], { signedIn: false }, signInHref)[0].form, 'call');
   assert.equal(offerActions(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((p) => `page:/${p}`), { signedIn: true }, signInHref).length, 5, 'at most five');
-}
-
-// ---------- Seeded FAQs ----------
-{
-  const { faqs, problems } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.url)));
-  assert.deepEqual(problems, []);
-  const used = new Set(faqs.flatMap((f) => f.actions));
-  for (const id of ['self-assessment', 'motiv-pricing', 'kits-pricing', 'subscriptions', 'request-call']) assert.ok(used.has(id), `an FAQ offers ${id}`);
 }
 
 // ---------- Wiring ----------

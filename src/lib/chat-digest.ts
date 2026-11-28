@@ -13,7 +13,8 @@ export interface DigestData {
   ratedUp: number;
   ratedDown: number;
   leads: number;
-  conflicts: number;
+  /** New Ask Emruz questions (#98). */
+  asks: number;
   lowRated: number;
   top: { question: string; count: number }[];
 }
@@ -28,8 +29,8 @@ export function digestRecipients(stored: { chat_digest_to?: string; alert_emails
   return [];
 }
 
-/** Nothing to report: no questions and no conflicts. */
-export const digestIsEmpty = (d: DigestData) => d.questions === 0 && d.conflicts === 0;
+/** Nothing to report: no questions and no Ask Emruz questions waiting. */
+export const digestIsEmpty = (d: DigestData) => d.questions === 0 && d.asks === 0;
 
 export function digestEmail(d: DigestData, siteUrl: string): { subject: string; text: string } {
   const lines = [
@@ -39,13 +40,13 @@ export function digestEmail(d: DigestData, siteUrl: string): { subject: string; 
     `${d.ratedUp} rated helpful, ${d.ratedDown} not helpful.`,
     `${d.leads} confirmed leads and call requests.`,
   ];
-  if (d.conflicts) lines.push(`${d.conflicts} FAQ${d.conflicts === 1 ? '' : 's'} changed in code since an admin edit: pick a version.`);
-  if (d.lowRated) lines.push(`${d.lowRated} FAQ${d.lowRated === 1 ? ' is' : 's are'} rated mostly not helpful.`);
+  if (d.asks) lines.push(`${d.asks} Ask Emruz question${d.asks === 1 ? '' : 's'} waiting: ${siteUrl}/admin/ask`);
+  if (d.lowRated) lines.push(`${d.lowRated} knowledge base entr${d.lowRated === 1 ? 'y is' : 'ies are'} rated mostly not helpful.`);
   if (d.top.length) {
     lines.push('', 'Most asked without an answer:');
     for (const t of d.top) lines.push(`  ${t.count} x ${t.question.replace(/\s+/g, ' ').slice(0, 200)}`);
   }
   lines.push('', `Review and answer them: ${siteUrl}/admin/faq/review`);
-  const subject = `Chat review: ${d.unanswered} unanswered of ${d.questions}${d.conflicts ? `, ${d.conflicts} to resolve` : ''}`;
+  const subject = `Chat review: ${d.unanswered} unanswered of ${d.questions}${d.asks ? `, ${d.asks} Ask Emruz` : ''}`;
   return { subject, text: lines.join('\n') };
 }

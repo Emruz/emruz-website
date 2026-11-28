@@ -4,7 +4,7 @@ import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { ReauthBanner } from '../../motiv/ui';
 import ImportForm from './ImportForm';
 
-export const metadata = { title: 'Import FAQs', robots: { index: false } };
+export const metadata = { title: 'Import entries', robots: { index: false } };
 
 export default async function ImportFaqs() {
   const account = await requireAccount('/admin/faq/import');
@@ -13,9 +13,9 @@ export default async function ImportFaqs() {
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Chat FAQs', href: '/admin/faq' }, { label: 'Import' }]}
-        title="Import FAQs"
-        summary="Load a Markdown export from this page or another copy of the site. FAQs are matched by key."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Knowledge base', href: '/admin/faq' }, { label: 'Import' }]}
+        title="Import entries"
+        summary="Load a Markdown export into the emruz-kb draft. Entries are matched by key; publish a version to make them live."
       />
       <section className="py-8">
         <Container>

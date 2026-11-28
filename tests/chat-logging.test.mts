@@ -59,7 +59,7 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
   const faq = flat(read('src/lib/server/chat/faq.ts'));
   assert.match(faq, /accountId: a\.impersonatedBy \? null : a\.id/, 'an admin viewing as someone is not logged as them');
   const route = flat(read('src/app/api/chat/route.ts'));
-  assert.match(route, /logQuestion\(\{ question: q, reply, accountId, sessionId: await chatSessionId\(\) \}\)/);
+  assert.match(route, /logQuestion\(\{ question: q, reply, accountId, sessionId: await chatSessionId\(\), kbVersion: version \}\)/, 'logged with the version that answered (#98)');
   assert.match(route, /\{ \.\.\.reply, log \}/);
   const ev = flat(read('src/app/api/chat/event/route.ts'));
   assert.match(ev, /sameOrigin\(req\)/);
@@ -88,7 +88,7 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
   assert.ok(queries.some((q) => /from chat_logs l where l\.account_id = \? or lower\(l\.lead_email\) = any\(\?\)/.test(q)));
   queries.length = 0;
   const r = await data.eraseSubject(tag as never, subject);
-  assert.equal(r.removed.chat, 6, 'chat logs and chat leads (#96)');
+  assert.equal(r.removed.chat, 9, 'chat logs, chat leads (#96) and Ask Emruz questions (#98)');
   assert.ok(queries.some((q) => /delete from chat_logs where account_id = \? or lower\(lead_email\) = any\(\?\)/.test(q)), 'erasure deletes chat logs');
 }
 

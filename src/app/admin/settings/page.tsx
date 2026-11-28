@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader, SaveBar } from '@/components';
 import { releaseTags } from '@/lib/server/kits/content';
+import { listVersions } from '@/lib/server/kb/store';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { settingChanges, storedSettings } from '@/lib/server/settings';
@@ -10,7 +11,7 @@ import { saveSettings } from './actions';
 
 export const metadata = { title: 'Site settings', robots: { index: false } };
 
-const GROUPS = ['Emruz kits', 'Motiv', 'Stripe', 'Email'] as const;
+const GROUPS = ['Emruz kits', 'Motiv', 'Stripe', 'Email', 'Knowledge base'] as const;
 
 function Field({ def, value, tags }: { def: SettingDef; value: string | null; tags: string[] }) {
   const id = `s-${def.key}`;
@@ -49,7 +50,13 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   const account = await requireAccount('/admin/settings');
   if (!isAdmin(account)) notFound();
   const locked = needsStepUp(account);
-  const [stored, changes, tags] = await Promise.all([storedSettings(), settingChanges(), releaseTags()]);
+  const [stored, changes, tags, kbTags] = await Promise.all([
+    storedSettings(),
+    settingChanges(),
+    releaseTags(),
+    // Knowledge base releases this site has read (#98)
+    listVersions().then((v) => v.map((x) => x.version)).catch(() => [] as string[]),
+  ]);
   // An empty value is an explicit clear while a Netlify variable is set
   const shown = (v: string | null) => (v === '' ? 'default (cleared)' : v ?? 'default');
   const labelFor = (key: string) => SETTINGS.find((s) => s.key === key)?.label ?? key;
@@ -105,7 +112,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
                         <p id={`s-${def.key}-help`} className="text-gray-600">
                           {def.help} Default: {displayValue(def, def.fallback)}.
                         </p>
-                        <div className="mt-2"><Field def={def} value={fieldValue} tags={tags} /></div>
+                        <div className="mt-2"><Field def={def} value={fieldValue} tags={def.key === 'kb_hold' ? kbTags : tags} /></div>
                         <p className="mt-1 text-xs text-gray-500 break-words">
                           Now: <span className="font-medium text-gray-800">{displayValue(def, now.value)}</span>
                           {source}

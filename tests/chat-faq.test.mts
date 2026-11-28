@@ -1,13 +1,13 @@
 // Chat bot FAQs, sync, search and widget (#93).
 // Run: node --conditions=react-server --experimental-strip-types tests/chat-faq.test.mts
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const core = await import('../src/lib/server/chat/core.ts');
 const {
-  AUDIENCES, ANSWER_AT, MAX_ANSWER, REMOVED, anyOf, audiencesFor, canSee, checkFaq, chooseAnswer, confidence, contentHash, decodeEntities,
-  faqHash, loadFaqDir, pageText, parseFaqFile, parseFrontmatter, planIsEmpty, planSync, queryGroups, queryWords, sitemapPaths, synonymIndex,
+  AUDIENCES, ANSWER_AT, MAX_ANSWER, anyOf, audiencesFor, canSee, checkFaq, chooseAnswer, confidence, decodeEntities,
+  pageText, parseFaqFile, parseFrontmatter, queryGroups, queryWords, sitemapPaths, synonymIndex,
 } = core;
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -68,89 +68,17 @@ const flat = (s: string) => s.replace(/\s+/g, ' ');
   assert.ok(parseFaqFile('right-name.md', '---\nkey: right-name\nquestion: Q?\n---\nA.').ok);
 }
 
-// ---------- Seeded FAQs ----------
-const dir = fileURLToPath(new URL('../content/faq', import.meta.url));
-const { faqs, problems } = loadFaqDir(dir);
-assert.deepEqual(problems, [], 'every FAQ file is valid');
-assert.ok(faqs.length >= 20, 'seeded FAQs');
-assert.equal(new Set(faqs.map((f) => f.key)).size, faqs.length, 'keys are unique');
-for (const f of faqs) {
-  assert.ok(f.source, `${f.key} links its source page`);
-  assert.ok(f.answer.length <= 400, `${f.key} answer is short`);
-  assert.doesNotMatch(f.answer + f.question, /—/, `${f.key} has no em dashes`);
-}
-for (const topic of ['motiv', 'kits', 'assessment', 'services', 'vciso', 'subscriptions', 'signin']) {
-  assert.ok(faqs.some((f) => f.tags.includes(topic) || f.key.includes(topic)), `an FAQ covers ${topic}`);
-}
-assert.ok(faqs.some((f) => f.audience.includes('customer')), 'signed-in FAQs');
-assert.ok(faqs.some((f) => f.audience.includes('staff')), 'staff FAQs');
-assert.ok(faqs.filter((f) => f.featured && f.audience.includes('public')).length >= 4, 'starting questions for visitors');
+// ---------- Entry files (the content lives in Emruz/emruz-kb since #98; npm run kb:check checks it) ----------
 {
-  // Motiv prices in the FAQ match the plans on /motiv
-  const motivPage = read('src/app/motiv/page.tsx');
-  const prices = [...motivPage.matchAll(/price: '(\$\d+)'/g)].map((m) => m[1]);
-  assert.equal(prices.length, 3);
-  const answer = faqs.find((f) => f.key === 'motiv-price')!.answer;
-  for (const p of prices) assert.ok(answer.includes(p), `motiv-price mentions ${p}`);
-}
-assert.equal(contentHash(faqs), contentHash([...faqs].reverse()), 'content hash ignores order');
-
-// ---------- Sync plan ----------
-{
-  const mk = (key: string, answer = 'A.') => (checkFaq({ key, question: `${key}?`, answer }) as { faq: ReturnType<typeof loadFaqDir>['faqs'][number] }).faq;
-  const a = mk('a');
-  const b = mk('b');
-  const c = mk('c');
-  const row = (f: { key: string } & Partial<Parameters<typeof planSync>[1][number]>, over: Partial<Parameters<typeof planSync>[1][number]> = {}) => ({
-    key: f.key, origin: 'code' as const, code_hash: null, pending_hash: null, admin_edited: false, retired: false, ...over,
-  });
-
-  // New database: insert everything
-  let p = planSync([a, b], []);
-  assert.deepEqual(p.insert.map((f) => f.key), ['a', 'b']);
-  assert.ok(!p.update.length && !p.retire.length);
-
-  // Unchanged: nothing to do
-  p = planSync([a], [row(a, { code_hash: faqHash(a) })]);
-  assert.ok(planIsEmpty(p));
-
-  // Code changed, no admin edit: update
-  const a2 = mk('a', 'New answer.');
-  p = planSync([a2], [row(a, { code_hash: faqHash(a) })]);
-  assert.deepEqual(p.update.map((f) => f.key), ['a']);
-
-  // Code changed, admin edited: admin version stays, code version held as a conflict
-  p = planSync([a2], [row(a, { code_hash: faqHash(a), admin_edited: true })]);
-  assert.deepEqual(p.conflict.map((f) => f.key), ['a']);
-  assert.ok(!p.update.length, 'admin edits are never overwritten');
-  // ... and not flagged again once held
-  p = planSync([a2], [row(a, { code_hash: faqHash(a), pending_hash: faqHash(a2), admin_edited: true })]);
-  assert.ok(planIsEmpty(p));
-  // Admin edited, code unchanged: nothing
-  p = planSync([a], [row(a, { code_hash: faqHash(a), admin_edited: true })]);
-  assert.ok(planIsEmpty(p));
-
-  // File removed: retire unedited rows, flag edited ones, leave admin-created ones alone
-  p = planSync([a], [
-    row(a, { code_hash: faqHash(a) }),
-    row(b, { code_hash: faqHash(b) }),
-    row(c, { code_hash: faqHash(c), admin_edited: true }),
-    row({ key: 'admin-made' }, { origin: 'admin', admin_edited: true }),
-  ]);
-  assert.deepEqual(p.retire, ['b']);
-  assert.deepEqual(p.removed, ['c']);
-  p = planSync([a], [row(a, { code_hash: faqHash(a) }), row(c, { code_hash: faqHash(c), admin_edited: true, pending_hash: REMOVED })]);
-  assert.ok(planIsEmpty(p), 'removal flagged once');
-  p = planSync([a], [row(a, { code_hash: faqHash(a) }), row(b, { code_hash: faqHash(b), retired: true })]);
-  assert.ok(planIsEmpty(p), 'already retired');
-
-  // File back: bring a retired row back
-  p = planSync([b], [row(b, { code_hash: faqHash(b), retired: true })]);
-  assert.deepEqual(p.update.map((f) => f.key), ['b']);
-
-  // A code key that an admin created first: admin version stays, code held
-  p = planSync([a], [row(a, { origin: 'admin', admin_edited: true })]);
-  assert.deepEqual(p.conflict.map((f) => f.key), ['a']);
+  const dir = fileURLToPath(new URL('./fixtures/kb/entries', import.meta.url));
+  const names = readdirSync(dir).filter((n) => n.endsWith('.md'));
+  const faqs = names.map((n) => parseFaqFile(n, readFileSync(`${dir}/${n}`, 'utf8')));
+  assert.ok(faqs.every((r) => r.ok), 'fixture entries are valid');
+  const motiv = faqs.find((r) => r.ok && r.faq.key === 'motiv-price');
+  assert.ok(motiv && motiv.ok && motiv.faq.products.length === 1 && motiv.faq.products[0] === 'website', 'website only by default');
+  const p = parseFaqFile('x.md', '---\nkey: x\nquestion: Q?\nproducts: [motiv, motiv-brain]\n---\nA.');
+  assert.ok(p.ok && p.faq.products.join() === 'motiv,motiv-brain');
+  assert.equal(parseFaqFile('x.md', '---\nkey: x\nquestion: Q?\nproducts: [ios]\n---\nA.').ok, false, 'unknown products are refused');
 }
 
 // ---------- Audiences ----------
@@ -242,16 +170,16 @@ assert.deepEqual(sitemapPaths(['https://emruz.com', 'https://emruz.com/motiv', '
   assert.equal((route.match(/sameOrigin\(req\)/g) ?? []).length, 2, 'both handlers check the origin');
   assert.match(route, /rateLimitCheck\(/);
   assert.match(route, /'retry-after'/);
-  assert.match(route, /ensureFaqsSynced\(\)/);
-  assert.match(route, /chatAudiences\(\)/);
-  assert.match(route, /after\(\(\) => refreshPageIndex\(\)\)/);
+  assert.match(route, /chatVisitor\(\)/);
+  assert.match(route, /const version = await chatVersion\(\)/, 'answers come from the served knowledge base version');
+  assert.match(route, /after\(\(\) => Promise\.all\(\[refreshPageIndex\(\), syncReleases\(\)\]\)\)/, 'pages and new knowledge base releases are read after answering');
   assert.match(route, /cache-control': 'no-store'/);
 
   const faq = flat(read('src/lib/server/chat/faq.ts'));
   assert.match(faq, /audience && \$\{audiences\}::text\[\]/, 'search filters by audience');
   assert.equal((faq.match(/audience && \$\{audiences\}::text\[\]/g) ?? []).length, 3, 'search, by key and featured all filter by audience');
-  assert.match(faq, /pg_advisory_xact_lock/);
-  assert.match(faq, /if \(!faqs\.length\) return null/, 'a missing folder never retires everything');
+  assert.equal((faq.match(/'website' = any\((f\.)?products\)/g) ?? []).length, 3, 'only website entries answer in the chat (#98)');
+  assert.equal((faq.match(/version = \$\{version( \?\? '')?\}/g) ?? []).length, 4, 'one knowledge base version at a time: search, by key, featured, synonyms (#98)');
   assert.match(faq, /renderMarkdown\(f\.answer\)/, 'answers are sanitized');
 
   const pages = flat(read('src/lib/server/chat/pages.ts'));
@@ -271,8 +199,7 @@ assert.deepEqual(sitemapPaths(['https://emruz.com', 'https://emruz.com/motiv', '
   assert.doesNotMatch(widget, /https?:\/\//, 'no third-party domains');
 
   const config = read('next.config.ts');
-  assert.match(config, /outputFileTracingIncludes/);
-  assert.match(config, /content\/faq/);
+  assert.doesNotMatch(config, /content\/faq/, 'no FAQ copy in the website since #98');
   assert.match(config, /EMRUZ_BUILD_ID/);
 }
 

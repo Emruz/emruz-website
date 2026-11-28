@@ -150,8 +150,10 @@ const core: PrivacySection[] = [
   },
   {
     key: 'chat',
-    // Chat bot questions (#94) and leads (#96), linked to the account or an email left in the chat
+    // Chat bot questions (#94), leads (#96) and Ask Emruz questions (#98), linked to the account or an email left in the chat
     export: async (sql, s) => ({
+      ask_emruz: await sql`select app, app_version, kb_version, question, details, status, created_at
+          from ask_emruz where account_id = ${s.accountId} order by created_at`,
       leads: await sql`select kind, name, email, company, topic, time_zone, slots, note, status, created_at, confirmed_at
           from chat_leads where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
       questions: await sql`select l.at, l.question, l.answer_kind, l.faq_key, l.page_path, l.rating,
@@ -162,7 +164,8 @@ const core: PrivacySection[] = [
     }),
     erase: async (tx, s) =>
       (await tx`delete from chat_logs where account_id = ${s.accountId} or lower(lead_email) = any(${emailsOf(s)})`).count +
-      (await tx`delete from chat_leads where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)})`).count,
+      (await tx`delete from chat_leads where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)})`).count +
+      (await tx`delete from ask_emruz where account_id = ${s.accountId}`).count,
   },
   {
     key: 'privacy_requests',

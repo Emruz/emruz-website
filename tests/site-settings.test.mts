@@ -20,7 +20,7 @@ const RETIRED = ['STRIPE_PRICE_MONTHLY', 'STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_LI
 
 // ---------- Registry ----------
 assert.deepEqual(SETTINGS.filter((s) => s.env).map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
-assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['sales_to', 'support_to', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97)');
+assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['sales_to', 'support_to', 'kb_hold', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98)');
 assert.equal(new Set(SETTINGS.map((s) => s.key)).size, SETTINGS.length, 'keys are unique');
 for (const s of [...SETTINGS.map((d) => d.key), KITS_LAUNCH_DATE]) assert.match(s, /^[a-z_]{1,40}$/, `${s} fits the migration 027 check`);
 for (const s of SETTINGS) {
@@ -49,6 +49,8 @@ assert.equal(d.emailReplyTo, 'info@emruz.com');
 assert.equal(d.salesTo, 'sales@emruz.com');
 assert.equal(d.supportTo, 'support@emruz.com');
 assert.deepEqual(d.chatDigestTo, []);
+assert.equal(d.kbHold, null);
+assert.equal(resolveSettings({ kb_hold: 'v2026.11.2' }).kbHold, 'v2026.11.2');
 assert.deepEqual(resolveSettings({ chat_digest_to: 'a@emruz.com, b@emruz.com' }).chatDigestTo, ['a@emruz.com', 'b@emruz.com']);
 assert.equal(resolveSettings({ sales_to: 'Leads@Emruz.com' }).salesTo, 'leads@emruz.com');
 assert.equal(resolveSettings({ support_to: 'not an email' }).supportTo, 'support@emruz.com', 'a bad stored value falls back');

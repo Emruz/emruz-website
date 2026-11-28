@@ -1,18 +1,19 @@
 // Chat bot admin (#97): FAQ editor, conflicts, synonyms, review, digest, export and import.
 // Run: node --conditions=react-server --experimental-strip-types tests/chat-admin.test.mts
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const core = await import('../src/lib/server/chat/core.ts');
 const {
-  EXPORT_MARK, checkFaq, exportFaqs, faqHash, faqToMarkdown, loadFaqDir, parseFaqExport, parseFaqFile, parseSynonymsText, planImport, synonymsToText,
+  EXPORT_MARK, checkFaq, exportFaqs, faqHash, faqToMarkdown, parseFaqExport, parseFaqFile, parseSynonymsText, planImport, synonymsToText,
 } = core;
 const digest = await import('../src/lib/chat-digest.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 
-const { faqs } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.url)));
+const fixtureDir = fileURLToPath(new URL('./fixtures/kb/entries', import.meta.url));
+const faqs = readdirSync(fixtureDir).filter((n) => n.endsWith('.md')).map((n) => (parseFaqFile(n, readFileSync(`${fixtureDir}/${n}`, 'utf8')) as { faq: Parameters<typeof faqHash>[0] }).faq);
 
 // ---------- Export and import round trip ----------
 {
@@ -82,14 +83,14 @@ const { faqs } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.
   assert.deepEqual(digestRecipients({ alert_emails: 'sec@emruz.com' }, 'admin@emruz.com'), ['sec@emruz.com']);
   assert.deepEqual(digestRecipients({ chat_digest_to: '' }, 'Admin@emruz.com'), ['admin@emruz.com']);
   assert.deepEqual(digestRecipients({}, undefined), []);
-  const data = { questions: 40, answered: 30, unanswered: 10, ratedUp: 5, ratedDown: 2, leads: 3, conflicts: 1, lowRated: 2, top: [{ question: 'do you  do hipaa', count: 4 }] };
+  const data = { questions: 40, answered: 30, unanswered: 10, ratedUp: 5, ratedDown: 2, leads: 3, asks: 1, lowRated: 2, top: [{ question: 'do you  do hipaa', count: 4 }] };
   const m = digestEmail(data, 'https://emruz.com');
-  assert.equal(m.subject, 'Chat review: 10 unanswered of 40, 1 to resolve');
-  for (const s of ['40 questions, 30 answered, 10 not answered.', '1 FAQ changed in code', '2 FAQs are rated mostly not helpful', '4 x do you do hipaa', 'https://emruz.com/admin/faq/review']) {
+  assert.equal(m.subject, 'Chat review: 10 unanswered of 40, 1 Ask Emruz');
+  for (const s of ['40 questions, 30 answered, 10 not answered.', '1 Ask Emruz question waiting: https://emruz.com/admin/ask', '2 knowledge base entries are rated mostly not helpful', '4 x do you do hipaa', 'https://emruz.com/admin/faq/review']) {
     assert.ok(m.text.includes(s), s);
   }
-  assert.ok(digestIsEmpty({ ...data, questions: 0, conflicts: 0 }));
-  assert.ok(!digestIsEmpty({ ...data, questions: 0, conflicts: 1 }));
+  assert.ok(digestIsEmpty({ ...data, questions: 0, asks: 0 }));
+  assert.ok(!digestIsEmpty({ ...data, questions: 0, asks: 1 }));
   assert.equal(normSql('q'), "trim(regexp_replace(regexp_replace(lower(q), '[^a-z0-9 ]+', ' ', 'g'), ' +', ' ', 'g'))");
 
   const fn = flat(read('netlify/functions/chat-digest.mts'));
@@ -106,23 +107,21 @@ const { faqs } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.
   assert.match(sql, /create table if not exists chat_review_done/);
 }
 
-// ---------- Admin rules ----------
+// ---------- Admin rules (#97, #98: edits go to the emruz-kb draft) ----------
 {
   const admin = flat(read('src/lib/server/chat/admin.ts'));
-  assert.match(admin, /admin_edited_at = now\(\), admin_edited_by = \$\{actor\}/, 'admin edits are marked, so sync never overwrites them');
-  assert.match(admin, /'admin', now\(\), \$\{actor\}\)/, 'new and imported FAQs are admin FAQs');
-  assert.match(admin, /code_hash = pending_hash, pending_code = null, pending_hash = null/, 'keeping the admin version stops the flag');
-  assert.match(admin, /origin = 'code', code_hash = \$\{faqHash\(f\)\}, pending_code = null, pending_hash = null, admin_edited_at = null/, 'taking code hands it back to sync');
-  assert.match(admin, /f\.admin_edited_at is null or f\.admin_edited_at < l\.at/, 'admin edits are authoritative in the review');
-  assert.match(admin, /f\.admin_edited_at is null or f\.admin_edited_at < l\.rated_at/);
+  assert.match(admin, /putFile\(entryPath\(f\.key\), faqToMarkdown\(f\), `\$\{originalKey \? 'Update' : 'Add'\} \$\{f\.key\}`, DRAFTS, author\)/, 'saving commits to the drafts branch');
+  assert.match(admin, /deleteFile\(entryPath\(key\), `Remove \$\{key\}`, DRAFTS, author\)/);
+  assert.match(admin, /putFile\(SYNONYMS_FILE/);
+  assert.doesNotMatch(admin, /update faqs|insert into faqs|, MAIN, author/, 'admins never write the database copy or main directly');
   assert.match(admin, /not exists \(select 1 from chat_review_done d/);
-  assert.match(admin, /clearSynonymCache\(\)/);
+  assert.match(admin, /group by l\.faq_key, l\.kb_version/, 'low ratings per version');
 
   const actions = flat(read('src/app/admin/faq/actions.ts'));
   assert.match(actions, /^'use server';/);
   assert.match(actions, /if \(!isAdmin\(a\)\) notFound\(\); requireRecentSignIn\(a, back\);/, 'admins only, with a recent sign-in');
   const exported = [...actions.matchAll(/export async function (\w+)\(/g)].map((m) => m[1]);
-  assert.ok(exported.length >= 6);
+  assert.ok(exported.length >= 8);
   for (const name of exported) {
     const body = actions.slice(actions.indexOf(`export async function ${name}(`));
     const next = body.indexOf('export async function', 10);
@@ -130,9 +129,11 @@ const { faqs } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.
   }
   assert.match(actions, /if \(form\.get\('apply'\) === '1'\)/, 'import applies only after a preview');
 
-  for (const p of ['page.tsx', '[key]/page.tsx', 'new/page.tsx', 'synonyms/page.tsx', 'review/page.tsx', 'import/page.tsx']) {
+  for (const p of ['page.tsx', '[key]/page.tsx', 'new/page.tsx', 'synonyms/page.tsx', 'review/page.tsx', 'import/page.tsx', 'versions/page.tsx']) {
     assert.match(read(`src/app/admin/faq/${p}`), /if \(!isAdmin\(account\)\) notFound\(\)/, `${p} is admin only`);
   }
+  const review = flat(read('src/app/admin/faq/review/page.tsx'));
+  assert.match(review, /version: current \}\), ask\(q\.question, \{ audiences: \[\.\.\.ALL\], signedIn: true, version: DRAFT \}\)/, 'review compares the live version and the draft');
   const exp = flat(read('src/app/admin/faq/export/route.ts'));
   assert.match(exp, /if \(!isAdmin\(a\)\) return new Response\('Not found', \{ status: 404 \}\)/);
   assert.match(exp, /'cache-control': 'no-store'/);
@@ -140,15 +141,9 @@ const { faqs } = loadFaqDir(fileURLToPath(new URL('../content/faq', import.meta.
     assert.match(read(f), /<SaveBar/, `${f}: SaveBar at the top`);
   }
   assert.match(read('src/components/AccountMenu.tsx'), /href: '\/admin\/faq'/);
-  assert.match(read('next.config.ts'), /'\/admin\/faq': \['\.\/content\/faq\/\*\.md'\]/);
-  assert.match(read('src/lib/server/chat/core.ts'), /readdirSync\(\/\*turbopackIgnore: true\*\/ dir\)/, 'no whole-project tracing');
-
-  const split = read('scripts/faq-split.mjs');
-  assert.match(split, /<!-- faq -->/);
+  assert.match(read('scripts/faq-split.mjs'), /<!-- faq -->/);
   assert.equal(EXPORT_MARK, '<!-- faq -->');
 }
-
-console.log('chat-admin tests passed');
 
 // ---------- Security pass: request size ----------
 for (const p of ['src/app/api/chat/route.ts', 'src/app/api/chat/event/route.ts', 'src/app/api/chat/lead/route.ts']) {

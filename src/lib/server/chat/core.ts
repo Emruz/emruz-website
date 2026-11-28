@@ -1,12 +1,14 @@
-// Chat bot (#93): FAQ files, sync plan, query building, audiences and answer choice.
-// Pure apart from reading the FAQ folder: no database or network, so tests load it directly.
+// Chat bot (#93): FAQ entries, query building, audiences and answer choice. The entries live in
+// Emruz/emruz-kb (#98). Pure: no database or network, so tests load it directly.
 import 'server-only';
 import crypto from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 
 export const AUDIENCES = ['public', 'customer', 'partner', 'staff', 'admin'] as const;
 export type Audience = (typeof AUDIENCES)[number];
+
+/** Where a knowledge base entry is used (#98): the website chat, Motiv, Motiv Brain. */
+export const PRODUCTS = ['website', 'motiv', 'motiv-brain'] as const;
+export type Product = (typeof PRODUCTS)[number];
 
 export const MAX_QUESTION = 300;
 export const MAX_ANSWER = 800;
@@ -38,6 +40,8 @@ export interface Faq {
   featured: boolean;
   /** Lower first among featured questions. */
   sort: number;
+  /** Where it is used (#98). Website only by default. */
+  products: Product[];
 }
 
 // ---------- FAQ files ----------
@@ -90,6 +94,7 @@ export function checkFaq(input: {
   actions?: unknown;
   featured?: unknown;
   sort?: unknown;
+  products?: unknown;
 }): FaqCheck {
   const bad = (problem: string): FaqCheck => ({ ok: false, problem });
   const key = typeof input.key === 'string' ? input.key.trim() : '';
@@ -120,13 +125,20 @@ export function checkFaq(input: {
   if (typeof featured !== 'boolean') return bad('featured must be true or false.');
   const sort = input.sort === undefined ? 100 : input.sort;
   if (typeof sort !== 'number' || !Number.isInteger(sort) || sort < 0 || sort > 10000) return bad('sort must be a whole number from 0 to 10000.');
+  const products = strList(input.products ?? ['website']);
+  if (!products?.length || !products.every((p) => (PRODUCTS as readonly string[]).includes(p))) {
+    return bad(`products must be one or more of ${PRODUCTS.join(', ')}.`);
+  }
   return {
     ok: true,
-    faq: { key, question, answer, audience: [...new Set(audience)] as Audience[], source, tags: [...new Set(tags)], actions, featured, sort },
+    faq: {
+      key, question, answer, audience: [...new Set(audience)] as Audience[], source, tags: [...new Set(tags)], actions, featured, sort,
+      products: PRODUCTS.filter((p) => products.includes(p)),
+    },
   };
 }
 
-const FRONTMATTER = ['key', 'question', 'audience', 'source', 'tags', 'actions', 'featured', 'sort'];
+const FRONTMATTER = ['key', 'question', 'audience', 'source', 'tags', 'actions', 'featured', 'sort', 'products'];
 
 /** One FAQ file. The file name (without .md) must be its key, so keys stay stable. */
 export function parseFaqFile(name: string, text: string): FaqCheck {
@@ -137,96 +149,18 @@ export function parseFaqFile(name: string, text: string): FaqCheck {
   if (unknown) return { ok: false, problem: `${name}: unknown field "${unknown}".` };
   const r = checkFaq({
     key: d.key, question: d.question, answer: parsed.body, audience: d.audience, source: d.source,
-    tags: d.tags, actions: d.actions, featured: d.featured, sort: d.sort,
+    tags: d.tags, actions: d.actions, featured: d.featured, sort: d.sort, products: d.products,
   });
   if (!r.ok) return { ok: false, problem: `${name}: ${r.problem}` };
   if (`${r.faq.key}.md` !== name) return { ok: false, problem: `${name}: file name must be ${r.faq.key}.md.` };
   return r;
 }
 
-export const FAQ_DIR = path.join(process.cwd(), 'content', 'faq');
-
-/** Every FAQ file in the folder, with any problems. Files starting with _ are skipped. */
-export function loadFaqDir(dir = FAQ_DIR): { faqs: Faq[]; problems: string[] } {
-  let names: string[];
-  try {
-    names = readdirSync(/*turbopackIgnore: true*/ dir).filter((n) => n.endsWith('.md') && !n.startsWith('_')).sort();
-  } catch {
-    return { faqs: [], problems: [`FAQ folder ${dir} not found.`] };
-  }
-  const faqs: Faq[] = [];
-  const problems: string[] = [];
-  for (const name of names) {
-    // Traced through outputFileTracingIncludes in next.config.ts, not by static analysis
-    const r = parseFaqFile(name, readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, name), 'utf8'));
-    if (r.ok) faqs.push(r.faq);
-    else problems.push(r.problem);
-  }
-  return { faqs, problems };
-}
-
-/** Stable hash of the parts of an FAQ that sync compares. */
+/** Stable hash of an FAQ's content, to tell versions of it apart. */
 export function faqHash(f: Faq): string {
-  const v = [f.key, f.question, f.answer, [...f.audience].sort(), f.source, f.tags, f.actions, f.featured, f.sort];
+  const v = [f.key, f.question, f.answer, [...f.audience].sort(), f.source, f.tags, f.actions, f.featured, f.sort, f.products];
   return crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 32);
 }
-
-/** Hash of the whole set of code FAQs, to tell when a deploy changed them. */
-export const contentHash = (faqs: Faq[]) =>
-  crypto.createHash('sha256').update(faqs.map((f) => `${f.key}:${faqHash(f)}`).sort().join('\n')).digest('hex').slice(0, 32);
-
-// ---------- Sync ----------
-
-export interface FaqRowState {
-  key: string;
-  origin: 'code' | 'admin';
-  code_hash: string | null;
-  pending_hash: string | null;
-  admin_edited: boolean;
-  retired: boolean;
-}
-
-export const REMOVED = 'removed';
-
-export interface SyncPlan {
-  insert: Faq[];
-  /** Code rows no admin has edited: take the code version (and bring back if retired). */
-  update: Faq[];
-  /** Admin-edited rows whose code changed: hold the code version for an admin to decide. */
-  conflict: Faq[];
-  /** Code rows no admin has edited whose file is gone. */
-  retire: string[];
-  /** Admin-edited code rows whose file is gone. */
-  removed: string[];
-}
-
-/**
- * What a sync changes. The admin version always stays live: an admin-edited row (or one an
- * admin created) is never overwritten, only flagged with the pending code version.
- */
-export function planSync(code: Faq[], rows: FaqRowState[]): SyncPlan {
-  const plan: SyncPlan = { insert: [], update: [], conflict: [], retire: [], removed: [] };
-  const byKey = new Map(rows.map((r) => [r.key, r]));
-  const inCode = new Set<string>();
-  for (const f of code) {
-    inCode.add(f.key);
-    const row = byKey.get(f.key);
-    const h = faqHash(f);
-    if (!row) plan.insert.push(f);
-    else if (row.admin_edited) {
-      if (h !== row.code_hash && h !== row.pending_hash) plan.conflict.push(f);
-    } else if (h !== row.code_hash || row.retired) plan.update.push(f);
-  }
-  for (const row of rows) {
-    if (inCode.has(row.key) || row.origin !== 'code') continue;
-    if (row.admin_edited) {
-      if (row.code_hash !== null && row.pending_hash !== REMOVED) plan.removed.push(row.key);
-    } else if (!row.retired) plan.retire.push(row.key);
-  }
-  return plan;
-}
-
-export const planIsEmpty = (p: SyncPlan) => !p.insert.length && !p.update.length && !p.conflict.length && !p.retire.length && !p.removed.length;
 
 // ---------- Audiences ----------
 
@@ -622,6 +556,7 @@ export function faqToMarkdown(f: Faq): string {
     ...(f.actions.length ? [`actions: [${f.actions.join(', ')}]`] : []),
     ...(f.featured ? ['featured: true'] : []),
     ...(f.sort !== 100 ? [`sort: ${f.sort}`] : []),
+    ...(f.products.length !== 1 || f.products[0] !== 'website' ? [`products: [${f.products.join(', ')}]`] : []),
     '---',
     f.answer,
     '',

@@ -6,7 +6,7 @@ import { importFaqsForm, type ImportState } from '../actions';
 
 const start: ImportState = { stage: 'start', text: '', problems: [], add: [], change: [], same: 0, message: null };
 
-/** Import an FAQ export (#97): preview what changes, then apply. */
+/** Import a knowledge base export (#97, #98) into the draft: preview what changes, then apply. */
 export default function ImportForm({ disabled }: { disabled?: boolean }) {
   const [state, action, pending] = useActionState<ImportState, FormData>(importFaqsForm, start);
   const [text, setText] = useState('');
@@ -23,7 +23,7 @@ export default function ImportForm({ disabled }: { disabled?: boolean }) {
       )}
       {preview ? (
         <form action={action} className="space-y-4">
-          <SaveBar label={pending ? 'Importing...' : 'Apply import'} note="Imported FAQs count as admin edits." />
+          <SaveBar label={pending ? 'Importing...' : 'Apply import'} note="Imported entries are saved to the draft." />
           <input type="hidden" name="text" value={state.text} />
           <input type="hidden" name="apply" value="1" />
           <div className="rounded-lg border border-gray-200 p-4 text-sm">

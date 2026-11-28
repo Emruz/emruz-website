@@ -10,6 +10,21 @@ import { SignJWT, jwtVerify } from 'jose';
  */
 
 export const SCOPE = 'kits:read';
+/** Send Ask Emruz support questions the user approved, from Motiv or Motiv Brain (#98). */
+export const SUPPORT_SCOPE = 'support:ask';
+/** Every scope this server grants. With no scope asked for, an app gets SCOPE (the kits). */
+export const SCOPES = [SCOPE, SUPPORT_SCOPE] as const;
+
+/** Space-separated scopes from a request: known ones only, no repeats, in SCOPES order. Null when any is unknown. */
+export function parseScopes(raw: string | undefined): string | null {
+  const asked = (raw ?? '').split(' ').filter(Boolean);
+  if (!asked.length) return SCOPE;
+  if (asked.some((s) => !(SCOPES as readonly string[]).includes(s))) return null;
+  return SCOPES.filter((s) => asked.includes(s)).join(' ');
+}
+
+/** True when a granted scope string includes `scope`. */
+export const hasScope = (granted: string, scope: string) => granted.split(' ').includes(scope);
 export const ACCESS_TTL_SECONDS = 600;
 export const REFRESH_TTL_SECONDS = 30 * 24 * 3600;
 export const CODE_TTL_SECONDS = 300;
@@ -97,7 +112,7 @@ export function authServerMetadata(c: ServerConfig) {
     code_challenge_methods_supported: ['S256'],
     token_endpoint_auth_methods_supported: ['none'],
     revocation_endpoint_auth_methods_supported: ['none'],
-    scopes_supported: [SCOPE],
+    scopes_supported: [...SCOPES],
     authorization_response_iss_parameter_supported: true,
   };
 }
@@ -106,7 +121,7 @@ export function protectedResourceMetadata(c: ServerConfig) {
   return {
     resource: c.resource,
     authorization_servers: [c.issuer],
-    scopes_supported: [SCOPE],
+    scopes_supported: [...SCOPES],
     bearer_methods_supported: ['header'],
     resource_name: 'Emruz kits',
   };
@@ -243,12 +258,10 @@ export async function checkAuthorize(store: OAuthStore, cfg: ServerConfig, p: Re
   if (p.code_challenge_method !== 'S256' || !p.code_challenge || !B64URL_43_128.test(p.code_challenge)) {
     return fail('invalid_request', 'PKCE with code_challenge_method=S256 is required.');
   }
-  if (p.scope) {
-    const asked = p.scope.split(' ').filter(Boolean);
-    if (asked.some((s) => s !== SCOPE)) return fail('invalid_scope', `The only scope is ${SCOPE}.`);
-  }
+  const scope = parseScopes(p.scope);
+  if (!scope) return fail('invalid_scope', `Scopes are ${SCOPES.join(' and ')}.`);
   if (p.resource && p.resource.replace(/\/$/, '') !== cfg.resource) return fail('invalid_target', 'Unknown resource.');
-  return { kind: 'ok', req: { client, redirectUri, codeChallenge: p.code_challenge, state, scope: SCOPE } };
+  return { kind: 'ok', req: { client, redirectUri, codeChallenge: p.code_challenge, state, scope } };
 }
 
 /** After the account approves: store a single-use code and return where to send the browser. */

@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// Write an FAQ export from /admin/faq (#97) into content/faq, one file per FAQ, for code-side updates.
-//   node scripts/faq-split.mjs ~/Downloads/emruz-faq-2026-12-01.md
-// Existing files with the same key are replaced; other files are left alone. Review the diff, then commit.
-// Note: a code change to an FAQ an admin edited waits on /admin/faq until an admin picks a version.
+// Write a knowledge base export from /admin/faq (#97, #98) into an emruz-kb checkout, one file per entry.
+//   node scripts/faq-split.mjs ~/Downloads/emruz-kb-v2026.11.1.md ../emruz-kb
+// Files with the same key are replaced; other files are left alone. Review the diff in emruz-kb, then commit there.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const MARK = '<!-- faq -->';
-const file = process.argv[2];
-if (!file) {
-  console.error('Usage: node scripts/faq-split.mjs <export.md>');
+const [file, kbDir] = process.argv.slice(2);
+if (!file || !kbDir) {
+  console.error('Usage: node scripts/faq-split.mjs <export.md> <emruz-kb folder>');
   process.exit(1);
 }
-const dir = path.resolve('content/faq');
+const dir = path.resolve(kbDir, 'entries');
+fs.mkdirSync(dir, { recursive: true });
 const text = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
 const chunks = text.split(new RegExp(`^${MARK}$`, 'm')).slice(1);
 if (!chunks.length) {
-  console.error(`No FAQs found: each one follows a ${MARK} line.`);
+  console.error(`No entries found: each one follows a ${MARK} line.`);
   process.exit(1);
 }
 let n = 0;
@@ -30,4 +30,4 @@ for (const chunk of chunks) {
   fs.writeFileSync(path.join(dir, `${key}.md`), body);
   n++;
 }
-console.log(`Wrote ${n} FAQ files to content/faq. Run npm test to check them.`);
+console.log(`Wrote ${n} entries to ${dir}. Check them with: npm run kb:check -- ${kbDir}`);

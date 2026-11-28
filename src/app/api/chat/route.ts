@@ -2,11 +2,12 @@ import { after } from 'next/server';
 import { clientIp, sameOrigin } from '@/lib/server/api';
 import { rateLimitCheck } from '@/lib/server/db';
 import { MAX_QUERY } from '@/lib/server/chat/core';
-import { ask, chatAudiences, chatVisitor, ensureFaqsSynced, faqByKey, featuredQuestions } from '@/lib/server/chat/faq';
+import { ask, chatAudiences, chatVersion, chatVisitor, faqByKey, featuredQuestions } from '@/lib/server/chat/faq';
+import { syncReleases } from '@/lib/server/kb/store';
 import { chatSessionId, logOffered, logQuestion } from '@/lib/server/chat/log';
 import { refreshPageIndex } from '@/lib/server/chat/pages';
 
-// Chat bot (#93): starting questions (GET) and answers (POST), from FAQs and page text.
+// Chat bot (#93): starting questions (GET) and answers (POST), from the knowledge base (#98) and page text.
 // Each answer is logged (#94); the log ID comes back so the widget can send ratings and clicks.
 const NO_STORE = { 'cache-control': 'no-store' };
 const MAX_BODY = 16_384;
@@ -26,8 +27,8 @@ async function limited(req: Request): Promise<Response | null> {
 export async function GET(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: 'forbidden' }, { status: 403, headers: NO_STORE });
   try {
-    await ensureFaqsSynced();
-    return Response.json({ suggestions: await featuredQuestions(await chatAudiences()) }, { headers: NO_STORE });
+    after(() => syncReleases());
+    return Response.json({ suggestions: await featuredQuestions(await chatAudiences(), await chatVersion()) }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat suggestions failed', e);
     return Response.json({ suggestions: [] }, { headers: NO_STORE });
@@ -52,14 +53,14 @@ export async function POST(req: Request) {
   try {
     const blocked = await limited(req);
     if (blocked) return blocked;
-    await ensureFaqsSynced();
-    after(() => refreshPageIndex());
+    after(() => Promise.all([refreshPageIndex(), syncReleases()]));
     const { accountId, audiences } = await chatVisitor();
-    const who = { audiences, signedIn: !!accountId || audiences.includes('customer') };
+    const version = await chatVersion();
+    const who = { audiences, signedIn: !!accountId || audiences.includes('customer'), version };
     const reply = (key && (await faqByKey(key, who))) || (await ask(q, who));
     let log: string | null = null;
     try {
-      log = await logQuestion({ question: q, reply, accountId, sessionId: await chatSessionId() });
+      log = await logQuestion({ question: q, reply, accountId, sessionId: await chatSessionId(), kbVersion: version });
       if (reply.answer.kind === 'faq') await logOffered(log, reply.answer.actions.map((a) => a.id));
     } catch (e) {
       // An answer is still worth giving when the log write fails

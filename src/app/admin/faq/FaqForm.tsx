@@ -5,6 +5,11 @@ import { SaveBar } from '@/components';
 import { saveFaqForm, type FaqFormState, type FaqFormValues } from './actions';
 
 const AUDIENCES = ['public', 'customer', 'partner', 'staff', 'admin'] as const;
+const PRODUCTS: [string, string][] = [
+  ['website', 'Website chat'],
+  ['motiv', 'Motiv'],
+  ['motiv-brain', 'Motiv Brain'],
+];
 const AUDIENCE_HELP: Record<string, string> = {
   public: 'everyone',
   customer: 'signed in',
@@ -15,13 +20,13 @@ const AUDIENCE_HELP: Record<string, string> = {
 const input = 'mt-1 w-full px-3 py-2 border border-gray-300 rounded-md text-sm';
 const label = 'block text-sm font-semibold text-gray-800';
 
-/** Add or edit an FAQ (#97). Saving makes it an admin edit, which code sync never overwrites. */
+/** Add or edit a knowledge base entry (#97, #98). Saving commits it to the emruz-kb drafts branch. */
 export default function FaqForm({ initial, original, done, disabled }: { initial: FaqFormValues; original: string | null; done?: string; disabled?: boolean }) {
   const [state, action, pending] = useActionState<FaqFormState, FormData>(saveFaqForm, { error: null, values: null });
   const v = state.values ?? initial;
   return (
     <form action={action} key={JSON.stringify(v)} className="space-y-5 max-w-3xl">
-      <SaveBar label={pending ? 'Saving...' : 'Save FAQ'} note={original ? 'Saving makes this an admin edit; code changes then wait for you.' : 'New FAQs are admin FAQs.'} />
+      <SaveBar label={pending ? 'Saving...' : 'Save to draft'} note="Saves to the emruz-kb draft. Publish a version to make it live." />
       {state.error && <p role="alert" className="p-3 rounded-md border border-red-300 bg-red-50 text-sm text-red-800">{state.error}</p>}
       <fieldset disabled={disabled || pending} className="space-y-5">
         {original && <input type="hidden" name="original" value={original} />}
@@ -29,7 +34,7 @@ export default function FaqForm({ initial, original, done, disabled }: { initial
         <div>
           <label htmlFor="faq-key" className={label}>Key</label>
           <input id="faq-key" name="key" defaultValue={v.key} readOnly={!!original} required pattern="[a-z0-9][a-z0-9\-]{0,79}" className={`${input} font-mono ${original ? 'bg-gray-50' : ''}`} aria-describedby="faq-key-help" />
-          <p id="faq-key-help" className="mt-1 text-xs text-gray-500">Lowercase letters, numbers and dashes. It can&apos;t change later; code files match by key.</p>
+          <p id="faq-key-help" className="mt-1 text-xs text-gray-500">Lowercase letters, numbers and dashes. It can&apos;t change later; the apps match entries by key.</p>
         </div>
         <div>
           <label htmlFor="faq-question" className={label}>Question</label>
@@ -50,6 +55,18 @@ export default function FaqForm({ initial, original, done, disabled }: { initial
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset>
+          <legend className={label}>Used in</legend>
+          <div className="mt-1 flex flex-wrap gap-4">
+            {PRODUCTS.map(([p, l]) => (
+              <label key={p} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="products" value={p} defaultChecked={v.products.includes(p)} />
+                {l}
+              </label>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-gray-500">The apps only get entries for everyone or for signed-in customers. Staff, partner and admin entries stay on the website.</p>
         </fieldset>
         <div>
           <label htmlFor="faq-source" className={label}>Source page</label>

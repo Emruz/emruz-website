@@ -1,7 +1,7 @@
 /**
  * Weekly (#97): email the chat review digest, what people asked the Questions chat and what
  * needs an answer, to the chat digest addresses in site settings (or the security alert
- * addresses, or ADMIN_EMAILS). Skipped in a week with no questions and no conflicts.
+ * addresses, or ADMIN_EMAILS). Skipped in a week with no questions and no Ask Emruz waiting.
  * Standalone (no Next.js imports) because Netlify bundles functions separately.
  */
 import postgres from 'postgres';
@@ -25,15 +25,15 @@ const chatDigest = async () => {
       where answer_kind = 'none' and at > now() - make_interval(days => ${DIGEST_DAYS})
         and not exists (select 1 from chat_review_done d where d.question_norm = ${norm})
       group by ${norm} order by count desc limit 10`;
-    const [c] = await sql<{ conflicts: number; low_rated: number; leads: number }[]>`
-      select (select count(*)::int from faqs where pending_hash is not null) as conflicts,
+    const [c] = await sql<{ asks: number; low_rated: number; leads: number }[]>`
+      select (select count(*)::int from ask_emruz where status = 'new') as asks,
         (select count(*)::int from (select faq_key from chat_logs where rating is not null and rated_at > now() - make_interval(days => ${LOW_RATED_DAYS})
            group by faq_key having count(*) filter (where rating = -1) > 0
              and count(*) filter (where rating = -1) >= count(*) filter (where rating = 1)) x) as low_rated,
         (select count(*)::int from chat_leads where status = 'confirmed' and created_at > now() - make_interval(days => ${DIGEST_DAYS})) as leads`;
     const data: DigestData = {
       questions: t.questions, answered: t.answered, unanswered: t.unanswered, ratedUp: t.up, ratedDown: t.down,
-      leads: c.leads, conflicts: c.conflicts, lowRated: c.low_rated, top,
+      leads: c.leads, asks: c.asks, lowRated: c.low_rated, top,
     };
     if (digestIsEmpty(data)) {
       console.log('chat-digest: nothing to report');

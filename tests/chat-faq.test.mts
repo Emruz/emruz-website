@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const core = await import('../src/lib/server/chat/core.ts');
+const core = await import('../src/modules/chat/core.ts');
 const {
   AUDIENCES, ANSWER_AT, MAX_ANSWER, anyOf, audiencesFor, canSee, checkFaq, chooseAnswer, confidence, decodeEntities,
   pageText, parseFaqFile, parseFrontmatter, queryGroups, queryWords, sitemapPaths, synonymIndex,
@@ -164,32 +164,35 @@ assert.deepEqual(sitemapPaths(['https://emruz.com', 'https://emruz.com/motiv', '
 
 // ---------- Wiring ----------
 {
-  const route = flat(read('src/app/api/chat/route.ts'));
-  assert.match(route, /export async function GET/);
-  assert.match(route, /export async function POST/);
-  assert.equal((route.match(/sameOrigin\(req\)/g) ?? []).length, 2, 'both handlers check the origin');
+  assert.match(flat(read('src/app/api/chat/route.ts')), /export \{ chatGet as GET, chatPost as POST \} from '@\/modules\/chat'/, 'the route is the module handler (#99)');
+  const route = flat(read('src/modules/chat/handlers/chat.ts'));
+  assert.match(route, /export async function chatGet/);
+  assert.match(route, /export async function chatPost/);
+  assert.match(route, /async function context\(req: Request\): Promise<RequestContext \| Response> \{ if \(!sameOrigin\(req\)\) return forbidden/, 'the origin is checked');
+  assert.match(route, /const ctx = await context\(req\); if \(ctx instanceof Response\) return ctx; after\(\(\) => syncReleases\(\)\)/, 'starting questions check the origin');
+  assert.match(route, /if \(!sameOrigin\(req\)\) return forbidden\(\{ error: 'forbidden' \}\); const body = await jsonBody/, 'answers check the origin before reading the body');
   assert.match(route, /rateLimitCheck\(/);
   assert.match(route, /'retry-after'/);
-  assert.match(route, /chatVisitor\(\)/);
+  assert.match(route, /requestContext\(req\)/);
   assert.match(route, /const version = await chatVersion\(\)/, 'answers come from the served knowledge base version');
   assert.match(route, /after\(\(\) => Promise\.all\(\[refreshPageIndex\(\), syncReleases\(\)\]\)\)/, 'pages and new knowledge base releases are read after answering');
   assert.match(route, /cache-control': 'no-store'/);
 
-  const faq = flat(read('src/lib/server/chat/faq.ts'));
+  const faq = flat(read('src/modules/chat/answers.ts'));
   assert.match(faq, /audience && \$\{audiences\}::text\[\]/, 'search filters by audience');
   assert.equal((faq.match(/audience && \$\{audiences\}::text\[\]/g) ?? []).length, 3, 'search, by key and featured all filter by audience');
   assert.equal((faq.match(/'website' = any\((f\.)?products\)/g) ?? []).length, 3, 'only website entries answer in the chat (#98)');
   assert.equal((faq.match(/version = \$\{version( \?\? '')?\}/g) ?? []).length, 4, 'one knowledge base version at a time: search, by key, featured, synonyms (#98)');
   assert.match(faq, /renderMarkdown\(f\.answer\)/, 'answers are sanitized');
 
-  const pages = flat(read('src/lib/server/chat/pages.ts'));
-  assert.match(pages, /\$\{SITE_URL\}\$\{path\}/, 'only this site is fetched');
+  const pages = flat(read('src/modules/chat/pages.ts'));
+  assert.match(pages, /\$\{siteUrl\(\)\}\$\{path\}/, 'only this site is fetched');
   assert.match(pages, /redirect: 'manual'/);
   assert.match(pages, /AbortSignal\.timeout/);
 
   const layout = read('src/app/layout.tsx');
   assert.match(layout, /<ChatWidget \/>/, 'chat shows on every page');
-  const widget = flat(read('src/components/ChatWidget.tsx'));
+  const widget = flat(read('src/modules/chat/ui/ChatWidget.tsx'));
   assert.match(widget, /closest\('form'\)/, 'launcher tucks away while a form is being filled in');
   assert.match(widget, /Cookie choice/, 'launcher stays clear of the cookie banner');
   assert.match(widget, /role="dialog"/);

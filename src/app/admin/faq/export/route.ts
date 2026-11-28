@@ -1,6 +1,4 @@
-import { exportFaqs } from '@/lib/server/chat/core';
-import { DRAFT, toFaq } from '@/lib/server/kb/core';
-import { currentVersion, entriesOf } from '@/lib/server/kb/store';
+import { exportFaqs, DRAFT, toFaq, currentVersion, entriesOf } from '@/modules/chat';
 import { currentAccount, isAdmin } from '@/lib/server/session';
 
 // The knowledge base as one Markdown file (#97, #98): the live version, or ?version=draft.

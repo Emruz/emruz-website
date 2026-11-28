@@ -17,7 +17,7 @@ registerHooks({
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
-const { parseChatEvent, CHAT_SESSION_COOKIE, CHAT_SESSION_DAYS, EVENT_WINDOW_HOURS } = await import('../src/lib/server/chat/core.ts');
+const { parseChatEvent, CHAT_SESSION_COOKIE, CHAT_SESSION_DAYS, EVENT_WINDOW_HOURS } = await import('../src/modules/chat/core.ts');
 const data = await import('../src/lib/privacy/data.ts');
 const privacyCore = await import('../src/lib/privacy/core.ts');
 
@@ -52,16 +52,16 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
 
 // ---------- Logging and consent ----------
 {
-  const log = flat(read('src/lib/server/chat/log.ts'));
+  const log = flat(read('src/modules/chat/log.ts'));
   assert.match(log, /if \(!\(await hasImprovementConsent\(\)\)\) \{ if \(existing\) jar\.delete\(CHAT_SESSION_COOKIE\); return null; \}/, 'no ID without consent, and an old one is removed');
   assert.match(log, /httpOnly: true/);
   assert.match(log, /make_interval\(hours => \$\{EVENT_WINDOW_HOURS\}\)/, 'events only on recent logs');
-  const faq = flat(read('src/lib/server/chat/faq.ts'));
+  const faq = flat(read('src/lib/server/chat-host.ts'));
   assert.match(faq, /accountId: a\.impersonatedBy \? null : a\.id/, 'an admin viewing as someone is not logged as them');
-  const route = flat(read('src/app/api/chat/route.ts'));
-  assert.match(route, /logQuestion\(\{ question: q, reply, accountId, sessionId: await chatSessionId\(\), kbVersion: version \}\)/, 'logged with the version that answered (#98)');
+  const route = flat(read('src/modules/chat/handlers/chat.ts'));
+  assert.match(route, /logQuestion\(\{ question: q, reply, accountId: ctx\.accountId, sessionId: await sessionOf\(ctx\), kbVersion: version, site: ctx\.site\.key \}\)/, 'logged with the version that answered (#98)');
   assert.match(route, /\{ \.\.\.reply, log \}/);
-  const ev = flat(read('src/app/api/chat/event/route.ts'));
+  const ev = flat(read('src/modules/chat/handlers/chat.ts'));
   assert.match(ev, /sameOrigin\(req\)/);
   assert.match(ev, /rateLimit\(`chat-event:\$\{clientIp\(req\)\}`/);
   assert.match(ev, /parseChatEvent\(/);
@@ -101,7 +101,7 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
 
 // ---------- Notice and policy ----------
 {
-  const widget = flat(read('src/components/ChatWidget.tsx'));
+  const widget = flat(read('src/modules/chat/ui/ChatWidget.tsx'));
   assert.match(widget, /Chats are saved to improve answers\./, 'one-line notice in the chat');
   assert.match(widget, /href="\/privacy"/);
   assert.match(widget, /aria-label="Yes, helpful"/);

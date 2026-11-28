@@ -64,7 +64,7 @@ signature over the decoded payload bytes, and only then parses the payload. It n
 `/api/kb/v1/keys` instead of its pinned keys.
 
 Rotating: make a new key with a new kid, add its public key to `KB_PUBLIC_KEYS` in
-`src/lib/server/kb/core.ts` and ship app releases that pin it, then switch `KB_SIGNING_KEY`/`KB_SIGNING_KID`.
+`src/modules/chat/kb-core.ts` and ship app releases that pin it, then switch `KB_SIGNING_KEY`/`KB_SIGNING_KID`.
 Keep the old public key until no supported app needs it.
 
 ## API: /api/kb/v1

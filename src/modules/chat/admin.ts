@@ -1,9 +1,9 @@
 import 'server-only';
-import { normSql } from '@/lib/chat-digest';
-import { db, logEvent } from '../db';
-import { DRAFT, ENTRIES_DIR, SYNONYMS_FILE, draftDiff, type KbEntry } from '../kb/core';
-import { DRAFTS, MAIN, branchSha, compare, deleteFile, ensureDrafts, kbConfigured, putFile } from '../kb/github';
-import { currentVersion, draftRow, entriesOf, listVersions, refreshDraft, type VersionRow } from '../kb/store';
+import { normSql } from './digest';
+import { db, logEvent } from './host';
+import { DRAFT, ENTRIES_DIR, SYNONYMS_FILE, draftDiff, type KbEntry } from './kb-core';
+import { DRAFTS, MAIN, branchSha, compare, deleteFile, ensureDrafts, kbConfigured, putFile } from './kb-github';
+import { currentVersion, draftRow, entriesOf, listVersions, refreshDraft, type VersionRow } from './kb-store';
 import { LOW_CONFIDENCE, REVIEW_DAYS, checkFaq, faqToMarkdown, synonymsToText, type Faq } from './core';
 
 /**

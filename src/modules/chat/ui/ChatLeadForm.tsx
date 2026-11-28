@@ -2,11 +2,12 @@
 
 import { useId, useMemo, useState } from 'react';
 import SaveBar from './SaveBar';
+import { chatHeaders, useEmbed } from './embed';
 
 /**
  * Leave your details, or ask for a call, from the Questions chat (#96). Nothing reaches the
  * team until the visitor confirms by the emailed link. Mirrors LEAD_TOPICS and CALL_WINDOWS
- * in src/lib/server/chat/core.ts, which the server checks.
+ * in ../core.ts, which the server checks.
  */
 
 const TOPICS: [string, string][] = [
@@ -47,6 +48,7 @@ export default function ChatLeadForm({
   onCancel: () => void;
 }) {
   const id = useId();
+  const embed = useEmbed();
   const zones = useMemo(() => {
     try {
       return Intl.supportedValuesOf('timeZone');
@@ -79,7 +81,7 @@ export default function ChatLeadForm({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/chat/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/chat/lead', { method: 'POST', headers: chatHeaders(embed, { 'content-type': 'application/json' }), body: JSON.stringify(body) });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (res.ok && d.ok) {
         onDone('Thanks. Check your email and confirm. We only send your request to our team after you confirm.');
@@ -95,7 +97,7 @@ export default function ChatLeadForm({
 
   return (
     <form onSubmit={submit} aria-label={kind === 'call' ? 'Request a call' : 'Leave your details'} className="mr-2 space-y-3 rounded-lg border border-gray-200 bg-white p-3">
-      <SaveBar inPanel label={busy ? 'Sending...' : 'Send'} note="We email you a link to confirm." />
+      <SaveBar label={busy ? 'Sending...' : 'Send'} note="We email you a link to confirm." />
       <p className="font-semibold text-gray-900">{kind === 'call' ? 'Request a call' : 'Leave your details'}</p>
       {error && <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
       <div>

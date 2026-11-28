@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@chat-host": [
+        "./src/lib/server/chat-host.ts"
       ]
     }
   },

@@ -1,9 +1,6 @@
 import 'server-only';
-import { SITE_URL } from '../config';
-import { db, rateLimit } from '../db';
-import { sendEmail } from '../email';
-import { randomToken, sha256 } from '../lease';
-import { siteSettings } from '../settings';
+import { chatHost, chatSettings, db, randomToken, rateLimit, sendEmail, sha256, siteKey, siteUrl } from './host';
+import { getSite } from './sites';
 import { LEAD_UNCONFIRMED_DAYS, leadEmail, leadRoute, routeAddress, type CallSlot, type LeadInput } from './core';
 
 /**
@@ -15,7 +12,10 @@ export async function fileLead(
   l: LeadInput,
   ip: string,
   visitor: { accountId: string | null; sessionId: string | null },
+  /** The site the lead came from (#99): its name goes in the email. The host site when left out. */
+  site?: { key: string; name: string },
 ): Promise<'sent' | 'limit'> {
+  const from = site ?? { key: siteKey(), name: chatHost().siteName };
   const who = visitor.accountId ? `a:${visitor.accountId}` : visitor.sessionId ? `s:${visitor.sessionId}` : null;
   if (!(await rateLimit(`chat-lead:ip:${ip}`, 5, 3600))) return 'limit';
   if (!(await rateLimit(`chat-lead:email:${l.email}`, 3, 86_400))) return 'limit';
@@ -27,15 +27,15 @@ export async function fileLead(
     ? await sql<{ id: string }[]>`select id from chat_logs where id = ${l.log} and at > now() - interval '1 day'
         and (account_id is null or account_id = ${visitor.accountId})`
     : [];
-  await sql`insert into chat_leads (kind, name, email, company, topic, time_zone, slots, note, confirm_token_hash, log_id, account_id, session_id, ip)
-    values (${l.kind}, ${l.name}, ${l.email}, ${l.company}, ${l.topic}, ${l.timeZone}, ${sql.json(l.slots as never)}, ${l.note},
+  await sql`insert into chat_leads (site, kind, name, email, company, topic, time_zone, slots, note, confirm_token_hash, log_id, account_id, session_id, ip)
+    values (${from.key}, ${l.kind}, ${l.name}, ${l.email}, ${l.company}, ${l.topic}, ${l.timeZone}, ${sql.json(l.slots as never)}, ${l.note},
       ${sha256(token)}, ${log?.id ?? null}, ${visitor.accountId}, ${visitor.sessionId}, ${ip})`;
   const what = l.kind === 'call' ? 'call request' : 'request';
   await sendEmail(
     l.email,
-    `Confirm your ${what} to Emruz`,
+    `Confirm your ${what} to ${from.name}`,
     `Thanks for getting in touch. Open this link within ${LEAD_UNCONFIRMED_DAYS} days and press Confirm to send your ${what} to our team:\n` +
-      `${SITE_URL}/chat/confirm?token=${token}\n\n` +
+      `${siteUrl()}/chat/confirm?token=${token}\n\n` +
       `If you didn't ask for this, ignore this email and nothing will happen.`,
   );
   return 'sent';
@@ -54,6 +54,7 @@ interface LeadRow {
   log_id: string | null;
   session_id: string | null;
   account_id: string | null;
+  site: string;
 }
 
 /** Confirm by the emailed link, then send it to the right team. Null when the link is unknown, used or expired. */
@@ -64,7 +65,7 @@ export async function confirmLead(token: string): Promise<{ kind: 'lead' | 'call
     update chat_leads set status = 'confirmed', confirmed_at = now(), confirm_token_hash = null
     where confirm_token_hash = ${sha256(token)} and status = 'unconfirmed'
       and created_at > now() - make_interval(days => ${LEAD_UNCONFIRMED_DAYS})
-    returning id, kind, name, email, company, topic, time_zone, slots, note, log_id, session_id, account_id`;
+    returning id, site, kind, name, email, company, topic, time_zone, slots, note, log_id, session_id, account_id`;
   if (!l) return null;
   // Confirmed now: anything that fails below shows on /admin/leads as not emailed, and the visitor still sees success
   try {
@@ -82,12 +83,14 @@ async function notifyTeam(l: LeadRow) {
     where lead_email is null and at > now() - interval '1 day'
       and (id = ${l.log_id} or (${l.session_id}::text is not null and session_id = ${l.session_id}))`;
   const [q] = l.log_id ? await sql<{ question: string }[]>`select question from chat_logs where id = ${l.log_id}` : [];
-  const settings = await siteSettings();
-  const to = routeAddress(leadRoute(l.kind, l.topic), settings) || settings.contactTo;
+  const settings = await chatSettings();
+  // Another site's leads go to that site's address (#99), or to the host's contact address
+  const other = l.site !== siteKey() ? await getSite(l.site) : null;
+  const to = l.site === siteKey() ? routeAddress(leadRoute(l.kind, l.topic), settings) || settings.contactTo : other?.lead_to || settings.contactTo;
   await sql`update chat_leads set routed_to = ${to} where id = ${l.id}`;
   const mail = leadEmail(
     { kind: l.kind, name: l.name, email: l.email, company: l.company, topic: l.topic, timeZone: l.time_zone, slots: l.slots, note: l.note },
-    { question: q?.question ?? null, adminUrl: `${SITE_URL}/admin/leads` },
+    { question: q?.question ?? null, adminUrl: `${siteUrl()}/admin/leads`, site: l.site === siteKey() ? null : (other?.name ?? l.site) },
   );
   await sendEmail(to, mail.subject, mail.text, { replyTo: l.email });
   await sql`update chat_leads set notified_at = now() where id = ${l.id}`;

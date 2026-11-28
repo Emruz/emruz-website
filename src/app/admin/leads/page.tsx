@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import LiveSearch from '@/components/LiveSearch';
 import { DetailHeader, Container } from '@/components';
-import { CALL_WINDOWS, LEAD_TOPICS, type CallSlot } from '@/lib/server/chat/core';
+import { CALL_WINDOWS, LEAD_TOPICS, type CallSlot } from '@/modules/chat';
 import { db } from '@/lib/server/db';
 import { isAdmin, requireAccount } from '@/lib/server/session';
 

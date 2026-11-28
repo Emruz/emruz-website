@@ -1,16 +1,16 @@
 import type { NextConfig } from "next";
 
 // Security finding E2. The Content-Security-Policy is set per request with a nonce in src/proxy.ts.
-const securityHeaders = [
+const baseHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()',
   },
 ];
+const securityHeaders = [...baseHeaders, { key: 'X-Frame-Options', value: 'DENY' }];
 
 // The site's public address, fixed at build time. Netlify only sets CONTEXT and
 // DEPLOY_PRIME_URL during the build; at run time a deploy preview only sees URL
@@ -29,7 +29,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl, EMRUZ_BUILD_ID: buildId },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      // Every page but the chat embed (#99), which other sites frame. Its frame-ancestors is in src/proxy.ts.
+      { source: '/((?!chat/embed$).*)', headers: securityHeaders },
+      { source: '/chat/embed', headers: baseHeaders },
+    ];
   },
   async redirects() {
     return [

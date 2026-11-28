@@ -9,7 +9,7 @@ import postgres from 'postgres';
 import { getStore } from '@netlify/blobs';
 import { LOG_RETENTION_MONTHS, REQUEST_RETENTION_DAYS, UNCONFIRMED_DAYS } from '../../src/lib/privacy/core';
 
-/** Same as LEAD_UNCONFIRMED_DAYS in src/lib/server/chat/core.ts, which can't be imported here (server-only). */
+/** Same as LEAD_UNCONFIRMED_DAYS in src/modules/chat/core.ts, which can't be imported here (server-only). */
 const LEAD_UNCONFIRMED_DAYS = 7;
 
 const RETENTION_DAYS = 30;

@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MessageCircle, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import ChatLeadForm from './ChatLeadForm';
+import { ChatLink as Link, chatHeaders, hostUrl, useEmbed, type ChatEmbed } from './embed';
 
 /**
  * Site chat bot (#93): answers from the FAQs and page text the visitor may see. No AI model.
@@ -35,10 +35,10 @@ interface Reply {
 }
 
 /** Ratings, clicks and accepted actions (#94). Fire and forget; keepalive lets it finish during navigation. */
-function sendEvent(body: { log: string; kind: 'rate'; rating: 1 | -1 } | { log: string; kind: 'click' | 'action_accepted'; target: string }) {
+function sendEvent(embed: ChatEmbed | null, body: { log: string; kind: 'rate'; rating: 1 | -1 } | { log: string; kind: 'click' | 'action_accepted'; target: string }) {
   void fetch('/api/chat/event', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: chatHeaders(embed, { 'content-type': 'application/json' }),
     body: JSON.stringify(body),
     keepalive: true,
   }).catch(() => {});
@@ -53,7 +53,15 @@ type LeadKind = 'lead' | 'call';
 const MAX = 300;
 
 export default function ChatWidget() {
-  const [open, setOpen] = useState(false);
+  const embed = useEmbed();
+  const [open, setOpenState] = useState(false);
+  const setOpen = useCallback(
+    (v: boolean) => {
+      setOpenState(v);
+      embed?.onOpenChange(v);
+    },
+    [embed],
+  );
   const [tucked, setTucked] = useState(false);
   const [lift, setLift] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -114,12 +122,12 @@ export default function ChatWidget() {
     if (!open) return;
     input.current?.focus();
     if (suggestions === null) {
-      fetch('/api/chat', { headers: { accept: 'application/json' } })
+      fetch('/api/chat', { headers: chatHeaders(embed, { accept: 'application/json' }) })
         .then((r) => (r.ok ? r.json() : { suggestions: [] }))
         .then((d: { suggestions?: Related[] }) => setSuggestions(d.suggestions ?? []))
         .catch(() => setSuggestions([]));
     }
-  }, [open, suggestions]);
+  }, [open, suggestions, embed]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
@@ -128,7 +136,7 @@ export default function ChatWidget() {
   const close = useCallback(() => {
     setOpen(false);
     setTimeout(() => launcher.current?.focus(), 0);
-  }, []);
+  }, [setOpen]);
 
   const send = useCallback(
     async (q: string, key?: string) => {
@@ -141,7 +149,7 @@ export default function ChatWidget() {
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: chatHeaders(embed, { 'content-type': 'application/json' }),
           body: JSON.stringify(key ? { q: question, key } : { q: question }),
         });
         if (res.status === 429) msg = { id: nextId.current++, from: 'bot', error: 'That was a lot of questions at once. Try again in a minute.' };
@@ -153,13 +161,13 @@ export default function ChatWidget() {
       setMessages((m) => [...m, msg]);
       setBusy(false);
     },
-    [busy],
+    [busy, embed],
   );
 
   // Log the click, and on small screens close the chat when a link in it is followed
   const followed = (log: string | null, target: string) => {
-    if (log) sendEvent({ log, kind: 'click', target });
-    if (window.innerWidth < 640) setOpen(false);
+    if (log) sendEvent(embed, { log, kind: 'click', target });
+    if (!embed && window.innerWidth < 640) setOpen(false);
   };
 
   return (
@@ -170,7 +178,11 @@ export default function ChatWidget() {
           role="dialog"
           aria-label="Questions"
           onKeyDown={(e) => e.key === 'Escape' && close()}
-          className="fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]"
+          className={
+            embed
+              ? 'fixed inset-0 z-50 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white'
+              : 'fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]'
+          }
         >
           <div className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white">
             <p className="font-semibold">Questions</p>
@@ -263,7 +275,7 @@ export default function ChatWidget() {
           aria-hidden={tucked || undefined}
           tabIndex={tucked ? -1 : undefined}
           style={lift ? { bottom: lift + 8 } : undefined}
-          className={`fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 ${tucked ? 'pointer-events-none opacity-0' : ''}`}
+          className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 ${tucked ? 'pointer-events-none opacity-0' : ''}`}
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           <span className="hidden sm:inline">Questions?</span>
@@ -287,20 +299,22 @@ function BotReply({
 }) {
   const a = reply.answer;
   const router = useRouter();
+  const embed = useEmbed();
   const [rated, setRated] = useState<1 | -1 | null>(null);
   const [actionsDone, setActionsDone] = useState(false);
   // Actions run only after the visitor says yes (#95)
   const accept = (x: Action) => {
     setActionsDone(true);
-    if (reply.log) sendEvent({ log: reply.log, kind: 'action_accepted', target: x.id });
+    if (reply.log) sendEvent(embed, { log: reply.log, kind: 'action_accepted', target: x.id });
     if (x.form) return onForm(x.form, reply.log);
     follow(null, x.href);
-    router.push(x.href);
+    if (embed) window.open(hostUrl(embed, x.href), '_blank', 'noopener,noreferrer');
+    else router.push(x.href);
   };
   const rate = (rating: 1 | -1) => {
     if (!reply.log || rated) return;
     setRated(rating);
-    sendEvent({ log: reply.log, kind: 'rate', rating });
+    sendEvent(embed, { log: reply.log, kind: 'rate', rating });
   };
   return (
     <div className="mr-8 space-y-2 rounded-lg bg-gray-50 px-3 py-2 text-gray-800">
@@ -311,7 +325,13 @@ function BotReply({
           <div
             onClick={(e) => {
               const href = (e.target as HTMLElement).closest('a')?.getAttribute('href');
-              if (href?.startsWith('/') && !href.startsWith('//')) follow(reply.log, href);
+              if (!href?.startsWith('/') || href.startsWith('//')) return;
+              follow(reply.log, href);
+              // Embedded: site links open on the host site, not inside the iframe
+              if (embed) {
+                e.preventDefault();
+                window.open(hostUrl(embed, href), '_blank', 'noopener,noreferrer');
+              }
             }}
             className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
           {a.href && (

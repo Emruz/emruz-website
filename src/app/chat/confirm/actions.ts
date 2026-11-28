@@ -1,14 +1,9 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { confirmLead } from '@/lib/server/chat/leads';
+import { confirmChatLeadToken } from '@/modules/chat';
 
 export async function confirmChatLead(form: FormData) {
-  let done: { kind: 'lead' | 'call' } | null = null;
-  try {
-    done = await confirmLead(String(form.get('token') || ''));
-  } catch (e) {
-    console.error('chat lead confirm failed', e);
-  }
+  const done = await confirmChatLeadToken(String(form.get('token') || ''));
   redirect(done ? `/chat/confirm?done=${done.kind}` : '/chat/confirm?error=1');
 }

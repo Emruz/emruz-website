@@ -2,7 +2,7 @@
 // Pure apart from crypto: no database or network, so tests load it directly.
 import 'server-only';
 import crypto from 'node:crypto';
-import { faqHash, parseFaqFile, parseSynonymsText, synonymsToText, type Faq, type Product } from '../chat/core';
+import { faqHash, parseFaqFile, parseSynonymsText, synonymsToText, type Faq, type Product } from './core';
 
 export const KB_REPO_DEFAULT = 'Emruz/emruz-kb';
 export const DRAFT = 'draft';

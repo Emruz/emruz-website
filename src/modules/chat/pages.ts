@@ -1,7 +1,5 @@
 import 'server-only';
-import sitemap from '@/app/sitemap';
-import { SITE_URL } from '../config';
-import { db } from '../db';
+import { chatHost, db, siteUrl } from './host';
 import { pageText, sitemapPaths } from './core';
 
 /**
@@ -26,7 +24,7 @@ export async function refreshPageIndex(force = false): Promise<number> {
   if (!force && Date.now() - lastCheck < CHECK_EVERY_MS) return 0;
   lastCheck = Date.now();
   try {
-    const paths = sitemapPaths(sitemap().map((e) => e.url));
+    const paths = sitemapPaths(chatHost().sitePageUrls());
     const sql = db();
     const fresh = await sql<{ path: string }[]>`
       select path from chat_pages where build_id = ${BUILD_ID} and fetched_at > now() - make_interval(days => ${REFRESH_DAYS})`;
@@ -42,7 +40,7 @@ export async function refreshPageIndex(force = false): Promise<number> {
     try {
       await sql`delete from chat_pages where path <> all(${paths}::text[])`;
       for (const path of stale.slice(0, PER_RUN)) {
-        const res = await fetch(`${SITE_URL}${path}`, {
+        const res = await fetch(`${siteUrl()}${path}`, {
           headers: { [INDEXER_HEADER]: '1', accept: 'text/html' },
           redirect: 'manual',
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

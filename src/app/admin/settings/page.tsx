@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader, SaveBar } from '@/components';
 import { releaseTags } from '@/lib/server/kits/content';
-import { listVersions } from '@/lib/server/kb/store';
+import { listVersions } from '@/modules/chat';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { settingChanges, storedSettings } from '@/lib/server/settings';

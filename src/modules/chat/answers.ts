@@ -1,13 +1,8 @@
 import 'server-only';
-import { renderMarkdown } from '@/lib/markdown';
-import { signInHref } from '@/lib/signin-next';
-import { currentAccount, isAdmin } from '../session';
-import { db } from '../db';
-import { staffRole } from '../workbench';
-import { partnerRole } from '../partners';
-import { DRAFT } from '../kb/core';
-import { currentVersion } from '../kb/store';
-import { anyOf, audiencesFor, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
+import { chatHost, db, renderMarkdown, signInHref } from './host';
+import { DRAFT } from './kb-core';
+import { currentVersion } from './kb-store';
+import { SYNONYM_WEIGHT, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
 /**
  * Chat bot answers (#93), from the knowledge base (#98): the entries of the version the site
@@ -23,14 +18,8 @@ export async function chatVersion(draft = false): Promise<string | null> {
 // ---------- Audience ----------
 
 
-/** The current visitor: their account, if signed in, and the FAQ audiences they may see. */
-export async function chatVisitor(): Promise<{ accountId: string | null; audiences: Audience[] }> {
-  const a = await currentAccount();
-  if (!a) return { accountId: null, audiences: audiencesFor({ signedIn: false }) };
-  const [staff, partner] = await Promise.all([staffRole(a), partnerRole(a)]);
-  // An admin viewing the site as someone is not that person: their questions stay unlinked
-  return { accountId: a.impersonatedBy ? null : a.id, audiences: audiencesFor({ signedIn: true, staff: !!staff, partner: !!partner, admin: isAdmin(a) }) };
-}
+/** The current visitor, from the host site: their account (null when signed out or viewed as someone) and audiences. */
+export const chatVisitor = () => chatHost().visitor();
 
 export const chatAudiences = async () => (await chatVisitor()).audiences;
 
@@ -59,6 +48,7 @@ export interface FaqHit {
   source_path: string | null;
   actions: string[];
   hits: number;
+  exact?: number;
   rank: number;
 }
 
@@ -67,6 +57,7 @@ export interface PageHit {
   title: string;
   snippet: string;
   hits: number;
+  exact?: number;
   rank: number;
 }
 
@@ -107,25 +98,36 @@ export async function ask(q: string, who: Asker): Promise<ChatReply> {
   const { audiences, version } = who;
   const groups = queryGroups(q, await synonyms(version));
   if (!groups.length) return { answer: { kind: 'none', confidence: 0 }, related: [] };
+  // The question's own words, one per group, to tell exact matches from synonym ones (#99)
+  const plain = queryWords(q);
   const sql = db();
   const orQuery = anyOf(groups);
   const [{ words }] = await sql<{ words: number }[]>`
     select count(*)::int as words from unnest(${groups}::text[]) g where numnode(to_tsquery('english', g)) > 0`;
   if (!words) return { answer: { kind: 'none', confidence: 0 }, related: [] };
   const faqs = await sql<FaqHit[]>`
-    select f.key, f.question, f.answer, f.source_path, f.actions, ts_rank_cd(f.search, q)::float8 as rank,
-      (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits
-    from kb_entries f, to_tsquery('english', ${orQuery}) q
-    where f.version = ${version ?? ''} and 'website' = any(f.products) and f.audience && ${audiences}::text[] and f.search @@ q
-    order by hits desc, rank desc, f.sort, f.key
+    select * from (
+      select f.key, f.question, f.answer, f.source_path, f.actions, f.sort, ts_rank_cd(f.search, q)::float8 as rank,
+        (select count(*)::int from unnest(${groups}::text[]) g where f.search @@ to_tsquery('english', g)) as hits,
+        (select count(*)::int from unnest(${plain}::text[]) w where f.search @@ to_tsquery('english', w)) as exact
+      from kb_entries f, to_tsquery('english', ${orQuery}) q
+      where f.version = ${version ?? ''} and 'website' = any(f.products) and f.audience && ${audiences}::text[] and f.search @@ q
+    ) m
+    order by least(exact, hits) + ${SYNONYM_WEIGHT}::float8 * (hits - least(exact, hits)) desc, rank desc, sort, key
     limit 5`;
   const pages = await sql<PageHit[]>`
-    select p.path, p.title, ts_rank_cd(p.search, q)::float8 as rank,
-      (select count(*)::int from unnest(${groups}::text[]) g where p.search @@ to_tsquery('english', g)) as hits,
-      ts_headline('english', p.body, q, 'MaxWords=35, MinWords=15, MaxFragments=1, StartSel="", StopSel=""') as snippet
-    from chat_pages p, to_tsquery('english', ${orQuery}) q
-    where p.search @@ q
-    order by hits desc, rank desc, p.path
+    select m.path, m.title, m.rank, m.hits, m.exact,
+      ts_headline('english', m.body, q, 'MaxWords=35, MinWords=15, MaxFragments=1, StartSel="", StopSel=""') as snippet
+    from (
+      select p.path, p.title, p.body, ts_rank_cd(p.search, q)::float8 as rank,
+        (select count(*)::int from unnest(${groups}::text[]) g where p.search @@ to_tsquery('english', g)) as hits,
+        (select count(*)::int from unnest(${plain}::text[]) w where p.search @@ to_tsquery('english', w)) as exact
+      from chat_pages p, to_tsquery('english', ${orQuery}) q
+      where p.search @@ q
+      order by hits desc, rank desc, p.path
+      limit 10
+    ) m, to_tsquery('english', ${orQuery}) q
+    order by least(exact, hits) + ${SYNONYM_WEIGHT}::float8 * (hits - least(exact, hits)) desc, rank desc, path
     limit 3`;
   const choice = chooseAnswer(faqs, pages, words);
   const shownKey = choice.kind === 'faq' ? choice.faq.key : null;

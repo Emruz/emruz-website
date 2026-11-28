@@ -3,13 +3,12 @@ import { notFound } from 'next/navigation';
 import LiveSearch from '@/components/LiveSearch';
 import { Container, DetailHeader } from '@/components';
 import { renderMarkdown } from '@/lib/markdown';
-import { kbStatus, pagesStatus } from '@/lib/server/chat/admin';
-import { DRAFT } from '@/lib/server/kb/core';
-import { entriesOf } from '@/lib/server/kb/store';
+import { kbStatus, pagesStatus, DRAFT, entriesOf } from '@/modules/chat';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { btn, Notice, ReauthBanner, StatusPill } from '../motiv/ui';
-import { publishVersion, refreshKb } from './actions';
+import { refreshKb } from './actions';
+import PublishButton from './PublishButton';
 import TryBox from './TryBox';
 
 export const metadata = { title: 'Knowledge base', robots: { index: false } };
@@ -63,11 +62,7 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
               )}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <form action={publishVersion}>
-                <button disabled={locked || !s.configured || (pendingCount === 0 && (s.aheadBy ?? 0) === 0 && !!s.current)} className="px-3 py-2 rounded-md text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
-                  Publish version
-                </button>
-              </form>
+              <PublishButton disabled={locked || !s.configured || (pendingCount === 0 && (s.aheadBy ?? 0) === 0 && !!s.current)} />
               <form action={refreshKb}>
                 <button disabled={locked || !s.configured} className={btn}>Check emruz-kb</button>
               </form>

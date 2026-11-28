@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader } from '@/components';
-import { currentVersion, listVersions } from '@/lib/server/kb/store';
-import { kbRepo } from '@/lib/server/kb/github';
+import { currentVersion, listVersions, kbRepo } from '@/modules/chat';
 import { fmtDate } from '@/lib/server/queries';
 import { siteSettings } from '@/lib/server/settings';
 import { isAdmin, requireAccount } from '@/lib/server/session';

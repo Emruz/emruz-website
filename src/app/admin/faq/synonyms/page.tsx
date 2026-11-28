@@ -1,8 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader, SaveBar } from '@/components';
-import { synonymsToText } from '@/lib/server/chat/core';
-import { DRAFT } from '@/lib/server/kb/core';
-import { currentVersion } from '@/lib/server/kb/store';
+import { synonymsToText, DRAFT, currentVersion } from '@/modules/chat';
 import { db } from '@/lib/server/db';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { Notice, ReauthBanner } from '../../motiv/ui';

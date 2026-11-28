@@ -220,23 +220,42 @@ export const anyOf = (groups: string[]) => groups.join(' | ');
 // ---------- Answer choice ----------
 
 export interface Hit {
-  /** Question groups this FAQ or page matched. */
+  /** Question groups this FAQ or page matched, as the word itself or through synonyms. */
   hits: number;
+  /** Question words it matched as the word itself (#99). Left out, every hit counts as exact. */
+  exact?: number;
   rank: number;
 }
 
+/** A word matched only through a synonym counts this much (#99): a synonym row is a topic, not the same word. */
+export const SYNONYM_WEIGHT = 0.5;
+
+/** Matched words, with synonym-only matches counted at SYNONYM_WEIGHT. */
+export function matchScore(h: Hit): number {
+  const exact = Math.min(h.exact ?? h.hits, h.hits);
+  return exact + SYNONYM_WEIGHT * (h.hits - exact);
+}
+
 /**
- * Confidence from 0 to 1: mostly how many of the question's words matched (after
- * synonyms), a little from the text rank. `words` counts only groups that are not stop words.
+ * Confidence from 0 to 1: mostly how many of the question's words matched, a little from the
+ * text rank. `words` counts only groups that are not stop words. With no word matched as
+ * itself the bot never answers outright (#99): "do you support hipaa" matching an entry that
+ * only says "help" and "compliance" is a guess, so it offers close matches instead.
  */
 export function confidence(h: Hit, words: number): number {
   if (words <= 0) return 0;
-  const coverage = Math.min(1, h.hits / words);
-  return Math.round((0.85 * coverage + 0.15 * Math.min(1, h.rank / 0.5)) * 100) / 100;
+  const coverage = Math.min(1, matchScore(h) / words);
+  const c = Math.round((0.85 * coverage + 0.15 * Math.min(1, h.rank / 0.5)) * 100) / 100;
+  return h.exact === 0 ? Math.min(c, NO_EXACT_CAP) : c;
 }
 
 /** At or above this, the bot answers. Below it, it says it isn't sure and offers close matches. */
 export const ANSWER_AT = 0.5;
+/** The most confidence an answer gets when none of the question's own words matched. */
+export const NO_EXACT_CAP = 0.45;
+
+/** Best first: weighted match, then rank (the SQL orders the same way). */
+export const byMatch = (a: Hit, b: Hit) => matchScore(b) - matchScore(a) || b.rank - a.rank;
 
 export type Choice<F, P> =
   | { kind: 'faq'; faq: F; confidence: number }
@@ -514,7 +533,7 @@ export function routeAddress(route: LeadRoute, s: { salesTo: string; supportTo: 
 }
 
 /** The notification email for a confirmed lead. Plain text; values were checked by parseLead. */
-export function leadEmail(l: Omit<LeadInput, 'log'>, extra: { question: string | null; adminUrl: string }): { subject: string; text: string } {
+export function leadEmail(l: Omit<LeadInput, 'log'>, extra: { question: string | null; adminUrl: string; site?: string | null }): { subject: string; text: string } {
   const what = l.kind === 'call' ? 'Call request' : 'Chat lead';
   const topic = LEAD_TOPICS[l.topic]?.label ?? l.topic;
   const lines = [
@@ -527,6 +546,7 @@ export function leadEmail(l: Omit<LeadInput, 'log'>, extra: { question: string |
     lines.push(`Time zone: ${l.timeZone}`, 'Preferred times:', ...l.slots.map((s) => `  ${s.day}, ${CALL_WINDOWS[s.window]}`));
   }
   if (l.note) lines.push('', 'Note:', l.note);
+  if (extra.site) lines.push(`Site: ${extra.site}`);
   if (extra.question) lines.push('', `Asked the chat: ${extra.question}`);
   lines.push('', 'The visitor confirmed their email. Reply to this email to reach them.', extra.adminUrl);
   return { subject: `${what}: ${topic} from ${l.name}`.slice(0, 200), text: lines.join('\n') };

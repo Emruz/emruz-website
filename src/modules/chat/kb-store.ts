@@ -1,12 +1,11 @@
 import 'server-only';
-import { readTarGz } from '../kits/content-core';
-import { db, logEvent } from '../db';
-import { siteSettings } from '../settings';
+import { readTarGz } from './tar';
+import { chatSettings, db, logEvent } from './host';
 import {
   DRAFT, KB_PUBLIC_KEYS, buildPayload, compareVersions, diffBundles, isVersion, nextVersion, publicEntries, publicKeyOf, readKbFiles,
   sha256hex, sign, signingKeyFrom, type BundlePayload, type Envelope, type KbEntry,
-} from './core';
-import { DRAFTS, MAIN, branchSha, commitOf, createRelease, ensureDrafts, kbConfigured, listReleases, listTags, mergeDrafts, tarball } from './github';
+} from './kb-core';
+import { DRAFTS, MAIN, branchSha, commitOf, createRelease, ensureDrafts, kbConfigured, listReleases, listTags, mergeDrafts, tarball } from './kb-github';
 
 /**
  * Knowledge base versions (#98). Each release of emruz-kb is read once, its public entries are
@@ -84,7 +83,7 @@ let currentCache: { at: number; version: string | null } | null = null;
 /** The version the site serves: the held release if there is one and it was read, else the newest. */
 export async function currentVersion(): Promise<string | null> {
   if (currentCache && Date.now() - currentCache.at < CURRENT_TTL_MS) return currentCache.version;
-  const hold = (await siteSettings()).kbHold;
+  const hold = (await chatSettings()).kbHold;
   const versions = (await db()<{ version: string }[]>`select version from kb_versions where version <> ${DRAFT}`).map((r) => r.version).filter(isVersion);
   const version = hold && versions.includes(hold) ? hold : versions.sort(compareVersions).at(-1) ?? null;
   currentCache = { at: Date.now(), version };

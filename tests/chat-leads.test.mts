@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const { CALL_WINDOWS, LEAD_TOPICS, MAX_SLOTS, isTimeZone, leadEmail, leadRoute, parseLead, routeAddress } = await import('../src/lib/server/chat/core.ts');
+const { CALL_WINDOWS, LEAD_TOPICS, MAX_SLOTS, isTimeZone, leadEmail, leadRoute, parseLead, routeAddress } = await import('../src/modules/chat/core.ts');
 const { resolveSettings, settingDef } = await import('../src/lib/server/settings-core.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
@@ -111,13 +111,13 @@ const base = { name: ' Ann Lee ', email: ' Ann@Example.com ', company: 'Acme', t
 
 // ---------- Wiring ----------
 {
-  const route = flat(read('src/app/api/chat/lead/route.ts'));
+  const route = flat(read('src/modules/chat/handlers/chat.ts'));
   assert.match(route, /sameOrigin\(req\)/);
   assert.match(route, /if \(typeof body\.website === 'string' && body\.website\.trim\(\)\) return Response\.json\(\{ ok: true \}/, 'honeypot pretends success');
   assert.match(route, /parseLead\(body\)/);
   assert.doesNotMatch(route, /captcha|recaptcha|hcaptcha|turnstile/i, 'no third-party CAPTCHA');
 
-  const leads = flat(read('src/lib/server/chat/leads.ts'));
+  const leads = flat(read('src/modules/chat/leads.ts'));
   for (const k of ['chat-lead:ip:', 'chat-lead:email:', 'chat-lead:visitor:']) assert.ok(leads.includes(k), `rate limit ${k}`);
   assert.match(leads, /sha256\(token\)/, 'only the token hash is stored');
   assert.match(leads, /status = 'unconfirmed'/);
@@ -133,13 +133,13 @@ const base = { name: ' Ann Lee ', email: ' Ann@Example.com ', company: 'Acme', t
   assert.match(admin, /if \(!isAdmin\(account\)\) notFound\(\)/);
   assert.match(read('src/components/AccountMenu.tsx'), /href: '\/admin\/leads'/);
 
-  const form = flat(read('src/components/ChatLeadForm.tsx'));
-  assert.match(form, /<SaveBar inPanel/, 'several fields: SaveBar at the top');
+  const form = flat(read('src/modules/chat/ui/ChatLeadForm.tsx'));
+  assert.match(form, /<SaveBar label=/, 'several fields: SaveBar at the top');
   assert.match(form, /name="website" tabIndex=\{-1\}/, 'honeypot field');
   for (const [v] of Object.entries(LEAD_TOPICS)) assert.ok(form.includes(`['${v}',`), `form offers topic ${v}`);
   for (const [v, l] of Object.entries(CALL_WINDOWS)) assert.ok(form.includes(`['${v}', '${l}']`), `form offers window ${v}`);
   assert.match(form, /Intl\.supportedValuesOf\('timeZone'\)/);
-  const widget = flat(read('src/components/ChatWidget.tsx'));
+  const widget = flat(read('src/modules/chat/ui/ChatWidget.tsx'));
   assert.match(widget, /if \(x\.form\) return onForm\(x\.form, reply\.log\)/, 'request-call action opens the form');
   assert.match(widget, /Leave your details/);
 

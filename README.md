@@ -50,7 +50,7 @@ Sales switches, lease length, seats, the kits release hold and contact and alert
 
 ## SCF content
 
-The "Questions?" chat bot answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search; no AI model or outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`.
+The "Questions?" chat bot answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search; no AI model or outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
 
 Obligation views use the Secure Controls Framework (CC BY-ND 4.0) unmodified. Refresh it with `python3 scripts/scf-import.py <workbook.xlsx>`; see `docs/scf.md`.
 

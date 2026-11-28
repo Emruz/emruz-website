@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const { ACTIONS, checkFaq, isKnownAction, offerActions } = await import('../src/lib/server/chat/core.ts');
+const { ACTIONS, checkFaq, isKnownAction, offerActions } = await import('../src/modules/chat/core.ts');
 const { signInHref } = await import('../src/lib/signin-next.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
@@ -42,11 +42,11 @@ assert.equal(checkFaq({ key: 'k', question: 'Q', answer: 'A', actions: ['open-th
 
 // ---------- Wiring ----------
 {
-  const faq = flat(read('src/lib/server/chat/faq.ts'));
+  const faq = flat(read('src/modules/chat/answers.ts'));
   assert.match(faq, /actions: offerActions\(f\.actions, who, signInHref\)/, 'actions resolved per visitor on the server');
-  const route = flat(read('src/app/api/chat/route.ts'));
+  const route = flat(read('src/modules/chat/handlers/chat.ts'));
   assert.match(route, /logOffered\(log, reply\.answer\.actions\.map\(\(a\) => a\.id\)\)/, 'offered actions are logged');
-  const widget = flat(read('src/components/ChatWidget.tsx'));
+  const widget = flat(read('src/modules/chat/ui/ChatWidget.tsx'));
   assert.match(widget, /onClick=\{\(\) => accept\(x\)\}/, 'an action runs only from its yes button');
   assert.match(widget, /kind: 'action_accepted', target: x\.id/, 'acceptance is logged');
   assert.match(widget, /No thanks/);

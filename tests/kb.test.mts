@@ -18,7 +18,7 @@ registerHooks({
   },
 });
 
-const kb = await import('../src/lib/server/kb/core.ts');
+const kb = await import('../src/modules/chat/kb-core.ts');
 const oauth = await import('../src/lib/server/kits/oauth-core.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
@@ -161,44 +161,48 @@ assert.equal(Buffer.from(kb.KB_PUBLIC_KEYS['kb-202611'], 'base64url').length, 32
 
 // ---------- API routes ----------
 {
-  const bundle = flat(read('src/app/api/kb/v1/bundle/[version]/route.ts'));
+  const bundle = flat(read('src/modules/chat/handlers/kb.ts'));
   assert.match(bundle, /kbLimited\(req, 'bundle', 30\)/);
   assert.match(bundle, /if \(!version \|\| !isVersion\(version\)\) return kbError\(404/, 'drafts are never served');
   assert.match(bundle, /'public, max-age=86400, immutable'/);
   assert.match(bundle, /if-none-match/);
-  const store = flat(read('src/lib/server/kb/store.ts'));
+  const store = flat(read('src/modules/chat/kb-store.ts'));
   assert.match(store, /where version = \$\{version\} and signature is not null/, 'only signed versions are served');
   assert.match(store, /entries: publicEntries\(entries\)/, 'the signed bundle has public entries only');
   assert.match(store, /pinned !== publicKeyOf\(k\.key\)/, 'the signing key must match the pinned public key');
   assert.match(store, /if \(!isDraft && !key\) throw/, 'a release is never stored unsigned');
 
-  const changes = flat(read('src/app/api/kb/v1/changes/route.ts'));
+  const changes = flat(read('src/modules/chat/handlers/kb.ts'));
   assert.match(changes, /if \(!isVersion\(since\) \|\| !to \|\| !isVersion\(to\)\)/);
-  const search = flat(read('src/app/api/kb/v1/search/route.ts'));
+  const search = flat(read('src/modules/chat/handlers/kb.ts'));
   assert.match(search, /audiences: \['public'\], signedIn: false/, 'the public search sees public entries only');
   assert.match(search, /kbLimited\(req, 'search', 30\)/);
 
-  const ask = flat(read('src/app/api/kb/v1/ask/route.ts'));
-  assert.match(ask, /if \(!hasScope\(claims\.scope, SUPPORT_SCOPE\)\) return kbError\(403, 'insufficient_scope'/);
-  assert.match(ask, /if \(!\(await grantActive\(oauthStore, claims\)\)\) return unauthorized\('invalid_token'\)/, 'a disconnected app cannot ask');
-  assert.match(ask, /if \(!sameOrigin\(req\)\) return unauthorized\(\); const a = await currentAccount\(\); if \(!a \|\| a\.impersonatedBy\) return unauthorized\(\);/, 'website sessions: same origin, not while viewing as someone');
+  const ask = flat(read('src/modules/chat/handlers/kb.ts'));
+  assert.match(ask, /if \(r === 'insufficient_scope'\) \{ return kbError\(403, 'insufficient_scope'/);
+  assert.match(ask, /verifyAppToken\(bearer, SUPPORT_SCOPE\)/);
+  const host = flat(read('src/lib/server/chat-host.ts'));
+  assert.match(host, /if \(!hasScope\(claims\.scope, scope\)\) return 'insufficient_scope';/);
+  assert.match(host, /if \(!\(await grantActive\(oauthStore, claims\)\)\) return 'invalid';/, 'a disconnected app cannot ask');
+  assert.match(host, /accountId: a\.impersonatedBy \? null : a\.id/, 'not while viewing as someone');
+  assert.match(ask, /if \(!sameOrigin\(req\)\) return unauthorized\(\); const v = await chatHost\(\)\.visitor\(\); if \(!v\.accountId\) return unauthorized\(\);/, 'website sessions: same origin only');
   assert.match(ask, /rateLimitCheck\(`kb:ask:ip:\$\{clientIp\(req\)\}`, 20, 3600\)/);
   assert.match(ask, /\[`kb:ask:acct:\$\{caller\.accountId\}`, 5, 3600\], \[`kb:ask:acct-day:\$\{caller\.accountId\}`, 20, 86_400\]/);
   assert.match(ask, /> MAX_BODY\) return kbError\(413/);
   assert.match(ask, /const r = parseAsk\(body\)/);
-  assert.match(ask, /deleted_at is null/);
+  assert.match(host, /deleted_at is null/);
 
-  const api = flat(read('src/lib/server/kb/api.ts'));
+  const api = flat(read('src/modules/chat/kb-api.ts'));
   assert.match(api, /'access-control-allow-origin': '\*'/);
   assert.doesNotMatch(api, /allow-credentials/, 'no cookies cross-origin');
   for (const r of ['versions', 'bundle/[version]', 'changes', 'keys', 'search', 'ask']) {
-    assert.match(read(`src/app/api/kb/v1/${r}/route.ts`), /export const OPTIONS = preflightKb;/, `${r} answers preflight`);
+    assert.match(read(`src/app/api/kb/v1/${r}/route.ts`), /kbOptions as OPTIONS \} from '@\/modules\/chat'/, `${r} answers preflight`);
   }
 }
 
 // ---------- GitHub, settings, data ----------
 {
-  const gh = flat(read('src/lib/server/kb/github.ts'));
+  const gh = flat(read('src/modules/chat/kb-github.ts'));
   assert.match(gh, /process\.env\.KB_TOKEN/);
   assert.match(gh, /AbortSignal\.timeout\(TIMEOUT_MS\)/);
   assert.match(gh, /if \(!\/\^\[0-9a-f\]\{40\}\$\/\.test\(commit\)\)/, 'archives by full commit only');
@@ -226,7 +230,7 @@ assert.equal(Buffer.from(kb.KB_PUBLIC_KEYS['kb-202611'], 'base64url').length, 32
   for (const s of ['pSjqG5Cdpx7FjBm1KZmfxab4tygYIU_bj5x48_0TSUM', 'kb-202611', 'KB_TOKEN', 'KB_SIGNING_KEY', '/api/kb/v1/bundle/', 'support:ask', 'emruz-kb-signed/1']) {
     assert.ok(docs.includes(s), `docs/kb-api.md mentions ${s}`);
   }
-  assert.ok(!read('src/lib/server/chat/faq.ts').includes('from faqs'), 'the chat reads the knowledge base, not its old copy');
+  assert.ok(!read('src/modules/chat/answers.ts').includes('from faqs'), 'the chat reads the knowledge base, not its old copy');
 }
 
 console.log('kb tests passed');

@@ -15,8 +15,8 @@ registerHooks({
     }
   },
 });
-const coreUrl = new URL('../src/lib/server/kb/core.ts', import.meta.url).href;
-const { readKbFiles } = (await import(coreUrl)) as typeof import('../src/lib/server/kb/core');
+const coreUrl = new URL('../src/modules/chat/kb-core.ts', import.meta.url).href;
+const { readKbFiles } = (await import(coreUrl)) as typeof import('../src/modules/chat/kb-core');
 
 const root = path.resolve(process.argv[2] ?? '../emruz-kb');
 const files = new Map<string, Buffer>();

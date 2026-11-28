@@ -20,7 +20,8 @@
     "test:downloads": "node --experimental-strip-types tests/downloads.test.mts",
     "test:revocation": "node --experimental-strip-types tests/revocation.test.mts",
     "test": "bash scripts/test.sh",
-    "kb:check": "NODE_NO_WARNINGS=1 node --conditions=react-server --experimental-strip-types scripts/kb-check.mts"
+    "kb:check": "NODE_NO_WARNINGS=1 node --conditions=react-server --experimental-strip-types scripts/kb-check.mts",
+    "chat:demo": "node scripts/chat-demo.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^10.7.13",

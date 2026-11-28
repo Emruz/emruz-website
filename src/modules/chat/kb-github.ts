@@ -1,5 +1,5 @@
 import 'server-only';
-import { KB_REPO_DEFAULT } from './core';
+import { KB_REPO_DEFAULT } from './kb-core';
 
 /**
  * Emruz/emruz-kb through the GitHub API (#98), with KB_TOKEN: a fine-grained token with

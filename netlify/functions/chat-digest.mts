@@ -5,7 +5,7 @@
  * Standalone (no Next.js imports) because Netlify bundles functions separately.
  */
 import postgres from 'postgres';
-import { DIGEST_DAYS, digestEmail, digestIsEmpty, digestRecipients, normSql, type DigestData } from '../../src/lib/chat-digest';
+import { DIGEST_DAYS, digestEmail, digestIsEmpty, digestRecipients, normSql, type DigestData } from '../../src/modules/chat/digest';
 
 const LOW_RATED_DAYS = 30;
 

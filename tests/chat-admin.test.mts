@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const core = await import('../src/lib/server/chat/core.ts');
+const core = await import('../src/modules/chat/core.ts');
 const {
   EXPORT_MARK, checkFaq, exportFaqs, faqHash, faqToMarkdown, parseFaqExport, parseFaqFile, parseSynonymsText, planImport, synonymsToText,
 } = core;
-const digest = await import('../src/lib/chat-digest.ts');
+const digest = await import('../src/modules/chat/digest.ts');
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 
@@ -109,7 +109,7 @@ const faqs = readdirSync(fixtureDir).filter((n) => n.endsWith('.md')).map((n) =>
 
 // ---------- Admin rules (#97, #98: edits go to the emruz-kb draft) ----------
 {
-  const admin = flat(read('src/lib/server/chat/admin.ts'));
+  const admin = flat(read('src/modules/chat/admin.ts'));
   assert.match(admin, /putFile\(entryPath\(f\.key\), faqToMarkdown\(f\), `\$\{originalKey \? 'Update' : 'Add'\} \$\{f\.key\}`, DRAFTS, author\)/, 'saving commits to the drafts branch');
   assert.match(admin, /deleteFile\(entryPath\(key\), `Remove \$\{key\}`, DRAFTS, author\)/);
   assert.match(admin, /putFile\(SYNONYMS_FILE/);
@@ -147,7 +147,11 @@ const faqs = readdirSync(fixtureDir).filter((n) => n.endsWith('.md')).map((n) =>
 }
 
 // ---------- Security pass: request size ----------
-for (const p of ['src/app/api/chat/route.ts', 'src/app/api/chat/event/route.ts', 'src/app/api/chat/lead/route.ts']) {
-  assert.match(flat(read(p)), /if \(Number\(req\.headers\.get\('content-length'\) \?\? 0\) > MAX_BODY\) return Response\.json\(\{ ok: false \}, \{ status: 413/, `${p} refuses large bodies`);
+{
+  const h = flat(read('src/modules/chat/handlers/chat.ts'));
+  assert.match(h, /const tooLarge = \(req: Request\) => Number\(req\.headers\.get\('content-length'\) \?\? 0\) > MAX_BODY;/);
+  for (const fn of ['chatPost', 'chatEventPost', 'chatLeadPost']) {
+    assert.match(h, new RegExp(`export async function ${fn}\\(req: Request\\) \\{ (// [^/]*)?if \\(tooLarge\\(req\\)\\) return Response\\.json\\(\\{ ok: false \\}, \\{ status: 413`), `${fn} refuses large bodies`);
+  }
 }
 console.log('chat request size checks passed');

@@ -1,6 +1,5 @@
 import 'server-only';
-import { clientIp } from '../api';
-import { rateLimitCheck } from '../db';
+import { clientIp, rateLimitCheck } from './host';
 
 /**
  * Shared bits of the knowledge base API (#98): /api/kb/v1. Public reads need no sign-in and

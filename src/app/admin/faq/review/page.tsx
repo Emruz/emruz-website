@@ -1,11 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader } from '@/components';
-import { LOW_CONFIDENCE, REVIEW_DAYS, faqHash } from '@/lib/server/chat/core';
-import { reviewData, type ReviewQuestion } from '@/lib/server/chat/admin';
-import { ask, type ChatAnswer } from '@/lib/server/chat/faq';
-import { DRAFT, toFaq } from '@/lib/server/kb/core';
-import { currentVersion, entriesOf } from '@/lib/server/kb/store';
+import { LOW_CONFIDENCE, REVIEW_DAYS, faqHash, reviewData, type ReviewQuestion, ask, type ChatAnswer, DRAFT, toFaq, currentVersion, entriesOf } from '@/modules/chat';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { btn, Notice, ReauthBanner } from '../../motiv/ui';

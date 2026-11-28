@@ -2,11 +2,7 @@
 
 import { notFound, redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { AUDIENCES, PRODUCTS, parseFaqExport, parseSynonymsText, planImport } from '@/lib/server/chat/core';
-import { importEntries, markReviewed, removeEntry, saveEntry, saveSynonymsFile, type Author } from '@/lib/server/chat/admin';
-import { ask, type ChatAnswer } from '@/lib/server/chat/faq';
-import { DRAFT, toFaq } from '@/lib/server/kb/core';
-import { currentVersion, entriesOf, publish, refreshDraft, syncReleases } from '@/lib/server/kb/store';
+import { AUDIENCES, PRODUCTS, parseFaqExport, parseSynonymsText, planImport, importEntries, markReviewed, removeEntry, saveEntry, saveSynonymsFile, type Author, ask, type ChatAnswer, DRAFT, toFaq, currentVersion, entriesOf, publish, refreshDraft, syncReleases } from '@/modules/chat';
 import { currentAccount, isAdmin, requireRecentSignIn } from '@/lib/server/session';
 
 /** Knowledge base admin (#97, #98). Admins only, with a recent sign-in. Edits commit to emruz-kb drafts. */
@@ -101,17 +97,24 @@ export async function removeFaq(form: FormData) {
   redirect(`/admin/faq?msg=${encodeURIComponent(msg)}`);
 }
 
-export async function publishVersion() {
+export type PublishState = { ok: boolean; msg: string } | null;
+
+/**
+ * Publish the draft as a version. Returns the result to the button (#99): the page refreshes in
+ * place and the message shows next to the button, instead of depending on a redirect.
+ */
+export async function publishVersion(): Promise<PublishState> {
   const { actor } = await admin('/admin/faq');
-  let msg: string;
   try {
     const r = await publish(actor);
-    msg = `Published ${r.version}: ${r.entries} entries. The chat answers from it now and the apps get it on their next sync.${r.problems.length ? ` ${r.problems.length} file(s) were skipped; see Versions.` : ''}`;
+    revalidatePath('/admin/faq');
+    return {
+      ok: true,
+      msg: `Published ${r.version}: ${r.entries} entries. The chat answers from it now and the apps get it on their next sync.${r.problems.length ? ` ${r.problems.length} file(s) were skipped; see Versions.` : ''}`,
+    };
   } catch (e) {
-    redirect(`/admin/faq?err=1&msg=${encodeURIComponent(`Not published: ${failure(e)}`)}`);
+    return { ok: false, msg: `Not published: ${failure(e)}` };
   }
-  revalidatePath('/admin/faq');
-  redirect(`/admin/faq?msg=${encodeURIComponent(msg)}`);
 }
 
 export async function refreshKb() {

@@ -1,6 +1,6 @@
 import 'server-only';
 import { normSql } from './digest';
-import { db, logEvent } from './host';
+import { chatHost, db, logEvent } from './host';
 import { DRAFT, ENTRIES_DIR, SYNONYMS_FILE, draftDiff, type KbEntry } from './kb-core';
 import { DRAFTS, MAIN, branchSha, compare, deleteFile, ensureDrafts, kbConfigured, putFile } from './kb-github';
 import { currentVersion, draftRow, entriesOf, listVersions, refreshDraft, type VersionRow } from './kb-store';
@@ -151,12 +151,14 @@ export interface Review {
 /** Questions from the last REVIEW_DAYS days that need attention. Questions marked done are hidden. */
 export async function reviewData(): Promise<Review> {
   const sql = db();
+  // emruz.com's own questions only; customers review theirs in the customer admin (#102)
+  const org = chatHost().siteKey;
   const norm = sql.unsafe(normSql('l.question'));
   const unanswered = await sql<ReviewQuestion[]>`
     select ${norm} as norm, min(l.question) as question, count(*)::int as count, max(l.at) as last, null as faq_key, null as confidence,
       array_remove(array_agg(distinct l.kb_version), null) as versions
     from chat_logs l
-    where l.answer_kind = 'none' and l.at > now() - make_interval(days => ${REVIEW_DAYS})
+    where l.org = ${org} and l.answer_kind = 'none' and l.at > now() - make_interval(days => ${REVIEW_DAYS})
       and not exists (select 1 from chat_review_done d where d.question_norm = ${norm})
     group by 1 having ${norm} <> '' order by count desc, last desc limit 50`;
   const lowConfidence = await sql<ReviewQuestion[]>`
@@ -164,7 +166,7 @@ export async function reviewData(): Promise<Review> {
       coalesce(l.faq_key, l.page_path) as faq_key, round(avg(l.confidence)::numeric, 2)::float8 as confidence,
       array_remove(array_agg(distinct l.kb_version), null) as versions
     from chat_logs l
-    where l.answer_kind <> 'none' and l.confidence < ${LOW_CONFIDENCE} and l.at > now() - make_interval(days => ${REVIEW_DAYS})
+    where l.org = ${org} and l.answer_kind <> 'none' and l.confidence < ${LOW_CONFIDENCE} and l.at > now() - make_interval(days => ${REVIEW_DAYS})
       and not exists (select 1 from chat_review_done d where d.question_norm = ${norm})
     group by 1, 5 order by count desc, last desc limit 50`;
   const lowRated = await sql<LowRated[]>`
@@ -173,7 +175,7 @@ export async function reviewData(): Promise<Review> {
       max(l.rated_at) as last,
       (array_agg(l.question order by l.rated_at desc) filter (where l.rating = -1))[1:3] as examples
     from chat_logs l left join kb_entries e on e.version = l.kb_version and e.key = l.faq_key
-    where l.faq_key is not null and l.rating is not null and l.rated_at > now() - make_interval(days => ${REVIEW_DAYS})
+    where l.org = ${org} and l.faq_key is not null and l.rating is not null and l.rated_at > now() - make_interval(days => ${REVIEW_DAYS})
     group by l.faq_key, l.kb_version
     having count(*) filter (where l.rating = -1) > 0
       and count(*) filter (where l.rating = -1) >= count(*) filter (where l.rating = 1)
@@ -184,12 +186,12 @@ export async function reviewData(): Promise<Review> {
       count(*) filter (where answer_kind = 'none')::int as unanswered,
       count(*) filter (where rating = 1)::int as rated_up,
       count(*) filter (where rating = -1)::int as rated_down,
-      (select count(*)::int from chat_leads where status = 'confirmed' and created_at > now() - make_interval(days => ${REVIEW_DAYS})) as leads
-    from chat_logs where at > now() - make_interval(days => ${REVIEW_DAYS})`;
+      (select count(*)::int from chat_leads where org = ${org} and status = 'confirmed' and created_at > now() - make_interval(days => ${REVIEW_DAYS})) as leads
+    from chat_logs where org = ${org} and at > now() - make_interval(days => ${REVIEW_DAYS})`;
   const byVersion = await sql<Review['byVersion']>`
     select kb_version, count(*)::int as questions, count(*) filter (where answer_kind <> 'none')::int as answered,
       count(*) filter (where rating = 1)::int as rated_up, count(*) filter (where rating = -1)::int as rated_down
-    from chat_logs where at > now() - make_interval(days => ${REVIEW_DAYS})
+    from chat_logs where org = ${org} and at > now() - make_interval(days => ${REVIEW_DAYS})
     group by kb_version order by min(at) desc`;
   return { unanswered, lowConfidence, lowRated, totals, byVersion };
 }

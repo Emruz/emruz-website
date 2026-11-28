@@ -15,3 +15,4 @@ export { chatSessionId } from './log';
 export * from './core';
 export * from './kb-core';
 export * from './digest';
+export * from './org-admin';

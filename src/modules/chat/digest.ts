@@ -50,3 +50,21 @@ export function digestEmail(d: DigestData, siteUrl: string): { subject: string; 
   const subject = `Chat review: ${d.unanswered} unanswered of ${d.questions}${d.asks ? `, ${d.asks} Ask Emruz` : ''}`;
   return { subject, text: lines.join('\n') };
 }
+
+/** A customer organization's weekly digest (#102), to its owners. */
+export function orgDigestEmail(org: { key: string; name: string }, d: Omit<DigestData, 'asks'>, siteUrl: string): { subject: string; text: string } {
+  const lines = [
+    `The chat on ${org.name}'s sites, last ${DIGEST_DAYS} days:`,
+    '',
+    `${d.questions} questions, ${d.answered} answered, ${d.unanswered} not answered.`,
+    `${d.ratedUp} rated helpful, ${d.ratedDown} not helpful.`,
+    `${d.leads} confirmed leads and call requests.`,
+  ];
+  if (d.lowRated) lines.push(`${d.lowRated} entr${d.lowRated === 1 ? 'y is' : 'ies are'} rated mostly not helpful.`);
+  if (d.top.length) {
+    lines.push('', 'Most asked without an answer:');
+    for (const t of d.top) lines.push(`  ${t.count} x ${t.question.replace(/\s+/g, ' ').slice(0, 200)}`);
+  }
+  lines.push('', `Review them, and add the wording to the right entry: ${siteUrl}/chat-admin/${org.key}/review`);
+  return { subject: `${org.name} chat: ${d.unanswered} unanswered of ${d.questions}`, text: lines.join('\n') };
+}

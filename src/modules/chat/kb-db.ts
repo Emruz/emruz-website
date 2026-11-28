@@ -44,8 +44,23 @@ export async function liveDbVersion(kb: string): Promise<string | null> {
 
 export const clearLiveCache = (kb?: string) => (kb ? liveCache.delete(kb) : liveCache.clear());
 
-async function ensureDraft(kb: string) {
-  await db()`insert into chat_kb_versions (kb, version) values (${kb}, ${DB_DRAFT}) on conflict (kb, version) do nothing`;
+/**
+ * Make sure there is a draft. A new draft starts as a copy of the version served now (#102), so an
+ * edit changes one entry instead of publishing a knowledge base with only that entry in it.
+ */
+export async function ensureDraft(kb: string) {
+  await db().begin(async (tx) => {
+    const made = await tx`insert into chat_kb_versions (kb, version) values (${kb}, ${DB_DRAFT}) on conflict (kb, version) do nothing returning kb`;
+    if (!made.length) return;
+    const [live] = await tx<{ version: string; synonyms: unknown }[]>`
+      select v.version, v.synonyms from chat_kb_versions v left join chat_kbs k on k.id = v.kb
+      where v.kb = ${kb} and v.published_at is not null
+      order by (v.version = k.hold) desc, v.published_at desc, v.version desc limit 1`;
+    if (!live) return;
+    await tx`update chat_kb_versions set synonyms = ${tx.json(live.synonyms as never)} where kb = ${kb} and version = ${DB_DRAFT}`;
+    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
+      select kb, ${DB_DRAFT}, key, question, also, answer, source_path, tags, featured, sort from chat_kb_entries where kb = ${kb} and version = ${live.version}`;
+  });
 }
 
 /** Add or change an entry in the draft. */

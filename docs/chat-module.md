@@ -100,7 +100,21 @@ The widget sends the page path with each request, and the embed script sends the
 
 `npm run chat:demo` sets up a `demo` organization with three knowledge bases and three bots routed by path. Bots and versions are cached for 30 seconds, so a change shows within half a minute.
 
-## Search scoring
+## Customer admin
+
+Customers manage their own chat at `/chat-admin` (#102), signed in with an Emruz account. The account menu shows **Chat admin** to anyone who belongs to an organization.
+
+- **Roles** (`chat_members`): owners manage everything, people included; editors manage knowledge bases, review and leads. An organization always keeps at least one owner.
+- **Invitations** (`chat_invites`): an owner invites by email. The link works once, expires in 7 days and is accepted only by an account with that verified address. Only its hash is stored.
+- **Knowledge bases:** entries (with other ways to ask), synonyms, try a question against live and draft, publish, and versions with roll back. A new draft starts as a copy of the version served now. Customer entries are public, with no actions.
+- **Review:** questions from the last 30 days that got no answer, "Did you mean" or a low-confidence answer, and entries rated mostly not helpful. **Add this wording** files the visitor's question under the entry that answers it; **Answer this** starts a new entry; **Done** hides it (`chat_org_review_done`).
+- **Leads:** confirmed leads from the organization's sites, and a CSV download (cells that would run as spreadsheet formulas are defused).
+- **Digest:** each Monday, owners get their organization's week (the `chat-digest` function), skipped when there were no questions.
+
+Every function in `org-admin.ts` takes an `OrgCtx`, which only `orgContext()` makes after checking membership; every query is scoped to that organization, and `tests/chat-org-admin.test.mts` checks it. Changes need a recent sign-in, and viewing the site as someone shows nothing. emruz.com's own admin (`/admin/faq`, `/admin/leads`) and digest cover only the `emruz` organization.
+
+Bots, routes and site settings are still set with SQL; they get pages in a later issue. To try the admin locally: `DEMO_OWNER=you@example.com npm run chat:demo`, then open `/chat-admin/demo`.
+
 
 - **Rare words count more** (#100). Each question word is weighted by how many entries of the knowledge base (or indexed pages) contain it: a word in nearly every entry ("product" in a product's knowledge base, "Emruz" on emruz.com) counts little, and a word in none counts a lot, so leaving it unmatched costs the answer. Coverage is the weighted share of the question an entry matched.
 - **Synonyms count half** (#99): a word matched only through a synonym row counts half, since a row is a topic rather than the same word.

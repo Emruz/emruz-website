@@ -3,6 +3,7 @@
 //
 //   npm run local            (in one terminal: the site on http://localhost:3000)
 //   npm run chat:demo        (in another: the demo site on http://localhost:4000)
+//   DEMO_OWNER=you@example.com npm run chat:demo   (also makes you an owner, for /chat-admin/demo)
 //
 // Adds or resets a 'demo' organization (#100): site 'demo' (allowed origin http://localhost:4000),
 // three knowledge bases with a published v1, and three bots routed by path: /support gets
@@ -72,6 +73,16 @@ await sql.begin(async (tx) => {
     botIds[bk] = b.id;
   }
   await tx`update chat_sites set default_bot = ${botIds.general} where key = 'demo'`;
+  // DEMO_OWNER=you@example.com makes that account an owner of the demo organization (#102)
+  const owner = (process.env.DEMO_OWNER || '').trim().toLowerCase();
+  if (owner) {
+    const [acct] = await tx`select id from accounts where lower(email) = ${owner} and deleted_at is null`;
+    if (acct) {
+      await tx`insert into chat_members (org, account_id, role, added_by) values ('demo', ${acct.id}, 'owner', 'chat:demo')
+        on conflict (org, account_id) do update set role = 'owner'`;
+      console.log(`${owner} owns the demo organization: http://localhost:3000/chat-admin/demo`);
+    } else console.error(`No account for ${owner}; sign in once on the local site first.`);
+  }
   await tx`delete from chat_routes where site = 'demo'`;
   await tx`insert into chat_routes (site, position, match, path, bot) values
     ('demo', 10, 'prefix', '/support', ${botIds.support}),

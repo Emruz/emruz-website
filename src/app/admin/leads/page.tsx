@@ -34,6 +34,7 @@ export default async function ChatLeadsPage() {
     select l.id, l.kind, l.name, l.email, l.company, l.topic, l.time_zone, l.slots, l.note, l.status, l.routed_to, l.notified_at,
       c.question, l.created_at
     from chat_leads l left join chat_logs c on c.id = l.log_id
+    where l.org = 'emruz'
     order by l.created_at desc limit 200`;
   return (
     <>

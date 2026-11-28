@@ -14,6 +14,7 @@ export interface Me {
   isAdmin?: boolean;
   isStaff?: boolean;
   isPartner?: boolean;
+  isChatMember?: boolean;
   isClient?: boolean;
   impersonatedBy?: string | null;
 }
@@ -75,6 +76,7 @@ export function accountLinks(me: Me) {
     // Assessors and leads; admins reach it from the Admin menu
     ...(me.isStaff && !me.isAdmin ? [{ label: 'My workbench', href: '/workbench' }] : []),
     ...(me.isPartner ? [{ label: 'Partner workbench', href: '/partner' }] : []),
+    ...(me.isChatMember ? [{ label: 'Chat admin', href: '/chat-admin' }] : []),
   ];
   return { links };
 }

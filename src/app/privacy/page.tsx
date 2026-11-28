@@ -121,6 +121,12 @@ export default function PrivacyPage() {
         you send it. We store only that, with your account, to answer you by email. Motiv and Motiv Brain never send
         support questions to us on their own: they answer from a copy of our public help content on your computer.
       </p>
+      <p>
+        We also run the chat on other organizations&apos; websites. There, we keep the questions, answers, ratings and
+        any details you leave on behalf of that organization, which decides how they are used: its people see them to
+        improve its answers and follow up with you. We don&apos;t set cookies in that chat, link it to an Emruz account or
+        use it for anything of our own. The same 13-month limit applies.
+      </p>
 
       <h3>Technical information</h3>
       <p>

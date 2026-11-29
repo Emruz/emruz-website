@@ -29,10 +29,10 @@ const sql = postgres(url, { max: 1, onnotice: () => {} });
 // A demo organization (#100): two knowledge bases, three bots and routes on one site
 const KBS = {
   general: [
-    ['what-we-do', 'What does Demo Co do?', 'Demo Co makes example widgets for testing the chat. See [our products](/products/a).', true],
+    ['what-we-do', 'What does Demo Co do?', 'Demo Co makes example widgets for testing the chat. See [our products](/products/a).', true, ['What do you do?', 'What kind of company are you?']],
     ['hours', 'When are you open?', 'Monday to Friday, 9:00 to 17:00 Pacific. Closed on weekends and public holidays.', true],
-    ['location', 'Where are you?', 'Our shop is at 100 Example Street, Springfield. Parking is behind the building.', false],
-    ['contact', 'How do I contact Demo Co?', 'Email hello@demo.example or call 555-0100 during opening hours.', false],
+    ['location', 'Where are you?', 'Our shop is at 100 Example Street, Springfield. Parking is behind the building.', false, ['What is your address?', 'Where is your shop?']],
+    ['contact', 'How do I contact Demo Co?', 'Email hello@demo.example or call 555-0100 during opening hours.', false, ['What is your phone number?', 'What is your email?']],
   ],
   support: [
     ['reset-password', 'How do I reset my password?', 'Use **Forgot password** on the sign-in page. The link lasts one hour.', true],
@@ -57,8 +57,8 @@ await sql.begin(async (tx) => {
       await tx`insert into chat_kb_versions (kb, version, published_at, published_by, entries, synonyms)
         values (${k.id}, ${version}, ${version === 'draft' ? null : new Date()}, ${version === 'draft' ? null : 'chat:demo'}, ${entries.length},
           ${tx.json([{ term: 'price', synonyms: ['cost', 'costs', 'much'] }])})`;
-      for (const [ek, q, a, featured] of entries) {
-        await tx`insert into chat_kb_entries (kb, version, key, question, answer, featured) values (${k.id}, ${version}, ${ek}, ${q}, ${a}, ${featured})`;
+      for (const [ek, q, a, featured, also = []] of entries) {
+        await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, featured) values (${k.id}, ${version}, ${ek}, ${q}, ${also}, ${a}, ${featured})`;
       }
     }
   }

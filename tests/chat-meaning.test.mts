@@ -41,6 +41,8 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
   // Near tie: words settle it between the two close ones
   const tie = hits(['a', 0.7], ['b', 0.69], ['c', 0.2]);
   assert.deepEqual(decide(tie, 'b'), { kind: 'answer', key: 'b', confidence: 0.69, by: 'words' });
+  // Words settle it among the entries near the top, not only the top two
+  assert.deepEqual(decide(hits(['a', 0.8], ['b', 0.79], ['c', 0.78]), 'c'), { kind: 'answer', key: 'c', confidence: 0.78, by: 'words' });
   // Near tie with words pointing elsewhere: Did you mean
   const amb = decide(tie, 'c');
   assert.equal(amb.kind, 'none');

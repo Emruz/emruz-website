@@ -63,13 +63,13 @@ export function decide(sem: SemHit[], words: string | null, t = SEM): Decision {
   const gap = top ? top.sim - (next?.sim ?? 0) : 0;
   if (top && ((top.sim >= t.answer && gap >= t.margin) || (top.sim >= t.close && gap >= t.closeMargin)))
     return { kind: 'answer', key: top.key, confidence: round(Math.max(top.sim, t.answer)), by: 'meaning' };
-  // Too close to call by meaning: words can settle it between the close ones
-  if (top && next && top.sim >= t.close && words && [top.key, next.key].includes(words))
-    return { kind: 'answer', key: words, confidence: round(Math.max(sem.find((s) => s.key === words)!.sim, t.answer)), by: 'words' };
+  // Too close to call by meaning: words can settle it among the entries near the top
+  const w = words ? sem.find((s) => s.key === words) : undefined;
+  if (top && w && w.sim >= t.close && top.sim - w.sim < t.closeMargin)
+    return { kind: 'answer', key: w.key, confidence: round(Math.max(w.sim, t.answer)), by: 'words' };
   if (top && top.sim >= t.answer) return { kind: 'none', ambiguous: true, related };
-  if (words) {
-    const w = sem.find((s) => s.key === words);
-    if (w && w.sim >= t.floor) return { kind: 'answer', key: words, confidence: round(Math.max(w.sim, t.answer)), by: 'words' };
+  if (w) {
+    if (w.sim >= t.floor) return { kind: 'answer', key: w.key, confidence: round(Math.max(w.sim, t.answer)), by: 'words' };
   }
   return { kind: 'none', ambiguous: false, related };
 }

@@ -75,6 +75,11 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
   assert.match(gi, /^\/models\/\*$/m, 'model files stay out of git');
   assert.match(gi, /^!\/models\/model\.lock\.json$/m, 'the checksum lock is committed');
 
+  const gl = read('.gitleaks.toml');
+  assert.match(gl, /useDefault = true/, 'gitleaks keeps its default rules');
+  assert.deepEqual(gl.match(/paths = \[.*\]/g), ["paths = ['''^models/model\\.lock\\.json$''']"], 'only the model lock is allowlisted');
+  assert.doesNotMatch(gl, /regexes|stopwords|commits/, 'no broader allowlist');
+
   const fetcher = read('scripts/model-fetch.mjs');
   assert.match(fetcher, /sha256/, 'downloads are checked against the lock');
   assert.match(fetcher, /NETLIFY/, 'strict on Netlify');

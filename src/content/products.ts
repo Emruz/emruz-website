@@ -104,8 +104,14 @@ export const softwareProducts: SoftwareProduct[] = [
     slug: 'kits',
     name: 'Emruz kits',
     href: '/kits',
-    value: 'Claude skills that test, secure and check every release before it ships.',
+    value: 'Claude skills that check releases, validate a business, build decks and make technical decisions on evidence.',
     price: `Free to start. Kits from $${kitsFromUsd}.`,
     linkLabel: 'Explore the kits',
+    screenshot: {
+      src: '/home/kits.png',
+      width: 1546,
+      height: 740,
+      alt: 'The Product Kit in Claude running an architecture panel: it picks the reviewer roles, researches the options, then reports that all five reviewers chose one option and security vetoed another.',
+    },
   },
 ];

@@ -22,7 +22,7 @@ const heroLinks = softwareProducts.map((p) => ({ name: p.name, href: p.href ?? a
 const together = [
   { title: 'Motiv records the meeting', text: 'Your calls are recorded and transcribed on your own computer, with summaries and action items.' },
   { title: 'Motiv Brain remembers it', text: 'Coming soon: meetings and project context become memory your AI tools can use, so you stop re-explaining.' },
-  { title: 'Emruz kits put it to work', text: 'Claude skills that test, secure and check each release, with your project context in hand.' },
+  { title: 'Emruz kits put it to work', text: 'Claude skills that check releases and make technical decisions, with your project context in hand.' },
 ];
 
 /** Approved Motiv privacy claims, word for word from the Motiv page. */

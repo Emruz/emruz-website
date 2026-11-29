@@ -1,6 +1,6 @@
 # PR review: feature/105-chat-operator
 
-Commit: 870cf268cdfbb4057f9a9df2964a582c8fdbb41c
+Commit: a49de91d63ea78ced16bfe4e665e9aed59eda59b
 Base: d8f96327c42dc0f2f290efcd0ef242baf5ae35ad
 Date: 2026-11-28
 Critical: 0
@@ -11,6 +11,7 @@ Low: 22
 <!-- The lines above are parsed by scripts/ship-gate.sh and the pr-review-record Action. Keep them exact. -->
 
 ## Scope
+- Update 2026-11-28 for a49de91d63ea: since the full review of 870cf26, the only code change is `tests/kb.test.mts` line 90, which generates a 2048-bit RSA key instead of 1024-bit in the test that checks non-Ed25519 signing keys are rejected (CodeQL flagged the 1024-bit key). Test-only; no site code changed. Reviewed directly, not by lane agents (the full re-run stopped at a usage limit). Earlier findings carried over unchanged.
 - The branch has 31 commits not on main (#93 to #105: chat bot, logging, leads, FAQ admin, knowledge base API, chat module and embed, organizations, customer admin, site/bot/route settings, meaning matching, operator page, ship script tweaks). All were reviewed together against the merge-base with origin/main. This replaces the earlier record for e0ea159. Since then the code changes are `scripts/ship.sh` (no pager, Edit allowed, fail when the review commits nothing), a semgrep suppression comment in `src/modules/chat/ui/EmbedFrame.tsx`, and a test.
 - Files reviewed: 167, lines changed: +12388/-50 (lockfiles and LAUNCH/ excluded).
 - Skipped: package-lock.json and models/model.lock.json (lockfiles), LAUNCH/. Docs, CHANGELOG.md, README.md, tests and fixtures were not review targets. Lanes could read them to follow behaviour.

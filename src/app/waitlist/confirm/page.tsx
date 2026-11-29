@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { DetailHeader, Container } from '@/components';
 import { confirmWaitlist } from '@/lib/server/waitlist';
 
-export const metadata = { title: 'Waitlist confirmed', robots: { index: false } };
+export const metadata = { title: 'Waitlist', robots: { index: false } };
 
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token } = await searchParams;

@@ -113,6 +113,12 @@ const core: PrivacySection[] = [
     erase: async (tx, s) => (await tx`delete from newsletter_subscribers where lower(email) = any(${emailsOf(s)})`).count,
   },
   {
+    key: 'waitlists',
+    export: async (sql, s) =>
+      sql`select product, email, confirmed_at, left_at, created_at from waitlist where lower(email) = any(${emailsOf(s)}) order by created_at`,
+    erase: async (tx, s) => (await tx`delete from waitlist where lower(email) = any(${emailsOf(s)})`).count,
+  },
+  {
     key: 'purchases',
     // Kept after deletion: Stripe and tax records (see the privacy policy)
     export: async (sql, s) => ({

@@ -90,7 +90,7 @@ const data = await import('../src/lib/privacy/data.ts');
   const subject = { accountId: '00000000-0000-4000-8000-000000000001', emails: ['a@b.co'] };
 
   const out = await data.exportSubject(sql, subject);
-  for (const key of ['account', 'sign_in_methods', 'addresses', 'self_assessments', 'messages', 'newsletter', 'purchases', 'connected_apps', 'activity', 'privacy_requests']) {
+  for (const key of ['account', 'sign_in_methods', 'addresses', 'self_assessments', 'messages', 'newsletter', 'waitlists', 'purchases', 'connected_apps', 'activity', 'privacy_requests']) {
     assert.ok(key in out, `export has ${key}`);
   }
 
@@ -105,7 +105,7 @@ const data = await import('../src/lib/privacy/data.ts');
   assert.equal(erasedChat, true);
   assert.equal(r1.removed.chat_logs, 2);
   const q1 = queries.join('\n');
-  for (const t of ['identities', 'account_addresses', 'assessments', 'assessment_registrations', 'contact_messages', 'newsletter_subscribers', 'oauth_grants', 'email_tokens', 'sessions', 'pairings', 'staff', 'partner_staff', 'client_contacts']) {
+  for (const t of ['identities', 'account_addresses', 'assessments', 'assessment_registrations', 'contact_messages', 'newsletter_subscribers', 'waitlist', 'oauth_grants', 'email_tokens', 'sessions', 'pairings', 'staff', 'partner_staff', 'client_contacts']) {
     assert.match(q1, new RegExp(`delete from ${t} `), `erases ${t}`);
   }
   assert.match(q1, /update events set account_id = null where account_id = \? and subscription_id is not null/, 'purchase events kept, unlinked');

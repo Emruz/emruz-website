@@ -17,14 +17,14 @@ export default async function OrgNewEntry({ params, searchParams }: { params: Pr
   const { org, kb: kbKey } = await params;
   const sp = await searchParams;
   const back = kbPath(org, kbKey, '/new');
-  const { ctx, kb, locked } = await memberKb(org, kbKey, back);
+  const { ctx, kb, locked, reauth } = await memberKb(org, kbKey, back);
   const q = (sp.q ?? '').slice(0, 300);
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: ctx.orgName, href: orgPath(org) }, { label: kb.name, href: kbPath(org, kbKey) }, { label: 'New entry' }]} title="New entry" />
       <section className="py-8">
         <Container>
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <EntryForm
             org={org}
             kb={kbKey}

@@ -17,5 +17,7 @@ export * from './kb-core';
 export * from './digest';
 export * from './org-admin';
 export * from './org-settings';
+export * from './operator';
+export * from './operator-core';
 export { embedSnippet, MAX_ORIGINS, MAX_ROUTES, MAX_BOT_KBS, type RouteInput } from './settings-core';
 export { cleanPath } from './routing';

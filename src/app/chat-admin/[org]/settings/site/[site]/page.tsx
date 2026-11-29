@@ -13,7 +13,7 @@ export default async function SitePage({ params, searchParams }: { params: Promi
   const { org, site: key } = await params;
   const sp = await searchParams;
   const back = orgPath(org, `/settings/site/${key}`);
-  const { ctx, locked } = await member(org, back);
+  const { ctx, locked, reauth } = await member(org, back);
   const site = await orgSite(ctx, key);
   if (!site) notFound();
   const owner = ctx.role === 'owner';
@@ -22,7 +22,7 @@ export default async function SitePage({ params, searchParams }: { params: Promi
       <DetailHeader breadcrumbs={[{ label: ctx.orgName, href: orgPath(org) }, { label: 'Settings', href: orgPath(org, '/settings') }, { label: site.name }]} title={site.name} summary="Add the snippet to every page of the site, just before </body>." />
       <section className="py-8">
         <Container className="space-y-6">
-          {owner && locked && <ReauthBanner next={back} />}
+          {owner && reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <CopySnippet snippet={site.snippet} />
           <Link href={orgPath(org, `/settings/site/${key}/routes`)} className={btn}>Which bot answers where</Link>

@@ -23,14 +23,14 @@ export default async function OrgVersions({ params, searchParams }: { params: Pr
   const { org, kb: kbKey } = await params;
   const sp = await searchParams;
   const back = kbPath(org, kbKey, '/versions');
-  const { ctx, kb, locked } = await memberKb(org, kbKey, back);
+  const { ctx, kb, locked, reauth } = await memberKb(org, kbKey, back);
   const versions = await orgVersions(ctx, kb);
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: ctx.orgName, href: orgPath(org) }, { label: kb.name, href: kbPath(org, kbKey) }, { label: 'Versions' }]} title="Versions" summary="Roll back by serving an older version. Publishing again serves the new version." />
       <section className="py-8">
         <Container className="space-y-6">
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           {kb.hold && <Hold org={org} kb={kbKey} locked={locked} version="" label="Serve the newest version again" />}
           <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">

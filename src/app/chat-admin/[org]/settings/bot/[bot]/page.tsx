@@ -11,7 +11,7 @@ export default async function BotPage({ params, searchParams }: { params: Promis
   const { org, bot: key } = await params;
   const sp = await searchParams;
   const back = orgPath(org, `/settings/bot/${key}`);
-  const { ctx, locked } = await member(org, back);
+  const { ctx, locked, reauth } = await member(org, back);
   const [bots, kbs] = await Promise.all([orgBots(ctx), orgKbChoices(ctx)]);
   const bot = bots.find((b) => b.key === key);
   if (!bot) notFound();
@@ -25,7 +25,7 @@ export default async function BotPage({ params, searchParams }: { params: Promis
       />
       <section className="py-8">
         <Container>
-          {owner && locked && <ReauthBanner next={back} />}
+          {owner && reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <BotForm org={org} bot={bot} kbs={kbs} disabled={!owner || locked} />
         </Container>

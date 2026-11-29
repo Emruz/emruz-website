@@ -13,7 +13,7 @@ export const metadata = { title: 'Knowledge base', robots: { index: false } };
 export default async function OrgKbPage({ params, searchParams }: { params: Promise<{ org: string; kb: string }>; searchParams: Promise<{ msg?: string; err?: string }> }) {
   const { org, kb: kbKey } = await params;
   const sp = await searchParams;
-  const { ctx, kb, locked } = await memberKb(org, kbKey, kbPath(org, kbKey));
+  const { ctx, kb, locked, reauth } = await memberKb(org, kbKey, kbPath(org, kbKey));
   const { entries, removed } = await orgEntries(ctx, kb);
   return (
     <>
@@ -24,7 +24,7 @@ export default async function OrgKbPage({ params, searchParams }: { params: Prom
       />
       <section className="py-8">
         <Container className="space-y-8">
-          {locked && <ReauthBanner next={kbPath(org, kbKey)} />}
+          {reauth && <ReauthBanner next={kbPath(org, kbKey)} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-5 text-sm text-gray-700">
             <p className="mr-auto">

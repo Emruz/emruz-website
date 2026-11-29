@@ -13,7 +13,7 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
   const { org } = await params;
   const sp = await searchParams;
   const back = orgPath(org, '/settings');
-  const { ctx, locked } = await member(org, back);
+  const { ctx, locked, reauth } = await member(org, back);
   const owner = ctx.role === 'owner';
   const [sites, bots, kbs] = await Promise.all([orgSites(ctx), orgBots(ctx), orgKbChoices(ctx)]);
   return (
@@ -25,7 +25,7 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
       />
       <section className="py-8">
         <Container className="space-y-10">
-          {owner && locked && <ReauthBanner next={back} />}
+          {owner && reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
 
           <div>

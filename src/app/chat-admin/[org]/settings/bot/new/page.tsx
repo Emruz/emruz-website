@@ -10,14 +10,14 @@ export default async function NewBot({ params, searchParams }: { params: Promise
   const { org } = await params;
   const sp = await searchParams;
   const back = orgPath(org, '/settings/bot/new');
-  const { ctx, locked } = await member(org, back, { owner: true });
+  const { ctx, locked, reauth } = await member(org, back, { owner: true });
   const kbs = await orgKbChoices(ctx);
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: ctx.orgName, href: orgPath(org) }, { label: 'Settings', href: orgPath(org, '/settings') }, { label: 'Add a bot' }]} title="Add a bot" />
       <section className="py-8">
         <Container>
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <BotForm org={org} bot={null} kbs={kbs} disabled={locked} />
         </Container>

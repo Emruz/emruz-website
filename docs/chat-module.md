@@ -123,6 +123,14 @@ Embedded, the chat loads its bot before it opens, so the button shows the bot's 
 
 To try the admin locally: `DEMO_OWNER=you@example.com npm run chat:demo`, then open `/chat-admin/demo`.
 
+## Operator
+
+Emruz admins see every organization at `/admin/chat` (#105): name and key, created date, status, sites, bots, knowledge base entries (live versions), members, and questions and confirmed leads in the last 30 days. Each organization's page shows its sites with allowed origins, bots, knowledge bases, members and open invitations, recent activity by its members, and its own history. Changes need a recent sign-in. The functions are in `operator.ts`; the pages read the audit records (`events`, `detail.org`) in the site.
+
+- **Suspend and resume** set `chat_orgs.active`. While suspended, `getSite` doesn't know its sites, so the embed shows nothing and the chat API refuses them; its digest is skipped; invitations to it can't be accepted; and its members can still open `/chat-admin` but every change refuses (`writable(ctx)` in each change in `org-admin.ts` and `org-settings.ts`) and every page says why. The caches on the server that made the change are cleared at once, and other servers catch up within 30 seconds. emruz.com's own organization (`kind = 'host'`) can't be suspended.
+- **New customer:** key, name and the first owner's email. It makes the organization and emails an owner invitation (7 days, as from Chat admin). The owner then adds sites and bots.
+- **Audit:** `chat_org_created`, `chat_org_suspended` and `chat_org_resumed`, with the admin as actor, shown on the organization's page.
+
 
 - **Rare words count more** (#100). Each question word is weighted by how many entries of the knowledge base (or indexed pages) contain it: a word in nearly every entry ("product" in a product's knowledge base, "Emruz" on emruz.com) counts little, and a word in none counts a lot, so leaving it unmatched costs the answer. Coverage is the weighted share of the question an entry matched.
 - **Synonyms count half** (#99): a word matched only through a synonym row counts half, since a row is a topic rather than the same word.

@@ -10,7 +10,7 @@ export default async function OrgSynonyms({ params, searchParams }: { params: Pr
   const { org, kb: kbKey } = await params;
   const sp = await searchParams;
   const back = kbPath(org, kbKey, '/synonyms');
-  const { ctx, kb, locked } = await memberKb(org, kbKey, back);
+  const { ctx, kb, locked, reauth } = await memberKb(org, kbKey, back);
   const text = await orgSynonyms(ctx, kb);
   return (
     <>
@@ -21,7 +21,7 @@ export default async function OrgSynonyms({ params, searchParams }: { params: Pr
       />
       <section className="py-8">
         <Container>
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <form action={saveSynonymsAction} className="max-w-3xl space-y-4">
             <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." />

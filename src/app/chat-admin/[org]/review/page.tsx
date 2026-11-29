@@ -13,7 +13,7 @@ export default async function OrgReview({ params, searchParams }: { params: Prom
   const { org } = await params;
   const sp = await searchParams;
   const back = orgPath(org, '/review');
-  const { ctx, locked } = await member(org, back);
+  const { ctx, locked, reauth } = await member(org, back);
   const [review, kbs] = await Promise.all([orgReview(ctx), orgKbs(ctx)]);
   const options = (await Promise.all(kbs.map(async (k) => (await orgEntries(ctx, k)).entries.map((e) => ({ value: `${k.key}/${e.key}`, label: `${kbs.length > 1 ? `${k.name}: ` : ''}${e.question}` }))))).flat();
   return (
@@ -25,7 +25,7 @@ export default async function OrgReview({ params, searchParams }: { params: Prom
       />
       <section className="py-8">
         <Container className="space-y-8">
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Questions</h2>

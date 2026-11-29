@@ -12,14 +12,14 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
   const { org } = await params;
   const sp = await searchParams;
   const back = orgPath(org, '/people');
-  const { ctx, locked } = await member(org, back, { owner: true });
+  const { ctx, locked, reauth } = await member(org, back, { owner: true });
   const [members, invites] = await Promise.all([orgMembers(ctx), orgInvites(ctx)]);
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: 'Chat admin', href: '/chat-admin' }, { label: ctx.orgName, href: orgPath(org) }, { label: 'People' }]} title="People" summary="Owners manage everything, people included. Editors manage the knowledge bases, review and leads." />
       <section className="py-8">
         <Container className="space-y-8">
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <form action={inviteAction} className="max-w-2xl space-y-4 rounded-xl border border-gray-200 p-5">
             <SaveBar label="Send invitation" note="They accept by signing in with this address." />

@@ -5,6 +5,7 @@ import { normSql } from './digest';
 import { DB_DRAFT, askDb, clearLiveCache, ensureDraft, holdDb, liveDbVersion, publishDb, removeDbEntry, saveDbEntry, saveDbSynonyms, type DbEntry } from './kb-db';
 import type { ChatReply } from './answers';
 import { leadsCsv } from './leads-csv';
+import { SUSPENDED_NOTICE } from './operator-core';
 export { leadsCsv };
 
 /**
@@ -27,6 +28,8 @@ export interface OrgCtx {
   readonly accountId: string;
   readonly email: string;
   readonly role: OrgRole;
+  /** Suspended by Emruz (#105): members can read but not change anything. */
+  readonly suspended: boolean;
   readonly [orgCtxBrand]: true;
 }
 
@@ -35,18 +38,18 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 // ---------- Membership ----------
 
 /** The customer organizations an account belongs to. */
-export async function memberOrgs(accountId: string): Promise<{ key: string; name: string; role: OrgRole }[]> {
-  return db()<{ key: string; name: string; role: OrgRole }[]>`
-    select o.key, o.name, m.role from chat_members m join chat_orgs o on o.key = m.org
-    where m.account_id = ${accountId} and o.kind = 'customer' and o.active order by o.name`;
+export async function memberOrgs(accountId: string): Promise<{ key: string; name: string; role: OrgRole; suspended: boolean }[]> {
+  return db()<{ key: string; name: string; role: OrgRole; suspended: boolean }[]>`
+    select o.key, o.name, m.role, not o.active as suspended from chat_members m join chat_orgs o on o.key = m.org
+    where m.account_id = ${accountId} and o.kind = 'customer' order by o.name`;
 }
 
-/** The context for one organization, or null when the account isn't a member of it. */
+/** The context for one organization, or null when the account isn't a member of it. A suspended organization's is read-only. */
 export async function orgContext(account: { id: string; email: string }, org: string): Promise<OrgCtx | null> {
-  const [m] = await db()<{ name: string; role: OrgRole }[]>`
-    select o.name, m.role from chat_members m join chat_orgs o on o.key = m.org
-    where m.org = ${org} and m.account_id = ${account.id} and o.kind = 'customer' and o.active`;
-  return m ? ({ org, orgName: m.name, accountId: account.id, email: account.email, role: m.role } as OrgCtx) : null;
+  const [m] = await db()<{ name: string; role: OrgRole; active: boolean }[]>`
+    select o.name, m.role, o.active from chat_members m join chat_orgs o on o.key = m.org
+    where m.org = ${org} and m.account_id = ${account.id} and o.kind = 'customer'`;
+  return m ? ({ org, orgName: m.name, accountId: account.id, email: account.email, role: m.role, suspended: !m.active } as OrgCtx) : null;
 }
 
 const actor = (ctx: OrgCtx) => `member:${ctx.email}`;
@@ -54,6 +57,11 @@ const audit = (ctx: OrgCtx, kind: string, detail: Record<string, unknown> = {}) 
 
 function ownerOnly(ctx: OrgCtx) {
   if (ctx.role !== 'owner') throw new Error('Only owners can do that.');
+}
+
+/** Nothing changes in a suspended organization (#105). */
+export function writable(ctx: OrgCtx) {
+  if (ctx.suspended) throw new Error(SUSPENDED_NOTICE);
 }
 
 // ---------- Knowledge bases ----------
@@ -151,6 +159,7 @@ export interface OrgEntryInput {
 
 /** Add or change a draft entry. Customer entries are public, with no actions. */
 export async function saveOrgEntry(ctx: OrgCtx, kb: OrgKb, input: OrgEntryInput, isNew: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   const c = checkFaq({ ...input, audience: ['public'], actions: [], products: ['website'] });
   if (!c.ok) return { ok: false, error: c.problem };
   await ensureDraft(kb.id);
@@ -165,6 +174,7 @@ export async function saveOrgEntry(ctx: OrgCtx, kb: OrgKb, input: OrgEntryInput,
 }
 
 export async function removeOrgEntry(ctx: OrgCtx, kb: OrgKb, key: string): Promise<boolean> {
+  writable(ctx);
   await ensureDraft(kb.id);
   const ok = await removeDbEntry(kb.id, key);
   if (ok) await audit(ctx, 'chat_entry_removed', { kb: kb.key, key });
@@ -178,6 +188,7 @@ export async function orgSynonyms(ctx: OrgCtx, kb: OrgKb): Promise<string> {
 }
 
 export async function saveOrgSynonyms(ctx: OrgCtx, kb: OrgKb, text: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   const r = parseSynonymsText(text);
   if (!r.ok) return { ok: false, error: r.error };
   await ensureDraft(kb.id);
@@ -187,6 +198,7 @@ export async function saveOrgSynonyms(ctx: OrgCtx, kb: OrgKb, text: string): Pro
 }
 
 export async function publishOrgKb(ctx: OrgCtx, kb: OrgKb): Promise<{ version: string; entries: number }> {
+  writable(ctx);
   if (!kb.draftChanges && kb.live) throw new Error('Nothing to publish: the draft is the same as the live version.');
   const r = await publishDb(kb.id, actor(ctx));
   await audit(ctx, 'chat_kb_published', { kb: kb.key, version: r.version, entries: r.entries });
@@ -201,6 +213,7 @@ export async function orgVersions(ctx: OrgCtx, kb: OrgKb) {
 
 /** Serve an older version (roll back), or the newest again with null. */
 export async function holdOrgKb(ctx: OrgCtx, kb: OrgKb, version: string | null) {
+  writable(ctx);
   await holdDb(kb.id, version);
   clearLiveCache(kb.id);
   await audit(ctx, version ? 'chat_kb_rolled_back' : 'chat_kb_hold_cleared', { kb: kb.key, version });
@@ -268,6 +281,7 @@ export async function orgReview(ctx: OrgCtx): Promise<{ questions: OrgReviewQues
 }
 
 export async function markOrgReviewed(ctx: OrgCtx, norm: string, done?: { kb: string; key: string }) {
+  writable(ctx);
   const n = norm.trim().slice(0, 300);
   if (!n) return;
   await db()`insert into chat_org_review_done (org, question_norm, kb, entry_key, done_by)
@@ -278,6 +292,7 @@ export async function markOrgReviewed(ctx: OrgCtx, norm: string, done?: { kb: st
 
 /** "Add this wording to...": a visitor's question becomes another way to ask an entry, in the draft. */
 export async function addWording(ctx: OrgCtx, kb: OrgKb, key: string, wording: string, norm: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   const { draft } = await orgEntry(ctx, kb, key);
   if (!draft) return { ok: false, error: 'No such entry.' };
   const w = wording.replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -346,6 +361,7 @@ export async function orgInvites(ctx: OrgCtx) {
 
 /** Invite someone by email. They accept by signing in with that address. */
 export async function inviteMember(ctx: OrgCtx, emailIn: string, role: OrgRole): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   const email = emailIn.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 254) return { ok: false, error: 'Enter a valid email address.' };
@@ -372,6 +388,7 @@ export async function inviteMember(ctx: OrgCtx, emailIn: string, role: OrgRole):
 }
 
 export async function revokeInvite(ctx: OrgCtx, id: string) {
+  writable(ctx);
   ownerOnly(ctx);
   const r = await db()`update chat_invites set revoked_at = now() where id = ${id} and org = ${ctx.org} and accepted_at is null and revoked_at is null`;
   if (r.count) await audit(ctx, 'chat_invite_revoked', { id });
@@ -383,6 +400,7 @@ async function ownerCount(ctx: OrgCtx) {
 }
 
 export async function setMemberRole(ctx: OrgCtx, accountId: string, role: OrgRole): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   if (!ORG_ROLES.includes(role)) return { ok: false, error: 'Choose owner or editor.' };
   const [m] = await db()<{ role: OrgRole }[]>`select role from chat_members where org = ${ctx.org} and account_id = ${accountId}`;
@@ -394,6 +412,7 @@ export async function setMemberRole(ctx: OrgCtx, accountId: string, role: OrgRol
 }
 
 export async function removeMember(ctx: OrgCtx, accountId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   const [m] = await db()<{ role: OrgRole }[]>`select role from chat_members where org = ${ctx.org} and account_id = ${accountId}`;
   if (!m) return { ok: false, error: 'No such member.' };

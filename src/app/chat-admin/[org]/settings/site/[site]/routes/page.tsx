@@ -14,7 +14,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
   const { org, site: key } = await params;
   const sp = await searchParams;
   const back = orgPath(org, `/settings/site/${key}/routes`);
-  const { ctx, locked } = await member(org, back);
+  const { ctx, locked, reauth } = await member(org, back);
   const site = await orgSite(ctx, key);
   if (!site) notFound();
   const owner = ctx.role === 'owner';
@@ -32,7 +32,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
       />
       <section className="py-8">
         <Container className="space-y-8">
-          {owner && locked && <ReauthBanner next={back} />}
+          {owner && reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
 
           <form method="get" className="flex max-w-2xl flex-wrap items-end gap-2 rounded-xl border border-gray-200 p-5">

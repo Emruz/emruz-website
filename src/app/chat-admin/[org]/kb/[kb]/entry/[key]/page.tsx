@@ -12,7 +12,7 @@ export default async function OrgEntryPage({ params, searchParams }: { params: P
   const { org, kb: kbKey, key } = await params;
   const sp = await searchParams;
   const back = kbPath(org, kbKey, `/entry/${key}`);
-  const { ctx, kb, locked } = await memberKb(org, kbKey, back);
+  const { ctx, kb, locked, reauth } = await memberKb(org, kbKey, back);
   const { draft, live } = await orgEntry(ctx, kb, key);
   const e = draft ?? live;
   if (!e) notFound();
@@ -25,7 +25,7 @@ export default async function OrgEntryPage({ params, searchParams }: { params: P
       />
       <section className="py-8">
         <Container>
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <EntryForm
             org={org}

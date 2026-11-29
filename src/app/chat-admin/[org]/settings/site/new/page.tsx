@@ -9,13 +9,13 @@ export default async function NewSite({ params, searchParams }: { params: Promis
   const { org } = await params;
   const sp = await searchParams;
   const back = orgPath(org, '/settings/site/new');
-  const { ctx, locked } = await member(org, back, { owner: true });
+  const { ctx, locked, reauth } = await member(org, back, { owner: true });
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: ctx.orgName, href: orgPath(org) }, { label: 'Settings', href: orgPath(org, '/settings') }, { label: 'Add a site' }]} title="Add a site" />
       <section className="py-8">
         <Container>
-          {locked && <ReauthBanner next={back} />}
+          {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <SiteForm org={org} site={null} disabled={locked} />
         </Container>

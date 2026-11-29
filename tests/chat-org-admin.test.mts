@@ -35,7 +35,9 @@ const walk = (dir: string): string[] =>
   }
   // Knowledge bases come only from the member's organization, and only customers' kind
   assert.match(flat(src), /from chat_kbs where org = \$\{ctx\.org\} and source = 'db'/);
-  assert.match(flat(src), /where m\.org = \$\{org\} and m\.account_id = \$\{account\.id\} and o\.kind = 'customer' and o\.active/, 'membership of an active customer organization');
+  // A suspended organization's members still get a context, read-only (#105)
+  assert.match(flat(src), /where m\.org = \$\{org\} and m\.account_id = \$\{account\.id\} and o\.kind = 'customer'`/, 'membership of a customer organization');
+  assert.match(flat(src), /suspended: !m\.active \} as OrgCtx/, 'the context says whether it is suspended');
   // The context can't be made by hand elsewhere
   assert.match(src, /declare const orgCtxBrand: unique symbol;/);
   for (const f of walk('src').filter((x) => /\.(ts|tsx)$/.test(x) && x !== 'src/modules/chat/org-admin.ts')) {

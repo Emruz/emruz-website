@@ -2,7 +2,7 @@ import 'server-only';
 import { db, logEvent, siteUrl } from './host';
 import { clearBotCache } from './bots';
 import { clearSiteCache } from './sites';
-import type { OrgCtx } from './org-admin';
+import { writable, type OrgCtx } from './org-admin';
 import {
   MAX_BOT_KBS,
   checkBot,
@@ -64,6 +64,7 @@ export async function saveSite(
   input: { key: string; name: string; origins: string; leadTo: string; privacyUrl: string; active: boolean },
   isNew: boolean,
 ): Promise<Result & { key?: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   const key = checkKey(input.key, 'site');
   if (!key.ok) return key;
@@ -123,6 +124,7 @@ export async function saveBot(
   input: { key: string; name: string; greeting: string; color: string; launcher: string; kbs: string[]; active: boolean },
   isNew: boolean,
 ): Promise<Result & { key?: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   const key = checkKey(input.key, 'bot');
   if (!key.ok) return key;
@@ -159,6 +161,7 @@ export async function saveBot(
 }
 
 export async function createKb(ctx: OrgCtx, input: { key: string; name: string }): Promise<Result & { key?: string }> {
+  writable(ctx);
   ownerOnly(ctx);
   const key = checkKey(input.key, 'knowledge base');
   if (!key.ok) return key;
@@ -183,6 +186,7 @@ export async function siteRoutes(ctx: OrgCtx, site: string): Promise<RouteInput[
 
 /** Replace a site's routes and default bot, in order. */
 export async function saveRoutes(ctx: OrgCtx, site: string, rules: RouteInput[], defaultBot: string | null): Promise<Result> {
+  writable(ctx);
   ownerOnly(ctx);
   const sql = db();
   const bots = await sql<{ id: string; key: string }[]>`select id, key from chat_bots where org = ${ctx.org} and active`;

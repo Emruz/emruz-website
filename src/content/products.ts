@@ -91,6 +91,12 @@ export const softwareProducts: SoftwareProduct[] = [
     value: 'Records and transcribes your meetings on your own computer, then turns them into summaries and action items.',
     price: `Free to start. Pro from $${motivPlans[0].usd} a month.`,
     linkLabel: 'Explore Motiv',
+    screenshot: {
+      src: '/home/motiv.png',
+      width: 1600,
+      height: 949,
+      alt: 'Motiv showing a recorded interview: the transcript with Host and Claude as speakers, the AI summary with a table of deliverables, owners and due dates, and the meeting assistant.',
+    },
   },
   {
     slug: 'motiv-brain',

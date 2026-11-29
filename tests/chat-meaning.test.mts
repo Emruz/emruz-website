@@ -48,10 +48,17 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
   assert.deepEqual((amb as { related: string[] }).related, ['a', 'b'], 'only close entries offered');
   assert.equal((decide(tie, null) as { ambiguous: boolean }).ambiguous, true);
 
-  // Weak meaning: a word answer stands only if its entry is somewhat close in meaning
+  // Closer tier: a smaller closeness answers only when well ahead of the next
+  assert.deepEqual(decide(hits(['a', 0.5], ['b', 0.3]), null), { kind: 'answer', key: 'a', confidence: SEM.answer, by: 'meaning' });
+  assert.deepEqual(decide(hits(['a', 0.5], ['b', 0.45]), null), { kind: 'none', ambiguous: false, related: ['a', 'b'] }, 'not far enough ahead');
+  assert.equal(decide(hits(['a', 0.44], ['b', 0.1]), null).kind, 'none', 'under the closer tier');
+  assert.ok(SEM.close > 0.35, 'off-topic questions (under 0.35 on the eval set) never answer');
+
+  // Weak meaning: words settle it between the two close ones, or stand if somewhat close in meaning
   assert.deepEqual(decide(hits(['a', 0.5], ['b', 0.4]), 'b'), { kind: 'answer', key: 'b', confidence: SEM.answer, by: 'words' });
-  assert.deepEqual(decide(hits(['a', 0.5], ['b', 0.2]), 'b'), { kind: 'none', ambiguous: false, related: ['a'] }, 'a word match far off in meaning is dropped');
-  assert.deepEqual(decide(hits(['a', 0.5]), 'zzz'), { kind: 'none', ambiguous: false, related: ['a'] }, 'a word key not in the hits is dropped');
+  assert.deepEqual(decide(hits(['a', 0.4], ['b', 0.35], ['c', 0.32]), 'c'), { kind: 'answer', key: 'c', confidence: SEM.answer, by: 'words' });
+  assert.deepEqual(decide(hits(['a', 0.4], ['b', 0.35], ['c', 0.2]), 'c'), { kind: 'none', ambiguous: false, related: ['a', 'b'] }, 'a word match far off in meaning is dropped');
+  assert.deepEqual(decide(hits(['a', 0.4], ['b', 0.35]), 'zzz'), { kind: 'none', ambiguous: false, related: ['a', 'b'] }, 'a word key not in the hits is dropped');
 
   // Nothing close
   assert.deepEqual(decide(hits(['a', 0.1]), null), { kind: 'none', ambiguous: false, related: [] });

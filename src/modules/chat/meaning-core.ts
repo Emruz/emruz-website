@@ -33,14 +33,16 @@ export interface SemHit {
   sim: number;
 }
 
-/** Thresholds, tuned with npm run chat:eval (docs/chat-module.md). */
+/** Thresholds, tuned with npm run chat:eval (docs/chat-module.md). Off-topic questions stay under 0.35. */
 export const SEM = {
-  /** At or above this, the closest entry answers. */
+  /** At or above this, the closest entry answers when it beats the next by `margin`. */
   answer: 0.62,
-  /** The closest must beat the next by this much, or the chat asks "Did you mean". */
   margin: 0.04,
+  /** At or above this, the closest entry answers when it is well ahead of the next, by `closeMargin`. */
+  close: 0.45,
+  closeMargin: 0.12,
   /** A word match needs at least this much closeness in meaning to stand. */
-  floor: 0.35,
+  floor: 0.3,
   /** Entries this close are offered as "Did you mean". */
   related: 0.3,
 };
@@ -51,19 +53,20 @@ export type Decision =
 
 /**
  * Meaning and words together (#104). `sem` is every entry's closeness, best first; `words` is the
- * entry word matching would answer with (or null). Meaning answers when it is clear; a word answer
+ * entry word matching would answer with (or null). Meaning answers when it is clear (close and ahead,
+ * or closer still with a smaller lead); a word answer
  * stands only if its entry is also close in meaning; near ties and weak matches become "Did you mean".
  */
 export function decide(sem: SemHit[], words: string | null, t = SEM): Decision {
   const [top, next] = sem;
   const related = sem.filter((s) => s.sim >= t.related).slice(0, 3).map((s) => s.key);
-  if (top && top.sim >= t.answer) {
-    const clear = !next || top.sim - next.sim >= t.margin;
-    if (clear) return { kind: 'answer', key: top.key, confidence: round(top.sim), by: 'meaning' };
-    // Too close to call by meaning: words can settle it between the close ones
-    if (words && next && [top.key, next.key].includes(words)) return { kind: 'answer', key: words, confidence: round(sem.find((s) => s.key === words)!.sim), by: 'words' };
-    return { kind: 'none', ambiguous: true, related };
-  }
+  const gap = top ? top.sim - (next?.sim ?? 0) : 0;
+  if (top && ((top.sim >= t.answer && gap >= t.margin) || (top.sim >= t.close && gap >= t.closeMargin)))
+    return { kind: 'answer', key: top.key, confidence: round(Math.max(top.sim, t.answer)), by: 'meaning' };
+  // Too close to call by meaning: words can settle it between the close ones
+  if (top && next && top.sim >= t.close && words && [top.key, next.key].includes(words))
+    return { kind: 'answer', key: words, confidence: round(Math.max(sem.find((s) => s.key === words)!.sim, t.answer)), by: 'words' };
+  if (top && top.sim >= t.answer) return { kind: 'none', ambiguous: true, related };
   if (words) {
     const w = sem.find((s) => s.key === words);
     if (w && w.sim >= t.floor) return { kind: 'answer', key: words, confidence: round(Math.max(w.sim, t.answer)), by: 'words' };

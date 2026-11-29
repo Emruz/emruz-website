@@ -87,7 +87,7 @@ assert.deepEqual(Object.keys(parsed.entries[0]), ['key', 'question', 'answer', '
   assert.equal(kb.verifyEnvelope(env), null, 'the test key is not pinned');
   assert.equal(kb.signingKeyFrom('', 'x'), null);
   assert.equal(kb.signingKeyFrom(der, undefined), null);
-  const rsa = crypto.generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
+  const rsa = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
   assert.throws(() => kb.signingKeyFrom(rsa, 'x'), /Ed25519/);
 }
 assert.deepEqual(kb.KB_PUBLIC_KEYS, { 'kb-202611': 'pSjqG5Cdpx7FjBm1KZmfxab4tygYIU_bj5x48_0TSUM' }, 'the pinned key');

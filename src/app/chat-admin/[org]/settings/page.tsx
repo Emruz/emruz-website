@@ -15,13 +15,14 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
   const back = orgPath(org, '/settings');
   const { ctx, locked, reauth } = await member(org, back);
   const owner = ctx.role === 'owner';
+  const canAdd = owner && !ctx.suspended;
   const [sites, bots, kbs] = await Promise.all([orgSites(ctx), orgBots(ctx), orgKbChoices(ctx)]);
   return (
     <>
       <DetailHeader
         breadcrumbs={[{ label: 'Chat admin', href: '/chat-admin' }, { label: ctx.orgName, href: orgPath(org) }, { label: 'Settings' }]}
         title="Settings"
-        summary={owner ? 'Your sites, which bot answers where, and how each bot looks.' : 'Only owners can change these.'}
+        summary={owner || ctx.suspended ? 'Your sites, which bot answers where, and how each bot looks.' : 'Only owners can change these.'}
       />
       <section className="py-8">
         <Container className="space-y-10">
@@ -31,7 +32,7 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-gray-900">Sites</h2>
-              {owner && <Link href={orgPath(org, '/settings/site/new')} className={btn}>Add a site</Link>}
+              {canAdd && <Link href={orgPath(org, '/settings/site/new')} className={btn}>Add a site</Link>}
             </div>
             <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
               {sites.length === 0 && <li className="p-4 text-sm text-gray-700">No sites yet.</li>}
@@ -54,7 +55,7 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-gray-900">Bots</h2>
-              {owner && <Link href={orgPath(org, '/settings/bot/new')} className={btn}>Add a bot</Link>}
+              {canAdd && <Link href={orgPath(org, '/settings/bot/new')} className={btn}>Add a bot</Link>}
             </div>
             <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
               {bots.length === 0 && <li className="p-4 text-sm text-gray-700">No bots yet.</li>}
@@ -74,9 +75,9 @@ export default async function OrgSettings({ params, searchParams }: { params: Pr
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Knowledge bases</h2>
             <p className="mt-1 text-sm text-gray-700">{kbs.map((k) => k.name).join(', ') || 'None yet.'}</p>
-            {owner && (
+            {canAdd && (
               <form action={createKbAction} className="mt-3 max-w-2xl space-y-4 rounded-xl border border-gray-200 p-5">
-                <SaveBar label="Add knowledge base" note="Starts empty: add entries, then publish." />
+                <SaveBar label="Add knowledge base" note="Starts empty: add entries, then publish." disabled={locked} />
                 <input type="hidden" name="org" value={org} />
                 <fieldset disabled={locked} className="grid gap-4 sm:grid-cols-2">
                   <div>

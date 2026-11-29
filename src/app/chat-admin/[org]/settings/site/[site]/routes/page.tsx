@@ -49,7 +49,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
           </form>
 
           <form action={saveRoutesAction} className="space-y-4">
-            <SaveBar label="Save routes" note="Rules are checked in order. The chat uses changes within a minute." />
+            <SaveBar label="Save routes" note="Rules are checked in order. The chat uses changes within a minute." disabled={!owner || locked} />
             <input type="hidden" name="org" value={org} />
             <input type="hidden" name="site" value={key} />
             <input type="hidden" name="rows" value={rows.length} />

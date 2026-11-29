@@ -13,7 +13,7 @@ export default function EntryForm({ org, kb, original, initial, review, disabled
   const v = state.values ?? initial;
   return (
     <form action={action} className="max-w-3xl space-y-5">
-      <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." />
+      <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." disabled={disabled} />
       {state.error && <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
       <fieldset disabled={disabled} className="space-y-5">
         <input type="hidden" name="org" value={org} />

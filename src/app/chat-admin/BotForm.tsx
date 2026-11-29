@@ -9,7 +9,7 @@ const input = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm';
 export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot: OrgBot | null; kbs: { key: string; name: string }[]; disabled: boolean }) {
   return (
     <form action={saveBotAction} className="max-w-3xl space-y-5">
-      <SaveBar label="Save bot" note="The chat uses changes within a minute." />
+      <SaveBar label="Save bot" note="The chat uses changes within a minute." disabled={disabled} />
       <input type="hidden" name="org" value={org} />
       {bot && <input type="hidden" name="original" value={bot.key} />}
       <fieldset disabled={disabled} className="space-y-5">

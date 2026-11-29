@@ -22,7 +22,7 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
           {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <form action={inviteAction} className="max-w-2xl space-y-4 rounded-xl border border-gray-200 p-5">
-            <SaveBar label="Send invitation" note="They accept by signing in with this address." />
+            <SaveBar label="Send invitation" note="They accept by signing in with this address." disabled={locked} />
             <input type="hidden" name="org" value={org} />
             <fieldset disabled={locked} className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">

@@ -76,6 +76,7 @@ const admin = { id: '00000000-0000-0000-0000-000000000001', email: 'ops@emruz.ex
   assert.equal(core.checkNewOrg({ key: 'acme', name: '', owner: 'a@b.co' }).ok, false);
   assert.equal(core.checkNewOrg({ key: 'acme', name: 'x'.repeat(81), owner: 'a@b.co' }).ok, false);
   assert.equal(core.checkNewOrg({ key: 'acme', name: 'Acme', owner: 'not an email' }).ok, false);
+  assert.equal(core.checkNewOrg({ key: 'acme', name: 'Acme\r\nBcc: x@y.z', owner: 'a@b.co' }).ok, false, 'one line, since it goes in email');
   assert.equal(core.canSuspend({ kind: 'host' }), false);
   assert.equal(core.canSuspend({ kind: 'customer' }), true);
   console.log('input checks passed');
@@ -172,7 +173,10 @@ const admin = { id: '00000000-0000-0000-0000-000000000001', email: 'ops@emruz.ex
   assert.match(layout, /\{SUSPENDED_NOTICE\}/);
   for (const f of walk('src/app/chat-admin').filter((x) => x.endsWith('.tsx'))) {
     assert.doesNotMatch(read(f), /locked && <ReauthBanner/, `${f}: sign in again only when that would help`);
+    for (const bar of read(f).match(/<SaveBar [^>]*\/>/g) ?? []) assert.match(bar, /disabled=\{/, `${f}: its Save button is off while read-only`);
   }
+  assert.match(read('src/components/SaveBar.tsx'), /<button form=\{form\} disabled=\{disabled\}/);
+  assert.match(flat(read('src/app/chat-admin/[org]/settings/page.tsx')), /const canAdd = owner && !ctx\.suspended;/, 'no Add links while suspended');
   console.log('suspended organization checks passed');
 }
 

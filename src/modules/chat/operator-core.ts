@@ -23,6 +23,8 @@ export function checkNewOrg(input: { key: string; name: string; owner: string })
   if (!key.ok) return key;
   const name = input.name.trim();
   if (name.length < 1 || name.length > 80) return { ok: false, error: 'Enter a name, up to 80 characters.' };
+  // It goes in email subjects and bodies
+  if (/[\u0000-\u001f\u007f]/.test(name)) return { ok: false, error: 'The name can only be one line of text.' };
   const owner = input.owner.trim().toLowerCase();
   if (!EMAIL.test(owner) || owner.length > 254) return { ok: false, error: "Enter the first owner's email address." };
   return { ok: true, value: { key: key.value, name, owner } };

@@ -24,7 +24,7 @@ export default async function OrgSynonyms({ params, searchParams }: { params: Pr
           {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           <form action={saveSynonymsAction} className="max-w-3xl space-y-4">
-            <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." />
+            <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." disabled={locked} />
             <input type="hidden" name="org" value={org} />
             <input type="hidden" name="kb" value={kbKey} />
             <label htmlFor="syn" className="block text-sm font-medium text-gray-900">Synonyms</label>

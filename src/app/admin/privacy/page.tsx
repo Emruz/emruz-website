@@ -29,7 +29,7 @@ const statusLabel: Record<RequestRow['status'], string> = {
 const fmt = (d: Date | null) =>
   d ? new Date(d).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium' }) : '-';
 
-const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary';
+const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:border-primary';
 const btn = 'rounded-lg px-3 py-2 text-sm font-semibold';
 
 function Due({ r }: { r: RequestRow }) {

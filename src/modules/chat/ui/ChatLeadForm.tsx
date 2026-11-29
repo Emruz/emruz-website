@@ -23,7 +23,7 @@ const WINDOWS: [string, string][] = [
 ];
 const MAX_SLOTS = 3;
 
-const field = 'mt-1 w-full rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft';
+const field = 'mt-1 w-full rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft';
 const label = 'block text-sm font-medium text-heading';
 
 function localDay(tz: string, plusDays = 0): string {

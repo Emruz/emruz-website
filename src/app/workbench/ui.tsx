@@ -35,7 +35,7 @@ export const FlagBadge = ({ flag }: { flag: Flag }) => <span className={`${pill}
 export const card = 'bg-page border border-line rounded-xl';
 export const btn = 'inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-hover disabled:opacity-50';
 export const btnGhost = 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold text-body border border-input hover:bg-surface';
-export const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+export const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft';
 export const label = 'block text-sm font-semibold text-heading mb-1';
 
 export function WorkbenchNav({ current, isAdmin }: { current: 'engagements' | 'self' | 'clients' | 'staff' | 'partners'; isAdmin: boolean }) {

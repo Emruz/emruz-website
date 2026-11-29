@@ -103,7 +103,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                     required
                     autoComplete="email"
                     placeholder="your@email.com"
-                    className="w-full px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+                    className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                   />
                 </div>
 

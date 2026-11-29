@@ -67,7 +67,7 @@ export default async function ActivatePage({
                   autoComplete="one-time-code"
                   autoCapitalize="characters"
                   placeholder="XXXX-XXXX"
-                  className="w-full max-w-xs px-4 py-3 border border-input rounded-lg text-2xl tracking-widest font-mono uppercase focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+                  className="w-full max-w-xs px-4 py-3 border border-input rounded-lg text-2xl tracking-widest font-mono uppercase focus:border-primary focus:ring-2 focus:ring-primary-soft"
                 />
                 <div>
                   <button className="bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors">

@@ -6,7 +6,7 @@ import type { Address, ContactProfile } from '@/lib/server/profile';
 import PhotoPicker from './PhotoPicker';
 import { addEmailAddress, makeDefaultEmail, removeEmailAddress, removePhoto, saveProfile } from './actions';
 
-const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft';
 const label = 'block text-sm font-semibold text-heading mb-1';
 const btn = 'px-4 py-2 rounded-lg font-semibold bg-primary text-on-primary hover:bg-primary-hover';
 const ghost = 'px-4 py-2 rounded-lg font-semibold border border-input text-heading hover:bg-surface';

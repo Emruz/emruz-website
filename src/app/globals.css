@@ -134,11 +134,6 @@ a:where(:not([class])):hover {
   color: var(--color-primary);
 }
 
-a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 @layer base {
   button, input, textarea, select {
     font-family: inherit;
@@ -146,12 +141,17 @@ a:focus-visible {
   }
 }
 
-/* Focus styles for all interactive elements */
-button:focus-visible,
+/* Focus: every interactive element shows a 2px focus ring with a 2px offset
+   (DESIGN.md). Don't remove it with outline-none; a border change alone is not enough. */
 a:focus-visible,
+button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+[contenteditable="true"]:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

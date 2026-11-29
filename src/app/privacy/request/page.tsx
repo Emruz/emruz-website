@@ -13,7 +13,7 @@ const errors: Record<string, string> = {
   failed: 'We could not send the confirmation email. Please try again shortly.',
 };
 
-const input = 'w-full px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+const input = 'w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft';
 
 export default async function PrivacyRequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const sp = await searchParams;

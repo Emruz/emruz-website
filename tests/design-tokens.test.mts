@@ -73,6 +73,17 @@ const token: Record<string, string> = Object.fromEntries(
   assert.ok(!/--(?:brand-|text-primary|text-secondary|light-gray|border-light)/.test(css), 'old variables removed');
 }
 
+// ---------- Focus: a visible ring on every interactive element ----------
+{
+  const rule = css.match(/([^{}]*):focus-visible\s*\{\s*outline:\s*2px solid var\(--color-focus\);\s*outline-offset:\s*2px;/)?.[1] ?? '';
+  for (const sel of ['a', 'button', 'input', 'textarea', 'select', 'summary', '[tabindex]']) {
+    assert.ok(rule.includes(`${sel}:focus-visible`) || rule.includes(`${sel}:not`), `${sel} gets the focus ring`);
+  }
+  const files = walk('src').filter((f) => /\.(ts|tsx)$/.test(f) && !EMAILS.has(f));
+  const off = files.filter((f) => /(?<![\w-])(?:focus(?:-visible)?:)?outline-(?:none|0|hidden)(?![\w-])/.test(read(f)));
+  assert.deepEqual(off, [], 'no element removes the focus outline');
+}
+
 // ---------- Contrast: every text pair in DESIGN.md meets WCAG AA ----------
 {
   const lum = (hex: string) => {

@@ -184,7 +184,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               type="email"
               required
               placeholder="purchase@example.com"
-              className="flex-1 px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+              className="flex-1 px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
             />
             <button className="bg-primary text-on-primary px-5 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap">
               Send link

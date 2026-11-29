@@ -35,7 +35,7 @@ export default function SignInOptions({ next }: { next: string }) {
           type="email"
           required
           autoComplete="email"
-          className="w-full px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+          className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
           placeholder="you@company.com"
         />
         <button

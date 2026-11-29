@@ -6,7 +6,7 @@ import { CONSENT_TEXT } from '@/content/self-assessment';
 import { register, type RegisterState } from './actions';
 
 const input =
-  'w-full px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+  'w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft';
 
 export default function RegisterForm({ defaultName, defaultCompany = '' }: { defaultName: string; defaultCompany?: string }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(register, {});

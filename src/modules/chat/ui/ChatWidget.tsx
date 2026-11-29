@@ -320,7 +320,7 @@ export default function ChatWidget() {
               maxLength={MAX}
               autoComplete="off"
               placeholder="Type a question"
-              className="min-w-0 flex-1 rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft"
+              className="min-w-0 flex-1 rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft"
             />
             <button
               type="submit"
@@ -341,7 +341,7 @@ export default function ChatWidget() {
           aria-hidden={tucked || undefined}
           tabIndex={tucked ? -1 : undefined}
           style={lift || bot?.color ? { ...(lift ? { bottom: lift + 8 } : {}), ...(bot?.color ? { backgroundColor: bot.color } : {}) } : undefined}
-          className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-on-primary shadow-lg transition-opacity hover:bg-primary-hover focus:outline-none focus:ring-4 focus:ring-primary-soft ${tucked ? 'pointer-events-none opacity-0' : ''}`}
+          className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-on-primary shadow-lg transition-opacity hover:bg-primary-hover focus:ring-4 focus:ring-primary-soft ${tucked ? 'pointer-events-none opacity-0' : ''}`}
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           {embed ? (

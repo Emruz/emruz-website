@@ -97,7 +97,7 @@ export default function LiveSearch({
           onChange={(e) => update(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full pl-9 pr-9 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft [&::-webkit-search-cancel-button]:hidden"
+          className="w-full pl-9 pr-9 py-2 border border-input rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (
           <button

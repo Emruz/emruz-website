@@ -30,9 +30,7 @@ export default function EmbedFrame({ site, allowedOrigins, origin }: { site: str
       if (d?.type === 'emruz-chat:page') setParent((p) => (p && p.origin === e.origin ? { ...p, path } : p));
     };
     window.addEventListener('message', onMessage);
-    // Nothing secret in this message (only the public site key, sent before the parent's origin is
-    // known), so any parent may see it; the reply's origin is checked
-    // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration
+    // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration only the public site key, sent before the parent's origin is known; the reply's origin is checked
     window.parent.postMessage({ type: 'emruz-chat:ready', site }, '*');
     return () => window.removeEventListener('message', onMessage);
   }, [site, allowedOrigins]);

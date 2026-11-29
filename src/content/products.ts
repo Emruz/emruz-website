@@ -1,3 +1,5 @@
+import { kitOffers } from './kits';
+
 /** GitHub release page: every file, checksums and older versions */
 export const MOTIV_RELEASES_URL = 'https://github.com/Emruz/motiv-releases/releases/';
 /** Download page that picks the right installer for the visitor's computer */
@@ -56,4 +58,54 @@ export const motivPrivacy = [
   { title: 'You choose the AI', description: 'Use a local model and work fully offline, or a cloud provider such as Claude or OpenAI. Only transcript text is sent, and only to the provider you pick.' },
   { title: 'No usage tracking', description: 'No analytics. Pro checks in with emruz.com using only your subscription ID and a random device ID.' },
   { title: 'Read-only access', description: 'Calendar and Teams transcript access is read-only. Voiceprints are opt-in, stored locally and deletable.' },
+];
+
+/** Motiv Pro plans, shown on /motiv and as "price from" on home (#113). Must match the Stripe prices. */
+export const motivPlans = [
+  { plan: 'monthly', name: 'Monthly', usd: 9, price: '$9', period: 'per month', note: 'Renews every month until you cancel. Cancel any time.' },
+  { plan: 'annual', name: 'Annual', usd: 99, price: '$99', period: 'per year', note: 'Renews every year until you cancel. One month free compared with monthly.' },
+  { plan: 'lifetime', name: 'Lifetime', usd: 299, price: '$299', period: 'one time', note: 'One payment. Pro never expires, and keeps working after support ends. Updates while Emruz offers Motiv.' },
+] as const;
+
+/** Lowest one-time kit price, for "from" lines. */
+export const kitsFromUsd = Math.min(...kitOffers.map((k) => k.prices.once));
+
+/** The three software products on home (#113). Prices come from motivPlans and kitOffers, never typed here. */
+export interface SoftwareProduct {
+  slug: 'motiv' | 'motiv-brain' | 'kits';
+  name: string;
+  /** Product page; null until it exists (the card then shows Coming soon and a waitlist). */
+  href: string | null;
+  value: string;
+  price: string;
+  linkLabel: string;
+  /** Real product screenshot in public/home/, fixed size. Optional until one exists. */
+  screenshot?: { src: string; width: number; height: number; alt: string };
+}
+
+export const softwareProducts: SoftwareProduct[] = [
+  {
+    slug: 'motiv',
+    name: 'Motiv',
+    href: '/motiv',
+    value: 'Records and transcribes your meetings on your own computer, then turns them into summaries and action items.',
+    price: `Free to start. Pro from $${motivPlans[0].usd} a month.`,
+    linkLabel: 'Explore Motiv',
+  },
+  {
+    slug: 'motiv-brain',
+    name: 'Motiv Brain',
+    href: null,
+    value: 'Private, local memory for your AI tools, so you stop re-explaining your context.',
+    price: 'Coming soon',
+    linkLabel: 'Join the Motiv Brain list',
+  },
+  {
+    slug: 'kits',
+    name: 'Emruz kits',
+    href: '/kits',
+    value: 'Claude skills that test, secure and check every release before it ships.',
+    price: `Free to start. Kits from $${kitsFromUsd}.`,
+    linkLabel: 'Explore the kits',
+  },
 ];

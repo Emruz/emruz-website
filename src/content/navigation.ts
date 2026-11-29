@@ -18,9 +18,12 @@ export interface NavGroup {
   overview?: NavLink;
 }
 
+// Software first, then the business offer (#113). The business menu keeps every /services URL.
 export const mainNav: NavGroup[] = [
+  { label: 'Motiv', href: '/motiv' },
+  { label: 'Kits', href: '/kits' },
   {
-    label: 'Services',
+    label: 'For businesses',
     href: '/services',
     children: [
       { label: 'vCISO & Leadership', href: '/services/vciso', description: 'Fractional security leadership and board reporting' },
@@ -35,11 +38,10 @@ export const mainNav: NavGroup[] = [
         description: 'EDR, MDR, XDR, ΔDR and individual services. Powered by WhiteDog Cyber.',
         divider: true,
       },
+      { label: 'Assessments', href: '/assessments', description: 'Security, cloud and AI diagnostics with a clear roadmap' },
     ],
     overview: { label: 'All services', href: '/services' },
   },
-  { label: 'Motiv', href: '/motiv' },
-  { label: 'Kits', href: '/kits' },
   { label: 'About', href: '/about' },
   { label: 'Insights', href: '/insights' },
   { label: 'Contact', href: '/contact' },

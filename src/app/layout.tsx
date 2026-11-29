@@ -9,16 +9,22 @@ import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://emruz.com";
 const SITE_NAME = "Emruz";
+// Software first (#113): the default title and description name the products; consulting stays in the keywords
+const SITE_TITLE = `${SITE_NAME} | Private AI tools: Motiv, Motiv Brain and kits`;
 const SITE_DESCRIPTION =
-  "Strategy and execution. Technical clarity without the overhead. Emruz helps organizations understand and evolve their security, cloud, and AI landscape.";
+  "Emruz makes private AI tools that work together: Motiv records and transcribes meetings on your computer, Motiv Brain gives your AI tools a memory, and Emruz kits check every release. Security, cloud and AI consulting for businesses.";
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE_NAME} | Security, Cloud & AI Consulting`,
+    default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
+    "Motiv",
+    "private AI meeting assistant",
+    "Motiv Brain",
+    "Claude skills",
     "vCISO",
     "security consulting",
     "GRC",
@@ -33,7 +39,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} | Security, Cloud & AI Consulting`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -46,7 +52,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | Security, Cloud & AI Consulting`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
   robots: {

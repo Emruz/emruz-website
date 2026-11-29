@@ -17,19 +17,19 @@ export default async function OrgLeadsPage({ params }: { params: Promise<{ org: 
       <section className="py-8">
         <Container className="space-y-4">
           <a href={orgPath(org, '/leads/export')} className={btn}>Download CSV</a>
-          <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
-            {leads.length === 0 && <li className="p-4 text-sm text-gray-700">No leads yet.</li>}
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {leads.length === 0 && <li className="p-4 text-sm text-body">No leads yet.</li>}
             {leads.map((l) => (
               <li key={l.id} className="p-4 text-sm">
-                <p className="font-semibold text-gray-900">
-                  {l.name} · <a href={`mailto:${l.email}`} className="text-blue-700 hover:underline">{l.email}</a>
+                <p className="font-semibold text-heading">
+                  {l.name} · <a href={`mailto:${l.email}`} className="text-primary hover:underline">{l.email}</a>
                   {l.company && ` · ${l.company}`}
                 </p>
-                <p className="text-gray-600">
+                <p className="text-body">
                   {fmtDate(l.created_at)} · {l.kind === 'call' ? 'Call request' : 'Lead'} · {l.topic} · {l.site}
                 </p>
-                {l.note && <p className="mt-1 text-gray-800">{l.note}</p>}
-                {l.question && <p className="mt-1 text-gray-600">Asked: {l.question}</p>}
+                {l.note && <p className="mt-1 text-heading">{l.note}</p>}
+                {l.question && <p className="mt-1 text-body">Asked: {l.question}</p>}
               </li>
             ))}
           </ul>

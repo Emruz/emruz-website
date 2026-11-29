@@ -37,9 +37,9 @@ export default async function CustomerPage({
         <Container>
           {locked && <ReauthBanner next={`/admin/motiv/customers/${raw}`} />}
           <Notice msg={sp.msg} error={sp.err === '1'} />
-          <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-600">
+              <thead className="bg-surface text-left text-body">
                 <tr>
                   <th className="px-4 py-2 font-semibold">Plan</th>
                   <th className="px-4 py-2 font-semibold">Status</th>
@@ -51,21 +51,21 @@ export default async function CustomerPage({
               </thead>
               <tbody>
                 {licences.map((s) => (
-                  <tr key={s.id} className="border-t border-gray-200 hover:bg-gray-50">
+                  <tr key={s.id} className="border-t border-line hover:bg-surface">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/motiv/licences/${s.id}`} className="font-semibold text-indigo-700 hover:underline">
+                      <Link href={`/admin/motiv/licences/${s.id}`} className="font-semibold text-primary hover:underline">
                         {planLabel[s.plan]}
                       </Link>
-                      {s.complimentary && <span className="ml-2 text-xs text-gray-500">complimentary</span>}
+                      {s.complimentary && <span className="ml-2 text-xs text-muted">complimentary</span>}
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill tone={licenceTone(s.status, s.usable)}>{statusLabel(s)}</StatusPill>
                     </td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-body">
                       {s.plan === 'lifetime' ? 'Never expires' : fmtDate(s.period_end)}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{s.devices.length}/{s.seats}</td>
-                    <td className="px-4 py-3 text-gray-600">{fmtDate(s.created_at)}</td>
+                    <td className="px-4 py-3 text-body">{s.devices.length}/{s.seats}</td>
+                    <td className="px-4 py-3 text-body">{fmtDate(s.created_at)}</td>
                     <td className="px-4 py-3 text-right">
                       <Link href={`/admin/motiv/licences/${s.id}`} className={btn}>Open</Link>
                     </td>
@@ -76,11 +76,11 @@ export default async function CustomerPage({
           </div>
           {archived.length > 0 && (
             <div className="mt-8">
-              <h2 className="mb-3 font-semibold text-gray-900">Archived</h2>
+              <h2 className="mb-3 font-semibold text-heading">Archived</h2>
               <ul className="space-y-2 text-sm">
                 {archived.map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-200 px-4 py-2">
-                    <span className="text-gray-700">
+                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-2">
+                    <span className="text-body">
                       {planLabel[s.plan]} · {statusLabel(s)} · bought {fmtDate(s.created_at)}
                     </span>
                     <Link href={`/admin/motiv/licences/${s.id}`} className={btn}>Open</Link>

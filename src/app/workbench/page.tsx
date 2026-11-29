@@ -77,24 +77,24 @@ export default async function Workbench({ searchParams }: { searchParams: Promis
         title="Workbench"
         summary="NIST CSF 2.0 assessments, evidence and reports."
       />
-      <section className="py-8 bg-gray-50 min-h-[60vh]">
+      <section className="py-8 bg-surface min-h-[60vh]">
         <Container>
           <WorkbenchNav current="engagements" isAdmin={role === 'admin'} />
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-wrap gap-2 text-sm">
-              <Link href={q({ status: null })} className={`px-3 py-1.5 rounded-full border ${!status && !deleted ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-gray-300'}`}>
+              <Link href={q({ status: null })} className={`px-3 py-1.5 rounded-full border ${!status && !deleted ? 'bg-dark text-on-dark border-dark' : 'bg-page border-input'}`}>
                 All
               </Link>
               {engagementStatuses.map((s) => (
-                <Link key={s} href={q({ status: s })} className={`px-3 py-1.5 rounded-full border ${status === s ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-gray-300'}`}>
+                <Link key={s} href={q({ status: s })} className={`px-3 py-1.5 rounded-full border ${status === s ? 'bg-dark text-on-dark border-dark' : 'bg-page border-input'}`}>
                   {statusLabel[s]} <span className="opacity-60">{n(s)}</span>
                 </Link>
               ))}
-              {seesAll(role) && <Link href={q({ mine: mine ? null : '1' })} className={`px-3 py-1.5 rounded-full border ${mine ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-gray-300'}`}>
+              {seesAll(role) && <Link href={q({ mine: mine ? null : '1' })} className={`px-3 py-1.5 rounded-full border ${mine ? 'bg-primary text-on-primary border-primary' : 'bg-page border-input'}`}>
                 Mine
               </Link>}
               {deletedCount > 0 && (
-                <Link href={q({ status: null, deleted: deleted ? null : '1' })} className={`px-3 py-1.5 rounded-full border ${deleted ? 'bg-red-700 text-white border-red-700' : 'bg-white border-gray-300 text-red-700'}`}>
+                <Link href={q({ status: null, deleted: deleted ? null : '1' })} className={`px-3 py-1.5 rounded-full border ${deleted ? 'bg-danger-strong text-on-primary border-danger-strong' : 'bg-page border-input text-danger-strong'}`}>
                   Marked for deletion <span className="opacity-60">{deletedCount}</span>
                 </Link>
               )}
@@ -108,7 +108,7 @@ export default async function Workbench({ searchParams }: { searchParams: Promis
           <div className={`${card} overflow-x-auto`}>
             <table data-search-list className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b border-gray-200">
+                <tr className="text-left text-muted border-b border-line">
                   <th className="p-3 font-medium">Engagement</th>
                   <th className="p-3 font-medium">Status</th>
                   <th className="p-3 font-medium">Lead</th>
@@ -121,37 +121,37 @@ export default async function Workbench({ searchParams }: { searchParams: Promis
               <tbody>
                 {rows.length === 0 && (
                   <tr data-search-skip>
-                    <td colSpan={7} className="p-6 text-gray-500">No engagements yet.</td>
+                    <td colSpan={7} className="p-6 text-muted">No engagements yet.</td>
                   </tr>
                 )}
                 {rows.map((r) => {
                   const overdue = r.due_date && r.status !== 'delivered' && r.status !== 'closed' && new Date(r.due_date) < new Date();
                   return (
-                    <tr key={r.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                    <tr key={r.id} className="border-b border-line last:border-0 hover:bg-surface">
                       <td className="p-3">
-                        <Link href={`/workbench/e/${r.id}`} className="font-semibold text-blue-700 hover:underline">{r.client_name}</Link>
-                        <p className="text-gray-500">{r.title}</p>
-                        <p className="text-xs text-gray-400">{assessmentType(r.assessment_type).name}</p>
+                        <Link href={`/workbench/e/${r.id}`} className="font-semibold text-primary hover:underline">{r.client_name}</Link>
+                        <p className="text-muted">{r.title}</p>
+                        <p className="text-xs text-muted">{assessmentType(r.assessment_type).name}</p>
                       </td>
                       <td className="p-3">
-                        {r.deleted_at ? <span className="text-xs font-semibold text-red-700">Deletes {fmtDate(purgeDate(r.deleted_at))}</span> : <StatusBadge status={r.status} />}
+                        {r.deleted_at ? <span className="text-xs font-semibold text-danger-strong">Deletes {fmtDate(purgeDate(r.deleted_at))}</span> : <StatusBadge status={r.status} />}
                       </td>
-                      <td className="p-3 text-gray-700">{r.lead}</td>
-                      <td className={`p-3 whitespace-nowrap ${overdue ? 'text-red-700 font-semibold' : 'text-gray-700'}`}>{fmtDate(r.due_date)}</td>
+                      <td className="p-3 text-body">{r.lead}</td>
+                      <td className={`p-3 whitespace-nowrap ${overdue ? 'text-danger-strong font-semibold' : 'text-body'}`}>{fmtDate(r.due_date)}</td>
                       <td className="p-3">
-                        <p className="text-xs text-gray-600 mb-1">{r.rated} of {frameworkFor(r.assessment_type).items.length}</p>
+                        <p className="text-xs text-body mb-1">{r.rated} of {frameworkFor(r.assessment_type).items.length}</p>
                         <Meter value={r.rated} total={frameworkFor(r.assessment_type).items.length} />
                       </td>
                       <td className="p-3 text-xs whitespace-nowrap">
-                        {r.missing_evidence > 0 && <p className="text-red-700 font-semibold">{r.missing_evidence} missing evidence</p>}
-                        {r.open_requests > 0 && <p className="text-amber-800">{r.open_requests} open requests</p>}
-                        {!r.missing_evidence && !r.open_requests && <span className="text-gray-400">None</span>}
+                        {r.missing_evidence > 0 && <p className="text-danger-strong font-semibold">{r.missing_evidence} missing evidence</p>}
+                        {r.open_requests > 0 && <p className="text-warning-strong">{r.open_requests} open requests</p>}
+                        {!r.missing_evidence && !r.open_requests && <span className="text-muted">None</span>}
                       </td>
                       <td className="p-3">
                         {r.report_status ? (
-                          <span className="flex items-center gap-1.5"><span className="text-xs text-gray-500">v{r.report_version}</span><ReportBadge status={r.report_status} /></span>
+                          <span className="flex items-center gap-1.5"><span className="text-xs text-muted">v{r.report_version}</span><ReportBadge status={r.report_status} /></span>
                         ) : (
-                          <span className="text-xs text-gray-400">None</span>
+                          <span className="text-xs text-muted">None</span>
                         )}
                       </td>
                     </tr>

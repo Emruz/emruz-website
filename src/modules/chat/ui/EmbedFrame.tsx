@@ -50,7 +50,7 @@ export default function EmbedFrame({ site, allowedOrigins, origin }: { site: str
     [parent, site, origin],
   );
 
-  if (alone) return <p className="p-4 text-sm text-gray-700">This chat runs inside another site&apos;s page.</p>;
+  if (alone) return <p className="p-4 text-sm text-body">This chat runs inside another site&apos;s page.</p>;
   if (!embed) return null;
   return (
     <EmbedProvider value={embed}>

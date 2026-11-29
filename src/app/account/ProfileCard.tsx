@@ -6,11 +6,11 @@ import type { Address, ContactProfile } from '@/lib/server/profile';
 import PhotoPicker from './PhotoPicker';
 import { addEmailAddress, makeDefaultEmail, removeEmailAddress, removePhoto, saveProfile } from './actions';
 
-const input = 'w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
-const label = 'block text-sm font-semibold text-gray-900 mb-1';
-const btn = 'px-4 py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700';
-const ghost = 'px-4 py-2 rounded-md font-semibold border border-gray-300 text-gray-800 hover:bg-gray-50';
-const small = 'text-sm font-semibold text-blue-700 hover:underline';
+const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+const label = 'block text-sm font-semibold text-heading mb-1';
+const btn = 'px-4 py-2 rounded-lg font-semibold bg-primary text-on-primary hover:bg-primary-hover';
+const ghost = 'px-4 py-2 rounded-lg font-semibold border border-input text-heading hover:bg-surface';
+const small = 'text-sm font-semibold text-primary hover:underline';
 const F = 'profile-form';
 
 const blankAddress: Address = { label: null, line1: '', line2: null, city: null, region: null, postal_code: null, country: null, is_default: false };
@@ -21,9 +21,9 @@ function addressLines(a: Address) {
 
 function Row({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4 py-4 border-t border-gray-100 first:border-0">
-      <dt className="text-sm font-semibold text-gray-500">{title}</dt>
-      <dd className="text-gray-900">{children}</dd>
+    <div className="grid sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4 py-4 border-t border-line first:border-0">
+      <dt className="text-sm font-semibold text-muted">{title}</dt>
+      <dd className="text-heading">{children}</dd>
     </div>
   );
 }
@@ -46,31 +46,31 @@ export default function ProfileCard({
   const [editing, setEditing] = useState(startEditing && !locked);
   const [addresses, setAddresses] = useState<Address[]>(profile.addresses.length ? profile.addresses : []);
   const [def, setDef] = useState(Math.max(0, profile.addresses.findIndex((a) => a.is_default)));
-  const none = <span className="text-gray-400">Not set</span>;
+  const none = <span className="text-muted">Not set</span>;
 
   const status = message && (
-    <p role="status" className={`mb-4 text-sm font-semibold ${message.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+    <p role="status" className={`mb-4 text-sm font-semibold ${message.ok ? 'text-success-strong' : 'text-danger-strong'}`}>
       {message.text}
     </p>
   );
 
   if (!editing) {
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-6 md:p-8">
+      <div className="bg-page border border-line rounded-xl p-6 md:p-8">
         {status}
         <div className="flex items-start justify-between gap-4 mb-2">
           <div className="flex items-center gap-4">
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="" className="w-20 h-20 rounded-full object-cover border border-gray-200" />
+              <img src={photo} alt="" className="w-20 h-20 rounded-full object-cover border border-line" />
             ) : (
-              <span className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-2xl font-semibold flex items-center justify-center">
+              <span className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary-hover text-on-primary text-2xl font-semibold flex items-center justify-center">
                 {initials}
               </span>
             )}
             <div>
-              <p className="text-xl font-bold text-gray-900">{profile.name || profile.email}</p>
-              {(profile.job_title || profile.company) && <p className="text-gray-600">{[profile.job_title, profile.company].filter(Boolean).join(', ')}</p>}
+              <p className="text-xl font-bold text-heading">{profile.name || profile.email}</p>
+              {(profile.job_title || profile.company) && <p className="text-body">{[profile.job_title, profile.company].filter(Boolean).join(', ')}</p>}
             </div>
           </div>
           {!locked && (
@@ -86,9 +86,9 @@ export default function ProfileCard({
             <ul className="space-y-1">
               {profile.emails.map((e) => (
                 <li key={e.email} className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-gray-400" aria-hidden />
+                  <Mail className="w-4 h-4 text-muted" aria-hidden />
                   {e.email}
-                  {e.isDefault && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Default</span>}
+                  {e.isDefault && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-tint text-primary border border-primary-soft">Default</span>}
                 </li>
               ))}
             </ul>
@@ -96,22 +96,22 @@ export default function ProfileCard({
           <Row title="Phone">
             {profile.phone_mobile || profile.phone_work ? (
               <ul className="space-y-1">
-                {profile.phone_mobile && <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-gray-400" aria-hidden />{profile.phone_mobile} <span className="text-sm text-gray-500">mobile</span></li>}
-                {profile.phone_work && <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-gray-400" aria-hidden />{profile.phone_work} <span className="text-sm text-gray-500">work</span></li>}
+                {profile.phone_mobile && <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-muted" aria-hidden />{profile.phone_mobile} <span className="text-sm text-muted">mobile</span></li>}
+                {profile.phone_work && <li className="flex items-center gap-2"><Phone className="w-4 h-4 text-muted" aria-hidden />{profile.phone_work} <span className="text-sm text-muted">work</span></li>}
               </ul>
             ) : none}
           </Row>
-          <Row title="Company">{profile.company ? <span className="flex items-center gap-2"><Building2 className="w-4 h-4 text-gray-400" aria-hidden />{profile.company}</span> : none}</Row>
+          <Row title="Company">{profile.company ? <span className="flex items-center gap-2"><Building2 className="w-4 h-4 text-muted" aria-hidden />{profile.company}</span> : none}</Row>
           <Row title="Address">
             {profile.addresses.length ? (
               <ul className="grid sm:grid-cols-2 gap-4">
                 {profile.addresses.map((a, i) => (
                   <li key={i} className="flex gap-2">
-                    <MapPin className="w-4 h-4 text-gray-400 mt-1 shrink-0" aria-hidden />
+                    <MapPin className="w-4 h-4 text-muted mt-1 shrink-0" aria-hidden />
                     <span>
-                      <span className="text-sm font-semibold text-gray-700">
+                      <span className="text-sm font-semibold text-body">
                         {a.label || 'Address'}
-                        {a.is_default && profile.addresses.length > 1 && <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Default</span>}
+                        {a.is_default && profile.addresses.length > 1 && <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-tint text-primary border border-primary-soft">Default</span>}
                       </span>
                       {addressLines(a).map((l) => <span key={l} className="block">{l}</span>)}
                     </span>
@@ -129,7 +129,7 @@ export default function ProfileCard({
     setAddresses((list) => list.map((a, n) => (n === i ? { ...a, [k]: v } : a)));
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 space-y-6">
+    <div className="bg-page border border-line rounded-xl p-6 md:p-8 space-y-6">
       {status}
       {/* Fields below belong to this form through form="profile-form", so the email forms can sit between them */}
       <form id={F} action={saveProfile} />
@@ -139,7 +139,7 @@ export default function ProfileCard({
         <PhotoPicker current={photo} initials={initials} />
         {photo && (
           <form action={removePhoto} className="mt-2">
-            <button className="text-sm font-semibold text-red-700 hover:underline">Remove photo</button>
+            <button className="text-sm font-semibold text-danger-strong hover:underline">Remove photo</button>
           </form>
         )}
       </section>
@@ -156,12 +156,12 @@ export default function ProfileCard({
 
       <section>
         <h3 className={label}>Email</h3>
-        <ul className="divide-y divide-gray-100 border border-gray-200 rounded-md mb-3">
+        <ul className="divide-y divide-line border border-line rounded-lg mb-3">
           {profile.emails.map((e) => (
             <li key={e.email} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
               <span className="flex items-center gap-2">
                 {e.email}
-                {e.isDefault && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Default</span>}
+                {e.isDefault && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-tint text-primary border border-primary-soft">Default</span>}
               </span>
               {!e.isDefault && (
                 <span className="flex gap-4">
@@ -172,7 +172,7 @@ export default function ProfileCard({
                   {e.removableId && (
                     <form action={removeEmailAddress}>
                       <input type="hidden" name="identity" value={e.removableId} />
-                      <button className="text-sm font-semibold text-red-700 hover:underline">Remove</button>
+                      <button className="text-sm font-semibold text-danger-strong hover:underline">Remove</button>
                     </form>
                   )}
                 </span>
@@ -185,7 +185,7 @@ export default function ProfileCard({
           <input id="new_email" name="email" type="email" required placeholder="Add another email" className={`${input} flex-1 min-w-56`} />
           <button className={ghost}>Send confirmation link</button>
         </form>
-        <p className="text-xs text-gray-500 mt-1">We email a link to confirm the address before it is added. The default is where we send everything.</p>
+        <p className="text-xs text-muted mt-1">We email a link to confirm the address before it is added. The default is where we send everything.</p>
       </section>
 
       <section className="grid sm:grid-cols-2 gap-4">
@@ -208,7 +208,7 @@ export default function ProfileCard({
         <h3 className={label}>Addresses</h3>
         <div className="space-y-4">
           {addresses.map((a, i) => (
-            <fieldset key={i} className="border border-gray-200 rounded-md p-4 space-y-3">
+            <fieldset key={i} className="border border-line rounded-lg p-4 space-y-3">
               <legend className="sr-only">Address {i + 1}</legend>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <input aria-label="Label" name="addr_label" form={F} value={a.label ?? ''} onChange={(e) => setAddr(i, 'label', e.target.value)} placeholder="Label, e.g. Office or Home" className={`${input} max-w-xs`} />
@@ -216,7 +216,7 @@ export default function ProfileCard({
                   <label className="flex items-center gap-1.5">
                     <input type="radio" name="addr_default" form={F} value={i} checked={def === i} onChange={() => setDef(i)} /> Default
                   </label>
-                  <button type="button" className="font-semibold text-red-700 hover:underline" onClick={() => { setAddresses((l) => l.filter((_, n) => n !== i)); setDef((d) => (d === i ? 0 : d > i ? d - 1 : d)); }}>
+                  <button type="button" className="font-semibold text-danger-strong hover:underline" onClick={() => { setAddresses((l) => l.filter((_, n) => n !== i)); setDef((d) => (d === i ? 0 : d > i ? d - 1 : d)); }}>
                     Remove
                   </button>
                 </span>
@@ -237,7 +237,7 @@ export default function ProfileCard({
         </button>
       </section>
 
-      <div className="flex gap-3 pt-2 border-t border-gray-100">
+      <div className="flex gap-3 pt-2 border-t border-line">
         <button form={F} className={btn}>Save</button>
         <button type="button" className={ghost} onClick={() => {
             setAddresses(profile.addresses);

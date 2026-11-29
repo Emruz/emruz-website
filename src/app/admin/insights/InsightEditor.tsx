@@ -16,8 +16,8 @@ export interface EditorValues {
   published: boolean;
 }
 
-const input = 'w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
-const label = 'block text-sm font-semibold text-gray-900 mb-1';
+const input = 'w-full px-3 py-2 border border-input rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft';
+const label = 'block text-sm font-semibold text-heading mb-1';
 
 export default function InsightEditor({
   values,
@@ -42,7 +42,7 @@ export default function InsightEditor({
         </div>
         <div>
           <label htmlFor="slug" className={label}>Address</label>
-          <div className="flex items-center gap-1 text-sm text-gray-500">
+          <div className="flex items-center gap-1 text-sm text-muted">
             /insights/
             <input id="slug" name="slug" defaultValue={values.slug} placeholder="made from the title" className={input} />
           </div>
@@ -59,7 +59,7 @@ export default function InsightEditor({
         <div className="md:col-span-2">
           <label htmlFor="excerpt" className={label}>Summary</label>
           <textarea id="excerpt" name="excerpt" rows={2} defaultValue={values.excerpt} className={input} />
-          <p className="text-xs text-gray-500 mt-1">Shown on the Insights page and under the title.</p>
+          <p className="text-xs text-muted mt-1">Shown on the Insights page and under the title.</p>
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export default function InsightEditor({
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 rounded-md font-semibold ${tab === t ? 'bg-slate-900 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-3 py-1 rounded-lg font-semibold ${tab === t ? 'bg-dark text-on-dark' : 'text-body hover:bg-surface-strong'}`}
               >
                 {t === 'write' ? 'Write' : 'Preview'}
               </button>
@@ -89,11 +89,11 @@ export default function InsightEditor({
           className={`${input} font-mono ${tab === 'write' ? '' : 'hidden'}`}
         />
         {tab === 'preview' && (
-          <div className="border border-gray-200 rounded-md p-5 min-h-[20rem] bg-white">
+          <div className="border border-line rounded-lg p-5 min-h-[20rem] bg-page">
             <div className="prose-article max-w-3xl" dangerouslySetInnerHTML={{ __html: html }} />
           </div>
         )}
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-muted mt-1">
           Markdown: <code>## Heading</code>, <code>- bullet</code>, <code>**bold**</code>, <code>[link](https://…)</code>, blank line between paragraphs.
         </p>
       </div>
@@ -114,11 +114,11 @@ export default function InsightEditor({
       </div>
 
       <div className="flex flex-wrap items-center gap-4 pt-2">
-        <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900">
+        <label className="inline-flex items-center gap-2 text-sm font-semibold text-heading">
           <input type="checkbox" name="published" defaultChecked={values.published} className="w-4 h-4" />
           Published
         </label>
-        <button className="bg-blue-600 text-white px-5 py-2 rounded-md font-semibold hover:bg-blue-700">Save</button>
+        <button className="bg-primary text-on-primary px-5 py-2 rounded-lg font-semibold hover:bg-primary-hover">Save</button>
       </div>
     </form>
   );

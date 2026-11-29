@@ -76,10 +76,10 @@ function BuyButton({ pack, plan, label, primary, onDark }: { pack: string; plan:
       aria-label={`${label}: ${kitOffers.find((o) => o.pack === pack)?.name ?? pack}, ${PLAN_LABEL[plan]}`}
       className={
         onDark
-          ? 'w-full bg-white text-[#4F46E5] px-4 py-2 rounded-lg font-semibold hover:bg-indigo-50 transition-colors'
+          ? 'w-full bg-page text-primary px-4 py-2 rounded-lg font-semibold hover:bg-surface-tint transition-colors'
           : primary
-          ? 'w-full bg-[#4F46E5] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#4338CA] transition-colors'
-          : 'w-full border border-[#4F46E5] text-[#4F46E5] px-4 py-2 rounded-lg font-semibold hover:bg-indigo-50 transition-colors'
+          ? 'w-full bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors'
+          : 'w-full border border-primary text-primary px-4 py-2 rounded-lg font-semibold hover:bg-surface-tint transition-colors'
       }
     >
       {label}
@@ -99,7 +99,7 @@ function PriceRow({ price, period, children }: { price: number; period: string; 
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-3">
       <p>
-        <span className="text-2xl font-bold text-gray-900">${price}</span> <span className="text-sm text-gray-500 whitespace-nowrap">{period}</span>
+        <span className="text-2xl font-bold text-heading">${price}</span> <span className="text-sm text-muted whitespace-nowrap">{period}</span>
       </p>
       <div className="w-32">{children}</div>
     </div>
@@ -123,25 +123,25 @@ function OfferCard({
   const owned = have?.state === 'latest';
   const upgradable = have?.state === 'held' && have.upgradable;
   return (
-    <div className={`flex flex-col rounded-xl border bg-white p-6 ${lead ? 'border-2 border-[#4F46E5]' : 'border-gray-200'} ${split ? 'md:grid md:grid-cols-2 md:gap-10 md:p-8' : ''}`}>
+    <div className={`flex flex-col rounded-xl border bg-page p-6 ${lead ? 'border-2 border-primary' : 'border-line'} ${split ? 'md:grid md:grid-cols-2 md:gap-10 md:p-8' : ''}`}>
       <div>
         <div className="flex items-center gap-4">
           <PackLogo offer={offer} size={split ? 72 : 56} />
           <div>
-            {lead && <p className="text-sm font-semibold uppercase tracking-wide text-[#4F46E5]">Start here</p>}
-            <h3 className={`${split ? 'text-2xl' : 'text-xl'} font-bold text-gray-900`}>{offer.name}</h3>
+            {lead && <p className="text-sm font-semibold uppercase tracking-wide text-primary">Start here</p>}
+            <h3 className={`${split ? 'text-2xl' : 'text-xl'} font-bold text-heading`}>{offer.name}</h3>
             {count && (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted">
                 {count.total} skills{count.free ? `, ${count.free} of them free` : ''}
               </p>
             )}
           </div>
         </div>
-        <p className="mt-3 text-gray-700">{offer.summary}</p>
-        <ul className="mt-4 space-y-1.5 text-sm text-gray-700">
+        <p className="mt-3 text-body">{offer.summary}</p>
+        <ul className="mt-4 space-y-1.5 text-sm text-body">
           {offer.covers.map((c) => (
             <li key={c} className="flex gap-2">
-              <Check className="w-4 h-4 text-[#4F46E5] flex-shrink-0 mt-0.5" />
+              <Check className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
               {c}
             </li>
           ))}
@@ -149,7 +149,7 @@ function OfferCard({
       </div>
       <div className={`mt-auto pt-6 space-y-4 ${split ? 'md:mt-0 md:pt-0 md:self-center' : ''}`}>
         {owned ? (
-          <p role="status" className="rounded-lg bg-green-50 text-green-800 text-sm font-semibold px-4 py-3">
+          <p role="status" className="rounded-lg bg-success-surface text-success-strong text-sm font-semibold px-4 py-3">
             You have the latest release. <Link href="/motiv/account#kits" className="underline">See your kits</Link>
           </p>
         ) : (
@@ -170,7 +170,7 @@ function OfferCard({
               {open && <BuyButton pack={offer.pack} plan="year" label="Subscribe" />}
             </PriceRow>
             {have?.state === 'held' && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-body">
                 You have release {have.ref}.{upgradable ? '' : ' Your bundle covers this kit up to that release.'}
               </p>
             )}
@@ -222,52 +222,52 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         ]}
       />
 
-      <section id="overview" className="scroll-mt-20 bg-gradient-to-br from-[#1E1B4B] via-[#581C87] to-[#4F46E5] text-white">
+      <section id="overview" className="scroll-mt-20 bg-gradient-to-br from-dark via-dark-accent to-primary-hover text-on-dark">
         <Container className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 items-center">
           <div className="max-w-2xl">
-            <p className="inline-block text-xs font-semibold uppercase tracking-widest bg-white/15 rounded-full px-3 py-1 mb-4">
+            <p className="inline-block text-xs font-semibold uppercase tracking-widest bg-on-dark/15 rounded-full px-3 py-1 mb-4">
               {latest ? `Release ${latest} · ` : ''}Works with Claude over MCP
             </p>
             <h2 className="text-3xl md:text-4xl font-bold leading-tight">Skills that make Claude check the work before it ships.</h2>
-            <p className="mt-4 text-lg text-indigo-100">
+            <p className="mt-4 text-lg text-on-dark">
               Start with the Release Kit for tests, security and launch checks. Add the Founder, Marketing and Product Kits when you need
               them, or get every kit in one bundle.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:w-[34rem]">
-            <div className="flex flex-col rounded-xl bg-white/10 p-5 ring-1 ring-white/20">
+            <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20">
               {lead && <PackLogo offer={lead} size={48} />}
               <h3 className="mt-3 text-lg font-bold">Start free</h3>
-              <p className="mt-1 text-sm text-indigo-100">Start with the testing kit, free. It&apos;s part of the Release Kit.</p>
+              <p className="mt-1 text-sm text-on-dark">Start with the testing kit, free. It&apos;s part of the Release Kit.</p>
               <Link
                 href={account ? '#how' : signInHref('/kits')}
                 className="mt-auto pt-4 block"
               >
-                <span className="block w-full rounded-lg bg-white px-4 py-2 text-center font-semibold text-[#4F46E5] hover:bg-indigo-50">
+                <span className="block w-full rounded-lg bg-page px-4 py-2 text-center font-semibold text-primary hover:bg-surface-tint">
                   {account ? 'Connect your app' : 'Sign in to start'}
                 </span>
               </Link>
             </div>
             {bundle && (
-              <div className="flex flex-col rounded-xl bg-white/10 p-5 ring-1 ring-white/20">
+              <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20">
                 <PackLogo offer={bundle} size={48} />
                 <h3 className="mt-3 text-lg font-bold">All four kits</h3>
                 {ownsBundle ? (
-                  <p className="mt-1 text-sm text-indigo-100">You have every kit. <Link href="/motiv/account#kits" className="underline">See your kits</Link></p>
+                  <p className="mt-1 text-sm text-on-dark">You have every kit. <Link href="/motiv/account#kits" className="underline">See your kits</Link></p>
                 ) : lifetime ? (
                   <>
-                    <p className="mt-1 text-sm text-indigo-100">Every future release, one payment.</p>
-                    <p className="mt-3"><span className="text-3xl font-bold">${lifetime.price}</span> <span className="text-sm text-indigo-100">lifetime</span></p>
-                    <p className="mt-1 text-xs text-indigo-100">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
+                    <p className="mt-1 text-sm text-on-dark">Every future release, one payment.</p>
+                    <p className="mt-3"><span className="text-3xl font-bold">${lifetime.price}</span> <span className="text-sm text-on-dark">lifetime</span></p>
+                    <p className="mt-1 text-xs text-on-dark">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
                     <div className="mt-auto pt-4">
                       {open ? <BuyButton pack={LIFETIME_PACK} plan="lifetime" label="Buy lifetime" onDark /> : <p className="text-sm font-semibold">Available at launch.</p>}
                     </div>
                   </>
                 ) : (
                   <>
-                    <p className="mt-1 text-sm text-indigo-100">Release, Founder, Marketing and Product Kits in one purchase.</p>
+                    <p className="mt-1 text-sm text-on-dark">Release, Founder, Marketing and Product Kits in one purchase.</p>
                     <Link href="#bundle" className="mt-auto pt-4 block">
-                      <span className="block w-full rounded-lg bg-white px-4 py-2 text-center font-semibold text-[#4F46E5] hover:bg-indigo-50">
+                      <span className="block w-full rounded-lg bg-page px-4 py-2 text-center font-semibold text-primary hover:bg-surface-tint">
                         From ${bundle.prices.month} per month
                       </span>
                     </Link>
@@ -281,24 +281,24 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
 
       <section id="how" className="scroll-mt-20 py-12 md:py-16">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">How it works</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-8">How it works</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-lg bg-surface-tint text-primary flex items-center justify-center mb-3">
                 <Plug className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-gray-900">Connect once</h3>
-              <p className="mt-1 text-sm text-gray-600">
-                Add <span className="font-mono text-gray-800 break-all">{SITE_URL}/api/mcp</span> to Claude or another MCP app and sign
+              <h3 className="font-semibold text-heading">Connect once</h3>
+              <p className="mt-1 text-sm text-body">
+                Add <span className="font-mono text-heading break-all">{SITE_URL}/api/mcp</span> to Claude or another MCP app and sign
                 in with your Emruz account. No files to copy.
               </p>
             </div>
             <div>
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-lg bg-surface-tint text-primary flex items-center justify-center mb-3">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-gray-900">Free to start</h3>
-              <p className="mt-1 text-sm text-gray-600">
+              <h3 className="font-semibold text-heading">Free to start</h3>
+              <p className="mt-1 text-sm text-body">
                 {leadCount?.free
                   ? `${leadCount.free} of the ${leadCount.total} skills in the Release Kit are free to use with any Emruz account, including the testing kit.`
                   : 'Some skills in the Release Kit are free to use with any Emruz account, including the testing kit.'}{' '}
@@ -306,11 +306,11 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </p>
             </div>
             <div>
-              <div className="w-10 h-10 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-lg bg-surface-tint text-primary flex items-center justify-center mb-3">
                 <RefreshCw className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-gray-900">Buy once or subscribe</h3>
-              <p className="mt-1 text-sm text-gray-600">
+              <h3 className="font-semibold text-heading">Buy once or subscribe</h3>
+              <p className="mt-1 text-sm text-body">
                 Buy a kit once and keep the release you bought, with a lower price to upgrade later. Or subscribe and always get the
                 latest release.
               </p>
@@ -319,35 +319,35 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         </Container>
       </section>
 
-      <section id="pricing" className="scroll-mt-20 py-12 md:py-16 bg-gray-50 border-y border-gray-200">
+      <section id="pricing" className="scroll-mt-20 py-12 md:py-16 bg-surface border-y border-line">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Prices</h2>
-          <p className="mt-2 text-gray-600 mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-heading">Prices</h2>
+          <p className="mt-2 text-body mb-6">
             Per person, in USD. Sales tax or VAT is added at checkout where it applies.
             {latest ? ` Current release: ${latest}.` : ''}
             {!open && ' Available at launch.'}
           </p>
           {notice && Object.hasOwn(notices, notice) && (
-            <p role="status" className="mb-6 rounded-lg bg-amber-50 text-amber-900 text-sm font-semibold px-4 py-3">{notices[notice]}</p>
+            <p role="status" className="mb-6 rounded-lg bg-warning-surface text-warning-strong text-sm font-semibold px-4 py-3">{notices[notice]}</p>
           )}
           <BuyForm open={open}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{kits.map((o) => card(o, o === lead))}</div>
             {bundle && (
               <div id="bundle" className="scroll-mt-20">
-                <h3 className="mt-10 mb-4 text-xl font-bold text-gray-900">Every kit</h3>
+                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">Every kit</h3>
                 {card(bundle, false, true)}
               </div>
             )}
           </BuyForm>
           {open && (
-            <p className="mt-4 text-sm text-gray-500">
+            <p className="mt-4 text-sm text-muted">
               {account ? '' : 'You will be asked to sign in first, so the kit is linked to the account you connect with. '}
               By buying you agree to the <Link href="/terms" className="underline">terms of service</Link>.
             </p>
           )}
-          <p className="mt-4 text-sm text-gray-600">
+          <p className="mt-4 text-sm text-body">
             Buying for a company? Read how the kits server signs you in and handles data in the{' '}
-            <Link href="/kits/security" className="font-semibold text-[#4F46E5] underline">security and data statement</Link>.
+            <Link href="/kits/security" className="font-semibold text-primary underline">security and data statement</Link>.
           </p>
         </Container>
       </section>
@@ -355,12 +355,12 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
       {kitResults.length > 0 && (
         <section id="results" className="scroll-mt-20 py-12 md:py-16">
           <Container>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Results</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-heading mb-6">Results</h2>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {kitResults.map((r) => (
-                <li key={`${r.customer}-${r.pack}`} className="rounded-xl border border-gray-200 p-6">
-                  <p className="text-gray-800">{r.outcome}</p>
-                  <p className="mt-3 text-sm text-gray-600">
+                <li key={`${r.customer}-${r.pack}`} className="rounded-xl border border-line p-6">
+                  <p className="text-heading">{r.outcome}</p>
+                  <p className="mt-3 text-sm text-body">
                     {r.customer} · {kitOffers.find((o) => o.pack === r.pack)?.name ?? r.pack} ·{' '}
                     <a href={r.source} className="underline" rel="noopener noreferrer" target="_blank">Source</a>
                   </p>
@@ -373,44 +373,44 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
 
       <section id="faq" className="scroll-mt-20 py-12 md:py-16">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Questions</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-6">Questions</h2>
           <dl className="space-y-5 max-w-3xl">
             <div>
-              <dt className="font-semibold text-gray-900">What does a one-time purchase include?</dt>
-              <dd className="mt-1 text-gray-600">
+              <dt className="font-semibold text-heading">What does a one-time purchase include?</dt>
+              <dd className="mt-1 text-body">
                 The kit as of the release you bought, for as long as Emruz offers the kits. When a newer release comes out you can upgrade
                 for less than the full price, or keep the one you have.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gray-900">What is the founding lifetime offer?</dt>
-              <dd className="mt-1 text-gray-600">
+              <dt className="font-semibold text-heading">What is the founding lifetime offer?</dt>
+              <dd className="mt-1 text-body">
                 While it is open, All kits can be bought once with every future release included for as long as Emruz offers the kits. It is
                 limited to the first buyers and closes on the date shown. If you already subscribe, cancel the subscription from your account
                 after buying.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gray-900">What happens if I cancel a subscription?</dt>
-              <dd className="mt-1 text-gray-600">Access continues to the end of the period you paid for, then the kit stops working. Free skills keep working.</dd>
+              <dt className="font-semibold text-heading">What happens if I cancel a subscription?</dt>
+              <dd className="mt-1 text-body">Access continues to the end of the period you paid for, then the kit stops working. Free skills keep working.</dd>
             </div>
             <div>
-              <dt className="font-semibold text-gray-900">Refunds</dt>
-              <dd className="mt-1 text-gray-600">
+              <dt className="font-semibold text-heading">Refunds</dt>
+              <dd className="mt-1 text-body">
                 Full refund within 14 days of a first purchase. <Link href="/contact?topic=kits" className="underline">Contact us</Link> to ask
                 for one; access ends when it is refunded.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gray-900">Can my security team review it?</dt>
-              <dd className="mt-1 text-gray-600">
+              <dt className="font-semibold text-heading">Can my security team review it?</dt>
+              <dd className="mt-1 text-body">
                 Yes. The <Link href="/kits/security" className="underline">security and data statement</Link> covers sign-in, what apps can
                 do, token lifetimes, what is stored, the audit log, rate limits and hosting.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gray-900">Can my team use one purchase?</dt>
-              <dd className="mt-1 text-gray-600">Each purchase is for one person. Each team member buys their own for now.</dd>
+              <dt className="font-semibold text-heading">Can my team use one purchase?</dt>
+              <dd className="mt-1 text-body">Each purchase is for one person. Each team member buys their own for now.</dd>
             </div>
           </dl>
         </Container>

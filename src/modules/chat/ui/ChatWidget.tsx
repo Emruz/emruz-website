@@ -229,24 +229,24 @@ export default function ChatWidget() {
           onKeyDown={(e) => e.key === 'Escape' && close()}
           className={
             embed
-              ? 'fixed inset-0 z-50 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white'
-              : 'fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]'
+              ? 'fixed inset-0 z-50 flex flex-col overflow-hidden rounded-xl border border-line bg-page'
+              : 'fixed inset-x-2 bottom-2 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-xl border border-line bg-page shadow-2xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96 sm:max-h-[70vh]'
           }
         >
           <div
             style={bot?.color ? { backgroundColor: bot.color } : undefined}
-            className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white"
+            className="flex items-center justify-between border-b border-line bg-primary px-4 py-3 text-on-primary"
           >
             <p className="font-semibold">{bot?.name ?? 'Questions'}</p>
-            <button type="button" onClick={close} aria-label="Close questions" className="rounded p-1 hover:bg-blue-700">
+            <button type="button" onClick={close} aria-label="Close questions" className="rounded-lg p-1 hover:bg-primary-hover">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <div ref={list} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3 text-sm">
-            <p className="text-gray-700">
+            <p className="text-body">
               {bot?.greeting ?? (embed ? 'Ask a question. Answers link to the page they come from.' : 'Ask about our services, Motiv, kits or assessments. Answers link to the page they come from.')}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted">
               Chats are saved to improve answers.{' '}
               {embed ? (
                 // The chat host keeps the chats, so its notice applies, in a new tab
@@ -266,7 +266,7 @@ export default function ChatWidget() {
                     <button
                       type="button"
                       onClick={() => send(s.question, s.key)}
-                      className="w-full rounded-lg border border-blue-200 px-3 py-2 text-left text-blue-800 hover:bg-blue-50"
+                      className="w-full rounded-lg border border-primary-soft px-3 py-2 text-left text-primary-hover hover:bg-surface-tint"
                     >
                       {s.question}
                     </button>
@@ -276,14 +276,14 @@ export default function ChatWidget() {
             )}
             {messages.map((m) =>
               m.from === 'you' ? (
-                <p key={m.id} className="ml-8 rounded-lg bg-blue-50 px-3 py-2 text-gray-900">
+                <p key={m.id} className="ml-8 rounded-lg bg-surface-tint px-3 py-2 text-heading">
                   <span className="sr-only">You: </span>
                   {m.text}
                 </p>
               ) : 'error' in m ? (
-                <p key={m.id} role="alert" className="mr-8 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{m.error}</p>
+                <p key={m.id} role="alert" className="mr-8 rounded-lg bg-warning-surface px-3 py-2 text-warning-strong">{m.error}</p>
               ) : 'note' in m ? (
-                <p key={m.id} role="status" className="mr-8 rounded-lg bg-green-50 px-3 py-2 text-green-900">{m.note}</p>
+                <p key={m.id} role="status" className="mr-8 rounded-lg bg-success-surface px-3 py-2 text-success-strong">{m.note}</p>
               ) : (
                 <BotReply key={m.id} reply={m.reply} onAsk={send} onFollow={followed} onForm={(kind, log) => setLeadForm({ kind, log })} />
               ),
@@ -302,14 +302,14 @@ export default function ChatWidget() {
                 }}
               />
             )}
-            {busy && <p className="mr-8 text-gray-500">Looking that up...</p>}
+            {busy && <p className="mr-8 text-muted">Looking that up...</p>}
           </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void send(text);
             }}
-            className="flex gap-2 border-t border-gray-200 p-3"
+            className="flex gap-2 border-t border-line p-3"
           >
             <label htmlFor={`${panelId}-q`} className="sr-only">Your question</label>
             <input
@@ -320,13 +320,13 @@ export default function ChatWidget() {
               maxLength={MAX}
               autoComplete="off"
               placeholder="Type a question"
-              className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="min-w-0 flex-1 rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft"
             />
             <button
               type="submit"
               disabled={busy || !text.trim()}
               aria-label="Ask"
-              className="rounded-lg bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-primary px-3 py-2 text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -341,7 +341,7 @@ export default function ChatWidget() {
           aria-hidden={tucked || undefined}
           tabIndex={tucked ? -1 : undefined}
           style={lift || bot?.color ? { ...(lift ? { bottom: lift + 8 } : {}), ...(bot?.color ? { backgroundColor: bot.color } : {}) } : undefined}
-          className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition-opacity hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 ${tucked ? 'pointer-events-none opacity-0' : ''}`}
+          className={`fixed ${embed ? 'bottom-2 right-2' : 'bottom-4 right-4'} z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-on-primary shadow-lg transition-opacity hover:bg-primary-hover focus:outline-none focus:ring-4 focus:ring-primary-soft ${tucked ? 'pointer-events-none opacity-0' : ''}`}
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           {embed ? (
@@ -390,10 +390,10 @@ function BotReply({
     sendEvent(embed, { log: reply.log, kind: 'rate', rating });
   };
   return (
-    <div className="mr-8 space-y-2 rounded-lg bg-gray-50 px-3 py-2 text-gray-800">
+    <div className="mr-8 space-y-2 rounded-lg bg-surface px-3 py-2 text-heading">
       {a.kind === 'faq' && (
         <>
-          <p className="font-semibold text-gray-900">{a.question}</p>
+          <p className="font-semibold text-heading">{a.question}</p>
           {/* Sanitized on the server by renderMarkdown */}
           <div
             onClick={(e) => {
@@ -406,9 +406,9 @@ function BotReply({
                 openFromEmbed(embed, href);
               }
             }}
-            className="chat-answer space-y-2 [&_a]:text-blue-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
+            className="chat-answer space-y-2 [&_a]:text-primary [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: a.html }} />
           {a.href && (
-            <Link href={a.href} onClick={() => follow(reply.log, a.href!)} className="inline-block font-semibold text-blue-700 hover:underline">
+            <Link href={a.href} onClick={() => follow(reply.log, a.href!)} className="inline-block font-semibold text-primary hover:underline">
               Read more
             </Link>
           )}
@@ -417,58 +417,58 @@ function BotReply({
       {a.kind === 'page' && (
         <>
           <p>This page covers it:</p>
-          <Link href={a.path} onClick={() => follow(reply.log, a.path)} className="font-semibold text-blue-700 hover:underline">{a.title}</Link>
-          {a.snippet && <p className="text-gray-600">&ldquo;{a.snippet}&rdquo;</p>}
+          <Link href={a.path} onClick={() => follow(reply.log, a.path)} className="font-semibold text-primary hover:underline">{a.title}</Link>
+          {a.snippet && <p className="text-body">&ldquo;{a.snippet}&rdquo;</p>}
         </>
       )}
       {a.kind === 'none' && (
         <>
           <p>I don&apos;t have an answer for that yet. Leave your details and we&apos;ll reply, or ask for a call.</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => onForm('lead', reply.log)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700">
+            <button type="button" onClick={() => onForm('lead', reply.log)} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-hover">
               Leave your details
             </button>
-            <button type="button" onClick={() => onForm('call', reply.log)} className="rounded-lg border border-blue-600 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+            <button type="button" onClick={() => onForm('call', reply.log)} className="rounded-lg border border-primary px-3 py-1.5 text-sm font-semibold text-primary hover:bg-surface-tint">
               Request a call
             </button>
           </div>
           {!embed && (
             <p className="text-xs">
-              Or use the <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="text-blue-700 underline">contact page</Link>.
+              Or use the <Link href="/contact" onClick={() => follow(reply.log, '/contact')} className="text-primary underline">contact page</Link>.
             </p>
           )}
         </>
       )}
       {a.kind === 'faq' && a.actions.length > 0 && !actionsDone && (
-        <div className="space-y-2 border-t border-gray-200 pt-2">
+        <div className="space-y-2 border-t border-line pt-2">
           {a.actions.map((x) => (
             <div key={x.id}>
               <p>{x.prompt}</p>
               <button
                 type="button"
                 onClick={() => accept(x)}
-                className="mt-1 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                className="mt-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-on-primary hover:bg-primary-hover"
               >
                 {x.label}
               </button>
             </div>
           ))}
-          <button type="button" onClick={() => setActionsDone(true)} className="text-xs text-gray-500 underline">
+          <button type="button" onClick={() => setActionsDone(true)} className="text-xs text-muted underline">
             No thanks
           </button>
         </div>
       )}
       {reply.log && a.kind !== 'none' && (
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+        <div className="flex items-center gap-2 text-xs text-muted">
           {rated ? (
             <span role="status">Thanks for the feedback.</span>
           ) : (
             <>
               <span>Helpful?</span>
-              <button type="button" onClick={() => rate(1)} aria-label="Yes, helpful" className="rounded p-1 hover:bg-gray-200">
+              <button type="button" onClick={() => rate(1)} aria-label="Yes, helpful" className="rounded-lg p-1 hover:bg-line">
                 <ThumbsUp className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => rate(-1)} aria-label="No, not helpful" className="rounded p-1 hover:bg-gray-200">
+              <button type="button" onClick={() => rate(-1)} aria-label="No, not helpful" className="rounded-lg p-1 hover:bg-line">
                 <ThumbsDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </>
@@ -477,11 +477,11 @@ function BotReply({
       )}
       {reply.related.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{a.kind === 'none' ? 'Did you mean' : 'Related'}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{a.kind === 'none' ? 'Did you mean' : 'Related'}</p>
           <ul className="mt-1 space-y-1">
             {reply.related.map((r) => (
               <li key={r.key}>
-                <button type="button" onClick={() => onAsk(r.question, r.key)} className="text-left text-blue-700 hover:underline">
+                <button type="button" onClick={() => onAsk(r.question, r.key)} className="text-left text-primary hover:underline">
                   {r.question}
                 </button>
               </li>

@@ -9,9 +9,9 @@ export default async function OrgLayout({ children, params }: { children: React.
   return (
     <>
       {ctx.suspended && (
-        <div className="border-b border-amber-300 bg-amber-50">
+        <div className="border-b border-warning-line bg-warning-surface">
           <Container className="py-3">
-            <p role="alert" className="text-sm text-amber-900">
+            <p role="alert" className="text-sm text-warning-strong">
               <strong>Suspended.</strong> {SUSPENDED_NOTICE}
             </p>
           </Container>

@@ -61,15 +61,15 @@ export default function Assessments() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {assessmentTypes.map((assessment, i) => (
               <Card key={i} hoverable className="border-0 shadow-lg flex flex-col">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {assessment.name}
                 </h3>
-                <p className="text-sm text-gray-600 mb-4 flex-grow">
+                <p className="text-sm text-body mb-4 flex-grow">
                   Part of our {assessment.service} engagement model
                 </p>
                 <Link
                   href={`/contact?topic=${encodeURIComponent(assessment.name)}`}
-                  className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700"
+                  className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary-hover"
                 >
                   Schedule <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -79,7 +79,7 @@ export default function Assessments() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-blue-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="What to Expect"
@@ -110,26 +110,26 @@ export default function Assessments() {
               },
             ].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
-                <div className="bg-blue-600 text-white font-bold text-lg px-3 py-1 rounded-full inline-block mb-3">
+                <div className="bg-primary text-on-primary font-bold text-lg px-3 py-1 rounded-full inline-block mb-3">
                   {item.phase}
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {item.title}
                 </h3>
-                <p className="text-sm text-gray-600">{item.description}</p>
+                <p className="text-sm text-body">{item.description}</p>
               </Card>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="py-10 bg-gray-50">
+      <section className="py-10 bg-surface">
         <Container>
           <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p className="text-gray-700">
+            <p className="text-body">
               See what you get: a redacted security assessment report with CSF 2.0 scores, HIPAA and cyber insurance views.
             </p>
-            <Link href="/assessments/sample-report" className="inline-flex items-center gap-1.5 font-semibold text-blue-700 whitespace-nowrap">
+            <Link href="/assessments/sample-report" className="inline-flex items-center gap-1.5 font-semibold text-primary whitespace-nowrap">
               Sample report <ArrowRight className="w-4 h-4" aria-hidden />
             </Link>
           </div>

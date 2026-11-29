@@ -18,21 +18,21 @@ export default async function Portal() {
   return (
     <>
       <DetailHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Client portal' }]} title="Client portal" summary="Your Emruz assessments, evidence requests and reports." />
-      <section className="py-8 bg-gray-50 min-h-[50vh]">
+      <section className="py-8 bg-surface min-h-[50vh]">
         <Container>
           {rows.length === 0 ? (
-            <p className="text-gray-600">No engagements are shared with {account.email}. If you expected one, contact your Emruz assessor.</p>
+            <p className="text-body">No engagements are shared with {account.email}. If you expected one, contact your Emruz assessor.</p>
           ) : (
             <ul className="space-y-3 max-w-3xl">
               {rows.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/portal/e/${r.id}`} className="block bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-400">
-                    <p className="text-sm text-gray-500">{r.client}</p>
-                    <p className="font-bold text-gray-900">{r.title}</p>
-                    <p className="text-sm text-gray-600 mt-1">
+                  <Link href={`/portal/e/${r.id}`} className="block bg-page border border-line rounded-xl p-5 hover:border-primary-soft">
+                    <p className="text-sm text-muted">{r.client}</p>
+                    <p className="font-bold text-heading">{r.title}</p>
+                    <p className="text-sm text-body mt-1">
                       {r.status === 'review' ? 'In progress' : r.status === 'fieldwork' || r.status === 'intake' ? 'In progress' : statusLabel[r.status]}
-                      {r.open_requests > 0 && <span className="text-amber-800 font-semibold"> · {r.open_requests} evidence {r.open_requests === 1 ? 'request' : 'requests'} waiting</span>}
-                      {r.reports > 0 && <span className="text-emerald-700 font-semibold"> · report ready</span>}
+                      {r.open_requests > 0 && <span className="text-warning-strong font-semibold"> · {r.open_requests} evidence {r.open_requests === 1 ? 'request' : 'requests'} waiting</span>}
+                      {r.reports > 0 && <span className="text-success-strong font-semibold"> · report ready</span>}
                     </p>
                   </Link>
                 </li>

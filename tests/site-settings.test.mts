@@ -294,7 +294,7 @@ console.log('site settings cache passed');
 {
   const bar = readFileSync('src/components/SaveBar.tsx', 'utf8');
   assert.match(bar, /sticky \$\{inPanel \? 'top-0' : 'top-16'\}/, 'stays in view under the header (top of the panel in the chat, #96)');
-  assert.match(bar, /bg-blue-600/, 'blue');
+  assert.match(bar, /bg-primary(?![\w-])/, 'brand blue (primary)');
   const page = readFileSync('src/app/admin/settings/page.tsx', 'utf8');
   const form = page.slice(page.indexOf('<form action={saveSettings}'), page.indexOf('</form>'));
   assert.ok(form.indexOf('<SaveBar />') >= 0 && form.indexOf('<SaveBar />') < form.indexOf('{GROUPS.map'), 'Save is at the top of the settings form');

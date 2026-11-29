@@ -9,7 +9,7 @@ interface LogoProps {
   className?: string;
 }
 
-export default function Logo({ className = 'text-3xl text-blue-600' }: LogoProps) {
+export default function Logo({ className = 'text-3xl text-primary' }: LogoProps) {
   return (
     <Link href="/" aria-label="Emruz home" className={`inline-flex items-center leading-none ${className}`}>
       <svg viewBox="0 0 1539 428" role="img" aria-hidden="true" focusable="false" className="h-[0.57em] w-auto" fill="currentColor">

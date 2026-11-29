@@ -176,14 +176,14 @@ export default function Home() {
         <Container>
           <Link
             href="/motiv"
-            className="group flex flex-col md:flex-row md:items-center gap-6 rounded-2xl p-6 md:p-8 bg-gradient-to-br from-[#4F46E5] via-[#6D5AE6] to-[#7C3AED] text-white"
+            className="group flex flex-col md:flex-row md:items-center gap-6 rounded-xl p-6 md:p-8 bg-gradient-to-br from-primary to-accent text-on-primary"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/motiv/motiv-logo.svg" alt="" width={64} height={64} className="w-16 h-16 flex-shrink-0 drop-shadow-lg" />
             <div className="flex-grow">
-              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-100">New from Emruz · Now available</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-on-dark">New from Emruz · Now available</p>
               <h2 className="text-2xl md:text-3xl font-bold mt-1">Motiv, the private AI meeting assistant</h2>
-              <p className="text-indigo-100 mt-1">Meetings recorded, transcribed and understood on your own computer. Your audio never leaves it.</p>
+              <p className="text-on-dark mt-1">Meetings recorded, transcribed and understood on your own computer. Your audio never leaves it.</p>
             </div>
             <span className="font-semibold whitespace-nowrap group-hover:translate-x-1 transition-transform">Meet Motiv →</span>
           </Link>
@@ -191,19 +191,19 @@ export default function Home() {
       </section>
 
       {/* Trust Strip - Framework Logos */}
-      <section className="bg-gray-50 py-8 md:py-12 border-y border-gray-200">
+      <section className="bg-surface py-8 md:py-12 border-y border-line">
         <Container>
           <div className="flex items-center justify-center gap-8 md:gap-12 flex-wrap">
             <div className="text-center">
-              <p className="text-sm text-gray-600 font-semibold mb-2">
+              <p className="text-sm text-body font-semibold mb-2">
                 Framework-Grounded
               </p>
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 items-center">
-                <span className="font-bold text-gray-700">NIST CSF</span>
-                <span className="text-gray-300">•</span>
-                <span className="font-bold text-gray-700">ISO 27001</span>
-                <span className="text-gray-300">•</span>
-                <span className="font-bold text-gray-700">CMMC</span>
+                <span className="font-bold text-body">NIST CSF</span>
+                <span className="text-input" aria-hidden="true">•</span>
+                <span className="font-bold text-body">ISO 27001</span>
+                <span className="text-input" aria-hidden="true">•</span>
+                <span className="font-bold text-body">CMMC</span>
               </div>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function Home() {
 
       {/* Capabilities Section */}
       <section id="capabilities" className="py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-100 rounded-full -ml-32 -mt-32 opacity-20"></div>
+        <div className="absolute top-0 left-0 w-96 h-96 bg-surface-tint rounded-full -ml-32 -mt-32 opacity-20"></div>
         <Container className="relative z-10">
           <SectionIntro
             heading="Core Capabilities"
@@ -239,7 +239,7 @@ export default function Home() {
       </section>
 
       {/* Assessments Entry Section */}
-      <section className="bg-blue-50 py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Start With a Diagnostic"
@@ -253,10 +253,10 @@ export default function Home() {
               { type: 'AI', description: 'Where AI can help, what it needs from your data and how to govern it' },
             ].map(({ type, description }) => (
               <Card key={type} className="text-center">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                <h3 className="text-lg font-semibold text-heading mb-2">
                   {type} Assessment
                 </h3>
-                <p className="text-gray-600 text-sm">{description}</p>
+                <p className="text-body text-sm">{description}</p>
               </Card>
             ))}
           </div>
@@ -264,7 +264,7 @@ export default function Home() {
           <div className="text-center mt-8">
             <a
               href="/assessments"
-              className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+              className="inline-block bg-primary text-on-primary px-8 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
             >
               Explore All Assessments
             </a>
@@ -274,8 +274,8 @@ export default function Home() {
 
 
       {/* Why Emruz Section */}
-      <section className="py-12 md:py-16 bg-gradient-to-br from-slate-50 to-purple-50 relative overflow-hidden">
-        <div className="absolute top-20 right-0 w-96 h-96 bg-purple-200 rounded-full -mr-48 opacity-10"></div>
+      <section className="py-12 md:py-16 bg-gradient-to-br from-surface to-accent-surface relative overflow-hidden">
+        <div className="absolute top-20 right-0 w-96 h-96 bg-accent-surface rounded-full -mr-48 opacity-10"></div>
         <Container className="relative z-10">
           <SectionIntro
             heading="Why Emruz"
@@ -286,21 +286,21 @@ export default function Home() {
             {valueProps.map((prop, i) => {
               const Icon = prop.icon;
               const gradients = [
-                'from-blue-500 to-cyan-500',
-                'from-purple-500 to-pink-500',
-                'from-orange-500 to-red-500',
+                'from-primary to-primary-hover',
+                'from-accent to-accent',
+                'from-warning to-danger',
               ];
               return (
                 <Card key={i} hoverable className="border-0 shadow-lg">
                   <div className="flex justify-center mb-4">
-                    <div className={`bg-gradient-to-br ${gradients[i]} text-white w-16 h-16 rounded-xl flex items-center justify-center shadow-lg`}>
+                    <div className={`bg-gradient-to-br ${gradients[i]} text-on-dark w-16 h-16 rounded-xl flex items-center justify-center shadow-lg`}>
                       <Icon className="w-8 h-8" />
                     </div>
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-3 text-center">
+                  <h3 className="text-lg font-bold text-heading mb-3 text-center">
                     {prop.title}
                   </h3>
-                  <p className="text-gray-600 text-center">{prop.description}</p>
+                  <p className="text-body text-center">{prop.description}</p>
                 </Card>
               );
             })}
@@ -309,8 +309,8 @@ export default function Home() {
       </section>
 
       {/* Engagement Model Section */}
-      <section className="bg-gradient-to-br from-slate-900 to-slate-800 py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
+      <section className="bg-gradient-to-br from-dark to-dark-raised py-12 md:py-16 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
         <Container className="relative z-10">
           <SectionIntro
             heading="How We Work"
@@ -322,18 +322,18 @@ export default function Home() {
             {phases.map((phase, i) => (
               <div key={i} className="relative">
                 {/* Card background */}
-                <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-lg p-6 border border-purple-500/20">
-                  <div className="text-5xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-3">
+                <div className="bg-gradient-to-br from-dark-raised to-dark-raised rounded-lg p-6 border border-accent/20">
+                  <div className="text-5xl font-bold bg-gradient-to-r from-primary-soft to-accent-surface bg-clip-text text-transparent mb-3">
                     {phase.number}
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">
+                  <h3 className="text-xl font-bold text-on-dark mb-2">
                     {phase.title}
                   </h3>
-                  <p className="text-slate-300">{phase.description}</p>
+                  <p className="text-on-dark-muted">{phase.description}</p>
                 </div>
                 {/* Connector line */}
                 {i < phases.length - 1 && (
-                  <div className="hidden lg:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+                  <div className="hidden lg:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-primary to-accent"></div>
                 )}
               </div>
             ))}
@@ -342,7 +342,7 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="bg-gray-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Frequently Asked Questions"

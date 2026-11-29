@@ -13,8 +13,8 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: P
       />
       <section className="py-10">
         <Container>
-          <p className="text-gray-600">
-            Didn&apos;t get it? Check spam, or <a href="/signin" className="text-blue-700 font-semibold">try again</a>.
+          <p className="text-body">
+            Didn&apos;t get it? Check spam, or <a href="/signin" className="text-primary font-semibold">try again</a>.
           </p>
         </Container>
       </section>

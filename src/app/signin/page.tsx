@@ -35,17 +35,17 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Container>
           <div className="max-w-md">
             {reauth && !error && (
-              <div role="status" className="mb-6 p-4 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-sm">
+              <div role="status" className="mb-6 p-4 bg-surface-tint border border-primary-soft text-primary-hover rounded-lg text-sm">
                 For your security, sign in again to continue.
               </div>
             )}
             {error && (
-              <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-300 text-red-800 rounded-lg text-sm">
+              <div role="alert" className="mb-6 p-4 bg-danger-surface border border-danger-line text-danger-strong rounded-lg text-sm">
                 {error}
               </div>
             )}
             <SignInOptions next={next} />
-            <p className="mt-6 text-sm text-gray-500">
+            <p className="mt-6 text-sm text-muted">
               Use the email you bought with, or any sign-in linked to it. New here? Signing in creates your account. By signing in you agree to our <Link href="/terms" className="underline">terms of service</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.
             </p>
           </div>

@@ -7,7 +7,7 @@ import { saveRoutesAction } from '../../../../../settings-actions';
 
 export const metadata = { title: 'Routes', robots: { index: false } };
 
-const input = 'w-full rounded-md border border-gray-300 px-2 py-2 text-sm';
+const input = 'w-full rounded-lg border border-input px-2 py-2 text-sm';
 
 // Which bot answers on which pages of a site (#103): rules in order, then the default.
 export default async function RoutesPage({ params, searchParams }: { params: Promise<{ org: string; site: string }>; searchParams: Promise<{ msg?: string; err?: string; path?: string }> }) {
@@ -35,14 +35,14 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
           {owner && reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
 
-          <form method="get" className="flex max-w-2xl flex-wrap items-end gap-2 rounded-xl border border-gray-200 p-5">
+          <form method="get" className="flex max-w-2xl flex-wrap items-end gap-2 rounded-xl border border-line p-5">
             <div className="min-w-0 flex-1">
-              <label htmlFor="t-path" className="block text-sm font-medium text-gray-900">Which bot answers on this path?</label>
+              <label htmlFor="t-path" className="block text-sm font-medium text-heading">Which bot answers on this path?</label>
               <input id="t-path" name="path" defaultValue={sp.path ?? ''} placeholder="/support/billing" className={`${input} mt-1 font-mono`} />
             </div>
             <button className={btn}>Check</button>
             {sp.path !== undefined && (
-              <p role="status" className="basis-full text-sm text-gray-800">
+              <p role="status" className="basis-full text-sm text-heading">
                 {!tested ? 'That isn\'t a path: start with /.' : answer ? <>On <span className="font-mono">{tested}</span>: <strong>{bots.find((b) => b.key === answer)?.name ?? answer}</strong></> : 'No bot answers there: set a default.'}
               </p>
             )}
@@ -55,7 +55,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
             <input type="hidden" name="rows" value={rows.length} />
             <fieldset disabled={!owner || locked} className="space-y-4">
               <div className="max-w-sm">
-                <label htmlFor="r-default" className="block text-sm font-medium text-gray-900">Default bot</label>
+                <label htmlFor="r-default" className="block text-sm font-medium text-heading">Default bot</label>
                 <select id="r-default" name="default_bot" defaultValue={site.default_bot ?? ''} className={`${input} mt-1`}>
                   <option value="">None</option>
                   {active.map((b) => <option key={b.key} value={b.key}>{b.name}</option>)}
@@ -64,7 +64,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[36rem] text-sm">
                   <thead>
-                    <tr className="text-left text-gray-600">
+                    <tr className="text-left text-body">
                       <th className="w-20 p-2 font-medium">Order</th>
                       <th className="w-32 p-2 font-medium">Match</th>
                       <th className="p-2 font-medium">Path</th>
@@ -74,7 +74,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
                   </thead>
                   <tbody>
                     {rows.map((r, i) => (
-                      <tr key={i} className="border-t border-gray-200">
+                      <tr key={i} className="border-t border-line">
                         <td className="p-2">
                           <label htmlFor={`o${i}`} className="sr-only">Order of rule {i + 1}</label>
                           <input id={`o${i}`} name={`order${i}`} type="number" min={1} max={9999} defaultValue={(i + 1) * 10} className={input} />
@@ -110,7 +110,7 @@ export default async function RoutesPage({ params, searchParams }: { params: Pro
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-gray-500">Change the order numbers to move a rule; rules are saved in that order. Three empty rows are for new rules.</p>
+              <p className="text-xs text-muted">Change the order numbers to move a rule; rules are saved in that order. Three empty rows are for new rules.</p>
             </fieldset>
           </form>
         </Container>

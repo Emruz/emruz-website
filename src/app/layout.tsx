@@ -66,7 +66,7 @@ export default async function RootLayout({
   if ((await headers()).get("x-chat-embed") === "1") {
     return (
       <html lang="en" className="h-full">
-        <body data-chat-embed className="h-full text-gray-900 antialiased">{children}</body>
+        <body data-chat-embed className="h-full text-heading antialiased">{children}</body>
       </html>
     );
   }
@@ -75,7 +75,7 @@ export default async function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
       </head>
-      <body className="min-h-full flex flex-col bg-white text-gray-900 antialiased">
+      <body className="min-h-full flex flex-col bg-page text-heading antialiased">
         <Header />
         <main className="flex-grow">{children}</main>
         <Footer />

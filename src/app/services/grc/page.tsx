@@ -69,17 +69,17 @@ export default function GRC() {
               },
             ].map((item, i) => (
               <Card key={i} hoverable className="border-0 shadow-lg">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {item.title}
                 </h3>
-                <p className="text-gray-600">{item.description}</p>
+                <p className="text-body">{item.description}</p>
               </Card>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="Typical Deliverables" />
 
@@ -94,8 +94,8 @@ export default function GRC() {
             ].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}

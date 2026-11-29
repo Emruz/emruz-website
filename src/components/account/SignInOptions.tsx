@@ -10,7 +10,7 @@ export default function SignInOptions({ next }: { next: string }) {
         <a
           key={p}
           href={`/auth/${p}?next=${encodeURIComponent(next)}`}
-          className="flex items-center justify-center gap-3 w-full border border-gray-300 rounded-lg py-3 font-semibold text-gray-900 hover:bg-gray-50 transition-colors"
+          className="flex items-center justify-center gap-3 w-full border border-input rounded-lg py-3 font-semibold text-heading hover:bg-surface transition-colors"
         >
           <ProviderMark provider={p} />
           Continue with {providerLabel[p]}
@@ -18,15 +18,15 @@ export default function SignInOptions({ next }: { next: string }) {
       ))}
 
       {providers.length > 0 && (
-        <div className="flex items-center gap-3 py-2 text-xs uppercase tracking-wider text-gray-400">
-          <span className="h-px flex-1 bg-gray-200" /> or <span className="h-px flex-1 bg-gray-200" />
+        <div className="flex items-center gap-3 py-2 text-xs uppercase tracking-wider text-muted">
+          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
         </div>
       )}
 
       <form action="/auth/email" method="post" className="space-y-3">
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="purpose" value="signin" />
-        <label htmlFor="email" className="block text-sm font-semibold text-gray-900">
+        <label htmlFor="email" className="block text-sm font-semibold text-heading">
           Email address
         </label>
         <input
@@ -35,12 +35,12 @@ export default function SignInOptions({ next }: { next: string }) {
           type="email"
           required
           autoComplete="email"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          className="w-full px-4 py-3 border border-input rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
           placeholder="you@company.com"
         />
         <button
           type="submit"
-          className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+          className="flex items-center justify-center gap-2 w-full bg-primary text-on-primary py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
         >
           <Mail className="w-4 h-4" /> Email me a sign-in link
         </button>

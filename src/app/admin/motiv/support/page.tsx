@@ -34,25 +34,25 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           {locked && <ReauthBanner next={'/admin/motiv/support'} />}
           <Notice msg={sp.msg} error={sp.err === '1'} />
 
-          <form action={setSupport} className="max-w-xl space-y-5 rounded-lg border border-gray-200 p-6">
+          <form action={setSupport} className="max-w-xl space-y-5 rounded-lg border border-line p-6">
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Support ends</span>
-              <span className="block text-gray-600">From 00:00 UTC on this date. Leave empty while support continues.</span>
+              <span className="font-semibold text-heading">Support ends</span>
+              <span className="block text-body">From 00:00 UTC on this date. Leave empty while support continues.</span>
               <input name="support_ends_at" type="date" defaultValue={dayInput(supportEnds)} className={`${input} mt-2`} />
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Buyers notified on</span>
-              <span className="block text-gray-600">The date the end-of-support notice went to buyers.</span>
+              <span className="font-semibold text-heading">Buyers notified on</span>
+              <span className="block text-body">The date the end-of-support notice went to buyers.</span>
               <input name="notice_given_at" type="date" defaultValue={dayInput(support?.notice_given_at ?? null)} className={`${input} mt-2`} />
             </label>
             <button className={btn}>Save support dates</button>
           </form>
 
-          <h2 className="mt-10 mb-3 font-semibold text-gray-900">Changes</h2>
+          <h2 className="mt-10 mb-3 font-semibold text-heading">Changes</h2>
           {history.length === 0 ? (
-            <p className="text-sm text-gray-600">No changes recorded.</p>
+            <p className="text-sm text-body">No changes recorded.</p>
           ) : (
-            <ul className="space-y-1 text-sm text-gray-700">
+            <ul className="space-y-1 text-sm text-body">
               {history.map((h, i) => (
                 <li key={i}>
                   {new Date(h.at).toISOString().replace('T', ' ').slice(0, 16)} · {h.actor} · end {String(h.detail.support_ends_at ?? 'none')}

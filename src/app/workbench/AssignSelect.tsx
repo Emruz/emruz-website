@@ -12,7 +12,7 @@ export default function AssignSelect({ id, value, staff }: { id: string; value: 
         defaultValue={value ?? ''}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
         aria-label="Assigned analyst"
-        className="text-sm border border-gray-300 rounded-lg px-2 py-1 bg-white max-w-44"
+        className="text-sm border border-input rounded-lg px-2 py-1 bg-page max-w-44"
       >
         <option value="">Unassigned</option>
         {staff.map((s) => (

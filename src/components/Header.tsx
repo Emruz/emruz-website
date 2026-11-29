@@ -46,9 +46,9 @@ export default function Header() {
   const adminActive = isActive('/admin') || isActive('/workbench');
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
+    <header className="sticky top-0 z-40 bg-page/95 backdrop-blur border-b border-line">
       {me?.impersonatedBy && me.account && (
-        <div className="bg-amber-100 text-amber-900 text-sm">
+        <div className="bg-warning-surface text-warning-strong text-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
             <span>
               Viewing the site as <strong>{me.account.email}</strong>
@@ -60,7 +60,7 @@ export default function Header() {
         </div>
       )}
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Logo className="text-[3.375rem] text-blue-600" />
+        <Logo className="text-[3.375rem] text-primary" />
 
         {/* Desktop */}
         <div ref={navRef} className="hidden lg:flex items-center gap-1">
@@ -73,17 +73,17 @@ export default function Header() {
                 onMouseLeave={() => setOpenMenu(null)}
               >
                 <div
-                  className={`flex items-center rounded-md font-medium transition-colors ${
+                  className={`flex items-center rounded-lg font-medium transition-colors ${
                     isActive(group.href) || group.children.some((c) => isActive(c.href))
-                      ? 'text-blue-700'
-                      : 'text-gray-700'
+                      ? 'text-primary'
+                      : 'text-body'
                   }`}
                 >
-                  <Link href={group.href} className="pl-3 pr-1 py-2 hover:text-blue-700">
+                  <Link href={group.href} className="pl-3 pr-1 py-2 hover:text-primary">
                     {group.label}
                   </Link>
                   <button
-                    className="pr-3 pl-0.5 py-2 hover:text-blue-700"
+                    className="pr-3 pl-0.5 py-2 hover:text-primary"
                     aria-label={`${group.label} menu`}
                     aria-expanded={openMenu === group.label}
                     aria-haspopup="true"
@@ -94,27 +94,27 @@ export default function Header() {
                 </div>
                 {openMenu === group.label && (
                   <div className="absolute left-0 top-full pt-2">
-                    <div className="w-[26rem] bg-white rounded-xl border border-gray-200 shadow-xl p-2">
+                    <div className="w-[26rem] bg-page rounded-xl border border-line shadow-xl p-2">
                       {group.overview && (
                         <Link
                           href={group.overview.href}
-                          className="block mb-1 px-3 py-2 border-b border-gray-100 text-sm font-semibold text-blue-700 hover:text-blue-900"
+                          className="block mb-1 px-3 py-2 border-b border-line text-sm font-semibold text-primary hover:text-primary-hover"
                         >
                           {group.overview.label} →
                         </Link>
                       )}
                       <ul>
                         {group.children.map((item) => (
-                          <li key={item.href} className={item.divider ? 'mt-1 pt-1 border-t border-gray-200' : ''}>
+                          <li key={item.href} className={item.divider ? 'mt-1 pt-1 border-t border-line' : ''}>
                             <Link
                               href={item.href}
-                              className={`block rounded-lg px-3 py-2 hover:bg-gray-50 ${item.indent ? 'ml-5 py-1.5' : ''} ${isActive(item.href) ? 'bg-blue-50' : ''}`}
+                              className={`block rounded-lg px-3 py-2 hover:bg-surface ${item.indent ? 'ml-5 py-1.5' : ''} ${isActive(item.href) ? 'bg-surface-tint' : ''}`}
                             >
-                              <span className={`block font-semibold text-gray-900 ${item.indent ? 'text-[15px]' : ''}`}>{item.label}</span>
+                              <span className={`block font-semibold text-heading ${item.indent ? 'text-[15px]' : ''}`}>{item.label}</span>
                               {item.description && (
-                                <span className="block text-sm text-gray-500">{item.description}</span>
+                                <span className="block text-sm text-muted">{item.description}</span>
                               )}
-                              {item.note && <span className="block text-[11px] text-gray-400 mt-0.5">{item.note}</span>}
+                              {item.note && <span className="block text-[11px] text-muted mt-0.5">{item.note}</span>}
                             </Link>
                           </li>
                         ))}
@@ -127,8 +127,8 @@ export default function Header() {
               <Link
                 key={group.href}
                 href={group.href}
-                className={`px-3 py-2 rounded-md font-medium transition-colors ${
-                  isActive(group.href) ? 'text-blue-700' : 'text-gray-700 hover:text-blue-700'
+                className={`px-3 py-2 rounded-lg font-medium transition-colors ${
+                  isActive(group.href) ? 'text-primary' : 'text-body hover:text-primary-hover'
                 }`}
               >
                 {group.label}
@@ -138,8 +138,8 @@ export default function Header() {
           {admin.length > 0 && (
             <div className="relative" onMouseEnter={() => setOpenMenu('Admin')} onMouseLeave={() => setOpenMenu(null)}>
               <button
-                className={`flex items-center gap-1 px-3 py-2 rounded-md font-medium transition-colors ${
-                  adminActive ? 'text-blue-700' : 'text-gray-700 hover:text-blue-700'
+                className={`flex items-center gap-1 px-3 py-2 rounded-lg font-medium transition-colors ${
+                  adminActive ? 'text-primary' : 'text-body hover:text-primary-hover'
                 }`}
                 aria-expanded={openMenu === 'Admin'}
                 aria-haspopup="true"
@@ -150,12 +150,12 @@ export default function Header() {
               </button>
               {openMenu === 'Admin' && (
                 <div className="absolute right-0 top-full pt-2">
-                  <ul className="w-72 bg-white rounded-xl border border-gray-200 shadow-xl p-2">
+                  <ul className="w-72 bg-page rounded-xl border border-line shadow-xl p-2">
                     {admin.map((item) => (
-                      <li key={item.href} className={item.divider ? 'mt-1 pt-1 border-t border-gray-200' : ''}>
-                        <Link href={item.href} className={`block rounded-lg px-3 py-2 hover:bg-gray-50 ${isActive(item.href) ? 'bg-blue-50' : ''}`}>
-                          <span className="block font-semibold text-gray-900">{item.label}</span>
-                          <span className="block text-sm text-gray-500">{item.description}</span>
+                      <li key={item.href} className={item.divider ? 'mt-1 pt-1 border-t border-line' : ''}>
+                        <Link href={item.href} className={`block rounded-lg px-3 py-2 hover:bg-surface ${isActive(item.href) ? 'bg-surface-tint' : ''}`}>
+                          <span className="block font-semibold text-heading">{item.label}</span>
+                          <span className="block text-sm text-muted">{item.description}</span>
                         </Link>
                       </li>
                     ))}
@@ -169,7 +169,7 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/assessments"
-            className="hidden xl:inline-block bg-blue-600 text-white px-5 py-2 rounded-md font-semibold hover:bg-blue-700 transition-colors"
+            className="hidden xl:inline-block bg-primary text-on-primary px-5 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             Self-Assessment
           </Link>
@@ -188,14 +188,14 @@ export default function Header() {
 
       {/* Mobile */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-gray-200 bg-white max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div className="lg:hidden border-t border-line bg-page max-h-[calc(100vh-4rem)] overflow-y-auto">
           <ul className="px-4 py-3">
             {mainNav.map((group) => (
-              <li key={group.label} className="border-b border-gray-100 last:border-0">
+              <li key={group.label} className="border-b border-line last:border-0">
                 {group.children ? (
                   <>
                     <button
-                      className="w-full flex items-center justify-between py-3 font-semibold text-gray-900"
+                      className="w-full flex items-center justify-between py-3 font-semibold text-heading"
                       aria-expanded={mobileGroup === group.label}
                       onClick={() => setMobileGroup(mobileGroup === group.label ? null : group.label)}
                     >
@@ -206,14 +206,14 @@ export default function Header() {
                       <ul className="pb-3 pl-3 space-y-2">
                         {group.overview && (
                           <li>
-                            <Link href={group.overview.href} className="block font-semibold text-blue-700">
+                            <Link href={group.overview.href} className="block font-semibold text-primary">
                               {group.overview.label} →
                             </Link>
                           </li>
                         )}
                         {group.children.map((item) => (
-                          <li key={item.href} className={`${item.divider ? 'pt-2 border-t border-gray-100' : ''} ${item.indent ? 'pl-4' : ''}`}>
-                            <Link href={item.href} className={`block ${item.divider ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
+                          <li key={item.href} className={`${item.divider ? 'pt-2 border-t border-line' : ''} ${item.indent ? 'pl-4' : ''}`}>
+                            <Link href={item.href} className={`block ${item.divider ? 'font-semibold text-heading' : 'text-body'}`}>
                               {item.label}
                             </Link>
                           </li>
@@ -222,16 +222,16 @@ export default function Header() {
                     )}
                   </>
                 ) : (
-                  <Link href={group.href} className="block py-3 font-semibold text-gray-900">
+                  <Link href={group.href} className="block py-3 font-semibold text-heading">
                     {group.label}
                   </Link>
                 )}
               </li>
             ))}
             {admin.length > 0 && (
-              <li className="border-b border-gray-100 last:border-0">
+              <li className="border-b border-line last:border-0">
                 <button
-                  className="w-full flex items-center justify-between py-3 font-semibold text-gray-900"
+                  className="w-full flex items-center justify-between py-3 font-semibold text-heading"
                   aria-expanded={mobileGroup === 'Admin'}
                   onClick={() => setMobileGroup(mobileGroup === 'Admin' ? null : 'Admin')}
                 >
@@ -241,8 +241,8 @@ export default function Header() {
                 {mobileGroup === 'Admin' && (
                   <ul className="pb-3 pl-3 space-y-2">
                     {admin.map((item) => (
-                      <li key={item.href} className={item.divider ? 'pt-2 border-t border-gray-100' : ''}>
-                        <Link href={item.href} className="block text-gray-700">
+                      <li key={item.href} className={item.divider ? 'pt-2 border-t border-line' : ''}>
+                        <Link href={item.href} className="block text-body">
                           {item.label}
                         </Link>
                       </li>
@@ -252,17 +252,17 @@ export default function Header() {
               </li>
             )}
           </ul>
-          <div className="px-4 pb-3 border-t border-gray-200 pt-3">
+          <div className="px-4 pb-3 border-t border-line pt-3">
             {me?.account ? (
               <>
                 <div className="flex items-center gap-3 mb-2">
                   <Avatar me={me.account} />
-                  <span className="text-sm text-gray-600 truncate">{me.account.email}</span>
+                  <span className="text-sm text-body truncate">{me.account.email}</span>
                 </div>
                 <ul className="pl-11 space-y-2 mb-2">
                   {accountLinks(me).links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="block text-gray-700">
+                      <Link href={l.href} className="block text-body">
                         {l.label}
                       </Link>
                     </li>
@@ -273,7 +273,7 @@ export default function Header() {
                 </div>
               </>
             ) : (
-              <Link href={signInHref(pathname)} className="block py-1 font-semibold text-gray-900">
+              <Link href={signInHref(pathname)} className="block py-1 font-semibold text-heading">
                 Sign in or create an account
               </Link>
             )}
@@ -281,7 +281,7 @@ export default function Header() {
           <div className="px-4 pb-4">
             <Link
               href="/assessments"
-              className="block text-center bg-blue-600 text-white px-5 py-2.5 rounded-md font-semibold hover:bg-blue-700"
+              className="block text-center bg-primary text-on-primary px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-hover"
             >
               Self-Assessment
             </Link>

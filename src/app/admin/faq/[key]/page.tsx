@@ -12,11 +12,11 @@ export const metadata = { title: 'Edit entry', robots: { index: false } };
 
 function Version({ title, entry }: { title: string; entry: KbEntry }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{title}</p>
-      <p className="mt-2 font-semibold text-gray-900">{entry.question}</p>
-      <div className="mt-1 space-y-2 text-sm text-gray-700" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.answer) }} />
-      <p className="mt-2 text-xs text-gray-500">{entry.audience.join(', ')} · {entry.products.join(', ')}{entry.source ? ` · ${entry.source}` : ''}</p>
+    <div className="rounded-lg border border-line bg-page p-4">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</p>
+      <p className="mt-2 font-semibold text-heading">{entry.question}</p>
+      <div className="mt-1 space-y-2 text-sm text-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(entry.answer) }} />
+      <p className="mt-2 text-xs text-muted">{entry.audience.join(', ')} · {entry.products.join(', ')}{entry.source ? ` · ${entry.source}` : ''}</p>
     </div>
   );
 }
@@ -57,13 +57,13 @@ export default async function EditEntry({ params, searchParams }: { params: Prom
             }}
           />
           {draft && (
-            <form action={removeFaq} className="mt-10 max-w-3xl border-t border-gray-200 pt-6">
+            <form action={removeFaq} className="mt-10 max-w-3xl border-t border-line pt-6">
               <input type="hidden" name="key" value={key} />
-              <p className="mb-3 text-sm text-gray-600">Remove it from the draft. It stays live until you publish, and older versions keep it.</p>
+              <p className="mb-3 text-sm text-body">Remove it from the draft. It stays live until you publish, and older versions keep it.</p>
               <button disabled={locked} className={danger}>Remove from draft</button>
             </form>
           )}
-          <p className="mt-8 text-sm"><Link href="/admin/faq" className="text-blue-700 hover:underline">All entries</Link></p>
+          <p className="mt-8 text-sm"><Link href="/admin/faq" className="text-primary hover:underline">All entries</Link></p>
         </Container>
       </section>
     </>

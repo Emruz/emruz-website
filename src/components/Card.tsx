@@ -12,7 +12,7 @@ export default function Card({
   hoverable = false,
 }: CardProps) {
   const baseClass =
-    'bg-white border border-gray-200 rounded-lg p-6 shadow-light';
+    'bg-page border border-line rounded-lg p-6 shadow-light';
   const hoverClass = hoverable
     ? 'hover:shadow-md transition-shadow hover:-translate-y-0.5'
     : '';

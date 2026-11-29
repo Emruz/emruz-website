@@ -41,26 +41,26 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <section className="py-8">
         <Container>
           <LiveSearch server placeholder="Search by email or name" className="max-w-xl mb-6" />
-          {rows.length === 0 && <p className="text-gray-600">No accounts found.</p>}
-          <ul data-search-list className="divide-y divide-gray-100 border-y border-gray-100">
+          {rows.length === 0 && <p className="text-body">No accounts found.</p>}
+          <ul data-search-list className="divide-y divide-line border-y border-line">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-heading">
                     {r.email}
-                    {r.name && <span className="text-gray-500 font-normal"> · {r.name}</span>}
+                    {r.name && <span className="text-muted font-normal"> · {r.name}</span>}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted">
                     Joined {fmtDate(r.created_at)} · {r.subs} subscription{r.subs === 1 ? '' : 's'}
                     {r.providers && ` · signs in with ${r.providers}`}
                   </p>
                 </div>
                 {r.id === account.id ? (
-                  <span className="text-xs text-gray-400">You</span>
+                  <span className="text-xs text-muted">You</span>
                 ) : (
                   <form action={viewAs}>
                     <input type="hidden" name="account" value={r.id} />
-                    <button className="px-3 py-1.5 rounded-md text-sm font-semibold border border-gray-300 hover:bg-gray-50">
+                    <button className="px-3 py-1.5 rounded-lg text-sm font-semibold border border-input hover:bg-surface">
                       View as
                     </button>
                   </form>

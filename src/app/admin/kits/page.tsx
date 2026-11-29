@@ -22,13 +22,13 @@ const PLAN_TEXT: Record<string, string> = {
 };
 
 const LINE: Record<LineState, { text: string; cls: string }> = {
-  pending: { text: 'Not due yet', cls: 'bg-gray-100 text-gray-800' },
-  met: { text: 'Above the line', cls: 'bg-green-50 text-green-800' },
-  missed: { text: 'Below the line', cls: 'bg-red-50 text-red-800' },
+  pending: { text: 'Not due yet', cls: 'bg-surface-strong text-heading' },
+  met: { text: 'Above the line', cls: 'bg-success-surface text-success-strong' },
+  missed: { text: 'Below the line', cls: 'bg-danger-surface text-danger-strong' },
 };
 
 function LineBadge({ state }: { state: LineState }) {
-  return <span className={`rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${LINE[state].cls}`}>{LINE[state].text}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${LINE[state].cls}`}>{LINE[state].text}</span>;
 }
 
 /** Sales against the launch conditions set by the founder board review (#71). */
@@ -37,37 +37,37 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
   try {
     report = await launchReport(new Date(), tags);
   } catch (e) {
-    return <p role="alert" className="mb-8 text-sm text-red-700">Could not load sales: {e instanceof Error ? e.message : String(e)}</p>;
+    return <p role="alert" className="mb-8 text-sm text-danger-strong">Could not load sales: {e instanceof Error ? e.message : String(e)}</p>;
   }
   const { metrics: m, review: r, lifetime, excluded } = report;
   return (
     <div className="mb-10">
-      <h2 className="text-xl font-bold text-gray-900 mb-1">Launch conditions</h2>
-      <p className="mb-4 text-sm text-gray-600">Accounts outside Emruz only: emruz.com addresses, admins and the emails under Left out are not counted.</p>
+      <h2 className="text-xl font-bold text-heading mb-1">Launch conditions</h2>
+      <p className="mb-4 text-sm text-body">Accounts outside Emruz only: emruz.com addresses, admins and the emails under Left out are not counted.</p>
       <dl className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-        <div className="rounded-lg border border-gray-200 p-4">
-          <dt className="text-gray-600">Paying accounts</dt>
-          <dd className="text-2xl font-bold text-gray-900">{m.payingAccounts}</dd>
+        <div className="rounded-lg border border-line p-4">
+          <dt className="text-body">Paying accounts</dt>
+          <dd className="text-2xl font-bold text-heading">{m.payingAccounts}</dd>
         </div>
-        <div className="rounded-lg border border-gray-200 p-4">
-          <dt className="text-gray-600">Free to paid</dt>
-          <dd className="text-2xl font-bold text-gray-900">{m.conversion === null ? 'n/a' : `${m.conversion}%`}</dd>
-          <dd className="text-gray-600">{m.mcpPaying} of {m.mcpAccounts} signed-in MCP accounts pay</dd>
+        <div className="rounded-lg border border-line p-4">
+          <dt className="text-body">Free to paid</dt>
+          <dd className="text-2xl font-bold text-heading">{m.conversion === null ? 'n/a' : `${m.conversion}%`}</dd>
+          <dd className="text-body">{m.mcpPaying} of {m.mcpAccounts} signed-in MCP accounts pay</dd>
         </div>
-        <div className="rounded-lg border border-gray-200 p-4">
-          <dt className="text-gray-600">Founding lifetime sold</dt>
-          <dd className="text-2xl font-bold text-gray-900">{lifetime.sold} of {lifetime.cap}</dd>
-          <dd className="text-gray-600">{lifetime.open ? 'Offer open' : 'Offer closed'}</dd>
+        <div className="rounded-lg border border-line p-4">
+          <dt className="text-body">Founding lifetime sold</dt>
+          <dd className="text-2xl font-bold text-heading">{lifetime.sold} of {lifetime.cap}</dd>
+          <dd className="text-body">{lifetime.open ? 'Offer open' : 'Offer closed'}</dd>
         </div>
       </dl>
 
-      <div className="mb-6 rounded-lg border border-gray-200 p-5 text-sm">
+      <div className="mb-6 rounded-lg border border-line p-5 text-sm">
         {r ? (
           <>
-            <p className="font-semibold text-gray-900">
+            <p className="font-semibold text-heading">
               90-day review on {r.reviewOn}
               {r.daysLeft > 0 ? ` (${r.daysLeft} days left)` : ' (due)'}
-              <span className="font-normal text-gray-600"> · launched {r.launch}</span>
+              <span className="font-normal text-body"> · launched {r.launch}</span>
             </p>
             <ul className="mt-3 space-y-2">
               <li className="flex flex-wrap items-center gap-2">
@@ -84,29 +84,29 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
             </ul>
           </>
         ) : (
-          <p className="text-gray-700">Set the launch date to track the 90-day review and the kill lines.</p>
+          <p className="text-body">Set the launch date to track the 90-day review and the kill lines.</p>
         )}
         <form action={setLaunchDate} className="mt-4 flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="font-semibold text-gray-900">Launch date</span>
+            <span className="font-semibold text-heading">Launch date</span>
             <input name="launch_date" type="date" defaultValue={report.launchDate ?? ''} className={`${input} mt-1 block`} />
           </label>
           <button className={btn}>Save</button>
-          {report.launchDate && <span className="text-gray-600">Clear the date and save to remove it.</span>}
+          {report.launchDate && <span className="text-body">Clear the date and save to remove it.</span>}
         </form>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
         <div>
-          <h3 className="font-semibold text-gray-900 mb-2">Paying by kit and plan</h3>
+          <h3 className="font-semibold text-heading mb-2">Paying by kit and plan</h3>
           {m.byKit.length === 0 ? (
-            <p className="text-gray-600">None yet.</p>
+            <p className="text-body">None yet.</p>
           ) : (
             <table className="w-full">
               <thead>
-                <tr className="text-left text-gray-600"><th scope="col" className="py-1 font-normal">Kit</th><th scope="col" className="py-1 font-normal">Plan</th><th scope="col" className="py-1 text-right font-normal">Accounts</th></tr>
+                <tr className="text-left text-body"><th scope="col" className="py-1 font-normal">Kit</th><th scope="col" className="py-1 font-normal">Plan</th><th scope="col" className="py-1 text-right font-normal">Accounts</th></tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-line">
                 {m.byKit.map((k) => (
                   <tr key={`${k.pack}-${k.plan}`}><td className="py-1.5">{k.pack === 'all' ? 'All kits' : packTitle(k.pack)}</td><td className="py-1.5">{PLAN_TEXT[k.plan] ?? k.plan}</td><td className="py-1.5 text-right">{k.accounts}</td></tr>
                 ))}
@@ -115,32 +115,32 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
           )}
         </div>
         <div>
-          <h3 className="font-semibold text-gray-900 mb-2">Why they bought now</h3>
+          <h3 className="font-semibold text-heading mb-2">Why they bought now</h3>
           {m.triggers.length === 0 ? (
-            <p className="text-gray-600">No purchases yet.</p>
+            <p className="text-body">No purchases yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y divide-line">
               {m.triggers.map((t) => (
                 <li key={t.id ?? 'none'} className="flex justify-between gap-3 py-1.5"><span>{triggerLabel(t.id)}</span><span>{t.count}</span></li>
               ))}
             </ul>
           )}
-          <p className="mt-2 text-gray-500">Every purchase, including refunded and ended ones.</p>
+          <p className="mt-2 text-muted">Every purchase, including refunded and ended ones.</p>
         </div>
       </div>
 
       <div className="mt-8 text-sm">
-        <h3 className="font-semibold text-gray-900">Left out</h3>
-        <p className="mb-3 text-gray-600">Email addresses not counted in these numbers, such as your own accounts, family or test accounts.</p>
+        <h3 className="font-semibold text-heading">Left out</h3>
+        <p className="mb-3 text-body">Email addresses not counted in these numbers, such as your own accounts, family or test accounts.</p>
         {excluded.length === 0 ? (
-          <p className="mb-4 text-gray-600">None.</p>
+          <p className="mb-4 text-body">None.</p>
         ) : (
-          <ul className="mb-4 divide-y divide-gray-200 rounded-lg border border-gray-200">
+          <ul className="mb-4 divide-y divide-line rounded-lg border border-line">
             {excluded.map((x) => (
               <li key={x.email} className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <span className="min-w-0">
-                  <span className="block font-semibold text-gray-900 break-all">{x.email}</span>
-                  <span className="block text-gray-600">{x.note ? `${x.note} · ` : ''}added {fmtDate(x.added_at)}</span>
+                  <span className="block font-semibold text-heading break-all">{x.email}</span>
+                  <span className="block text-body">{x.note ? `${x.note} · ` : ''}added {fmtDate(x.added_at)}</span>
                 </span>
                 <form action={includeEmail}>
                   <input type="hidden" name="email" value={x.email} />
@@ -152,11 +152,11 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
         )}
         <form action={excludeEmail} className="flex max-w-xl flex-wrap items-end gap-3">
           <label className="block min-w-0 flex-1">
-            <span className="font-semibold text-gray-900">Email</span>
+            <span className="font-semibold text-heading">Email</span>
             <input name="email" type="email" required maxLength={320} className={`${input} mt-1 w-full`} />
           </label>
           <label className="block min-w-0 flex-1">
-            <span className="font-semibold text-gray-900">Note</span>
+            <span className="font-semibold text-heading">Note</span>
             <input name="note" maxLength={300} placeholder="Optional" className={`${input} mt-1 w-full`} />
           </label>
           <button className={btn}>Leave out</button>
@@ -203,53 +203,53 @@ export default async function KitsAdmin({ searchParams }: { searchParams: Promis
           {locked && <ReauthBanner next="/admin/kits" />}
           <Notice msg={sp.msg} error={sp.err === '1'} />
 
-          <div className="mb-8 rounded-lg border border-gray-200 p-5 text-sm">
-            <p className="font-semibold text-gray-900">Serving release {release?.ref ?? 'none'}{hold ? ' (held on Site settings)' : ''}</p>
-            {release && <p className="text-gray-600">{release.skills} skills, {release.free} free · packs: {release.packs.join(', ')}</p>}
-            {releaseError && <p role="alert" className="text-red-700">Could not load a release: {releaseError}</p>}
-            <p className="text-gray-600">Published: {tags.slice(0, 5).join(', ') || 'none found'}</p>
+          <div className="mb-8 rounded-lg border border-line p-5 text-sm">
+            <p className="font-semibold text-heading">Serving release {release?.ref ?? 'none'}{hold ? ' (held on Site settings)' : ''}</p>
+            {release && <p className="text-body">{release.skills} skills, {release.free} free · packs: {release.packs.join(', ')}</p>}
+            {releaseError && <p role="alert" className="text-danger-strong">Could not load a release: {releaseError}</p>}
+            <p className="text-body">Published: {tags.slice(0, 5).join(', ') || 'none found'}</p>
           </div>
 
           <LaunchConditions tags={tags} />
 
-          <h2 className="text-xl font-bold text-gray-900 mb-3">Grant a kit</h2>
-          <form action={grantKit} className="mb-10 max-w-xl space-y-4 rounded-lg border border-gray-200 p-6">
+          <h2 className="text-xl font-bold text-heading mb-3">Grant a kit</h2>
+          <form action={grantKit} className="mb-10 max-w-xl space-y-4 rounded-lg border border-line p-6">
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Email</span>
+              <span className="font-semibold text-heading">Email</span>
               <input name="email" type="email" required className={`${input} mt-2 w-full`} />
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Kit</span>
+              <span className="font-semibold text-heading">Kit</span>
               <select name="pack" required className={`${input} mt-2 w-full`}>
                 {(release?.packs ?? []).map((p) => <option key={p} value={p}>{packTitle(p)}</option>)}
                 <option value="all">All kits</option>
               </select>
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Version</span>
-              <span className="block text-gray-600">Latest includes every new release. A release holds the account at that version.</span>
+              <span className="font-semibold text-heading">Version</span>
+              <span className="block text-body">Latest includes every new release. A release holds the account at that version.</span>
               <select name="version" className={`${input} mt-2 w-full`} defaultValue="latest">
                 <option value="latest">Latest (includes new releases)</option>
                 {tags.map((t) => <option key={t} value={t}>Up to {t}</option>)}
               </select>
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Note</span>
+              <span className="font-semibold text-heading">Note</span>
               <input name="note" maxLength={300} className={`${input} mt-2 w-full`} />
             </label>
             <button className={btn}>Grant</button>
           </form>
 
-          <h2 className="text-xl font-bold text-gray-900 mb-3">Active grants</h2>
+          <h2 className="text-xl font-bold text-heading mb-3">Active grants</h2>
           {grants.length === 0 ? (
-            <p className="text-sm text-gray-600">None yet.</p>
+            <p className="text-sm text-body">None yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+            <ul className="divide-y divide-line rounded-lg border border-line">
               {grants.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                   <span className="min-w-0">
-                    <span className="block font-semibold text-gray-900 break-all">{g.email}</span>
-                    <span className="block text-gray-600">
+                    <span className="block font-semibold text-heading break-all">{g.email}</span>
+                    <span className="block text-body">
                       {packTitle(g.pack)} · {g.through_ref ? `up to ${g.through_ref}` : 'latest'} · {g.source} · {fmtDate(g.granted_at)}
                       {g.note ? ` · ${g.note}` : ''}
                     </span>

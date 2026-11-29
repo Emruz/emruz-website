@@ -16,14 +16,14 @@ export default function SampleReportPage() {
         title="Sample assessment report"
         summary="Redacted. Client details and findings are invented or removed; the structure and scoring are what you receive."
       />
-      <section className="py-8 md:py-10 bg-gray-50">
+      <section className="py-8 md:py-10 bg-surface">
         <Container>
           <ReportDocument c={sampleReport()} version={1} draft={false} />
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">
-            <Link href="/contact?topic=Security%20Assessment" className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-700">
+            <Link href="/contact?topic=Security%20Assessment" className="bg-primary text-on-primary px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-hover">
               Talk to us about an assessment
             </Link>
-            <Link href="/assessments/self" className="px-5 py-2.5 rounded-lg font-semibold text-gray-700 border border-gray-300 hover:bg-white">
+            <Link href="/assessments/self" className="px-5 py-2.5 rounded-lg font-semibold text-body border border-input hover:bg-page">
               Try the free self-assessment
             </Link>
           </div>

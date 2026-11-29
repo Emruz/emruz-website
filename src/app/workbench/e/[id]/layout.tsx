@@ -30,10 +30,10 @@ export default async function EngagementLayout({ children, params }: { children:
         title={e.client_name}
         summary={`${e.title}${e.due_date ? ` · due ${fmtDate(e.due_date)}` : ''}${e.lead_email ? ` · lead ${e.lead_name || e.lead_email}` : ''}`}
       />
-      <section className="py-6 bg-gray-50 min-h-[70vh]">
+      <section className="py-6 bg-surface min-h-[70vh]">
         <Container>
           {e.deleted_at && (
-            <div role="status" className="mb-4 p-4 rounded-lg border border-red-200 bg-red-50 text-red-800 flex flex-wrap items-center justify-between gap-3">
+            <div role="status" className="mb-4 p-4 rounded-lg border border-danger-line bg-danger-surface text-danger-strong flex flex-wrap items-center justify-between gap-3">
               <p>
                 Marked for deletion by {e.deleted_by} on {fmtDate(e.deleted_at)}. It will be permanently deleted, with its evidence and reports, on{' '}
                 <strong>{fmtDate(purgeDate(e.deleted_at))}</strong>. The client can no longer see it.
@@ -41,15 +41,15 @@ export default async function EngagementLayout({ children, params }: { children:
               {(role === 'admin' || e.lead_account_id === account.id) && (
                 <form action={restoreEngagement}>
                   <input type="hidden" name="id" value={id} />
-                  <button className="px-4 py-2 rounded-lg font-semibold border border-red-300 bg-white hover:bg-red-50">Restore</button>
+                  <button className="px-4 py-2 rounded-lg font-semibold border border-danger-line bg-page hover:bg-danger-surface">Restore</button>
                 </form>
               )}
             </div>
           )}
           <div className="flex items-center gap-2 mb-3">
             <StatusBadge status={e.status} />
-            <span className="text-xs font-semibold text-gray-700">{assessmentType(e.assessment_type).name}</span>
-            {fw.usesProfile && <span className="text-xs text-gray-500">{({ 1: 'Essential', 2: 'Standard', 3: 'Advanced' } as Record<number, string>)[e.target_ig] ?? 'Standard'} target</span>}
+            <span className="text-xs font-semibold text-body">{assessmentType(e.assessment_type).name}</span>
+            {fw.usesProfile && <span className="text-xs text-muted">{({ 1: 'Essential', 2: 'Standard', 3: 'Advanced' } as Record<number, string>)[e.target_ig] ?? 'Standard'} target</span>}
           </div>
           <Tabs id={id} counts={{ flags: blocking, requests: requests.filter((r) => r.status === 'open').length, obligations: fw.type === 'security' }} />
           {children}

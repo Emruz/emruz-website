@@ -33,8 +33,8 @@ export default async function EditInsight({
       />
       <section className="py-8">
         <Container>
-          {saved && <p className="mb-4 text-sm font-semibold text-green-700">Saved.</p>}
-          {errorText(error) && <p className="mb-4 text-sm font-semibold text-red-700">{errorText(error)}</p>}
+          {saved && <p className="mb-4 text-sm font-semibold text-success-strong">Saved.</p>}
+          {errorText(error) && <p className="mb-4 text-sm font-semibold text-danger-strong">{errorText(error)}</p>}
           <InsightEditor
             key={a.updated_at.toString()}
             action={saveInsight}
@@ -53,13 +53,13 @@ export default async function EditInsight({
             }}
           />
 
-          <form action={deleteInsight} className="mt-12 pt-6 border-t border-gray-200 flex flex-wrap items-center gap-4">
+          <form action={deleteInsight} className="mt-12 pt-6 border-t border-line flex flex-wrap items-center gap-4">
             <input type="hidden" name="slug" value={a.slug} />
-            <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+            <label className="inline-flex items-center gap-2 text-sm text-body">
               <input type="checkbox" required className="w-4 h-4" /> Yes, delete this article permanently
             </label>
-            <button className="px-4 py-2 rounded-md text-sm font-semibold border border-red-300 text-red-700 hover:bg-red-50">Delete</button>
-            <Link href="/admin/insights" className="text-sm text-gray-600">Back to all articles</Link>
+            <button className="px-4 py-2 rounded-lg text-sm font-semibold border border-danger-line text-danger-strong hover:bg-danger-surface">Delete</button>
+            <Link href="/admin/insights" className="text-sm text-body">Back to all articles</Link>
           </form>
         </Container>
       </section>

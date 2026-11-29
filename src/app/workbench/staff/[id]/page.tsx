@@ -33,16 +33,16 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
         title={s.name || s.email}
         summary={`${s.title ? `${s.title} · ` : ''}${s.role === 'lead' ? 'Lead' : 'Assessor'}${s.active ? '' : ' · Deactivated'}. Added ${fmtDate(s.added_at)}${s.added_by ? ` by ${s.added_by}` : ''}.`}
       />
-      <section className="py-8 bg-gray-50 min-h-[60vh]">
+      <section className="py-8 bg-surface min-h-[60vh]">
         <Container>
           <div className="grid lg:grid-cols-3 gap-6">
             <form action={updateStaff} className={`${card} p-5 space-y-3 lg:col-span-1`}>
-              <h2 className="font-bold text-gray-900">Details</h2>
+              <h2 className="font-bold text-heading">Details</h2>
               <input type="hidden" name="account_id" value={id} />
               <div><label className={label} htmlFor="name">Full name</label><input id="name" name="name" defaultValue={s.name ?? ''} className={input} /></div>
-              <div><label className={label}>Email</label><p className="text-sm text-gray-700">{s.email}</p></div>
+              <div><label className={label}>Email</label><p className="text-sm text-body">{s.email}</p></div>
               <div><label className={label} htmlFor="title">Title</label><input id="title" name="title" defaultValue={s.title ?? ''} className={input} /></div>
-              <div><label className={label} htmlFor="credentials">Credentials <span className="font-normal text-gray-500">(shown on reports)</span></label><input id="credentials" name="credentials" defaultValue={s.credentials ?? ''} placeholder="CISSP, CISA" className={input} /></div>
+              <div><label className={label} htmlFor="credentials">Credentials <span className="font-normal text-muted">(shown on reports)</span></label><input id="credentials" name="credentials" defaultValue={s.credentials ?? ''} placeholder="CISSP, CISA" className={input} /></div>
               <div><label className={label} htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" defaultValue={s.phone ?? ''} className={input} /></div>
               <div>
                 <label className={label} htmlFor="role">Role</label>
@@ -54,11 +54,11 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
               <div>
                 <span className={label}>Admin</span>
                 {s.permanent_admin ? (
-                  <p className="text-sm text-gray-700">Yes, permanent (ADMIN_EMAILS on Netlify)</p>
+                  <p className="text-sm text-body">Yes, permanent (ADMIN_EMAILS on Netlify)</p>
                 ) : id === account.id ? (
-                  <p className="text-sm text-gray-700">{s.is_admin ? 'Yes. Another admin can remove your admin rights.' : 'No'}</p>
+                  <p className="text-sm text-body">{s.is_admin ? 'Yes. Another admin can remove your admin rights.' : 'No'}</p>
                 ) : (
-                  <label className="flex gap-2 text-sm text-gray-800">
+                  <label className="flex gap-2 text-sm text-heading">
                     <input type="checkbox" name="admin" defaultChecked={s.is_admin} /> Full access to the site and Workbench
                   </label>
                 )}
@@ -69,25 +69,25 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
 
             <div className="lg:col-span-2 space-y-6">
               <div className={card}>
-                <h2 className="font-bold text-gray-900 p-4 border-b border-gray-100">Engagements they lead ({engagements.length})</h2>
-                <ul className="divide-y divide-gray-100 text-sm">
-                  {engagements.length === 0 && <li className="p-4 text-gray-500">None.</li>}
+                <h2 className="font-bold text-heading p-4 border-b border-line">Engagements they lead ({engagements.length})</h2>
+                <ul className="divide-y divide-line text-sm">
+                  {engagements.length === 0 && <li className="p-4 text-muted">None.</li>}
                   {engagements.map((e) => (
                     <li key={e.id} className="p-4 flex justify-between gap-3">
-                      <Link href={`/workbench/e/${e.id}`} className="text-blue-700 font-semibold hover:underline">{e.client}</Link>
-                      <span className="flex items-center gap-2 text-gray-600">{e.title} <StatusBadge status={e.status} /></span>
+                      <Link href={`/workbench/e/${e.id}`} className="text-primary font-semibold hover:underline">{e.client}</Link>
+                      <span className="flex items-center gap-2 text-body">{e.title} <StatusBadge status={e.status} /></span>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className={card}>
-                <h2 className="font-bold text-gray-900 p-4 border-b border-gray-100">Self-assessments assigned ({selfs.length})</h2>
-                <ul className="divide-y divide-gray-100 text-sm">
-                  {selfs.length === 0 && <li className="p-4 text-gray-500">None.</li>}
+                <h2 className="font-bold text-heading p-4 border-b border-line">Self-assessments assigned ({selfs.length})</h2>
+                <ul className="divide-y divide-line text-sm">
+                  {selfs.length === 0 && <li className="p-4 text-muted">None.</li>}
                   {selfs.map((x) => (
                     <li key={x.id} className="p-4 flex justify-between gap-3">
-                      <Link href={`/workbench/self/${x.id}`} className="text-blue-700 font-semibold hover:underline">{x.company}</Link>
-                      <span className="text-gray-600">{x.status === 'completed' ? 'Completed' : 'In progress'}</span>
+                      <Link href={`/workbench/self/${x.id}`} className="text-primary font-semibold hover:underline">{x.company}</Link>
+                      <span className="text-body">{x.status === 'completed' ? 'Completed' : 'In progress'}</span>
                     </li>
                   ))}
                 </ul>
@@ -95,23 +95,23 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
 
               {id !== account.id && (
                 <div className={`${card} p-5 space-y-4`}>
-                  <h2 className="font-bold text-gray-900">Access</h2>
+                  <h2 className="font-bold text-heading">Access</h2>
                   <form action={setStaffActive} className="flex flex-wrap items-center justify-between gap-3">
                     <input type="hidden" name="account_id" value={id} />
                     <input type="hidden" name="active" value={s.active ? 'false' : 'true'} />
-                    <p className="text-sm text-gray-600 max-w-md">
+                    <p className="text-sm text-body max-w-md">
                       {s.active
                         ? 'Deactivating removes their workbench access right away. Their name stays on their engagements and history.'
                         : 'Deactivated. Reactivate to give them workbench access again.'}
                     </p>
                     <button className={btnGhost}>{s.active ? 'Deactivate' : 'Reactivate'}</button>
                   </form>
-                  <form action={removeStaff} className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                  <form action={removeStaff} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                     <input type="hidden" name="account_id" value={id} />
-                    <p className="text-sm text-gray-600 max-w-md">
-                      Remove from staff entirely.{busy > 0 && <span className="text-red-700"> They still have {busy} open items; reassign them first.</span>}
+                    <p className="text-sm text-body max-w-md">
+                      Remove from staff entirely.{busy > 0 && <span className="text-danger-strong"> They still have {busy} open items; reassign them first.</span>}
                     </p>
-                    <button className="text-sm font-semibold text-red-700 hover:underline">Remove</button>
+                    <button className="text-sm font-semibold text-danger-strong hover:underline">Remove</button>
                   </form>
                 </div>
               )}

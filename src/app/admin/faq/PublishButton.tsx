@@ -8,13 +8,13 @@ export default function PublishButton({ disabled }: { disabled: boolean }) {
   const [state, action, pending] = useActionState<PublishState, FormData>(() => publishVersion(), null);
   return (
     <form action={action} className="contents">
-      <button disabled={disabled || pending} className="px-3 py-2 rounded-md text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
+      <button disabled={disabled || pending} className="px-3 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50">
         {pending ? 'Publishing...' : 'Publish version'}
       </button>
       {state && (
         <p
           role={state.ok ? 'status' : 'alert'}
-          className={`basis-full rounded-md border p-3 text-sm ${state.ok ? 'border-green-300 bg-green-50 text-green-900' : 'border-red-300 bg-red-50 text-red-800'}`}
+          className={`basis-full rounded-lg border p-3 text-sm ${state.ok ? 'border-success-line bg-success-surface text-success-strong' : 'border-danger-line bg-danger-surface text-danger-strong'}`}
         >
           {state.msg}
         </p>

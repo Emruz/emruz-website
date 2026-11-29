@@ -37,23 +37,23 @@ export default async function HistoryPage() {
       <section className="py-8 md:py-10">
         <Container>
           {done.length === 0 ? (
-            <p className="text-gray-600">No completed assessments yet.</p>
+            <p className="text-body">No completed assessments yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-200 border border-gray-200 rounded-xl bg-white">
+            <ul className="divide-y divide-line border border-line rounded-xl bg-page">
               {done.map((r) => (
                 <li key={r.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <Link href={`/assessments/self/report/${r.id}`} className="font-semibold text-blue-700">
+                    <Link href={`/assessments/self/report/${r.id}`} className="font-semibold text-primary">
                       {when(r.completed_at!)}
                     </Link>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-body">
                       {r.score}% {maturity(r.score ?? 0).label} · {tierInfo[tierOf(r.target_ig, r.profile)].name}
                       {r.recommended_package && ` · suggested ${displayCode(r.recommended_package)}`}
                     </p>
                   </div>
                   <form action={deleteAssessment}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-sm text-gray-500 hover:text-red-700">Delete</button>
+                    <button className="text-sm text-muted hover:text-danger-strong">Delete</button>
                   </form>
                 </li>
               ))}
@@ -61,18 +61,18 @@ export default async function HistoryPage() {
           )}
 
           {reg && !reg.withdrawn_at && (
-            <div className="mt-10 max-w-2xl rounded-xl border border-gray-200 p-6">
-              <h2 className="text-lg font-bold text-gray-900">Your registration</h2>
-              <p className="text-sm text-gray-700 mt-1">
+            <div className="mt-10 max-w-2xl rounded-xl border border-line p-6">
+              <h2 className="text-lg font-bold text-heading">Your registration</h2>
+              <p className="text-sm text-body mt-1">
                 {reg.full_name}, {reg.company}
                 {reg.job_title && `, ${reg.job_title}`}. Consent given {when(reg.consented_at)}.
               </p>
-              <p className="text-sm text-gray-600 mt-3">
+              <p className="text-sm text-body mt-3">
                 Withdrawing consent deletes all your assessments and registration details and stops follow-up about
                 them. Your Emruz account stays open.
               </p>
               <form action={withdraw} className="mt-4">
-                <button className="px-4 py-2 rounded-lg border border-red-300 text-red-700 font-semibold hover:bg-red-50">
+                <button className="px-4 py-2 rounded-lg border border-danger-line text-danger-strong font-semibold hover:bg-danger-surface">
                   Withdraw consent and delete
                 </button>
               </form>

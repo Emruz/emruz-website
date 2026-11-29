@@ -20,26 +20,26 @@ export default function FAQAccordion({ items }: FAQAccordionProps) {
       {items.map((item, index) => (
         <div
           key={index}
-          className="border border-gray-200 rounded-lg overflow-hidden"
+          className="border border-line rounded-lg overflow-hidden"
         >
           <button
             onClick={() => setOpenIndex(openIndex === index ? null : index)}
-            className="w-full px-6 py-4 flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+            className="w-full px-6 py-4 flex items-center justify-between bg-page hover:bg-surface transition-colors"
             aria-expanded={openIndex === index}
           >
-            <h3 className="text-lg font-semibold text-gray-900 text-left">
+            <h3 className="text-lg font-semibold text-heading text-left">
               {item.question}
             </h3>
             <ChevronDown
-              className={`w-5 h-5 text-gray-600 transition-transform ${
+              className={`w-5 h-5 text-body transition-transform ${
                 openIndex === index ? 'rotate-180' : ''
               }`}
             />
           </button>
 
           {openIndex === index && (
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-              <p className="text-gray-600 leading-relaxed">{item.answer}</p>
+            <div className="px-6 py-4 bg-surface border-t border-line">
+              <p className="text-body leading-relaxed">{item.answer}</p>
             </div>
           )}
         </div>

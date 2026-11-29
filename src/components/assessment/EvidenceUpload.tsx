@@ -59,25 +59,25 @@ export default function EvidenceUpload({
     <form ref={form} onSubmit={submit} className={compact ? 'flex flex-wrap items-center gap-2' : 'space-y-3'}>
       {!compact && (
         <div>
-          <label className="block text-sm font-semibold text-gray-900 mb-1" htmlFor={`title-${requestId ?? 'x'}`}>Title</label>
-          <input id={`title-${requestId ?? 'x'}`} name="title" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="For example: Access control policy v3" />
+          <label className="block text-sm font-semibold text-heading mb-1" htmlFor={`title-${requestId ?? 'x'}`}>Title</label>
+          <input id={`title-${requestId ?? 'x'}`} name="title" className="w-full px-3 py-2 border border-input rounded-lg text-sm" placeholder="For example: Access control policy v3" />
         </div>
       )}
       {subcategories && (
         <div>
-          <label className="block text-sm font-semibold text-gray-900 mb-1" htmlFor="up-sub">Supports</label>
-          <select id="up-sub" name="subcategory" defaultValue={subcategory ?? ''} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <label className="block text-sm font-semibold text-heading mb-1" htmlFor="up-sub">Supports</label>
+          <select id="up-sub" name="subcategory" defaultValue={subcategory ?? ''} className="w-full px-3 py-2 border border-input rounded-lg text-sm">
             <option value="">Not linked yet</option>
             {subcategories.map((s) => <option key={s.id} value={s.id}>{s.id} {s.text.slice(0, 70)}</option>)}
           </select>
         </div>
       )}
       <input name="file" type="file" required className="text-sm max-w-full min-w-0" onChange={() => setState('idle')} />
-      <button disabled={state === 'busy'} className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-blue-700 disabled:opacity-50">
+      <button disabled={state === 'busy'} className="inline-flex items-center gap-2 bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold text-sm hover:bg-primary-hover disabled:opacity-50">
         <Upload className="w-4 h-4" /> {state === 'busy' ? 'Uploading…' : 'Upload'}
       </button>
-      {state === 'done' && <span className="text-sm text-emerald-700">Uploaded.</span>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {state === 'done' && <span className="text-sm text-success-strong">Uploaded.</span>}
+      {error && <p role="alert" className="text-sm text-danger-strong">{error}</p>}
     </form>
   );
 }

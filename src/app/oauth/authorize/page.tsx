@@ -15,7 +15,7 @@ const PARAMS = ['client_id', 'redirect_uri', 'response_type', 'code_challenge', 
 
 function Problem({ text }: { text: string }) {
   return (
-    <p role="alert" className="max-w-xl p-4 rounded-md border border-red-300 bg-red-50 text-sm text-red-800">
+    <p role="alert" className="max-w-xl p-4 rounded-lg border border-danger-line bg-danger-surface text-sm text-danger-strong">
       {text}
     </p>
   );
@@ -30,7 +30,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   const shell = (body: React.ReactNode) => (
     <>
       <DetailHeader breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Connect an app' }]} title="Connect an app" summary="Let an AI app read your Emruz kits." />
-      <section className="py-10 bg-gray-50 min-h-[50vh]">
+      <section className="py-10 bg-surface min-h-[50vh]">
         <Container>{body}</Container>
       </section>
     </>
@@ -50,7 +50,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
     return shell(
       <div className="max-w-xl space-y-4">
         <Problem text={new URL(check.url).searchParams.get('error_description') || 'The app sent a request Emruz cannot accept.'} />
-        <a href={check.url} className="inline-block text-sm font-semibold text-blue-700 hover:underline">Return to {hostOf(check.url)}</a>
+        <a href={check.url} className="inline-block text-sm font-semibold text-primary hover:underline">Return to {hostOf(check.url)}</a>
       </div>,
     );
   }

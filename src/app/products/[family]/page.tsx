@@ -55,15 +55,15 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
         ]}
       />
       <Container>
-        <p className="-mt-3 pb-3 text-xs text-gray-400">{POWERED_BY}</p>
+        <p className="-mt-3 pb-3 text-xs text-muted">{POWERED_BY}</p>
       </Container>
 
-      <section id="tiers" className="py-10 md:py-12 bg-gray-50 border-y border-gray-200 scroll-mt-20">
+      <section id="tiers" className="py-10 md:py-12 bg-surface border-y border-line scroll-mt-20">
         <Container>
           <div className="mb-6">
-            <p className="text-sm font-semibold text-indigo-700">{f.tagline}</p>
-            <p className="text-gray-600 mt-1">
-              <strong className="text-gray-900">Best for:</strong> {f.bestFor}
+            <p className="text-sm font-semibold text-primary">{f.tagline}</p>
+            <p className="text-body mt-1">
+              <strong className="text-heading">Best for:</strong> {f.bestFor}
             </p>
           </div>
           <PackagePortfolio family={f.slug} />
@@ -72,8 +72,8 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
 
       <section id="included" className="py-12 md:py-16 scroll-mt-20">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">What&apos;s included</h2>
-          <p className="text-gray-600 mb-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-2">What&apos;s included</h2>
+          <p className="text-body mb-8">
             {tiers.length > 1
               ? `Every capability across the ${f.label} editions. Each card above shows which edition includes what.`
               : `Everything in ${displayCode(tiers[0].code)}.`}
@@ -82,27 +82,27 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
             {all.map((c) => (
               <div key={c} className="flex gap-4">
                 <dt className="w-20 flex-shrink-0">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded border bg-gray-50 text-gray-700 border-gray-200">{c}</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-surface text-body border-line">{c}</span>
                 </dt>
                 <dd>
-                  <p className="font-semibold text-gray-900">{capabilities[c].name}</p>
-                  <p className="text-sm text-gray-600">{capabilities[c].description}</p>
+                  <p className="font-semibold text-heading">{capabilities[c].name}</p>
+                  <p className="text-sm text-body">{capabilities[c].description}</p>
                 </dd>
               </div>
             ))}
           </dl>
           <ServicesGlossary />
 
-          <nav aria-label="Other products" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-gray-200 pt-6">
+          <nav aria-label="Other products" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
             {prev ? (
-              <Link href={`/products/${prev.path}`} className="text-indigo-700 font-semibold hover:text-indigo-900">
+              <Link href={`/products/${prev.path}`} className="text-primary font-semibold hover:text-primary-hover">
                 ← {prev.label}: {prev.name}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={`/products/${next.path}`} className="text-indigo-700 font-semibold hover:text-indigo-900">
+              <Link href={`/products/${next.path}`} className="text-primary font-semibold hover:text-primary-hover">
                 {next.label}: {next.name} →
               </Link>
             )}
@@ -143,43 +143,43 @@ function AddOnPage({ path }: { path: string }) {
         ]}
       />
       <Container>
-        <p className="-mt-3 pb-3 text-xs text-gray-400">{POWERED_BY}</p>
+        <p className="-mt-3 pb-3 text-xs text-muted">{POWERED_BY}</p>
       </Container>
 
-      <section id="overview" className="py-10 md:py-12 bg-gray-50 border-y border-gray-200 scroll-mt-20">
+      <section id="overview" className="py-10 md:py-12 bg-surface border-y border-line scroll-mt-20">
         <Container>
           <div className="mb-6">
-            <p className="text-sm font-semibold text-indigo-700">{l.tagline}</p>
-            <p className="text-gray-600 mt-1">
-              <strong className="text-gray-900">Best for:</strong> {l.bestFor}
+            <p className="text-sm font-semibold text-primary">{l.tagline}</p>
+            <p className="text-body mt-1">
+              <strong className="text-heading">Best for:</strong> {l.bestFor}
             </p>
-            <p className="text-gray-600 mt-1">
-              <strong className="text-gray-900">Works with:</strong> any EDR, MDR, XDR or ΔDR edition, or on its own.
+            <p className="text-body mt-1">
+              <strong className="text-heading">Works with:</strong> any EDR, MDR, XDR or ΔDR edition, or on its own.
             </p>
           </div>
           <div className={`grid gap-6 ${items.length > 1 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
             {items.map((a) => (
-              <div key={a.code} className="bg-indigo-800 text-white rounded-xl p-6 flex flex-col">
-                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">Individual service</p>
+              <div key={a.code} className="bg-dark text-on-dark rounded-xl p-6 flex flex-col">
+                <p className="text-xs font-semibold uppercase tracking-widest text-on-dark-muted">Individual service</p>
                 <h2 className="text-2xl font-bold mt-1">{a.code}</h2>
-                <p className="text-indigo-100 font-semibold">{a.name}</p>
-                <p className="text-sm text-indigo-100 mt-2">{a.summary}</p>
+                <p className="text-on-dark font-semibold">{a.name}</p>
+                <p className="text-sm text-on-dark mt-2">{a.summary}</p>
                 <ul className="mt-4 space-y-1.5 text-sm">
                   {a.features.map((x) => (
                     <li key={x} className="flex gap-2">
-                      <Check className="w-4 h-4 text-emerald-300 flex-shrink-0 mt-0.5" aria-hidden />
+                      <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" aria-hidden />
                       {x}
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
-            <div className="bg-white border border-gray-200 rounded-xl p-6">
-              <h3 className="font-bold text-gray-900 mb-3">What you get</h3>
+            <div className="bg-page border border-line rounded-xl p-6">
+              <h3 className="font-bold text-heading mb-3">What you get</h3>
               <ul className="space-y-2">
                 {l.outcomes.map((o) => (
-                  <li key={o} className="flex gap-2 text-gray-700">
-                    <Check className="w-5 h-5 text-indigo-600 flex-shrink-0" aria-hidden />
+                  <li key={o} className="flex gap-2 text-body">
+                    <Check className="w-5 h-5 text-primary flex-shrink-0" aria-hidden />
                     {o}
                   </li>
                 ))}
@@ -191,20 +191,20 @@ function AddOnPage({ path }: { path: string }) {
 
       <section id="included" className="py-12 md:py-16 scroll-mt-20">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">What&apos;s included</h2>
-          <p className="text-gray-600 mb-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-2">What&apos;s included</h2>
+          <p className="text-body mb-8">
             {single ? `Everything in ${l.columns[0].code}.` : `Compare ${l.columns.map((c) => c.label).join(' and ')}.`}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm max-w-4xl">
               {!single && (
                 <thead>
-                  <tr className="border-b border-gray-200">
+                  <tr className="border-b border-line">
                     <th />
                     {l.columns.map((c) => (
                       <th key={c.code} className="py-2 px-3 text-center w-36">
-                        <span className="block font-bold text-gray-900">{c.code}</span>
-                        <span className="block text-xs font-normal text-gray-500">{c.label}</span>
+                        <span className="block font-bold text-heading">{c.code}</span>
+                        <span className="block text-xs font-normal text-muted">{c.label}</span>
                       </th>
                     ))}
                   </tr>
@@ -213,17 +213,17 @@ function AddOnPage({ path }: { path: string }) {
               {l.groups.map((g) => (
                 <tbody key={g.title}>
                   <tr>
-                    <th colSpan={l.columns.length + 1} className="text-left pt-6 pb-2 font-bold text-gray-900">{g.title}</th>
+                    <th colSpan={l.columns.length + 1} className="text-left pt-6 pb-2 font-bold text-heading">{g.title}</th>
                   </tr>
                   {g.rows.map((r) => (
-                    <tr key={r.label} className="border-b border-gray-100">
-                      <td className="py-2 pr-3 text-gray-700">{r.label}</td>
+                    <tr key={r.label} className="border-b border-line">
+                      <td className="py-2 pr-3 text-body">{r.label}</td>
                       {l.columns.map((c) => (
                         <td key={c.code} className="py-2 px-3 text-center">
                           {r.in.includes(c.code) ? (
-                            <Check className="w-4 h-4 text-indigo-600 inline" aria-label="Included" />
+                            <Check className="w-4 h-4 text-primary inline" aria-label="Included" />
                           ) : (
-                            <span className="text-gray-300" aria-label="Not included">–</span>
+                            <span className="text-input" aria-label="Not included">–</span>
                           )}
                         </td>
                       ))}
@@ -234,16 +234,16 @@ function AddOnPage({ path }: { path: string }) {
             </table>
           </div>
 
-          <nav aria-label="Other individual services" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-gray-200 pt-6">
+          <nav aria-label="Other individual services" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
             {prev ? (
-              <Link href={`/products/${prev.path}`} className="text-indigo-700 font-semibold hover:text-indigo-900">
+              <Link href={`/products/${prev.path}`} className="text-primary font-semibold hover:text-primary-hover">
                 ← {prev.label}: {prev.name}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={`/products/${next.path}`} className="text-indigo-700 font-semibold hover:text-indigo-900">
+              <Link href={`/products/${next.path}`} className="text-primary font-semibold hover:text-primary-hover">
                 {next.label}: {next.name} →
               </Link>
             )}

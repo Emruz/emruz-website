@@ -2,8 +2,8 @@ import { SaveBar } from '@/components';
 import type { OrgSite } from '@/modules/chat';
 import { saveSiteAction } from './settings-actions';
 
-const label = 'block text-sm font-medium text-gray-900';
-const input = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm';
+const label = 'block text-sm font-medium text-heading';
+const input = 'mt-1 w-full rounded-lg border border-input px-3 py-2 text-sm';
 
 /** A site's settings (#103). */
 export default function SiteForm({ org, site, disabled }: { org: string; site: OrgSite | null; disabled: boolean }) {
@@ -17,7 +17,7 @@ export default function SiteForm({ org, site, disabled }: { org: string; site: O
           <div>
             <label htmlFor="s-key" className={label}>Key</label>
             <input id="s-key" name="key" defaultValue={site?.key} readOnly={!!site} required pattern="[a-z0-9][a-z0-9-]{0,39}" className={`${input} font-mono`} aria-describedby="s-key-help" />
-            <p id="s-key-help" className="mt-1 text-xs text-gray-500">Goes in the snippet. It can&apos;t change later.</p>
+            <p id="s-key-help" className="mt-1 text-xs text-muted">Goes in the snippet. It can&apos;t change later.</p>
           </div>
           <div>
             <label htmlFor="s-name" className={label}>Name</label>
@@ -27,7 +27,7 @@ export default function SiteForm({ org, site, disabled }: { org: string; site: O
         <div>
           <label htmlFor="s-origins" className={label}>Allowed origins</label>
           <textarea id="s-origins" name="origins" rows={3} defaultValue={site?.allowed_origins.join('\n')} placeholder="https://www.example.com" className={`${input} font-mono`} aria-describedby="s-origins-help" />
-          <p id="s-origins-help" className="mt-1 text-xs text-gray-500">
+          <p id="s-origins-help" className="mt-1 text-xs text-muted">
             One per line, up to 10: the exact addresses of the sites that show the chat, like https://www.example.com and https://example.com. The chat stays blank anywhere else.
           </p>
         </div>
@@ -41,7 +41,7 @@ export default function SiteForm({ org, site, disabled }: { org: string; site: O
             <input id="s-privacy" name="privacy_url" type="url" defaultValue={site?.privacy_url ?? ''} placeholder="https://www.example.com/privacy" className={input} />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-900">
+        <label className="flex items-center gap-2 text-sm text-heading">
           <input type="checkbox" name="active" defaultChecked={site?.active ?? true} /> On: the chat shows on this site
         </label>
       </fieldset>

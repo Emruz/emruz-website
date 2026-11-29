@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
-export const input = 'px-3 py-2 border border-gray-300 rounded-md text-sm';
-export const btn = 'px-3 py-2 rounded-md text-sm font-semibold border border-gray-300 hover:bg-gray-50';
-export const danger = 'px-3 py-2 rounded-md text-sm font-semibold border border-red-300 text-red-700 hover:bg-red-50';
+export const input = 'px-3 py-2 border border-input rounded-lg text-sm';
+export const btn = 'px-3 py-2 rounded-lg text-sm font-semibold border border-input hover:bg-surface';
+export const danger = 'px-3 py-2 rounded-lg text-sm font-semibold border border-danger-line text-danger-strong hover:bg-danger-surface';
 
 /** Shown when the admin must sign in again before making changes. The page is read-only until then. */
 export function ReauthBanner({ next }: { next: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-line bg-warning-surface p-4 text-sm text-warning-strong">
       <span>For security, this page is read-only until you sign in again.</span>
       <a href={`/signin?reauth=1&next=${encodeURIComponent(next)}`} className="font-semibold underline">Sign in again</a>
     </div>
@@ -18,17 +18,17 @@ export function ReauthBanner({ next }: { next: string }) {
 export function Notice({ msg, error = false }: { msg?: string; error?: boolean }) {
   if (!msg) return null;
   const tone = error
-    ? 'bg-red-50 border-red-300 text-red-800'
-    : 'bg-green-50 border-green-200 text-green-900';
-  return <p role={error ? 'alert' : 'status'} className={`mb-6 p-3 rounded-md border text-sm ${tone}`}>{msg}</p>;
+    ? 'bg-danger-surface border-danger-line text-danger-strong'
+    : 'bg-success-surface border-success-line text-success-strong';
+  return <p role={error ? 'alert' : 'status'} className={`mb-6 p-3 rounded-lg border text-sm ${tone}`}>{msg}</p>;
 }
 
 const tones = {
-  good: 'bg-green-100 text-green-800',
-  warn: 'bg-amber-100 text-amber-900',
-  bad: 'bg-red-100 text-red-800',
-  muted: 'bg-gray-100 text-gray-700',
-  info: 'bg-indigo-100 text-indigo-800',
+  good: 'bg-success-surface text-success-strong',
+  warn: 'bg-warning-surface text-warning-strong',
+  bad: 'bg-danger-surface text-danger-strong',
+  muted: 'bg-surface-strong text-body',
+  info: 'bg-surface-tint text-primary-hover',
 } as const;
 
 export function StatusPill({ tone, children }: { tone: keyof typeof tones; children: ReactNode }) {

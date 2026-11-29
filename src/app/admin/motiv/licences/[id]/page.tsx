@@ -52,38 +52,38 @@ export default async function LicencePage({
           <Notice msg={sp.msg} error={sp.err === '1'} />
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-lg border border-gray-200 p-5 space-y-3 text-sm">
-              <h2 className="font-semibold text-gray-900">Status</h2>
+            <div className="rounded-lg border border-line p-5 space-y-3 text-sm">
+              <h2 className="font-semibold text-heading">Status</h2>
               <p><StatusPill tone={licenceTone(s.status, s.usable)}>{statusLabel(s)}</StatusPill></p>
-              {s.revoke_reason && <p className="text-gray-700">Reason: {s.revoke_reason}</p>}
-              <p className="text-gray-700">
+              {s.revoke_reason && <p className="text-body">Reason: {s.revoke_reason}</p>}
+              <p className="text-body">
                 {s.plan === 'lifetime' ? 'Never expires' : s.cancel_at_period_end ? `Ends ${fmtDate(s.period_end)}` : `Renews ${fmtDate(s.period_end)}`}
               </p>
-              <p className="font-mono text-xs text-gray-500">{s.subscription_id}</p>
+              <p className="font-mono text-xs text-muted">{s.subscription_id}</p>
               {s.stripe_customer_id && (
-                <a className="text-indigo-700 font-semibold" href={`https://dashboard.stripe.com/customers/${s.stripe_customer_id}`} target="_blank" rel="noreferrer">
+                <a className="text-primary font-semibold" href={`https://dashboard.stripe.com/customers/${s.stripe_customer_id}`} target="_blank" rel="noreferrer">
                   Open in Stripe
                 </a>
               )}
             </div>
 
-            <div className="rounded-lg border border-gray-200 p-5 space-y-4 text-sm">
-              <h2 className="font-semibold text-gray-900">Computers</h2>
+            <div className="rounded-lg border border-line p-5 space-y-4 text-sm">
+              <h2 className="font-semibold text-heading">Computers</h2>
               {s.devices.length === 0 ? (
-                <p className="text-gray-600">No computers registered.</p>
+                <p className="text-body">No computers registered.</p>
               ) : (
                 <ul className="space-y-2">
                   {s.devices.map((d) => (
                     <li key={d.device_id} className="flex items-center justify-between gap-3">
                       <span>
-                        <span className="text-gray-900">{d.device_name || 'Unnamed'}</span>
-                        <span className="block text-xs text-gray-500">{d.os} {d.app_version} · last check-in {fmtDate(d.last_checkin)}</span>
+                        <span className="text-heading">{d.device_name || 'Unnamed'}</span>
+                        <span className="block text-xs text-muted">{d.os} {d.app_version} · last check-in {fmtDate(d.last_checkin)}</span>
                       </span>
                       <form action={adminRemoveDevice}>
                         <input type="hidden" name="id" value={s.id} />
                         <input type="hidden" name="device" value={d.device_id} />
                         <input type="hidden" name="return" value={here} />
-                        <button className="text-red-700 font-semibold">Remove</button>
+                        <button className="text-danger-strong font-semibold">Remove</button>
                       </form>
                     </li>
                   ))}
@@ -101,14 +101,14 @@ export default async function LicencePage({
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border border-gray-200 p-5">
-            <h2 className="font-semibold text-gray-900">Actions</h2>
+          <div className="mt-6 rounded-lg border border-line p-5">
+            <h2 className="font-semibold text-heading">Actions</h2>
             {!revoked && s.status !== 'canceled' && (
               <form action={resendWelcome} className="mt-3 flex flex-wrap items-center gap-3">
                 <input type="hidden" name="id" value={s.id} />
                 <input type="hidden" name="return" value={here} />
                 <button className={btn}>Send welcome email</button>
-                <span className="text-xs text-gray-500">Download link, steps and subscription ID, to {s.customer_email}.</span>
+                <span className="text-xs text-muted">Download link, steps and subscription ID, to {s.customer_email}.</span>
               </form>
             )}
             {revoked && canReinstate ? (
@@ -118,7 +118,7 @@ export default async function LicencePage({
                 <button className={btn}>Reinstate</button>
               </form>
             ) : revoked ? (
-              <p className="mt-3 text-sm text-gray-600">
+              <p className="mt-3 text-sm text-body">
                 This licence cannot be reinstated, because {s.stripe_subscription_id ? 'its billing was cancelled' : 'it ended with a refund or chargeback'}.
                 Grant a complimentary licence instead.
               </p>
@@ -134,18 +134,18 @@ export default async function LicencePage({
                 </select>
                 <input name="note" placeholder="Note (required for EULA misuse)" className={`${input} min-w-64`} />
                 <button className={danger}>Revoke licence</button>
-                <p className="basis-full text-xs text-gray-500">
+                <p className="basis-full text-xs text-muted">
                   Cancels billing now and emails the buyer. No refund is issued here. For a refund, refund in Stripe first.
                 </p>
               </form>
             )}
           </div>
 
-          <div className="mt-6 rounded-lg border border-gray-200 p-5 space-y-4 text-sm">
-            <h2 className="font-semibold text-gray-900">Archive and delete</h2>
+          <div className="mt-6 rounded-lg border border-line p-5 space-y-4 text-sm">
+            <h2 className="font-semibold text-heading">Archive and delete</h2>
             {s.archived_at ? (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="text-gray-700">This licence is archived. It is hidden from the lists.</p>
+                <p className="text-body">This licence is archived. It is hidden from the lists.</p>
                 <form action={restoreLicence}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="return" value={here} />
@@ -157,10 +157,10 @@ export default async function LicencePage({
                 <input type="hidden" name="id" value={s.id} />
                 <input type="hidden" name="return" value={here} />
                 <button className={btn}>Archive</button>
-                <span className="text-gray-500">Hides it from the lists and keeps the record.</span>
+                <span className="text-muted">Hides it from the lists and keeps the record.</span>
               </form>
             ) : (
-              <p className="text-gray-600">Archive is available once the licence is revoked, or cancelled and its period has ended.</p>
+              <p className="text-body">Archive is available once the licence is revoked, or cancelled and its period has ended.</p>
             )}
             {canDelete(s.complimentary, s.status, s.period_ended) ? (
               <form action={deleteLicence} className="flex flex-wrap items-center gap-3">
@@ -168,12 +168,12 @@ export default async function LicencePage({
                 <input type="hidden" name="return" value={here} />
                 <input name="confirm" placeholder="Type delete" className={input} aria-label="Type delete to confirm" />
                 <button className={danger}>Delete permanently</button>
-                <span className="basis-full text-xs text-gray-500">
+                <span className="basis-full text-xs text-muted">
                   Removes this complimentary licence and its computers. The history keeps a record of the deletion.
                 </span>
               </form>
             ) : (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted">
                 {s.complimentary
                   ? 'A complimentary licence can be deleted once it is revoked or cancelled.'
                   : 'Paid licences are archived, not deleted, so billing records are kept.'}
@@ -182,8 +182,8 @@ export default async function LicencePage({
           </div>
 
           <details className="mt-6">
-            <summary className="cursor-pointer font-semibold text-gray-900">History</summary>
-            <ul className="mt-3 space-y-1 text-xs text-gray-600">
+            <summary className="cursor-pointer font-semibold text-heading">History</summary>
+            <ul className="mt-3 space-y-1 text-xs text-body">
               {history.map((e, i) => (
                 <li key={i}>
                   {new Date(e.at).toISOString().replace('T', ' ').slice(0, 16)} · {e.kind} · {e.actor}{' '}
@@ -193,7 +193,7 @@ export default async function LicencePage({
             </ul>
           </details>
 
-          <p className="mt-6 text-xs text-gray-500">
+          <p className="mt-6 text-xs text-muted">
             <Link href={`/admin/motiv/customers/${encodeURIComponent(s.customer_email)}`} className="underline">
               Back to {s.customer_email}
             </Link>

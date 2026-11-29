@@ -7,7 +7,7 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50"
+      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-body border border-input hover:bg-surface"
     >
       <Printer className="w-4 h-4" /> Print or save PDF
     </button>

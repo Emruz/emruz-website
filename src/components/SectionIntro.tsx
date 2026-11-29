@@ -13,11 +13,11 @@ export default function SectionIntro({
 
   return (
     <div className={`mb-12 ${alignClass}`}>
-      <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+      <h2 className="text-3xl md:text-4xl font-bold text-heading mb-4">
         {heading}
       </h2>
       {description && (
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+        <p className="text-lg text-body max-w-2xl mx-auto">
           {description}
         </p>
       )}

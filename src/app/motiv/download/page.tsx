@@ -50,20 +50,20 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
         <Container>
           <div className="max-w-2xl space-y-10">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">1. Download</h2>
+              <h2 className="text-xl font-bold text-heading mb-4">1. Download</h2>
               {!release && (
-                <p className="text-gray-700">
+                <p className="text-body">
                   The download list is not available right now.{' '}
-                  <a href={MOTIV_RELEASES_URL} className="text-blue-700 font-semibold">Open the release page</a> and choose the
+                  <a href={MOTIV_RELEASES_URL} className="text-primary font-semibold">Open the release page</a> and choose the
                   file ending in <strong>.dmg</strong> for Mac or <strong>-setup.exe</strong> for Windows.
                 </p>
               )}
               {release && !platform && (
                 <div className="space-y-3">
-                  <p className="text-gray-700">Motiv runs on a computer. Open this page on your Mac or PC, or choose one:</p>
+                  <p className="text-body">Motiv runs on a computer. Open this page on your Mac or PC, or choose one:</p>
                   <div className="flex flex-wrap gap-3">
                     {PLATFORMS.map((p) => (
-                      <Link key={p} href={`/motiv/download?os=${p}`} className="px-5 py-3 rounded-lg border border-gray-300 font-semibold text-gray-800 hover:bg-gray-50">
+                      <Link key={p} href={`/motiv/download?os=${p}`} className="px-5 py-3 rounded-lg border border-input font-semibold text-heading hover:bg-surface">
                         {PLATFORM_LABEL[p]}
                       </Link>
                     ))}
@@ -74,21 +74,21 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                 <div className="space-y-3">
                   <a
                     href={main.url}
-                    className="inline-flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-blue-700 transition-colors"
+                    className="inline-flex items-center gap-3 bg-primary text-on-primary px-8 py-4 rounded-xl text-lg font-semibold hover:bg-primary-hover transition-colors"
                   >
                     <DownloadIcon className="w-6 h-6" />
                     Download for {main.label}
                   </a>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted">
                     Motiv {release.version} · {formatSize(main.size)}
                     {platform === 'mac' && ' · Needs a Mac with Apple Silicon (M1 or later)'}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-body">
                     Not on {PLATFORM_LABEL[platform]}?{' '}
                     {others.map((p, i) => (
                       <span key={p}>
                         {i > 0 && ' or '}
-                        <Link href={`/motiv/download?os=${p}`} className="text-blue-700 font-semibold">
+                        <Link href={`/motiv/download?os=${p}`} className="text-primary font-semibold">
                           {PLATFORM_LABEL[p]}
                         </Link>
                       </span>
@@ -100,8 +100,8 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
 
             {platform && (
               <div>
-                <h2 className="text-xl font-bold text-gray-900 mb-4">2. Install</h2>
-                <ol className="list-decimal pl-5 space-y-2 text-gray-700">
+                <h2 className="text-xl font-bold text-heading mb-4">2. Install</h2>
+                <ol className="list-decimal pl-5 space-y-2 text-body">
                   {INSTALL[platform].map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -110,37 +110,37 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
             )}
 
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">{platform ? '3.' : '2.'} Unlock Motiv Pro</h2>
-              <ol className="list-decimal pl-5 space-y-2 text-gray-700">
+              <h2 className="text-xl font-bold text-heading mb-4">{platform ? '3.' : '2.'} Unlock Motiv Pro</h2>
+              <ol className="list-decimal pl-5 space-y-2 text-body">
                 <li>In Motiv, open <strong>Settings</strong> and then <strong>License</strong>.</li>
                 <li>Choose <strong>Register this computer</strong>. Motiv shows a short code and opens your browser.</li>
                 <li>
-                  Sign in at <Link href="/activate" className="text-blue-700 font-semibold">emruz.com/activate</Link> with the email
+                  Sign in at <Link href="/activate" className="text-primary font-semibold">emruz.com/activate</Link> with the email
                   your subscription was sent to, enter the code, and choose Approve.
                 </li>
               </ol>
-              <p className="mt-3 text-gray-600">
+              <p className="mt-3 text-body">
                 Prefer not to sign in? Paste the subscription ID from your email into Motiv instead. It starts with MOTIV-.
               </p>
-              <p className="mt-3 text-gray-600">
-                No subscription yet? <Link href="/motiv#plans" className="text-blue-700 font-semibold">See plans</Link>. Stuck?{' '}
-                <Link href="/contact?topic=motiv" className="text-blue-700 font-semibold">Contact us</Link>.
+              <p className="mt-3 text-body">
+                No subscription yet? <Link href="/motiv#plans" className="text-primary font-semibold">See plans</Link>. Stuck?{' '}
+                <Link href="/contact?topic=motiv" className="text-primary font-semibold">Contact us</Link>.
               </p>
             </div>
 
             {release && release.all.length > 0 && (
-              <details className="rounded-xl border border-gray-200 p-4">
-                <summary className="cursor-pointer font-semibold text-gray-900">Other downloads</summary>
+              <details className="rounded-xl border border-line p-4">
+                <summary className="cursor-pointer font-semibold text-heading">Other downloads</summary>
                 <ul className="mt-3 space-y-2 text-sm">
                   {release.all.map((d) => (
                     <li key={d.name} className="flex flex-wrap justify-between gap-2">
-                      <a href={d.url} className="text-blue-700 font-semibold">{d.kind}</a>
-                      <span className="text-gray-500">{formatSize(d.size)}</span>
+                      <a href={d.url} className="text-primary font-semibold">{d.kind}</a>
+                      <span className="text-muted">{formatSize(d.size)}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-sm text-gray-500">
-                  Checksums and older versions are on the <a href={MOTIV_RELEASES_URL} className="text-blue-700">release page</a>.
+                <p className="mt-3 text-sm text-muted">
+                  Checksums and older versions are on the <a href={MOTIV_RELEASES_URL} className="text-primary">release page</a>.
                 </p>
               </details>
             )}

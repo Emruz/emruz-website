@@ -58,21 +58,21 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         title={reg?.company ? `Security Self-Assessment: ${reg.company}` : 'Security Self-Assessment'}
         summary={`Completed ${when(a.completed_at!)}${reg?.full_name ? ` by ${reg.full_name}` : ''}. NIST Cybersecurity Framework 2.0.`}
       />
-      <section className="py-8 md:py-10 bg-gray-50">
+      <section className="py-8 md:py-10 bg-surface">
         <Container>
           {partner && (
-            <div className="mb-6 flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4">
+            <div className="mb-6 flex items-center gap-4 rounded-xl border border-line bg-page p-4">
               {logo && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logo} alt={`${partner.name} logo`} className="h-10 w-auto max-w-[160px] object-contain" />
               )}
-              <p className="text-sm text-gray-700">
-                Prepared by Emruz in partnership with <span className="font-semibold text-gray-900">{partner.name}</span>.
+              <p className="text-sm text-body">
+                Prepared by Emruz in partnership with <span className="font-semibold text-heading">{partner.name}</span>.
               </p>
             </div>
           )}
           {a.report_emailed && mine && (
-            <p className="mb-4 text-sm text-gray-600 print:hidden">A copy of this summary was emailed to {account.email}.</p>
+            <p className="mb-4 text-sm text-body print:hidden">A copy of this summary was emailed to {account.email}.</p>
           )}
           <ResultsView
             answers={a.answers}
@@ -84,17 +84,17 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                 {(who === 'staff' || who === 'partner') && (
                   <form action={who === 'staff' ? editSelf : editPartnerAssessment}>
                     <input type="hidden" name="id" value={a.id} />
-                    <button className="px-4 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-100">Edit assessment</button>
+                    <button className="px-4 py-2.5 rounded-lg font-semibold text-body hover:bg-surface-strong">Edit assessment</button>
                   </form>
                 )}
                 {mine && (
                   <>
                     <form action={reopen}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button className="px-4 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-100">Edit assessment</button>
+                      <button className="px-4 py-2.5 rounded-lg font-semibold text-body hover:bg-surface-strong">Edit assessment</button>
                     </form>
                     <form action={startNew}>
-                      <button className="px-4 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-100">New assessment</button>
+                      <button className="px-4 py-2.5 rounded-lg font-semibold text-body hover:bg-surface-strong">New assessment</button>
                     </form>
                   </>
                 )}
@@ -103,7 +103,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           />
           {mine && (
             <p className="mt-4 text-sm print:hidden">
-              <Link href="/assessments/self/history" className="text-blue-700 font-semibold">All your assessments and privacy choices</Link>
+              <Link href="/assessments/self/history" className="text-primary font-semibold">All your assessments and privacy choices</Link>
             </p>
           )}
         </Container>

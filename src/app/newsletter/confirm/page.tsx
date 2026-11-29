@@ -20,7 +20,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       />
       <section className="py-8">
         <Container>
-          <Link href="/insights" className="text-blue-700 font-semibold">Back to Insights →</Link>
+          <Link href="/insights" className="text-primary font-semibold">Back to Insights →</Link>
         </Container>
       </section>
     </>

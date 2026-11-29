@@ -44,7 +44,7 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
         title="Workbench"
         summary={all ? 'Every self-assessment from registered visitors. Assign each to an analyst to follow up.' : 'Self-assessments assigned to you.'}
       />
-      <section className="py-8 bg-gray-50 min-h-[60vh]">
+      <section className="py-8 bg-surface min-h-[60vh]">
         <Container>
           <WorkbenchNav current="self" isAdmin={role === 'admin'} />
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -55,7 +55,7 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
                 <Link
                   key={f.key}
                   href={f.key === 'all' ? '/workbench/self' : `/workbench/self?f=${f.key}`}
-                  className={`px-3 py-1.5 rounded-full border ${filter.key === f.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-gray-300'}`}
+                  className={`px-3 py-1.5 rounded-full border ${filter.key === f.key ? 'bg-dark text-on-dark border-dark' : 'bg-page border-input'}`}
                 >
                   {f.label} <span className="opacity-60">{rows.filter((r) => f.test(r)).length}</span>
                 </Link>
@@ -70,7 +70,7 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
           <div className={`${card} overflow-x-auto`}>
             <table data-search-list className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b border-gray-200">
+                <tr className="text-left text-muted border-b border-line">
                   <th className="p-3 font-medium">Organization</th>
                   <th className="p-3 font-medium">Result</th>
                   <th className="p-3 font-medium">Suggested</th>
@@ -81,17 +81,17 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
               </thead>
               <tbody>
                 {shown.length === 0 && (
-                  <tr data-search-skip><td colSpan={6} className="p-6 text-gray-500">{all ? 'No self-assessments here.' : 'Nothing assigned to you yet.'}</td></tr>
+                  <tr data-search-skip><td colSpan={6} className="p-6 text-muted">{all ? 'No self-assessments here.' : 'Nothing assigned to you yet.'}</td></tr>
                 )}
                 {shown.map((r) => {
                   const ig = tierOf(r.target_ig, r.profile);
                   const rec = r.status === 'completed' ? recommend(r.answers, ig, r.profile) : null;
                   return (
-                    <tr key={r.id} className="border-b border-gray-100 last:border-0 align-top hover:bg-gray-50">
+                    <tr key={r.id} className="border-b border-line last:border-0 align-top hover:bg-surface">
                       <td className="p-3">
-                        <Link href={`/workbench/self/${r.id}`} className="font-semibold text-blue-700 hover:underline">{r.company}</Link>
-                        {r.partner_name && <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">via {r.partner_name}</span>}
-                        <p className="text-gray-700">
+                        <Link href={`/workbench/self/${r.id}`} className="font-semibold text-primary hover:underline">{r.company}</Link>
+                        {r.partner_name && <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-tint text-primary">via {r.partner_name}</span>}
+                        <p className="text-body">
                           {r.performed_by_label ? (
                             <>
                               <span className="font-semibold">{r.performed_by_label}</span> on behalf of <span className="font-semibold">{r.full_name}</span>
@@ -101,62 +101,62 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
                           )}
                           {r.job_title && `, ${r.job_title}`}
                         </p>
-                        <p className="text-xs text-gray-500">{r.email}{r.phone && ` · ${r.phone}`}</p>
+                        <p className="text-xs text-muted">{r.email}{r.phone && ` · ${r.phone}`}</p>
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         {r.status === 'completed' ? (
                           <>
-                            <p><span className={`text-lg font-bold ${maturity(r.score ?? 0).color}`}>{r.score}%</span> <span className="text-gray-500">{tierInfo[ig].name}</span></p>
-                            <p className="text-xs text-gray-500">{fmtDate(r.completed_at)}</p>
+                            <p><span className={`text-lg font-bold ${maturity(r.score ?? 0).color}`}>{r.score}%</span> <span className="text-muted">{tierInfo[ig].name}</span></p>
+                            <p className="text-xs text-muted">{fmtDate(r.completed_at)}</p>
                           </>
                         ) : (
                           <>
-                            <p className="font-semibold text-amber-700">In progress</p>
-                            <p className="text-xs text-gray-500">{progress(r)}% answered · {fmtDate(r.updated_at)}</p>
+                            <p className="font-semibold text-warning-strong">In progress</p>
+                            <p className="text-xs text-muted">{progress(r)}% answered · {fmtDate(r.updated_at)}</p>
                           </>
                         )}
                       </td>
                       <td className="p-3 text-xs">
-                        {rec?.pkg && <p className="font-semibold text-gray-900">{displayCode(rec.pkg.code)}</p>}
-                        {rec && rec.addOns.length > 0 && <p className="text-indigo-700">+ {rec.addOns.map((a) => addOnLabel(a)).join(', ')}</p>}
-                        {!rec && <span className="text-gray-400">–</span>}
+                        {rec?.pkg && <p className="font-semibold text-heading">{displayCode(rec.pkg.code)}</p>}
+                        {rec && rec.addOns.length > 0 && <p className="text-primary">+ {rec.addOns.map((a) => addOnLabel(a)).join(', ')}</p>}
+                        {!rec && <span className="text-muted">–</span>}
                       </td>
-                      <td className="p-3 text-xs text-gray-700">
-                        {obligationsOf(r.profile).length ? obligationsOf(r.profile).map((k) => obligationInfo[k].short).join(', ') : <span className="text-gray-400">–</span>}
+                      <td className="p-3 text-xs text-body">
+                        {obligationsOf(r.profile).length ? obligationsOf(r.profile).map((k) => obligationInfo[k].short).join(', ') : <span className="text-muted">–</span>}
                       </td>
                       <td className="p-3">
-                        {all ? <AssignSelect id={r.id} value={r.assigned_to} staff={people} /> : <span className="text-gray-700">{r.assigned_label}</span>}
+                        {all ? <AssignSelect id={r.id} value={r.assigned_to} staff={people} /> : <span className="text-body">{r.assigned_label}</span>}
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         {r.deleted_at ? (
                           <div className="text-xs">
-                            <p className="text-red-700 font-semibold">Deletes {fmtDate(purgeDate(r.deleted_at))}</p>
-                            <p className="text-gray-500">by {r.deleted_by}</p>
+                            <p className="text-danger-strong font-semibold">Deletes {fmtDate(purgeDate(r.deleted_at))}</p>
+                            <p className="text-muted">by {r.deleted_by}</p>
                             {(role === 'admin' || r.assigned_to === account.id) && (
                               <form action={restoreSelf}>
                                 <input type="hidden" name="id" value={r.id} />
-                                <button className="font-semibold text-blue-700 mt-1">Restore</button>
+                                <button className="font-semibold text-primary mt-1">Restore</button>
                               </form>
                             )}
                           </div>
                         ) : r.engagement_id ? (
-                          <Link href={`/workbench/e/${r.engagement_id}`} className="text-xs font-semibold text-emerald-700 hover:underline">Engagement started</Link>
+                          <Link href={`/workbench/e/${r.engagement_id}`} className="text-xs font-semibold text-success-strong hover:underline">Engagement started</Link>
                         ) : r.status === 'completed' ? (
                           <form action={toggleSelfFollowUp}>
                             <input type="hidden" name="id" value={r.id} />
                             {r.followed_up_at ? (
-                              <button className="text-xs text-gray-500 hover:text-gray-800" title={`Marked by ${r.followed_up_by}. Click to undo.`}>Followed up {fmtDate(r.followed_up_at)}</button>
+                              <button className="text-xs text-muted hover:text-heading" title={`Marked by ${r.followed_up_by}. Click to undo.`}>Followed up {fmtDate(r.followed_up_at)}</button>
                             ) : (
-                              <button className="text-xs font-semibold px-3 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700">Mark followed up</button>
+                              <button className="text-xs font-semibold px-3 py-1 rounded-full bg-primary text-on-primary hover:bg-primary-hover">Mark followed up</button>
                             )}
                           </form>
                         ) : (
-                          <span className="text-xs text-gray-400">–</span>
+                          <span className="text-xs text-muted">–</span>
                         )}
                         {!r.deleted_at && (role === 'admin' || r.assigned_to === account.id) && (
                           <form action={markSelfDeleted} className="mt-1">
                             <input type="hidden" name="id" value={r.id} />
-                            <button className="text-xs text-gray-400 hover:text-red-700">Mark for deletion</button>
+                            <button className="text-xs text-muted hover:text-danger-strong">Mark for deletion</button>
                           </form>
                         )}
                       </td>

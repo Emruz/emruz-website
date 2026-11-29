@@ -322,7 +322,7 @@ export default function PrivacyPage() {
         {LEGAL_PARTY}, Santa Clara, California, USA.{' '}
         <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>
-      <p className="text-sm text-gray-500">© {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved.</p>
+      <p className="text-sm text-muted">© {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved.</p>
     </LegalPage>
   );
 }

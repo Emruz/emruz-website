@@ -21,17 +21,17 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
         <Container className="space-y-8">
           {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
-          <form action={inviteAction} className="max-w-2xl space-y-4 rounded-xl border border-gray-200 p-5">
+          <form action={inviteAction} className="max-w-2xl space-y-4 rounded-xl border border-line p-5">
             <SaveBar label="Send invitation" note="They accept by signing in with this address." disabled={locked} />
             <input type="hidden" name="org" value={org} />
             <fieldset disabled={locked} className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label htmlFor="inv-email" className="block text-sm font-medium text-gray-900">Email</label>
-                <input id="inv-email" name="email" type="email" required maxLength={254} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+                <label htmlFor="inv-email" className="block text-sm font-medium text-heading">Email</label>
+                <input id="inv-email" name="email" type="email" required maxLength={254} className="mt-1 w-full rounded-lg border border-input px-3 py-2 text-sm" />
               </div>
               <div>
-                <label htmlFor="inv-role" className="block text-sm font-medium text-gray-900">Role</label>
-                <select id="inv-role" name="role" defaultValue="editor" className="mt-1 w-full rounded-md border border-gray-300 px-2 py-2 text-sm">
+                <label htmlFor="inv-role" className="block text-sm font-medium text-heading">Role</label>
+                <select id="inv-role" name="role" defaultValue="editor" className="mt-1 w-full rounded-lg border border-input px-2 py-2 text-sm">
                   <option value="editor">Editor</option>
                   <option value="owner">Owner</option>
                 </select>
@@ -39,11 +39,11 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
             </fieldset>
           </form>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Members</h2>
-            <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+            <h2 className="text-lg font-semibold text-heading">Members</h2>
+            <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
               {members.map((m) => (
                 <li key={m.account_id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
-                  <span className="mr-auto font-semibold text-gray-900">
+                  <span className="mr-auto font-semibold text-heading">
                     {m.email ?? 'Deleted account'}
                     {m.account_id === ctx.accountId && ' (you)'}
                   </span>
@@ -51,7 +51,7 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
                     <input type="hidden" name="org" value={org} />
                     <input type="hidden" name="account" value={m.account_id} />
                     <input type="hidden" name="role" value={m.role === 'owner' ? 'editor' : 'owner'} />
-                    <span className="text-gray-600">{m.role}</span>
+                    <span className="text-body">{m.role}</span>
                     <button disabled={locked} className={btn}>Make {m.role === 'owner' ? 'editor' : 'owner'}</button>
                   </form>
                   <form action={removeMemberAction}>
@@ -65,8 +65,8 @@ export default async function OrgPeople({ params, searchParams }: { params: Prom
           </div>
           {invites.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Waiting to accept</h2>
-              <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+              <h2 className="text-lg font-semibold text-heading">Waiting to accept</h2>
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                 {invites.map((i) => (
                   <li key={i.id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
                     <span className="mr-auto">

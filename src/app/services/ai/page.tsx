@@ -24,8 +24,8 @@ export default function AIAdvisory() {
             {['AI readiness assessment', 'AI strategy and roadmap development', 'AI governance and risk framework', 'Use case prioritization and business cases', 'Team training and upskilling', 'Vendor evaluation and selection'].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}

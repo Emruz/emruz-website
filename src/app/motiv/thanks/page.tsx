@@ -17,27 +17,27 @@ export default async function ThanksPage() {
       />
       <section className="py-10 md:py-12">
         <Container>
-          <CheckCircle2 className="w-8 h-8 text-green-600 mb-4" />
-          <ol className="list-decimal pl-5 space-y-2 text-gray-700 max-w-2xl">
+          <CheckCircle2 className="w-8 h-8 text-success-strong mb-4" />
+          <ol className="list-decimal pl-5 space-y-2 text-body max-w-2xl">
             <li>
-              <Link href={MOTIV_DOWNLOAD_URL} className="text-blue-700 font-semibold">Download Motiv</Link> for your Mac or PC
+              <Link href={MOTIV_DOWNLOAD_URL} className="text-primary font-semibold">Download Motiv</Link> for your Mac or PC
               and install it, if you have not already.
             </li>
             <li>Open Motiv, then Settings &gt; License.</li>
             <li>Choose <strong>Register this computer</strong>.</li>
             <li>
-              Sign in at <Link href="/activate" className="text-blue-700 font-semibold">emruz.com/activate</Link> with the email you
+              Sign in at <Link href="/activate" className="text-primary font-semibold">emruz.com/activate</Link> with the email you
               used at checkout, and enter the code Motiv shows.
             </li>
           </ol>
-          <p className="mt-4 text-gray-600">Or paste the subscription ID from the email into Motiv.</p>
+          <p className="mt-4 text-body">Or paste the subscription ID from the email into Motiv.</p>
           <Link
             href={account ? '/motiv/account' : '/signin?next=/motiv/account'}
-            className="mt-6 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+            className="mt-6 inline-block bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             Go to your account
           </Link>
-          <p className="mt-3 text-sm text-gray-500">It can take a minute for a new purchase to appear there.</p>
+          <p className="mt-3 text-sm text-muted">It can take a minute for a new purchase to appear there.</p>
         </Container>
       </section>
     </>

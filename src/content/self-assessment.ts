@@ -472,11 +472,11 @@ export function overallScore(answers: Answers, tier: Tier, p: Profile = {}): num
 }
 
 export function maturity(score: number) {
-  if (score >= 90) return { label: 'Optimized', color: 'text-emerald-700', bar: 'bg-emerald-500' };
-  if (score >= 75) return { label: 'Managed', color: 'text-emerald-700', bar: 'bg-emerald-500' };
-  if (score >= 50) return { label: 'Defined', color: 'text-amber-700', bar: 'bg-amber-500' };
-  if (score >= 25) return { label: 'Developing', color: 'text-orange-700', bar: 'bg-orange-500' };
-  return { label: 'Initial', color: 'text-red-700', bar: 'bg-red-500' };
+  if (score >= 90) return { label: 'Optimized', color: 'text-success-strong', bar: 'bg-success' };
+  if (score >= 75) return { label: 'Managed', color: 'text-success-strong', bar: 'bg-success' };
+  if (score >= 50) return { label: 'Defined', color: 'text-warning-strong', bar: 'bg-warning' };
+  if (score >= 25) return { label: 'Developing', color: 'text-warning-strong', bar: 'bg-warning' };
+  return { label: 'Initial', color: 'text-danger-strong', bar: 'bg-danger' };
 }
 
 /** A category is a gap when its in-scope score is below this. */

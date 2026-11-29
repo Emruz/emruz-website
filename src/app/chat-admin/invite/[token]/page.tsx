@@ -20,18 +20,18 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
         <Container className="max-w-2xl space-y-4">
           <Notice msg={sp.msg} error={!!sp.err} />
           {!invite ? (
-            <p className="text-gray-700">This invitation has expired, was used already or was withdrawn. Ask for a new one.</p>
+            <p className="text-body">This invitation has expired, was used already or was withdrawn. Ask for a new one.</p>
           ) : !matches ? (
-            <p className="text-gray-700">
+            <p className="text-body">
               This invitation is for <strong>{invite.email}</strong>, and you&apos;re signed in as {account.email}. Sign out and sign in with {invite.email} to accept it.
             </p>
           ) : (
             <form action={acceptInviteAction} className="space-y-4">
               <input type="hidden" name="token" value={token} />
-              <p className="text-gray-700">
+              <p className="text-body">
                 You&apos;re invited to manage {invite.org_name}&apos;s website chat as {invite.role === 'owner' ? 'an owner' : 'an editor'}.
               </p>
-              <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">Accept</button>
+              <button className="rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary-hover">Accept</button>
             </form>
           )}
         </Container>

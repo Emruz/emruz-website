@@ -24,8 +24,8 @@ export default function SecurityOps() {
             {['SOC assessment and optimization', 'Tool rationalization and integration', 'Incident response playbooks', 'Alert tuning and false-positive reduction', 'Team training and enablement', '24/7 monitoring and response (optional)'].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}

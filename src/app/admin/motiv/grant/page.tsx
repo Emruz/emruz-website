@@ -23,13 +23,13 @@ export default async function GrantPage({ searchParams }: { searchParams: Promis
         <Container>
           {locked && <ReauthBanner next={'/admin/motiv/grant'} />}
           <Notice msg={sp.msg} error={sp.err === '1'} />
-          <form action={grant} className="max-w-xl space-y-5 rounded-lg border border-gray-200 p-6">
+          <form action={grant} className="max-w-xl space-y-5 rounded-lg border border-line p-6">
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Email</span>
+              <span className="font-semibold text-heading">Email</span>
               <input name="email" type="email" required defaultValue={sp.email ?? ''} className={`${input} mt-2 w-full`} />
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Plan</span>
+              <span className="font-semibold text-heading">Plan</span>
               <select name="plan" className={`${input} mt-2 w-full`} defaultValue="annual">
                 <option value="annual">Annual</option>
                 <option value="monthly">Monthly</option>
@@ -37,8 +37,8 @@ export default async function GrantPage({ searchParams }: { searchParams: Promis
               </select>
             </label>
             <label className="block text-sm">
-              <span className="font-semibold text-gray-900">Months</span>
-              <span className="block text-gray-600">Ignored for Lifetime.</span>
+              <span className="font-semibold text-heading">Months</span>
+              <span className="block text-body">Ignored for Lifetime.</span>
               <input name="months" type="number" min={1} max={60} defaultValue={12} className={`${input} mt-2 w-24`} />
             </label>
             <label className="flex items-center gap-2 text-sm">

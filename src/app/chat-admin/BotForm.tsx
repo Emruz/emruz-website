@@ -2,8 +2,8 @@ import { SaveBar } from '@/components';
 import type { OrgBot } from '@/modules/chat';
 import { saveBotAction } from './settings-actions';
 
-const label = 'block text-sm font-medium text-gray-900';
-const input = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm';
+const label = 'block text-sm font-medium text-heading';
+const input = 'mt-1 w-full rounded-lg border border-input px-3 py-2 text-sm';
 
 /** A bot's settings (#103): how it looks and what it answers from, in order. */
 export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot: OrgBot | null; kbs: { key: string; name: string }[]; disabled: boolean }) {
@@ -17,7 +17,7 @@ export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot:
           <div>
             <label htmlFor="b-key" className={label}>Key</label>
             <input id="b-key" name="key" defaultValue={bot?.key} readOnly={!!bot} required pattern="[a-z0-9][a-z0-9-]{0,39}" className={`${input} font-mono`} aria-describedby="b-key-help" />
-            <p id="b-key-help" className="mt-1 text-xs text-gray-500">Used by routes and data-bot. It can&apos;t change later.</p>
+            <p id="b-key-help" className="mt-1 text-xs text-muted">Used by routes and data-bot. It can&apos;t change later.</p>
           </div>
           <div>
             <label htmlFor="b-name" className={label}>Name</label>
@@ -35,12 +35,12 @@ export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot:
           </div>
           <div>
             <label htmlFor="b-color" className={label}>Color</label>
-            <input id="b-color" name="color" type="color" defaultValue={bot?.color ?? '#2563eb'} className="mt-1 h-10 w-20 rounded-md border border-gray-300" />
+            <input id="b-color" name="color" type="color" defaultValue={bot?.color ?? '#2563eb'} className="mt-1 h-10 w-20 rounded-lg border border-input" />
           </div>
         </div>
         <fieldset>
           <legend className={label}>Answers from, in order</legend>
-          <p className="mt-1 text-xs text-gray-500">The first knowledge base that has an answer wins.</p>
+          <p className="mt-1 text-xs text-muted">The first knowledge base that has an answer wins.</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {[0, 1, 2, 3, 4].map((i) => (
               <div key={i}>
@@ -53,7 +53,7 @@ export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot:
             ))}
           </div>
         </fieldset>
-        <label className="flex items-center gap-2 text-sm text-gray-900">
+        <label className="flex items-center gap-2 text-sm text-heading">
           <input type="checkbox" name="active" defaultChecked={bot?.active ?? true} /> On
         </label>
       </fieldset>

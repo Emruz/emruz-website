@@ -15,8 +15,8 @@ export default function KitsThanksPage() {
       />
       <section className="py-10 md:py-12">
         <Container>
-          <CheckCircle2 className="w-8 h-8 text-green-600 mb-4" />
-          <ol className="list-decimal pl-5 space-y-2 text-gray-700 max-w-2xl">
+          <CheckCircle2 className="w-8 h-8 text-success-strong mb-4" />
+          <ol className="list-decimal pl-5 space-y-2 text-body max-w-2xl">
             <li>
               In Claude, add a custom connector with the URL <span className="font-mono text-sm break-all">{SITE_URL}/api/mcp</span>. In
               Claude Code, run <span className="font-mono text-sm break-all">claude mcp add --transport http emruz-kits {SITE_URL}/api/mcp</span>.
@@ -26,11 +26,11 @@ export default function KitsThanksPage() {
           </ol>
           <Link
             href="/motiv/account#kits"
-            className="mt-6 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+            className="mt-6 inline-block bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             See your kits
           </Link>
-          <p className="mt-3 text-sm text-gray-500">It can take a minute for a new purchase to appear there.</p>
+          <p className="mt-3 text-sm text-muted">It can take a minute for a new purchase to appear there.</p>
         </Container>
       </section>
     </>

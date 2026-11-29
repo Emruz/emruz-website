@@ -33,11 +33,11 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
           <LiveSearch server placeholder="Search archived licences by email" className="mb-6 max-w-xl" />
 
           {rows.length === 0 ? (
-            <p className="text-gray-600">No archived licences{q ? ' match that search' : ''}.</p>
+            <p className="text-body">No archived licences{q ? ' match that search' : ''}.</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-gray-200">
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table data-search-list className="min-w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+                <thead className="bg-surface text-left text-body">
                   <tr>
                     <th className="px-4 py-2 font-semibold">Customer</th>
                     <th className="px-4 py-2 font-semibold">Plan</th>
@@ -49,17 +49,17 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.id} className="border-t border-gray-200 hover:bg-gray-50">
+                    <tr key={r.id} className="border-t border-line hover:bg-surface">
                       <td className="px-4 py-3">
-                        <Link href={`/admin/motiv/customers/${encodeURIComponent(r.customer_email)}`} className="text-indigo-700 hover:underline">
+                        <Link href={`/admin/motiv/customers/${encodeURIComponent(r.customer_email)}`} className="text-primary hover:underline">
                           {r.customer_email}
                         </Link>
-                        {r.complimentary && <span className="ml-2 text-xs text-gray-500">complimentary</span>}
+                        {r.complimentary && <span className="ml-2 text-xs text-muted">complimentary</span>}
                       </td>
                       <td className="px-4 py-3">{planLabel[r.plan]}</td>
                       <td className="px-4 py-3">{statusText[r.status]}</td>
-                      <td className="px-4 py-3 text-gray-600">{r.revoke_reason ?? ''}</td>
-                      <td className="px-4 py-3 text-gray-600">{fmtDate(r.archived_at)}</td>
+                      <td className="px-4 py-3 text-body">{r.revoke_reason ?? ''}</td>
+                      <td className="px-4 py-3 text-body">{fmtDate(r.archived_at)}</td>
                       <td className="px-4 py-3 text-right">
                         <Link href={`/admin/motiv/licences/${r.id}`} className={btn}>Open</Link>
                       </td>

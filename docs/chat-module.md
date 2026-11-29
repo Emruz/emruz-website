@@ -140,6 +140,7 @@ The chat also matches questions by meaning (#104), with a small local model (`Xe
 - **Fingerprints.** Each entry gets one per text: its question, each other wording, and question with answer. They are worked out the first time an entry is searched, stored in `vecs` (migration 041) and cleared when the entry changes. Publishing and new drafts copy them.
 - **Deciding.** `decide()` in `meaning-core.ts`: the closest entry answers when it is close (`SEM.answer`, 0.62) and ahead of the next (`SEM.margin`), or somewhat close (`SEM.close`, 0.45) and well ahead (`SEM.closeMargin`, 0.12); when two are too close, word matching settles it between them, else "Did you mean". A word answer with weak meaning stands only if its entry is somewhat close in meaning (`SEM.floor`).
 - **Tuning.** `npm run chat:eval` asks every question in `tests/fixtures/eval/*.json` both ways against a running local server and prints how often each puts the right entry first, rightly answers nothing, gives a wrong answer or misses. It fails when meaning gives more wrong answers than words. Add `--verbose` to see each question. It sends `x-chat-eval-mode`, which outside production skips the rate limit and the question log.
+- **Results (Nov 2026).** Right entry first: emruz.com 40% words, 69% meaning; demo 46% and 75%. Wrong answers: 0% with meaning on both. About 2 ms per question, 0.3 s to load the model, about 75 MB added to the server function. When a question is missed, add the visitor's wording to the entry's other ways to ask.
 
 ## Trying it locally
 

@@ -6,9 +6,9 @@ export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 're
 
 export interface SettingDef {
   key: string;
-  /** The Netlify environment variable this replaced. */
-  env: string;
-  group: 'Emruz kits' | 'Motiv' | 'Stripe' | 'Email';
+  /** The Netlify environment variable this replaced; none for settings added since (#96). */
+  env?: string;
+  group: 'Emruz kits' | 'Motiv' | 'Stripe' | 'Email' | 'Knowledge base';
   label: string;
   help: string;
   kind: SettingKind;
@@ -32,6 +32,10 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'assessment_notify_to', env: 'ASSESSMENT_NOTIFY_TO', group: 'Email', label: 'Assessment notices to', help: 'Where new assessment notices are sent.', kind: 'email', fallback: 'sales@emruz.com' },
   { key: 'alert_emails', env: 'ALERT_EMAILS', group: 'Email', label: 'Security alerts to', help: 'Comma-separated addresses for security alerts.', kind: 'emails', fallback: null, unsetText: 'Not set (admins)' },
   { key: 'email_reply_to', env: 'EMAIL_REPLY_TO', group: 'Email', label: 'Reply-to address', help: 'Reply-to on email the site sends.', kind: 'email', fallback: 'info@emruz.com' },
+  { key: 'sales_to', group: 'Email', label: 'Sales leads to', help: 'Where chat leads about services and call requests are sent.', kind: 'email', fallback: 'sales@emruz.com' },
+  { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
+  { key: 'kb_hold', group: 'Knowledge base', label: 'Hold the knowledge base at release', help: 'Serve this emruz-kb release to the chat and the apps instead of the newest, for example to back out a bad one. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
+  { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
 /** Kept with the site settings but changed on /admin/kits (#71). */
@@ -103,6 +107,14 @@ export interface SiteSettings {
   /** Empty means send to ADMIN_EMAILS. */
   alertEmails: string[];
   emailReplyTo: string;
+  /** Chat leads about services, and call requests (#96). */
+  salesTo: string;
+  /** Chat requests about Motiv and kits support (#96). */
+  supportTo: string;
+  /** Weekly chat review digest (#97). Empty means the security alert addresses, or admins. */
+  chatDigestTo: string[];
+  /** Knowledge base release to serve instead of the newest (#98). */
+  kbHold: string | null;
   kitsLaunchDate: string | null;
 }
 
@@ -123,7 +135,7 @@ export function effectiveSetting(
 ): { value: string | null; source: SettingSource } {
   const raw = Object.hasOwn(stored, def.key) ? stored[def.key] : undefined;
   if (raw === undefined) {
-    const fromEnv = env[def.env]?.trim();
+    const fromEnv = def.env ? env[def.env]?.trim() : undefined;
     if (fromEnv) {
       const c = checkSetting(def, fromEnv);
       if (c.ok && c.value !== null) return { value: c.value, source: 'netlify' };
@@ -142,7 +154,7 @@ export function effectiveSetting(
  */
 export function storedForm(def: SettingDef, value: string | null, env: Record<string, string | undefined> = process.env): string | null {
   if (value !== null) return value;
-  return env[def.env]?.trim() ? '' : null;
+  return def.env && env[def.env]?.trim() ? '' : null;
 }
 
 /** Typed settings from stored rows; see effectiveSetting. */
@@ -166,6 +178,10 @@ export function resolveSettings(
     assessmentNotifyTo: get('assessment_notify_to')!,
     alertEmails: (get('alert_emails') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     emailReplyTo: get('email_reply_to')!,
+    salesTo: get('sales_to')!,
+    supportTo: get('support_to')!,
+    kbHold: get('kb_hold'),
+    chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };
 }

@@ -1,0 +1,30 @@
+{
+  "site": "demo",
+  "note": "The chat:demo site. Each question has the page it was asked on, which picks the bot.",
+  "questions": [
+    { "q": "what do you do?", "path": "/", "expect": "what-we-do" },
+    { "q": "what kind of company are you?", "path": "/", "expect": "what-we-do" },
+    { "q": "what's your address?", "path": "/", "expect": "location" },
+    { "q": "where is your retail shop?", "path": "/", "expect": "location" },
+    { "q": "how do I find your store", "path": "/", "expect": "location" },
+    { "q": "when are you open", "path": "/", "expect": "hours" },
+    { "q": "what are your opening hours", "path": "/", "expect": "hours" },
+    { "q": "are you open on saturday", "path": "/", "expect": "hours" },
+    { "q": "how can I contact you", "path": "/", "expect": "contact" },
+    { "q": "what's your phone number", "path": "/", "expect": "contact" },
+    { "q": "I forgot my password", "path": "/support", "expect": "reset-password" },
+    { "q": "I can't log in", "path": "/support", "expect": "reset-password" },
+    { "q": "where are my bills", "path": "/support", "expect": "billing" },
+    { "q": "download an invoice", "path": "/support", "expect": "billing" },
+    { "q": "when are you open", "path": "/support", "expect": "hours" },
+    { "q": "how much does it cost", "path": "/products/a", "expect": "a-price" },
+    { "q": "price of product a", "path": "/products/a", "expect": "a-price" },
+    { "q": "what is product a", "path": "/products/a", "expect": "a-what" },
+    { "q": "is it good for a big team", "path": "/products/a", "expect": "a-what" },
+    { "q": "how many products do you have?", "path": "/products/a", "expect": ["what-we-do", null] },
+    { "q": "do you ship to canada", "path": "/", "expect": null },
+    { "q": "what's the weather like", "path": "/", "expect": null },
+    { "q": "can I bring my dog", "path": "/", "expect": null },
+    { "q": "who is the president", "path": "/support", "expect": null }
+  ]
+}

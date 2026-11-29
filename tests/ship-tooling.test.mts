@@ -299,3 +299,13 @@ const run_ = (name: string, status: string, conclusion = '') => ({ __typename: '
 
 for (const d of tmps) rmSync(d, { recursive: true, force: true });
 console.log('ship-tooling: ok');
+
+// ---------- Ship runs unattended (#105) ----------
+{
+  const { readFileSync } = await import('node:fs');
+  const ship = readFileSync(new URL('../scripts/ship.sh', import.meta.url), 'utf8');
+  if (!/git --no-pager log --oneline origin\/main\.\.HEAD/.test(ship)) throw new Error('the commit list never opens a pager');
+  if (!/--allowedTools "Agent" "Read" "Grep" "Glob" "Write" "Edit"/.test(ship)) throw new Error('the review can update an existing record');
+  if (!/The PR review didn't commit a record\./.test(ship)) throw new Error('a review that commits nothing says so');
+  console.log('ship unattended checks passed');
+}

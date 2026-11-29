@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       summary="What we collect on emruz.com, why, who helps us run it, and the choices you have."
-      updated="26 November 2026"
+      updated="27 November 2026"
       path="/privacy"
     >
       <p>
@@ -108,10 +108,24 @@ export default function PrivacyPage() {
 
       <h3>When you chat with us</h3>
       <p>
-        If you use the chat assistant on emruz.com, we store the conversation (your messages and the replies) to
-        answer you, follow up and improve our answers. We link a conversation to your visit or account only if you
-        allow improvement cookies or you are signed in and choose to; otherwise it is stored without that link. Chat
-        logs are kept for 13 months, and you can get a copy or have them deleted like any other data.
+        If you use the Questions chat on emruz.com, we store each question, the answer it gave, whether you rated
+        it helpful, and which links or suggested steps you followed, to answer you and improve our answers. When you
+        are signed in we link these to your account, and if you leave your email in the chat, to that email. We link
+        the questions you ask from the same browser with a random ID only if you allow improvement cookies;
+        otherwise each question is stored on its own. If you leave your details or ask for a call in the chat, we
+        email you a link to confirm, and only then send them to our sales or support team. Chat logs are kept for 13
+        months, and you can get a copy or have them deleted like any other data.
+      </p>
+      <p>
+        If you use Ask Emruz in Motiv, Motiv Brain or on emruz.com, the app shows you exactly what will be sent before
+        you send it. We store only that, with your account, to answer you by email. Motiv and Motiv Brain never send
+        support questions to us on their own: they answer from a copy of our public help content on your computer.
+      </p>
+      <p>
+        We also run the chat on other organizations&apos; websites. There, we keep the questions, answers, ratings and
+        any details you leave on behalf of that organization, which decides how they are used: its people see them to
+        improve its answers and follow up with you. We don&apos;t set cookies in that chat, link it to an Emruz account or
+        use it for anything of our own. The same 13-month limit applies.
       </p>
 
       <h3>Technical information</h3>
@@ -204,7 +218,7 @@ export default function PrivacyPage() {
           <tr><td>emruz_oauth_…</td><td>Necessary</td><td>Protects a Microsoft, Google or Apple sign-in while it is in progress</td><td>10 minutes</td></tr>
           <tr><td>emruz_admin_session</td><td>Necessary</td><td>Emruz administrators only, while viewing an account to give support</td><td>Up to 30 days, or until they switch back</td></tr>
           <tr><td>emruz_consent</td><td>Necessary</td><td>Remembers your cookie choice</td><td>12 months</td></tr>
-          <tr><td>None today</td><td>Improvement</td><td>We&apos;ll list any improvement cookie here before we use it, and set it only with your permission</td><td>-</td></tr>
+          <tr><td>emruz_chat</td><td>Improvement</td><td>A random ID that links the questions you ask in the Questions chat from this browser. Set only with your permission</td><td>30 days</td></tr>
         </tbody>
       </table>
 
@@ -231,6 +245,8 @@ export default function PrivacyPage() {
           withdrew.
         </li>
         <li>Chat logs: 13 months.</li>
+        <li>Ask Emruz questions: 13 months.</li>
+        <li>Details and call requests left in the chat: 13 months; if you don&apos;t confirm them, 7 days.</li>
         <li>Activity and security logs: 13 months.</li>
         <li>
           Accounts you ask us to delete: until we approve the request, then permanently deleted. Purchase records are

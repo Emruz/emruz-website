@@ -62,6 +62,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
     <Consent
       params={params}
       appName={client.clientName || 'An unnamed app'}
+      scopes={check.req.scope.split(' ')}
       returnHost={hostOf(redirectUri)}
       email={account.email}
     />,

@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # The chat's meaning model (#104) runs on the CPU; skip onnxruntime-node's optional CUDA download
+  ONNXRUNTIME_NODE_INSTALL = "skip"
 
 # Redirect 404s to home (optional, for SPA-style routing)
 # [[redirects]]

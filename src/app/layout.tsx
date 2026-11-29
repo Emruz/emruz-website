@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { headers } from "next/headers";
 import { Header, Footer } from "@/components";
 import SessionGuard from "@/components/SessionGuard";
 import CookieBanner from "@/components/CookieBanner";
+import { ChatWidget } from "@/modules/chat/ui";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://emruz.com";
@@ -60,6 +62,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   await connection();
+  // The chat inside another site's page (#99): nothing of this site around it, on a clear page
+  if ((await headers()).get("x-chat-embed") === "1") {
+    return (
+      <html lang="en" className="h-full">
+        <body data-chat-embed className="h-full text-gray-900 antialiased">{children}</body>
+      </html>
+    );
+  }
   return (
     <html lang="en" className="h-full" data-scroll-behavior="smooth">
       <head>
@@ -71,6 +81,7 @@ export default async function RootLayout({
         <Footer />
         <SessionGuard />
         <CookieBanner />
+        <ChatWidget />
       </body>
     </html>
   );

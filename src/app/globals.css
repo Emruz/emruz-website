@@ -108,6 +108,11 @@ body {
   line-height: 1.6;
 }
 
+/* The chat inside another site's page (#99): the page around the widget stays see-through */
+body[data-chat-embed] {
+  background-color: transparent;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: "Outfit", sans-serif;
   font-weight: 600;

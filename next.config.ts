@@ -1,16 +1,16 @@
 import type { NextConfig } from "next";
 
 // Security finding E2. The Content-Security-Policy is set per request with a nonce in src/proxy.ts.
-const securityHeaders = [
+const baseHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()',
   },
 ];
+const securityHeaders = [...baseHeaders, { key: 'X-Frame-Options', value: 'DENY' }];
 
 // The site's public address, fixed at build time. Netlify only sets CONTEXT and
 // DEPLOY_PRIME_URL during the build; at run time a deploy preview only sees URL
@@ -22,11 +22,32 @@ const buildSiteUrl =
   process.env.URL ||
   '';
 
+// Identifies this build, so the chat bot re-reads page text after each deploy (#93).
+const buildId = process.env.COMMIT_REF || process.env.DEPLOY_ID || String(Date.now());
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl },
+  env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl, EMRUZ_BUILD_ID: buildId },
+  // The chat's meaning model (#104): loaded from node_modules at run time, with the model files
+  serverExternalPackages: ['@huggingface/transformers', 'onnxruntime-node'],
+  outputFileTracingIncludes: {
+    '/*': ['./models/Xenova/all-MiniLM-L6-v2/**/*'],
+  },
+  // Only the Linux x64 runtime runs on Netlify; leave the other platforms and the browser build out
+  outputFileTracingExcludes: {
+    '/*': [
+      './node_modules/onnxruntime-node/bin/napi-v*/darwin/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/win32/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/linux/arm64/**',
+      './node_modules/onnxruntime-web/**',
+    ],
+  },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      // Every page but the chat embed (#99), which other sites frame. Its frame-ancestors is in src/proxy.ts.
+      { source: '/((?!chat/embed$).*)', headers: securityHeaders },
+      { source: '/chat/embed', headers: baseHeaders },
+    ];
   },
   async redirects() {
     return [

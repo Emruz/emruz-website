@@ -1,7 +1,7 @@
 import { currentBundle, packTitle, readFile, readSkill } from '@/lib/server/kits/content';
 import { decide } from '@/lib/server/kits/content-core';
 import { rules } from '@/lib/server/kits/limits';
-import { grantActive, verifyAccessToken } from '@/lib/server/kits/oauth-core';
+import { SCOPE, grantActive, hasScope, verifyAccessToken } from '@/lib/server/kits/oauth-core';
 import { handleMessage, type McpDeps } from '@/lib/server/kits/protocol';
 import { CORS, ip, jsonResponse, limited, serverConfig, signingKeys, tooMany } from '@/lib/server/kits/server';
 import { entitlementsFor, oauthStore, touchGrant } from '@/lib/server/kits/store';
@@ -26,7 +26,8 @@ export async function POST(req: Request) {
     const auth = req.headers.get('authorization') || '';
     const bearer = /^Bearer\s+(\S+)$/i.exec(auth)?.[1];
     const claims = bearer ? await verifyAccessToken(signingKeys(), serverConfig, bearer, Date.now()) : null;
-    if (!claims) {
+    // A token for other scopes only (Ask Emruz, #98) is not a kits token
+    if (!claims || !hasScope(claims.scope, SCOPE)) {
       const wait = await limited(rules.mcpAnon(ip(req)));
       if (wait) return tooMany(wait);
       return unauthorized(bearer ? 'invalid_token' : undefined);

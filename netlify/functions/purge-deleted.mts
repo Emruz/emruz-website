@@ -1,13 +1,16 @@
 /**
  * Daily: permanently delete self-assessments and engagements that were marked
  * for deletion more than 30 days ago, including engagement evidence files.
- * Privacy (#77): old activity logs and old privacy requests. Account deletion is never
+ * Privacy (#77): old activity logs, chat logs (#94) and old privacy requests. Account deletion is never
  * automatic: an admin approves each request in /admin/privacy.
  * Standalone (no Next.js imports) because Netlify bundles functions separately.
  */
 import postgres from 'postgres';
 import { getStore } from '@netlify/blobs';
 import { LOG_RETENTION_MONTHS, REQUEST_RETENTION_DAYS, UNCONFIRMED_DAYS } from '../../src/lib/privacy/core';
+
+/** Same as LEAD_UNCONFIRMED_DAYS in src/modules/chat/core.ts, which can't be imported here (server-only). */
+const LEAD_UNCONFIRMED_DAYS = 7;
 
 const RETENTION_DAYS = 30;
 
@@ -33,10 +36,17 @@ const purgeDeleted = async () => {
     // Activity logs after 13 months. Licence history and site admin audit stay with the records they describe.
     const logs = await sql`delete from events where at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})
       and subscription_id is null and kind not in ('support_dates_set', 'setting_changed')`;
+    // Chat bot logs (#94) after 13 months; their clicks and actions go with them
+    const chats = await sql`delete from chat_logs where at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
+    // Chat leads (#96): unconfirmed after 7 days, the rest after 13 months
+    await sql`delete from chat_leads where status = 'unconfirmed' and created_at < now() - make_interval(days => ${LEAD_UNCONFIRMED_DAYS})`;
+    await sql`delete from chat_leads where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
+    // Ask Emruz questions (#98) after 13 months
+    await sql`delete from ask_emruz where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
     await sql`delete from privacy_requests where status = 'unconfirmed' and created_at < now() - make_interval(days => ${UNCONFIRMED_DAYS})`;
     await sql`delete from privacy_requests where status in ('completed', 'rejected')
       and completed_at < now() - make_interval(days => ${REQUEST_RETENTION_DAYS})`;
-    console.log(`purge-deleted: ${e.count} engagements (${keys.length} files), ${a.count} self-assessments, ${m.count} kit audit rows, ${logs.count} old log rows`);
+    console.log(`purge-deleted: ${e.count} engagements (${keys.length} files), ${a.count} self-assessments, ${m.count} kit audit rows, ${logs.count} old log rows, ${chats.count} old chat logs`);
     return new Response('ok');
   } finally {
     await sql.end();

@@ -90,6 +90,57 @@
 }
 
 
+/* Role tokens (DESIGN.md). Components use these names, never raw palette
+   classes: text-heading, bg-surface, border-line, bg-primary and so on.
+   tests/design-tokens.test.mts fails on a raw palette class in src/. */
+@theme {
+  /* Backgrounds */
+  --color-page: #FFFFFF;
+  --color-surface: #F9FAFB;
+  --color-surface-strong: #F3F4F6;
+  --color-surface-tint: #EFF6FF;
+
+  /* Text on light backgrounds */
+  --color-heading: #101828;
+  --color-body: #4A5565;
+  --color-muted: #6A7282; /* white backgrounds only; don't lighten */
+
+  /* Brand */
+  --color-primary: #155DFC;
+  --color-primary-hover: #1447E6;
+  --color-primary-soft: #BEDBFF;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #9810FA;
+  --color-accent-surface: #FAF5FF;
+
+  /* Dark bands and footer */
+  --color-dark: #0F172B;
+  --color-dark-raised: #1D293D;
+  --color-dark-accent: #59168B;
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: #99A1AF; /* dark backgrounds only: 2.6:1 on white */
+
+  /* Lines */
+  --color-line: #E5E7EB;
+  --color-input: #D1D5DC;
+  --color-focus: #155DFC;
+
+  /* Status: base for fills and icons, strong for text, surface and line for notices */
+  --color-success: #16A34A;
+  --color-success-strong: #008236;
+  --color-success-surface: #F0FDF4;
+  --color-success-line: #B9F8CF;
+  --color-warning: #D97706;
+  --color-warning-strong: #973C00;
+  --color-warning-surface: #FFFBEB;
+  --color-warning-line: #FEE685;
+  --color-danger: #DC2626;
+  --color-danger-strong: #C10007;
+  --color-danger-surface: #FEF2F2;
+  --color-danger-line: #FFC9C9;
+  --color-info: #155DFC;
+}
+
 @theme inline {
   --font-sans: "Outfit", "Geist", sans-serif;
   --font-mono: "Fira Code", monospace;

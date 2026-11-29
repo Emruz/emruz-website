@@ -1,6 +1,6 @@
 # DESIGN.md: emruz.com
 
-status: draft
+status: tokens in code (#112)
 
 Source: Emruz web style guide and brand.json (vault, marketing/brand, approved 2026-11-28). Voice guide: missing (marketing-kit has not written one). This file describes the system the UI should use; code changes to reach it are separate commits.
 
@@ -39,6 +39,23 @@ Semantic tokens, defined once in `globals.css` under Tailwind's `@theme`, replac
 | --color-warning | #D97706 | Proposal (routed) |
 | --color-danger | #DC2626 | Proposal (routed) |
 | --color-info | #155DFC | Same as primary |
+
+Names in code (`src/app/globals.css` `@theme`, #112). Utilities read as role names; none repeat the utility (no `border-border`):
+| DESIGN.md role | Token | Utilities |
+|---|---|---|
+| bg | --color-page | `bg-page` |
+| surface, surface-tint | --color-surface, --color-surface-tint | `bg-surface`, `bg-surface-tint` |
+| text, text-body, text-muted | --color-heading, --color-body, --color-muted | `text-heading`, `text-body`, `text-muted` |
+| primary, primary-hover, primary-text | --color-primary, --color-primary-hover, --color-on-primary | `bg-primary`, `hover:bg-primary-hover`, `text-on-primary`, `text-primary` (links) |
+| accent | --color-accent | `bg-accent`, `to-accent` |
+| dark, text-on-dark, text-on-dark-muted | --color-dark, --color-on-dark, --color-on-dark-muted | `bg-dark`, `text-on-dark`, `text-on-dark-muted` |
+| border, border-input | --color-line, --color-input | `border-line`, `divide-line`, `border-input` |
+| focus | --color-focus | global `:focus-visible` outline |
+| success, warning, danger, info | --color-{status}, -strong, -surface, -line | fill `bg-danger`, text `text-danger-strong`, notice `bg-danger-surface border-danger-line` |
+
+Added in code to cover what the site already draws (same Tailwind values, no new colors): `surface-strong` #F3F4F6 (hover on surface, code, chips), `primary-soft` #BEDBFF (tinted borders and input focus rings), `accent-surface` #FAF5FF (light gradient stop), `dark-raised` #1D293D (cards and gradient stops on dark), `dark-accent` #59168B (purple stop in dark hero bands). Status text uses the `-strong` shade (red-700, green-700, amber-800) because the base status colors are under 4.5:1 as text; white text sits on `danger` or `success-strong`, never on `success` or `warning`.
+
+Rules the test enforces (`tests/design-tokens.test.mts`): no raw palette classes (`text-gray-400`, `bg-indigo-50`, `bg-white`, `[#4F46E5]`) in `src/` outside the email templates; no plain `rounded` or `rounded-md`; no `outline-none`; every pair below meets AA.
 
 Contrast (checked against 4.5:1 body, 3:1 large text and UI):
 | Pair | Ratio | Result |

@@ -28,6 +28,20 @@ const buildId = process.env.COMMIT_REF || process.env.DEPLOY_ID || String(Date.n
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: { EMRUZ_BUILD_SITE_URL: buildSiteUrl, EMRUZ_BUILD_ID: buildId },
+  // The chat's meaning model (#104): loaded from node_modules at run time, with the model files
+  serverExternalPackages: ['@huggingface/transformers', 'onnxruntime-node'],
+  outputFileTracingIncludes: {
+    '/*': ['./models/Xenova/all-MiniLM-L6-v2/**/*'],
+  },
+  // Only the Linux x64 runtime runs on Netlify; leave the other platforms and the browser build out
+  outputFileTracingExcludes: {
+    '/*': [
+      './node_modules/onnxruntime-node/bin/napi-v*/darwin/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/win32/**',
+      './node_modules/onnxruntime-node/bin/napi-v*/linux/arm64/**',
+      './node_modules/onnxruntime-web/**',
+    ],
+  },
   async headers() {
     return [
       // Every page but the chat embed (#99), which other sites frame. Its frame-ancestors is in src/proxy.ts.

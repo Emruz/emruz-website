@@ -1,6 +1,6 @@
 import 'server-only';
 import { after } from 'next/server';
-import { clientIp, rateLimit, rateLimitCheck, sameOrigin } from '../host';
+import { clientIp, isProd, rateLimit, rateLimitCheck, sameOrigin } from '../host';
 import { MAX_QUERY, parseChatEvent, parseLead } from '../core';
 import { askBot, botFeatured } from '../bot-answers';
 import { botFor, botView, type Bot } from '../bots';
@@ -85,22 +85,30 @@ export async function chatPost(req: Request) {
   try {
     const ctx = await context(req);
     if (ctx instanceof Response) return ctx;
-    const blocked = await limited(req);
-    if (blocked) return blocked;
-    after(() => Promise.all([refreshPageIndex(), syncReleases()]));
+    // Outside production only, npm run chat:eval compares word matching with meaning (#104): its
+    // questions skip the rate limit and aren't logged, so they don't land on the review page
+    const evaluating = !isProd() && req.headers.has('x-chat-eval-mode');
+    const evalMode = evaluating && req.headers.get('x-chat-eval-mode') === 'words' ? 'words' : undefined;
+    if (!evaluating) {
+      const blocked = await limited(req);
+      if (blocked) return blocked;
+      after(() => Promise.all([refreshPageIndex(), syncReleases()]));
+    }
     const bot = await botOf(ctx, body.path, body.bot);
     if (!bot) return Response.json({ error: 'no_bot' }, { status: 404, headers: NO_STORE });
-    const { kb, kbVersion, ...reply } = await askBot(q, bot, { audiences: ctx.audiences, signedIn: ctx.signedIn }, key);
+    const { kb, kbVersion, ...reply } = await askBot(q, bot, { audiences: ctx.audiences, signedIn: ctx.signedIn, mode: evalMode }, key);
     let log: string | null = null;
-    try {
-      log = await logQuestion({
-        question: q, reply, accountId: ctx.accountId, sessionId: await sessionOf(ctx), kbVersion,
-        site: ctx.site.key, org: ctx.site.org, bot: bot.id, kb,
-      });
-      if (reply.answer.kind === 'faq') await logOffered(log, reply.answer.actions.map((a) => a.id));
-    } catch (e) {
-      // An answer is still worth giving when the log write fails
-      console.error('chat log failed', e);
+    if (!evaluating) {
+      try {
+        log = await logQuestion({
+          question: q, reply, accountId: ctx.accountId, sessionId: await sessionOf(ctx), kbVersion,
+          site: ctx.site.key, org: ctx.site.org, bot: bot.id, kb,
+        });
+        if (reply.answer.kind === 'faq') await logOffered(log, reply.answer.actions.map((a) => a.id));
+      } catch (e) {
+        // An answer is still worth giving when the log write fails
+        console.error('chat log failed', e);
+      }
     }
     return Response.json({ ...reply, bot: botView(bot), log }, { headers: NO_STORE });
   } catch (e) {

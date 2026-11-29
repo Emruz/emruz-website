@@ -3,6 +3,7 @@ import { db, renderMarkdown } from './host';
 import { anyOf, bestSimilarity, byWeightedMatch, groupWeights, chooseAnswer, queryGroups, queryWords, synonymIndex, synonymsToText, parseSynonymsText, type Synonyms } from './core';
 import { DB_VERSION, nextDbVersion } from './routing';
 import type { ChatReply, RelatedQuestion } from './answers';
+import { matchMode, withMeaning, type MatchMode } from './meaning-store';
 
 /**
  * Customer knowledge bases (#100), kept in the database: a 'draft' version admins edit and
@@ -58,8 +59,8 @@ export async function ensureDraft(kb: string) {
       order by (v.version = k.hold) desc, v.published_at desc, v.version desc limit 1`;
     if (!live) return;
     await tx`update chat_kb_versions set synonyms = ${tx.json(live.synonyms as never)} where kb = ${kb} and version = ${DB_DRAFT}`;
-    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
-      select kb, ${DB_DRAFT}, key, question, also, answer, source_path, tags, featured, sort from chat_kb_entries where kb = ${kb} and version = ${live.version}`;
+    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort, vecs)
+      select kb, ${DB_DRAFT}, key, question, also, answer, source_path, tags, featured, sort, vecs from chat_kb_entries where kb = ${kb} and version = ${live.version}`;
   });
 }
 
@@ -69,7 +70,7 @@ export async function saveDbEntry(kb: string, e: DbEntry) {
   await db()`
     insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
     values (${kb}, ${DB_DRAFT}, ${e.key}, ${e.question}, ${e.also}, ${e.answer}, ${e.source_path}, ${e.tags}, ${e.featured}, ${e.sort})
-    on conflict (kb, version, key) do update set question = excluded.question, also = excluded.also, answer = excluded.answer,
+    on conflict (kb, version, key) do update set vecs = null, question = excluded.question, also = excluded.also, answer = excluded.answer,
       source_path = excluded.source_path, tags = excluded.tags, featured = excluded.featured, sort = excluded.sort`;
 }
 
@@ -97,8 +98,8 @@ export async function publishDb(kb: string, by: string): Promise<{ version: stri
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
     await tx`insert into chat_kb_versions (kb, version, published_at, published_by, entries, synonyms)
       values (${kb}, ${version}, now(), ${by}, ${n}, ${tx.json(d.synonyms as never)})`;
-    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort)
-      select kb, ${version}, key, question, also, answer, source_path, tags, featured, sort from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
+    await tx`insert into chat_kb_entries (kb, version, key, question, also, answer, source_path, tags, featured, sort, vecs)
+      select kb, ${version}, key, question, also, answer, source_path, tags, featured, sort, vecs from chat_kb_entries where kb = ${kb} and version = ${DB_DRAFT}`;
     // Publishing serves the new version, so a hold no longer applies
     await tx`update chat_kbs set hold = null where id = ${kb}`;
     return { version, entries: n };
@@ -153,8 +154,15 @@ const entryAnswer = (f: Pick<Hit, 'key' | 'question' | 'answer' | 'source_path'>
   confidence,
 });
 
-/** Answer from one customer knowledge base version. */
-export async function askDb(q: string, kb: string, version: string | null): Promise<ChatReply> {
+/** Answer from one customer knowledge base version: words, checked and widened by meaning (#104). */
+export async function askDb(q: string, kb: string, version: string | null, mode?: MatchMode): Promise<ChatReply> {
+  const words = await askDbWords(q, kb, version);
+  if (!version || matchMode(mode) === 'words') return words;
+  return withMeaning(q, words, { table: 'db', kb, version }, () => true, (k) => dbEntryByKey(k, kb, version));
+}
+
+/** Word matching alone in one customer knowledge base version. */
+export async function askDbWords(q: string, kb: string, version: string | null): Promise<ChatReply> {
   if (!version) return { answer: { kind: 'none', confidence: 0 }, related: [] };
   const groups = queryGroups(q, await dbSynonyms(kb, version));
   if (!groups.length) return { answer: { kind: 'none', confidence: 0 }, related: [] };

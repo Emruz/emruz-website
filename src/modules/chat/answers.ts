@@ -1,6 +1,7 @@
 import 'server-only';
 import { chatHost, db, renderMarkdown, signInHref } from './host';
 import { DRAFT } from './kb-core';
+import { matchMode, withMeaning, type MatchMode } from './meaning-store';
 import { currentVersion } from './kb-store';
 import { bestSimilarity, byWeightedMatch, groupWeights, questionSimilarity, queryWords, anyOf, offerActions, chooseAnswer, queryGroups, synonymIndex, type Audience, type OfferedAction, type Synonyms } from './core';
 
@@ -86,6 +87,8 @@ export interface Asker {
   signedIn: boolean;
   /** Knowledge base version to answer from; null when none is published yet (pages only). */
   version: string | null;
+  /** Words only, for comparing in an evaluation (#104). */
+  mode?: MatchMode;
 }
 
 const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path' | 'actions'>, confidence: number, who: Asker): ChatAnswer => ({
@@ -99,7 +102,21 @@ const faqAnswer = (f: Pick<FaqHit, 'key' | 'question' | 'answer' | 'source_path'
 });
 
 /** Answer a visitor's question from the knowledge base entries and pages they may see. */
+/** An answer: word matching, checked and widened by meaning (#104) when the model is here. */
 export async function ask(q: string, who: Asker): Promise<ChatReply> {
+  const words = await askWords(q, who);
+  if (matchMode(who.mode) === 'words' || !who.version) return words;
+  const allowed = new Set(
+    (
+      await db()<{ key: string }[]>`
+        select key from kb_entries where version = ${who.version} and 'website' = any(products) and audience && ${who.audiences}::text[]`
+    ).map((r) => r.key),
+  );
+  return withMeaning(q, words, { table: 'kb', kb: null, version: who.version }, (k) => allowed.has(k), (k) => faqByKey(k, who));
+}
+
+/** Word matching alone (#93, #99, #100). */
+export async function askWords(q: string, who: Asker): Promise<ChatReply> {
   const { audiences, version } = who;
   const groups = queryGroups(q, await synonyms(version));
   if (!groups.length) return { answer: { kind: 'none', confidence: 0 }, related: [] };

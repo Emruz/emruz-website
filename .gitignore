@@ -72,3 +72,7 @@ next-env.d.ts
 LAUNCH/auth-review.md
 LAUNCH/auth-review-issues.sh
 LAUNCH/security-findings.md
+
+# The chat's meaning model (#104), fetched by npm run model:fetch; models/model.lock.json is committed
+/models/*
+!/models/model.lock.json

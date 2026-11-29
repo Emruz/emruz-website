@@ -116,7 +116,7 @@ const walk = (dir: string): string[] =>
 {
   const kbDb = flat(read('src/modules/chat/kb-db.ts'));
   assert.match(kbDb, /insert into chat_kb_versions \(kb, version\) values \(\$\{kb\}, \$\{DB_DRAFT\}\) on conflict \(kb, version\) do nothing returning kb/);
-  assert.match(kbDb, /select kb, \$\{DB_DRAFT\}, key, question, also, answer, source_path, tags, featured, sort from chat_kb_entries where kb = \$\{kb\} and version = \$\{live\.version\}/, 'a new draft copies the version served now');
+  assert.match(kbDb, /select kb, \$\{DB_DRAFT\}, key, question, also, answer, source_path, tags, featured, sort, vecs from chat_kb_entries where kb = \$\{kb\} and version = \$\{live\.version\}/, 'a new draft copies the version served now');
 }
 
 // ---------- Migration 039 ----------

@@ -30,7 +30,9 @@ const sql = postgres(url, { max: 1, onnotice: () => {} });
 const KBS = {
   general: [
     ['what-we-do', 'What does Demo Co do?', 'Demo Co makes example widgets for testing the chat. See [our products](/products/a).', true],
-    ['hours', 'When are you open?', 'Monday to Friday, 9:00 to 17:00 Pacific.', true],
+    ['hours', 'When are you open?', 'Monday to Friday, 9:00 to 17:00 Pacific. Closed on weekends and public holidays.', true],
+    ['location', 'Where are you?', 'Our shop is at 100 Example Street, Springfield. Parking is behind the building.', false],
+    ['contact', 'How do I contact Demo Co?', 'Email hello@demo.example or call 555-0100 during opening hours.', false],
   ],
   support: [
     ['reset-password', 'How do I reset my password?', 'Use **Forgot password** on the sign-in page. The link lasts one hour.', true],

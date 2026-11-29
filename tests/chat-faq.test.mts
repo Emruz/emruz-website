@@ -181,7 +181,7 @@ assert.deepEqual(sitemapPaths(['https://emruz.com', 'https://emruz.com/motiv', '
   const faq = flat(read('src/modules/chat/answers.ts'));
   assert.match(faq, /audience && \$\{audiences\}::text\[\]/, 'search filters by audience');
   assert.equal((faq.match(/audience && \$\{audiences\}::text\[\]/g) ?? []).length, 3, 'search, by key and featured all filter by audience');
-  assert.equal((faq.match(/'website' = any\((f\.)?products\)/g) ?? []).length, 3, 'only website entries answer in the chat (#98)');
+  assert.equal((faq.match(/'website' = any\((f\.)?products\)/g) ?? []).length, 4, 'only website entries answer in the chat, meaning included (#98, #104)');
   assert.equal((faq.match(/version = \$\{version( \?\? '')?\}/g) ?? []).length, 4, 'one knowledge base version at a time: search, by key, featured, synonyms (#98)');
   assert.match(faq, /renderMarkdown\(f\.answer\)/, 'answers are sanitized');
 

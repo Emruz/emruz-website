@@ -23,7 +23,7 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
 
 // ---------- Boundary: the module reaches the site only through @chat-host ----------
 {
-  const allowed = /^(node:|server-only$|next\/|react$|lucide-react$|jose$|postgres$|@chat-host$)/;
+  const allowed = /^(node:|server-only$|next\/|react$|lucide-react$|jose$|postgres$|@chat-host$|@huggingface\/transformers$)/;
   assert.ok(moduleFiles.length >= 20, 'module files found');
   for (const f of moduleFiles) {
     for (const spec of importsOf(read(f))) {
@@ -37,7 +37,7 @@ const moduleFiles = walk(MODULE).filter((f) => /\.(ts|tsx)$/.test(f));
     }
     assert.doesNotMatch(read(f), /@\/(lib|components|app|content)\//, `${f}: no site paths`);
     for (const m of read(f).matchAll(/process\.env\.([A-Z_]+)/g)) {
-      assert.match(m[1], /^(KB_[A-Z_]+|EMRUZ_BUILD_ID)$/, `${f}: reads ${m[1]}; site settings come from the host`);
+      assert.match(m[1], /^(KB_[A-Z_]+|EMRUZ_BUILD_ID|CHAT_MATCHING)$/, `${f}: reads ${m[1]}; site settings come from the host`);
     }
   }
   const ts = JSON.parse(read('tsconfig.json'));

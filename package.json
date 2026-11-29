@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/model-fetch.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -21,9 +22,12 @@
     "test:revocation": "node --experimental-strip-types tests/revocation.test.mts",
     "test": "bash scripts/test.sh",
     "kb:check": "NODE_NO_WARNINGS=1 node --conditions=react-server --experimental-strip-types scripts/kb-check.mts",
-    "chat:demo": "node scripts/chat-demo.mjs"
+    "chat:demo": "node scripts/chat-demo.mjs",
+    "model:fetch": "node scripts/model-fetch.mjs",
+    "chat:eval": "node scripts/chat-eval.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@netlify/blobs": "^10.7.13",
     "@netlify/database": "^2.0.3",
     "file-type": "^22.3.0",

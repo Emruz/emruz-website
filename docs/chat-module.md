@@ -132,6 +132,15 @@ To try the admin locally: `DEMO_OWNER=you@example.com npm run chat:demo`, then o
 
 So "how many products do you have" on the Product A bot gets "Did you mean" instead of the price. Anything the bot isn't sure of lands on the review page, where an admin adds an entry or synonym.
 
+## Matching by meaning
+
+The chat also matches questions by meaning (#104), with a small local model (`Xenova/all-MiniLM-L6-v2`, 8-bit, about 23 MB) run on the server's CPU by `@huggingface/transformers`. No outside service is called and the server never downloads a model at run time.
+
+- **Model files.** `npm run model:fetch` downloads them into `models/` (not in git) and checks each against `models/model.lock.json` (in git). The build runs it first (`prebuild`): on Netlify a missing or changed file stops the build; elsewhere it only warns. `CHAT_MODEL_DIR` points somewhere else if needed. Without the files the chat falls back to words alone.
+- **Fingerprints.** Each entry gets one per text: its question, each other wording, and question with answer. They are worked out the first time an entry is searched, stored in `vecs` (migration 041) and cleared when the entry changes. Publishing and new drafts copy them.
+- **Deciding.** `decide()` in `meaning-core.ts`: the closest entry answers when it is close enough (`SEM.answer`) and clearly ahead of the next (`SEM.margin`); when two are too close, word matching settles it between them, else "Did you mean". A word answer with weak meaning stands only if its entry is somewhat close in meaning (`SEM.floor`).
+- **Tuning.** `npm run chat:eval` asks every question in `tests/fixtures/eval/*.json` both ways against a running local server and prints how often each puts the right entry first, rightly answers nothing, gives a wrong answer or misses. It fails when meaning gives more wrong answers than words. Add `--verbose` to see each question. It sends `x-chat-eval-mode`, which outside production skips the rate limit and the question log.
+
 ## Trying it locally
 
 ```sh

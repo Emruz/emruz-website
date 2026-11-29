@@ -67,6 +67,12 @@ const token: Record<string, string> = Object.fromEntries(
   for (const [, name] of afterTheme.matchAll(/var\(--color-([a-z-]+)\)/g)) assert.ok(token[name], `--color-${name} exists`);
 }
 
+// ---------- The old :root color variables are gone ----------
+{
+  assert.ok(!/:root\s*\{/.test(css), 'no :root variable block; tokens live in @theme');
+  assert.ok(!/--(?:brand-|text-primary|text-secondary|light-gray|border-light)/.test(css), 'old variables removed');
+}
+
 // ---------- Contrast: every text pair in DESIGN.md meets WCAG AA ----------
 {
   const lum = (hex: string) => {

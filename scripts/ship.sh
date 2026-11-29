@@ -76,7 +76,7 @@ fi
 git fetch -q origin main
 ahead="$(git rev-list --count origin/main..HEAD)"
 [ "$ahead" -gt 0 ] || fail "Nothing to ship: $branch has no commits that are not on main."
-git log --oneline origin/main..HEAD
+git --no-pager log --oneline origin/main..HEAD
 [ -n "$TITLE" ] || TITLE="$(git log -1 --pretty=%s)"
 
 # Review before the checks, so a missing or stale record stops the ship before the slow steps
@@ -85,12 +85,14 @@ if [ "$REVIEW" = 1 ] && ! scripts/ship-gate.sh push >/dev/null 2>&1; then
   command -v claude >/dev/null || fail "Claude Code isn't installed. Run the PR review yourself, commit its record, then run npm run ship again."
   before_review="$(git rev-parse HEAD)"
   claude -p "Run the repo-pr-review skill in review mode on the current branch ($branch), then commit the record alone. Don't change any other file." \
-    --allowedTools "Agent" "Read" "Grep" "Glob" "Write" \
+    --allowedTools "Agent" "Read" "Grep" "Glob" "Write" "Edit" \
       "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" "Bash(git rev-parse:*)" \
       "Bash(git merge-base:*)" "Bash(git fetch:*)" "Bash(git branch:*)" "Bash(git add:*)" "Bash(git commit:*)" ||
     fail "The PR review didn't finish. Run it in Claude, commit its record, then run npm run ship again."
   # The review may only add the record: anything else it changed or committed stops the ship
   [ -z "$(git status --porcelain)" ] || { git status --short; fail "The PR review left uncommitted changes. Check them, then run npm run ship again."; }
+  [ "$(git rev-parse HEAD)" != "$before_review" ] ||
+    fail "The PR review didn't commit a record. Run it in Claude, commit its record, then run npm run ship again."
   reviewed="$(git diff --no-renames --name-only "$before_review" HEAD)"
   [ "$reviewed" = "$record" ] ||
     fail "The PR review changed more than $record:"$'\n'"$reviewed"$'\n'"Check those commits before shipping."

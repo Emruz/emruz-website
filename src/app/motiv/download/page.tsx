@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { Download as DownloadIcon } from 'lucide-react';
 import { DetailHeader, Container } from '@/components';
 import { MOTIV_RELEASES_URL } from '@/content/products';
-import { detectPlatform, formatSize, PLATFORM_LABEL, type Platform } from '@/lib/motiv-downloads';
+import { detectPlatform, formatSize, MAC_ARCH_LABEL, PLATFORM_LABEL, type Platform } from '@/lib/motiv-downloads';
 import { latestMotivRelease } from '@/lib/server/releases';
 import { siteSettings } from '@/lib/server/settings';
 
@@ -40,6 +40,11 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
   const main = platform && release ? release.primary[platform] : undefined;
   const others = PLATFORMS.filter((p) => p !== platform);
   const { motivWindowsSigned } = await siteSettings();
+  // The browser can't tell an Intel Mac from Apple Silicon, so offer each Mac build unless there's a universal one
+  const macChoices =
+    platform === 'mac' && release && !release.mac.some((d) => d.arch === 'universal') && release.mac.length > 1
+      ? release.mac
+      : [];
 
   return (
     <>
@@ -57,7 +62,8 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                 <p className="text-body">
                   The download list is not available right now.{' '}
                   <a href={MOTIV_RELEASES_URL} className="text-primary font-semibold">Open the release page</a> and choose the
-                  file ending in <strong>.dmg</strong> for Mac or <strong>-setup.exe</strong> for Windows.
+                  file ending in <strong>aarch64.dmg</strong> for an Apple Silicon Mac, <strong>x64.dmg</strong> for an Intel Mac, or{' '}
+                  <strong>-setup.exe</strong> for Windows.
                 </p>
               )}
               {release && !platform && (
@@ -72,7 +78,34 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                   </div>
                 </div>
               )}
-              {release && platform && main && (
+              {release && macChoices.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                    {macChoices.map((d) => (
+                      <a
+                        key={d.name}
+                        href={d.url}
+                        className="inline-flex items-center gap-3 bg-primary text-on-primary px-6 py-4 rounded-xl text-lg font-semibold hover:bg-primary-hover transition-colors"
+                      >
+                        <DownloadIcon className="w-6 h-6" />
+                        <span>
+                          Download for {MAC_ARCH_LABEL[d.arch!]} Mac
+                          <span className="block text-sm font-normal">
+                            {d.arch === 'intel' ? 'Intel processor' : 'M1 or later'} · {formatSize(d.size)}
+                          </span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                  <p className="text-sm text-body">
+                    Not sure which Mac you have? Open the Apple menu and choose <strong>About This Mac</strong>. If it lists a{' '}
+                    <strong>Chip</strong> (Apple M1, M2 or later), choose Apple Silicon. If it lists a <strong>Processor</strong>{' '}
+                    (Intel), choose Intel.
+                  </p>
+                  <p className="text-sm text-muted">Motiv {release.version}</p>
+                </div>
+              )}
+              {release && platform && main && macChoices.length === 0 && (
                 <div className="space-y-3">
                   <a
                     href={main.url}
@@ -83,20 +116,21 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                   </a>
                   <p className="text-sm text-muted">
                     Motiv {release.version} · {formatSize(main.size)}
-                    {platform === 'mac' && ' · Needs a Mac with Apple Silicon (M1 or later)'}
-                  </p>
-                  <p className="text-sm text-body">
-                    Not on {PLATFORM_LABEL[platform]}?{' '}
-                    {others.map((p, i) => (
-                      <span key={p}>
-                        {i > 0 && ' or '}
-                        <Link href={`/motiv/download?os=${p}`} className="text-primary font-semibold">
-                          {PLATFORM_LABEL[p]}
-                        </Link>
-                      </span>
-                    ))}
                   </p>
                 </div>
+              )}
+              {release && platform && (main || macChoices.length > 0) && (
+                <p className="mt-3 text-sm text-body">
+                  Not on {PLATFORM_LABEL[platform]}?{' '}
+                  {others.map((p, i) => (
+                    <span key={p}>
+                      {i > 0 && ' or '}
+                      <Link href={`/motiv/download?os=${p}`} className="text-primary font-semibold">
+                        {PLATFORM_LABEL[p]}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
               )}
             </div>
 

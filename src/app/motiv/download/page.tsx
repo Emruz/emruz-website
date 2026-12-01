@@ -116,6 +116,7 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                   </a>
                   <p className="text-sm text-muted">
                     Motiv {release.version} · {formatSize(main.size)}
+                    {main.arch && main.arch !== 'universal' && ` · For ${MAC_ARCH_LABEL[main.arch]} Macs only`}
                   </p>
                 </div>
               )}

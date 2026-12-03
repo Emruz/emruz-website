@@ -88,6 +88,8 @@ export async function startReservation(product: string, account: { id: string; e
   const session = await stripe().checkout.sessions.create({
     mode: 'setup',
     currency: 'usd',
+    // Cards only: wallets, buy-now-pay-later and bank debits don't suit a charge months later
+    allowed_payment_method_types: ['card'],
     customer_creation: 'always',
     billing_address_collection: 'required',
     ...(account ? { client_reference_id: account.id, customer_email: account.email } : {}),
@@ -128,8 +130,17 @@ export async function onReservationCheckout(session: Stripe.Checkout.Session) {
   const pm = sid(setup.payment_method);
   const customer = sid(session.customer) ?? sid(setup.customer);
   if (!pm || !customer) throw new Error(`Reservation ${session.id} has no card or customer`);
-  // Make the saved card the customer's default for invoices
-  await stripe().customers.update(customer, { invoice_settings: { default_payment_method: pm } });
+  // Make the saved card the customer's default for invoices. In setup mode Checkout keeps the
+  // billing address on the card, so copy it to the customer: Stripe Tax needs it at charge time.
+  const card = await stripe().paymentMethods.retrieve(pm);
+  const a = card.billing_details?.address;
+  await stripe().customers.update(customer, {
+    invoice_settings: { default_payment_method: pm },
+    ...(a?.country
+      ? { address: { line1: a.line1 ?? undefined, line2: a.line2 ?? undefined, city: a.city ?? undefined, state: a.state ?? undefined, postal_code: a.postal_code ?? undefined, country: a.country } }
+      : {}),
+    ...(card.billing_details?.name ? { name: card.billing_details.name } : {}),
+  });
   const accountId = session.client_reference_id || (await accountForEmail(email, session.customer_details?.name));
   const p = await waitlistProduct(product);
   const name = p?.name ?? product;
@@ -333,12 +344,16 @@ Emruz`,
 }
 
 /** Charge one reservation through an invoice. Idempotent per reservation, so a retry after a crash reuses the same invoice. */
-async function chargeReservation(r: { id: string; product: string; stripe_customer_id: string; stripe_payment_method_id: string }, offer: Offer) {
+type ChargeRow = { id: string; product: string; stripe_customer_id: string; stripe_payment_method_id: string; invoice_id: string | null };
+
+async function chargeReservation(r: ChargeRow, offer: Offer) {
   const price = await priceFor(offer.founder_key);
   if (!price) throw new Error(`No price ${offer.founder_key}`);
   const tax = (await siteSettings()).stripeAutomaticTax;
   const s = stripe();
-  let invoice = await s.invoices.create(
+  // An invoice from an interrupted run is reused. A new one's idempotency key includes the
+  // settings it was made with, so a retry after a refused request (bad settings) can succeed.
+  let invoice = r.invoice_id ? await s.invoices.retrieve(r.invoice_id) : await s.invoices.create(
     {
       customer: r.stripe_customer_id,
       collection_method: 'charge_automatically',
@@ -349,15 +364,15 @@ async function chargeReservation(r: { id: string; product: string; stripe_custom
       description: "Founder's lifetime licence",
       metadata: { product: r.product, kind: 'reservation', reservation: r.id },
     },
-    { idempotencyKey: `reservation-${r.id}-invoice` },
+    { idempotencyKey: `reservation-${r.id}-invoice-${price.id}-${tax ? 'tax' : 'notax'}` },
   );
   await db()`update reservations set invoice_id = ${invoice.id} where id = ${r.id}`;
   if (invoice.status === 'draft') {
     await s.invoiceItems.create(
-      { customer: r.stripe_customer_id, invoice: invoice.id, pricing: { type: 'price_details', price_details: { price: price.id } } } as never,
-      { idempotencyKey: `reservation-${r.id}-item` },
+      { customer: r.stripe_customer_id, invoice: invoice.id, pricing: { price: price.id } },
+      { idempotencyKey: `reservation-${r.id}-item-${invoice.id}` },
     );
-    invoice = await s.invoices.finalizeInvoice(invoice.id!, {}, { idempotencyKey: `reservation-${r.id}-finalize` });
+    invoice = await s.invoices.finalizeInvoice(invoice.id!, {}, { idempotencyKey: `reservation-${r.id}-finalize-${invoice.id}` });
   }
   if (invoice.status === 'paid') return reservationPaid(r.id, invoice);
   try {
@@ -393,12 +408,12 @@ export async function runLaunchTick(now = Date.now()): Promise<Record<string, nu
   for (const o of offers) {
     if (offerPhase(o, now) !== 'launched') continue;
     // Charge: claim reserved rows (and stale "charging" rows left by an interrupted run)
-    const due = await db()<{ id: string; product: string; stripe_customer_id: string; stripe_payment_method_id: string }[]>`
+    const due = await db()<ChargeRow[]>`
       update reservations set status = 'charging', charging_since = now() where id in (
         select id from reservations where product = ${o.product}
           and (status = 'reserved' or (status = 'charging' and charging_since < now() - interval '15 minutes'))
         order by created_at limit ${BATCH} for update skip locked)
-      returning id, product, stripe_customer_id, stripe_payment_method_id`;
+      returning id, product, stripe_customer_id, stripe_payment_method_id, invoice_id`;
     for (const r of due) {
       try {
         await chargeReservation(r, o);

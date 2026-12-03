@@ -267,10 +267,14 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
 
   const offer = flat(read('src/lib/server/launch/offer.ts'));
   assert.match(offer, /mode: 'setup'/, 'card saved, nothing charged');
+  assert.match(offer, /allowed_payment_method_types: \['card'\]/, 'cards only for a later charge');
   assert.match(offer, /consent_collection: \{ terms_of_service: 'required' \}/);
   assert.match(offer, /Nothing is charged today/, 'consent text at checkout');
   assert.match(offer, /for update/, 'cap counted under a lock');
-  assert.match(offer, /idempotencyKey: `reservation-\$\{r\.id\}-invoice`/, 'one invoice per reservation, even on retry');
+  assert.match(offer, /paymentMethods\.retrieve\(pm\)/, 'billing address copied from the card');
+  assert.match(offer, /address: \{ line1:/, 'customer gets the address Stripe Tax needs');
+  assert.match(offer, /idempotencyKey: `reservation-\$\{r\.id\}-invoice-\$\{price\.id\}-\$\{tax \? 'tax' : 'notax'\}`/, 'one invoice per reservation and settings, even on retry');
+  assert.match(offer, /r\.invoice_id \? await s\.invoices\.retrieve\(r\.invoice_id\)/, 'an interrupted run reuses its invoice');
   assert.match(offer, /off_session: true/);
   assert.match(offer, /automatic_tax: \{ enabled: tax \}/, 'sales tax on the charge');
   assert.match(offer, /holdExpired\(/);
@@ -308,6 +312,8 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   const admin = read('src/app/admin/launch/page.tsx');
   for (const a of ['notifyList', 'closeFounderOffer', 'cancelWholeProject', 'decideApplicant', 'postUpdate', 'saveProduct']) assert.match(admin, new RegExp(a), a);
   assert.match(read('src/app/admin/launch/csv/route.ts'), /isAdmin\(a\)/);
+  assert.match(read('src/app/admin/launch/csv/route.ts'), /needsStepUp\(a\)/, 'export needs a recent sign-in');
+  assert.match(read('src/app/api/launch/beta/route.ts'), /rateLimit\(`beta-buy:/);
   assert.match(read('src/components/AccountMenu.tsx'), /href: '\/admin\/launch'/);
 
   const updates = flat(read('src/lib/server/launch/updates.ts'));

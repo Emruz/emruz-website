@@ -100,17 +100,22 @@ export async function checkIn(product: string, key: string, deviceId: unknown, i
   if (!l) return licenceFail('not_found');
   const problem = licenceProblem(l, now);
   if (problem) return licenceFail(problem, buyUrlFor(product));
+  // Load the signing key first, so a server without one never uses up a computer slot
+  const { key: pk, kid } = signingKey();
   const name = typeof info.name === 'string' ? info.name.slice(0, 100) : null;
   const platform = typeof info.platform === 'string' ? info.platform.slice(0, 40) : null;
-  const added = await db()`
-    insert into product_licence_devices (licence_id, device_id, name, platform)
-    select ${l.id}, ${deviceId}, ${name}, ${platform}
-    where exists (select 1 from product_licence_devices where licence_id = ${l.id} and device_id = ${deviceId})
-       or (select count(*) from product_licence_devices where licence_id = ${l.id}) < ${LICENCE_DEVICES}
-    on conflict (licence_id, device_id) do update set last_seen = now(), name = coalesce(excluded.name, product_licence_devices.name)
-    returning device_id`;
+  // The licence row is locked so concurrent check-ins can't exceed LICENCE_DEVICES
+  const added = await db().begin(async (tx) => {
+    await tx`select id from product_licences where id = ${l.id} for update`;
+    return tx`
+      insert into product_licence_devices (licence_id, device_id, name, platform)
+      select ${l.id}, ${deviceId}, ${name}, ${platform}
+      where exists (select 1 from product_licence_devices where licence_id = ${l.id} and device_id = ${deviceId})
+         or (select count(*) from product_licence_devices where licence_id = ${l.id}) < ${LICENCE_DEVICES}
+      on conflict (licence_id, device_id) do update set last_seen = now(), name = coalesce(excluded.name, product_licence_devices.name)
+      returning device_id`;
+  });
   if (!added.length) return licenceFail('seat_limit');
-  const { key: pk, kid } = signingKey();
   const lease = signProductLease(pk, kid, {
     v: 1,
     product,

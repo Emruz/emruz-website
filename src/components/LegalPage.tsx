@@ -3,7 +3,11 @@ import DetailHeader from './DetailHeader';
 import Container from './Container';
 
 export const LEGAL_PARTY = 'Shahin Pirooz, doing business as Emruz';
-export const LEGAL_CONTACT = 'info@emruz.com';
+/** Where legal pages send people (#114): contracts and legal questions, support, security, general information. */
+export const LEGAL_CONTACT = 'legal@emruz.com';
+export const SUPPORT_CONTACT = 'support@emruz.com';
+export const SECURITY_CONTACT = 'security@emruz.com';
+export const INFO_CONTACT = 'info@emruz.com';
 export const COPYRIGHT_YEAR = 2026;
 export const WHITEDOG_LEGAL_URL = 'https://www.whitedogcyber.com/legal';
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
+import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT, SUPPORT_CONTACT, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
 
 export const metadata = {
   title: 'Terms of service',
@@ -45,7 +45,7 @@ export default function TermsPage() {
       <h2>2. Your account</h2>
       <p>
         Keep your sign-in methods secure and your email address current; we send important notices there. You are
-        responsible for activity in your account. Tell us at <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>{' '}
+        responsible for activity in your account. Tell us at <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a>{' '}
         if you think someone else has used it. To give support, Emruz administrators can view your account as you see
         it; that access is logged.
       </p>
@@ -87,7 +87,7 @@ export default function TermsPage() {
 
       <h3>Refunds</h3>
       <p>
-        If Motiv Pro isn&apos;t right for you, email <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>{' '}
+        If Motiv Pro isn&apos;t right for you, email <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>{' '}
         within 14 days of your first purchase of a plan for a full refund. Renewals aren&apos;t refunded, but you can
         cancel at any time to stop the next one. A refund ends the subscription and Pro stops. Nothing here limits
         a refund right you have under the law where you live.
@@ -161,7 +161,7 @@ export default function TermsPage() {
         </li>
         <li>
           You can cancel at no cost any time before the charge, from the link in our emails or by writing to{' '}
-          <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>. Cancelling removes the saved card.
+          <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>. Cancelling removes the saved card.
         </li>
         <li>
           If the charge fails, we email you a link to pay. Your place and price are held for 14 days, then the place
@@ -173,7 +173,7 @@ export default function TermsPage() {
         </li>
         <li>
           After the charge, your licence key arrives by email. You can ask for a full refund within 14 days of the
-          charge; a refund ends the licence.
+          charge by writing to <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>; a refund ends the licence.
         </li>
       </ul>
 

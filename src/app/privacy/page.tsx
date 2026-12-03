@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
+import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
 
 export const metadata = {
   title: 'Privacy policy',
@@ -327,7 +327,7 @@ export default function PrivacyPage() {
       <p>
         We use encrypted connections, store sign-in tokens only in hashed form, keep secrets out of our code, and limit
         administrative access. No system is perfectly secure, so please tell us at{' '}
-        <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a> if you believe your account is at risk.
+        <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a> if you believe your account is at risk.
       </p>
 
       <h2>Children</h2>

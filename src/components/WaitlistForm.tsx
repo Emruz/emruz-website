@@ -77,10 +77,10 @@ export default function WaitlistForm({ product, productName, source, askTools = 
 
       {offerBeta && (
         <div className="mt-4">
-          <label className="inline-flex items-start gap-2 text-sm text-body">
-            <input type="checkbox" name="beta" value="yes" className="mt-1" disabled={done} onChange={(e) => setBeta(e.target.checked)} />
-            <span>I&apos;d like to beta test the command-line version before launch.</span>
-          </label>
+          <div className="flex items-start gap-2 text-sm text-body">
+            <input id={`${id}-beta`} type="checkbox" name="beta" value="yes" className="mt-1" disabled={done} onChange={(e) => setBeta(e.target.checked)} />
+            <label htmlFor={`${id}-beta`}>I&apos;d like to beta test the command-line version before launch.</label>
+          </div>
           {beta && (
             <div className="mt-2">
               <label htmlFor={`${id}-use`} className="block text-sm font-medium text-heading">What would you use it for?</label>
@@ -97,10 +97,10 @@ export default function WaitlistForm({ product, productName, source, askTools = 
         </div>
       )}
 
-      <label className="mt-4 inline-flex items-start gap-2 text-sm text-body">
-        <input type="checkbox" name="consent" value="yes" required className="mt-1" disabled={done} />
-        <span>{consentText(productName)}</span>
-      </label>
+      <div className="mt-4 flex items-start gap-2 text-sm text-body">
+        <input id={`${id}-consent`} type="checkbox" name="consent" value="yes" required className="mt-1" disabled={done} />
+        <label htmlFor={`${id}-consent`}>{consentText(productName)}</label>
+      </div>
 
       <p id={`${id}-status`} role="status" className={`mt-2 text-sm ${state.status === 'check' || state.status === 'idle' ? 'text-body' : 'text-danger-strong'}`}>
         {state.status === 'idle' ? 'We send a link to confirm. No spam.' : MESSAGES[state.status]}

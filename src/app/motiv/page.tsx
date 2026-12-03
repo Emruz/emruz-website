@@ -113,6 +113,16 @@ export default async function MotivPage() {
         </Container>
       </section>
 
+      {/* Motiv Brain (#114) */}
+      <section aria-label="Motiv Brain" className="border-y border-line bg-surface py-8">
+        <Container>
+          <p className="text-body">
+            <span className="font-semibold text-heading">Coming soon: Motiv Brain.</span> Meetings you record in Motiv become memory your AI tools can use.{' '}
+            <Link href="/motiv/brain" className="font-semibold text-primary hover:text-primary-hover">Learn about Motiv Brain →</Link>
+          </p>
+        </Container>
+      </section>
+
       {/* Plans */}
       <section id="plans" className="scroll-mt-20 py-12 md:py-16">
         <Container>

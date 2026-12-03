@@ -79,6 +79,8 @@ export interface SoftwareProduct {
   value: string;
   price: string;
   linkLabel: string;
+  /** Not released yet: the card shows Coming soon (#114). */
+  comingSoon?: boolean;
   /** Real product screenshot in public/home/, fixed size. Optional until one exists. */
   screenshot?: { src: string; width: number; height: number; alt: string };
 }
@@ -101,10 +103,11 @@ export const softwareProducts: SoftwareProduct[] = [
   {
     slug: 'motiv-brain',
     name: 'Motiv Brain',
-    href: null,
+    href: '/motiv/brain',
+    comingSoon: true,
     value: 'Private, local memory for your AI tools, so you stop re-explaining your context.',
-    price: 'Coming soon',
-    linkLabel: 'Join the Motiv Brain list',
+    price: "Join the waiting list, or reserve a founder's place.",
+    linkLabel: 'Explore Motiv Brain',
   },
   {
     slug: 'kits',

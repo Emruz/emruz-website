@@ -45,9 +45,22 @@ export default function PrivacyPage() {
 
       <h3>When you join a product waitlist</h3>
       <p>
-        For a product that is coming soon, such as Motiv Brain, we collect your email address, the product, when
-        you signed up, when you confirmed and, if it happens, when you left the list. We send one email asking you
-        to confirm, and add you only after you do. We use it only to tell you when that product is available.
+        For a product that is coming soon, such as Motiv Brain, we collect your email address, the product, the
+        page you signed up on, the consent wording you agreed to, when you signed up, when you confirmed and, if it
+        happens, when you left the list. If you choose to answer, we also keep which AI tools you use and, if you
+        apply for a beta, what you would use it for. We send one email asking you to confirm, and add you only
+        after you do. We use it to send launch news and occasional updates about that product. Every email has a
+        link to leave the list.
+      </p>
+
+      <h3>When you reserve a founder&apos;s place or join a beta</h3>
+      <p>
+        A founder&apos;s reservation saves your card with Stripe, our payment provider; your card number never
+        reaches our servers. We keep your email address, the product, the reserved price, the status of the
+        reservation and Stripe&apos;s references to your card and invoice. Your card is charged only when the
+        product is released, after an email telling you so, and you can cancel before then at no cost, which
+        removes the card. For a beta or a licence, we keep the licence key, your email address and, for each
+        computer that uses it, an identifier, its name and platform, and when it last checked in.
       </p>
 
       <h3>When you create an account or sign in</h3>

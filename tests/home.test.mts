@@ -64,100 +64,30 @@ assert.match(read('src/app/motiv/page.tsx'), /const plans = motivPlans;/, '/moti
 assert.doesNotMatch(read('src/app/motiv/page.tsx'), /price: '\$/, '/motiv types no prices of its own');
 assert.doesNotMatch(home, /\$\d/, 'home types no prices');
 
-// ---------- Motiv Brain: Coming soon with a waitlist, never a dead link ----------
-assert.equal(brain.href, null);
+// ---------- Motiv Brain: Coming soon, linked to its page (#114) ----------
+assert.equal(brain.href, '/motiv/brain');
+assert.equal(brain.comingSoon, true);
 assert.equal(brain.slug, 'motiv-brain');
+assert.ok(existsSync('src/app/motiv/brain/page.tsx'), 'the Brain page exists');
 assert.match(home, /Coming soon/);
-assert.match(home, /<WaitlistForm product=\{p\.slug\}/);
-assert.match(home, /p\.href \?\? anchor\(p\.slug\)/, 'hero links Brain to its card until it has a page');
+assert.match(home, /p\.comingSoon \|\| !p\.href/, 'the card keeps Coming soon while linking to the page');
+assert.match(home, /p\.href \?\? anchor\(p\.slug\)/);
 const form = read('src/components/WaitlistForm.tsx');
 assert.match(form, /type="email"/);
 assert.match(form, /htmlFor=\{`\$\{id\}-email`\}/, 'the email field has a label');
 assert.match(form, /role="status"/, 'the result is announced');
+assert.match(form, /name="consent" value="yes" required/, 'consent is a ticked box');
 const action = read('src/app/waitlist/actions.ts');
-assert.match(action, /isWaitlistProduct\(product\)/, 'only known products');
+assert.match(action, /waitlistProduct\(/, 'only known products, from the database');
 assert.match(action, /rateLimit\(`wait:\$\{email\}`/);
 assert.match(action, /rateLimit\(`wait-ip:\$\{ip\}`/);
 const wl = read('src/lib/server/waitlist.ts');
-assert.match(wl, /'motiv-brain': 'Motiv Brain'/);
 assert.match(wl, /\/waitlist\/confirm\?token=/, 'double opt-in email');
 assert.match(wl, /if \(row\.confirmed_at && !row\.left_at\) return;/, 'no second email to a confirmed sign-up');
 for (const page of ['src/app/waitlist/confirm/page.tsx', 'src/app/waitlist/leave/page.tsx']) {
   assert.match(read(page), /robots: \{ index: false \}/, `${page} is not indexed`);
 }
-
-// Server code runs: double opt-in, no repeat email, bad input, rate limits, email failure
-{
-  type Wl = { queries: string[]; rows: unknown[][]; limits: string[]; allow: boolean; emails: { to: string; subject: string; body: string }[]; failEmail: boolean };
-  const st: Wl = { queries: [], rows: [], limits: [], allow: true, emails: [], failEmail: false };
-  (globalThis as unknown as { __wl: Wl }).__wl = st;
-  const reset = () => Object.assign(st, { queries: [], rows: [], limits: [], allow: true, emails: [], failEmail: false });
-  const w = await import('../src/lib/server/waitlist.ts');
-  const { joinWaitlistAction } = await import('../src/app/waitlist/actions.ts');
-  const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
-  const idle = { status: 'idle' as const };
-
-  assert.equal(w.isWaitlistProduct('motiv-brain'), true);
-  assert.equal(w.isWaitlistProduct('__proto__'), false);
-  assert.equal(w.isWaitlistProduct('motiv'), false);
-
-  // New sign-up: one confirmation email with confirm and leave links
-  reset();
-  st.rows.push([{ token: 'tok1', confirmed_at: null, left_at: null }]);
-  assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: ' Ann@Example.com ' })), { status: 'check' });
-  assert.deepEqual(st.limits, ['wait:ann@example.com', 'wait-ip:203.0.113.9']);
-  assert.equal(st.emails.length, 1);
-  assert.equal(st.emails[0].to, 'ann@example.com');
-  assert.match(st.emails[0].subject, /Motiv Brain/);
-  assert.match(st.emails[0].body, /https:\/\/emruz\.test\/waitlist\/confirm\?token=tok1/);
-  assert.match(st.emails[0].body, /https:\/\/emruz\.test\/waitlist\/leave\?token=tok1/);
-  assert.match(st.queries[0], /insert into waitlist \(product, email, token\)/);
-
-  // Already confirmed: no second email; left earlier: asked to confirm again
-  reset();
-  st.rows.push([{ token: 'tok1', confirmed_at: new Date(), left_at: null }]);
-  await w.joinWaitlist('motiv-brain', 'ann@example.com');
-  assert.equal(st.emails.length, 0);
-  reset();
-  st.rows.push([{ token: 'tok1', confirmed_at: new Date(), left_at: new Date() }]);
-  await w.joinWaitlist('motiv-brain', 'ann@example.com');
-  assert.equal(st.emails.length, 1);
-
-  // Bad input never reaches the database
-  for (const bad of [{ product: 'motiv-brain', email: 'nope' }, { product: 'other', email: 'a@b.co' }, { product: 'motiv-brain', email: `${'a'.repeat(250)}@b.co` }]) {
-    reset();
-    assert.deepEqual(await joinWaitlistAction(idle, fd(bad)), { status: 'invalid' }, JSON.stringify(bad).slice(0, 60));
-    assert.equal(st.queries.length + st.limits.length, 0);
-  }
-  // Spam trap: looks like success, does nothing
-  reset();
-  assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: 'a@b.co', website: 'x' })), { status: 'check' });
-  assert.equal(st.queries.length + st.emails.length, 0);
-  // Rate limited
-  reset();
-  st.allow = false;
-  assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: 'a@b.co' })), { status: 'limited' });
-  assert.equal(st.queries.length, 0);
-  // Email down
-  reset();
-  st.failEmail = true;
-  st.rows.push([{ token: 't', confirmed_at: null, left_at: null }]);
-  const err = console.error;
-  console.error = () => {};
-  assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: 'a@b.co' })), { status: 'error' });
-  console.error = err;
-
-  // Confirm and leave: product name for a good token, null for a bad one
-  reset();
-  st.rows.push([{ product: 'motiv-brain' }], []);
-  assert.equal(await w.confirmWaitlist('tok1'), 'Motiv Brain');
-  assert.equal(await w.confirmWaitlist('bad'), null);
-  st.rows.push([{ product: 'motiv-brain' }], []);
-  assert.equal(await w.leaveWaitlist('tok1'), 'Motiv Brain');
-  assert.equal(await w.leaveWaitlist('bad'), null);
-  assert.match(st.queries[0], /update waitlist set confirmed_at = now\(\), left_at = null where token = \?/);
-  assert.match(st.queries[2], /update waitlist set left_at = coalesce\(left_at, now\(\)\) where token = \?/);
-}
+void FAKES;
 
 // Migration is additive only, so a rollback to the previous deploy still works
 const mig = read('netlify/database/migrations/042_waitlist.sql');

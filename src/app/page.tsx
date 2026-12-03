@@ -44,7 +44,7 @@ const faq = [
     q: 'Can I start for free?',
     a: 'Yes. Motiv has a free version, and the Release Kit includes free skills, such as the testing kit, that work with any Emruz account.',
   },
-  { q: 'When is Motiv Brain available?', a: 'It is not available yet. Join the list on this page and we will email you once when it is.' },
+  { q: 'When is Motiv Brain available?', a: 'It is not available yet. Join the waiting list on the Motiv Brain page and we will email you when it is.' },
 ];
 
 export default function Home() {
@@ -98,7 +98,7 @@ export default function Home() {
                 )}
                 <div className="flex items-center gap-3">
                   <h3 className="text-xl font-bold text-heading">{p.name}</h3>
-                  {!p.href && (
+                  {(p.comingSoon || !p.href) && (
                     <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-xs font-semibold text-primary">Coming soon</span>
                   )}
                 </div>
@@ -112,7 +112,7 @@ export default function Home() {
                   </>
                 ) : (
                   <div className="mt-auto">
-                    <WaitlistForm product={p.slug} productName={p.name} />
+                    <WaitlistForm product={p.slug} productName={p.name} source="/" label={`Email me when ${p.name} is available`} />
                   </div>
                 )}
               </article>

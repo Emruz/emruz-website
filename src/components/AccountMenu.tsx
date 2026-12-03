@@ -98,6 +98,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Partners', href: '/workbench/partners', description: 'Partner organizations and their teams' },
     { label: 'Motiv', href: '/admin/motiv', description: 'Subscriptions, seats and computers', divider: true },
     { label: 'Emruz kits', href: '/admin/kits', description: 'Kit grants and connected apps' },
+    { label: 'Launches', href: '/admin/launch', description: "Waiting lists, founder's offers, beta testers and updates" },
     { label: 'Insights', href: '/admin/insights', description: 'Write and publish articles' },
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
     { label: 'Knowledge base', href: '/admin/faq', description: 'What the chat and the apps answer, and what people asked' },

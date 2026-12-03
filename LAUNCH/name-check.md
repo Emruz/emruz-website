@@ -99,3 +99,14 @@ Screening search, not a clearance opinion. Web search only. Replaces "Shaq's Ski
 | Founder's Kit (SaaS starter toolkit) and The Founder's Kit (kit that runs on Claude Code or Cursor) | producthunt.com | Startup toolkits | Medium | Same field and buyers. The second also ships as AI coding kits. |
 
 **Overall: caution.** "Release Kit" and "Founder Kit" are descriptive and can't be owned on their own; EMRUZ is what gives the names protection. Always use the full names, never the bare kit names, and consider filing EMRUZ in Classes 9, 41 and 42. Domains, packages and social handles not checked.
+
+## Motiv Brain (added 2026-12-03, #114)
+
+Screening search with web search only; official registers not queried directly, same as above.
+
+- **Searched:** "Motiv Brain", "MotivBrain", "Motive Brain" with software and AI.
+- **Exact name:** no product, company or mark named "Motiv Brain" or "MotivBrain" found. Results were neuroscience articles about motivation.
+- **The MOTIV part carries the risk already listed above:** live or pending MOTIV marks in Class 9 (serial 79424201; registration 5581157, serial 86780648, goods not confirmed) and close-sounding MOTIVE marks in Classes 9 and 42. Adding "Brain" doesn't remove that.
+- **"Brain" is a weak, common term** in software marks (for example SHARP BRAIN COACH, BRAINTAP, many "second brain" products), so it adds little distinctiveness and little extra risk.
+- **Rating:** caution, the same as Motiv. The name's risk sits with "Motiv", not "Brain".
+- **Recommendation:** use "Motiv Brain" as the product name with ™ only (no ®). Before filing, check the live status and goods of MOTIV serial 79424201 and registration 5581157 on USPTO TSDR. If Motiv is filed, file Motiv Brain in Classes 9 and 42 at the same time.

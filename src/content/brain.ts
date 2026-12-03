@@ -16,8 +16,8 @@ export const brainWhat = [
     text: 'Draft, review and think through decisions with a twin that knows how you work, so you can hand off tasks to a second self.',
   },
   {
-    title: 'Works across your AI tools',
-    text: 'Planned to connect to AI tools that support MCP, such as Claude, so a new session already knows your project.',
+    title: 'Connects to your AI tools',
+    text: 'Planned to connect to AI tools that support MCP, such as Claude, so a new session already knows your project. Tools without MCP support won’t see it.',
   },
 ];
 
@@ -61,6 +61,6 @@ export const brainFaq = [
   },
   {
     q: 'Does my data go to Emruz?',
-    a: 'No. Your vault stays on your computer and in backups encrypted with your keys. Emruz runs the licence check and the waiting list, not your memory.',
+    a: 'Your memory doesn’t. Your vault stays on your computer and in backups encrypted with your keys. Emruz receives only the licence check, and a support question if you choose to send one with Ask Emruz, where you see exactly what is sent first.',
   },
 ];

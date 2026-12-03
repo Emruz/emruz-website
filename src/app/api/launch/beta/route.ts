@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/server/api';
+import { rateLimit } from '@/lib/server/db';
 import { SITE_URL } from '@/lib/server/config';
 import { startBetaPurchase } from '@/lib/server/launch/beta';
 import { isProductKey } from '@/lib/server/launch/core';
@@ -13,6 +14,7 @@ export async function POST(req: Request) {
   const account = await currentAccount();
   const page = `/reserve/beta?product=${product}`;
   if (!account) return NextResponse.redirect(new URL(`/signin?next=${encodeURIComponent(page)}`, SITE_URL), 303);
+  if (!(await rateLimit(`beta-buy:${account.id}`, 10, 3600))) return NextResponse.redirect(new URL(`${page}&err=error`, SITE_URL), 303);
   try {
     const r = await startBetaPurchase(product, account);
     return NextResponse.redirect(r.ok ? r.url : new URL(`${page}&err=${r.reason}`, SITE_URL), 303);

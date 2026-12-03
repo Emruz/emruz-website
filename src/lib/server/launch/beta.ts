@@ -7,7 +7,7 @@ import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import { betaOfferOpen, betaWindowEnd } from './core';
-import { createLicence, licenceEmail, upgradeBetaLicence } from './licences';
+import { createLicence, licenceEmail, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
 import { getOffer } from './offer';
 
 /**
@@ -66,7 +66,7 @@ export async function approveApplicant(product: string, waitlistId: string, acto
   if ('error' in res) return res.error!;
   const accountId = await accountForEmail(res.email);
   const { key } = await createLicence({ product, email: res.email, accountId, kind: 'beta', source: 'beta', expiresAt: expires }, actor);
-  await licenceEmail(res.email, p.name, key, 'beta');
+  if (key) await licenceEmail(res.email, p.name, key, 'beta');
   return null;
 }
 
@@ -114,9 +114,9 @@ export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   const id = session.metadata?.licence;
   const product = session.metadata?.product;
   if (!id || !product || session.payment_status !== 'paid') return;
-  const [l] = await db()<{ email: string; licence_key: string; kind: string; checkout_session: string | null }[]>`
-    select email, licence_key, kind, checkout_session from product_licences where id = ${id} and product = ${product}`;
+  const [l] = await db()<{ email: string; key_last4: string | null; kind: string; checkout_session: string | null }[]>`
+    select email, key_last4, kind, checkout_session from product_licences where id = ${id} and product = ${product}`;
   if (!l || l.checkout_session === session.id) return;
   await upgradeBetaLicence(id, sid(session.payment_intent), session.id, 'stripe');
-  await licenceEmail(l.email, (await waitlistProduct(product))?.name ?? product, l.licence_key, 'lifetime');
+  await licenceUpgradedEmail(l.email, (await waitlistProduct(product))?.name ?? product, l.key_last4);
 }

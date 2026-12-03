@@ -2,25 +2,23 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Container, DetailHeader } from '@/components';
 import { dollars } from '@/lib/server/launch/core';
-import { cancelReservation, reservationByToken } from '@/lib/server/launch/offer';
+import { cancelReservation, reservationByLink } from '@/lib/server/launch/offer';
 import { waitlistProduct } from '@/lib/server/waitlist';
 
 export const metadata = { title: 'Reservation', robots: { index: false } };
 
-const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
-
 /** Cancel a founder's reservation (#114). A button, not the link itself, so email scanners can't cancel by opening it. */
 async function cancel(form: FormData) {
   'use server';
-  const token = String(form.get('token') || '');
-  if (!TOKEN.test(token)) redirect('/reserve/cancel');
-  const r = await cancelReservation(token);
-  redirect(`/reserve/cancel?token=${encodeURIComponent(token)}&done=${r.ok ? '1' : '0'}`);
+  const id = String(form.get('id') || '');
+  const sig = String(form.get('sig') || '');
+  const r = await cancelReservation(id, sig);
+  redirect(`/reserve/cancel?id=${encodeURIComponent(id)}&sig=${encodeURIComponent(sig)}&done=${r.ok ? '1' : '0'}`);
 }
 
-export default async function CancelPage({ searchParams }: { searchParams: Promise<{ token?: string; done?: string }> }) {
-  const { token, done } = await searchParams;
-  const r = token && TOKEN.test(token) ? await reservationByToken(token) : null;
+export default async function CancelPage({ searchParams }: { searchParams: Promise<{ id?: string; sig?: string; done?: string }> }) {
+  const { id, sig, done } = await searchParams;
+  const r = await reservationByLink(id, sig);
   const name = r ? (await waitlistProduct(r.product))?.name ?? r.product : null;
   const title = !r ? 'That link did not work' : r.status === 'cancelled' ? 'Your reservation is cancelled' : r.status === 'reserved' ? `Cancel your ${name} reservation?` : 'This reservation can no longer be cancelled here';
   const summary = !r
@@ -38,7 +36,8 @@ export default async function CancelPage({ searchParams }: { searchParams: Promi
           {done === '0' && <p role="alert" className="mb-4 text-sm text-danger-strong">That reservation could not be cancelled.</p>}
           {r?.status === 'reserved' ? (
             <form action={cancel}>
-              <input type="hidden" name="token" value={token} />
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="sig" value={sig} />
               <button type="submit" className="rounded-lg border border-danger-line px-4 py-2 font-semibold text-danger-strong hover:bg-danger-surface">
                 Cancel my reservation
               </button>

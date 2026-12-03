@@ -207,3 +207,26 @@ export const dollars = (cents: number) => (cents % 100 === 0 ? `$${cents / 100}`
 export function betaOfferOpen(o: OfferRow & { beta_cents: number | null; beta_window_days: number }, now = Date.now()): boolean {
   return !!(o.beta_cents && o.charge_at && offerPhase(o, now) === 'launched' && now < betaWindowEnd(o.charge_at, o.beta_window_days).getTime());
 }
+
+// ---------- Signed links and hashed keys ----------
+
+export type LinkPurpose = 'waitlist-confirm' | 'waitlist-leave' | 'reservation-cancel';
+
+/** Signature for a link: HMAC-SHA256 over purpose and record id, base64url, 32 characters. Nothing is stored. */
+export function linkSignature(secret: string, purpose: LinkPurpose, id: string): string {
+  return crypto.createHmac('sha256', secret).update(`${purpose}:${id}`).digest('base64url').slice(0, 32);
+}
+
+export function linkValid(secret: string, purpose: LinkPurpose, id: unknown, sig: unknown): boolean {
+  if (typeof id !== 'string' || typeof sig !== 'string' || !/^[0-9a-f-]{36}$/.test(id) || sig.length !== 32) return false;
+  const want = Buffer.from(linkSignature(secret, purpose, id));
+  const got = Buffer.from(sig);
+  return want.length === got.length && crypto.timingSafeEqual(want, got);
+}
+
+/** Query string for a signed link. */
+export const signedQuery = (secret: string, purpose: LinkPurpose, id: string) => `id=${id}&sig=${linkSignature(secret, purpose, id)}`;
+
+/** How a licence key is stored: SHA-256 of its canonical form. */
+export const keyHash = (canonicalKey: string) => crypto.createHash('sha256').update(canonicalKey, 'utf8').digest('hex');
+export const keyLast4 = (canonicalKey: string) => canonicalKey.slice(-4);

@@ -82,7 +82,7 @@ assert.match(action, /waitlistProduct\(/, 'only known products, from the databas
 assert.match(action, /rateLimit\(`wait:\$\{email\}`/);
 assert.match(action, /rateLimit\(`wait-ip:\$\{ip\}`/);
 const wl = read('src/lib/server/waitlist.ts');
-assert.match(wl, /\/waitlist\/confirm\?token=/, 'double opt-in email');
+assert.match(wl, /signedLink\('waitlist-confirm', row\.id\)/, 'double opt-in email with a signed link');
 assert.match(wl, /if \(row\.confirmed_at && !row\.left_at\) return;/, 'no second email to a confirmed sign-up');
 for (const page of ['src/app/waitlist/confirm/page.tsx', 'src/app/waitlist/leave/page.tsx']) {
   assert.match(read(page), /robots: \{ index: false \}/, `${page} is not indexed`);

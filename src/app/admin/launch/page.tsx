@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Container, DetailHeader, SaveBar } from '@/components';
 import { applicants, approvedCount } from '@/lib/server/launch/beta';
 import { AUDIENCE_LABEL, AUDIENCES, betaWindowEnd, dollars, isProductKey, NOTICE_DAYS, type OfferPhase } from '@/lib/server/launch/core';
+import { licenceList } from '@/lib/server/launch/licences';
 import { defaultAnnouncement, offerView, reservationList } from '@/lib/server/launch/offer';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
@@ -11,7 +12,7 @@ import { launchNotice, waitlistProducts, waitlistStats } from '@/lib/server/wait
 import { AI_TOOLS } from '@/lib/launch-shared';
 import { btn, danger, input, Notice, ReauthBanner, StatusPill } from '../motiv/ui';
 import {
-  cancelWholeProject, closeFounderOffer, decideApplicant, notifyList, postUpdate, saveProduct, switchOffer, toggleProduct,
+  cancelWholeProject, closeFounderOffer, decideApplicant, newLicenceKey, notifyList, postUpdate, saveProduct, switchOffer, toggleProduct,
 } from './actions';
 
 export const metadata = { title: 'Launches admin', robots: { index: false } };
@@ -48,7 +49,7 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
 
   const products = await waitlistProducts();
   const product = products.find((p) => p.key === (isProductKey(sp.product) ? sp.product : products[0]?.key)) ?? null;
-  const [stats, notice, view, reservations, apps, approved, sent] = product
+  const [stats, notice, view, reservations, apps, approved, sent, licences] = product
     ? await Promise.all([
         waitlistStats(product.key),
         launchNotice(product.key),
@@ -57,8 +58,9 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
         applicants(product.key),
         approvedCount(product.key),
         updates(product.key),
+        licenceList(product.key),
       ])
-    : [null, null, null, [], [], 0, []];
+    : [null, null, null, [], [], 0, [], []];
   const announce = view ? defaultAnnouncement(view.name, view.offer.founder_cents) : null;
 
   return (
@@ -259,6 +261,39 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                     </div>
                   </>
                 ) : null}
+
+                {/* ---------- Licences ---------- */}
+                {licences.length > 0 && (
+                  <>
+                    <h2 className={h2}>Licences</h2>
+                    <p className="mb-3 text-sm text-body">Keys are stored only as a hash, so they can&apos;t be shown. A new key replaces the old one and frees its computers.</p>
+                    <div className="mb-10 overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead><tr className="border-b border-line text-heading"><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Key ends</th><th className="py-2 pr-4">Kind</th><th className="py-2 pr-4">Status</th><th className="py-2 pr-4">Computers</th><th className="py-2 pr-4">Last check-in</th><th className="py-2" /></tr></thead>
+                        <tbody>
+                          {licences.map((l) => (
+                            <tr key={l.id} className="border-b border-line text-body">
+                              <td className="py-2 pr-4">{l.email}</td>
+                              <td className="py-2 pr-4">{l.key_last4 ?? ''}</td>
+                              <td className="py-2 pr-4">{l.kind === 'beta' ? 'Beta' : 'Lifetime'} ({l.source.replace('_', ' ')})</td>
+                              <td className="py-2 pr-4">{l.status}{l.expires_at ? `, ends ${fmtDate(l.expires_at)}` : ''}</td>
+                              <td className="py-2 pr-4">{l.devices}</td>
+                              <td className="py-2 pr-4">{l.last_seen ? fmtDate(l.last_seen) : ''}</td>
+                              <td className="py-2">
+                                {l.status !== 'revoked' && (
+                                  <form action={newLicenceKey}>
+                                    <input type="hidden" name="product" value={product.key} /><input type="hidden" name="id" value={l.id} />
+                                    <button className={btn}>Send a new key</button>
+                                  </form>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
 
                 {/* ---------- Updates ---------- */}
                 <h2 className={h2}>Send an update</h2>

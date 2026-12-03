@@ -131,7 +131,7 @@ const core: PrivacySection[] = [
       // Founder's reservations and product licences (#114)
       reservations: await sql`select product, status, price_cents, created_at, charged_at, cancelled_at from reservations
           where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
-      licences: await sql`select product, licence_key, kind, source, status, expires_at, created_at from product_licences
+      licences: await sql`select product, key_last4, kind, source, status, expires_at, created_at from product_licences
           where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
     }),
     // Paid purchases are kept; reservations that ended without a charge are removed (#114)

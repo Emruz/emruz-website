@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { isUuid } from '@/lib/server/api';
 import { approveApplicant, declineApplicant } from '@/lib/server/launch/beta';
 import { isAudience, isProductKey, type Audience } from '@/lib/server/launch/core';
+import { replaceKey } from '@/lib/server/launch/licences';
 import { cancelProject, closeOffer, setOfferOpen } from '@/lib/server/launch/offer';
 import { sendUpdate } from '@/lib/server/launch/updates';
 import { currentAccount, isAdmin, requireRecentSignIn } from '@/lib/server/session';
@@ -115,4 +116,14 @@ export async function postUpdate(form: FormData) {
   if (!audiences.length) back(p.key, 'Choose who gets the update.', true);
   const r = await sendUpdate(p.key, { title, body, audiences, isPublic: form.get('public') === 'yes' }, actor);
   back(p.key, `Update sent to ${r.sent} of ${r.recipients} people.`);
+}
+
+export async function newLicenceKey(form: FormData) {
+  const p = await productFrom(form);
+  const actor = await admin(p.key);
+  const id = String(form.get('id') || '');
+  if (!isUuid(id)) back(p.key, 'Unknown licence.', true);
+  const err = await replaceKey(id, p.name, actor);
+  if (err) back(p.key, err, true);
+  back(p.key, 'A new key was emailed. The old key no longer works and its computers were removed.');
 }

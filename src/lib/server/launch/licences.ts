@@ -6,7 +6,7 @@ import { sendEmail } from '../email';
 import { signingKey } from '../lease';
 import type { ApiResult } from '../licensing';
 import {
-  iso, leaseEnd, LICENCE_DEVICES, licenceProblem, newLicenceKey, signProductLease, validDeviceId, type LicenceRow,
+  iso, keyHash, keyLast4, leaseEnd, LICENCE_DEVICES, licenceProblem, newLicenceKey, signProductLease, validDeviceId, type LicenceRow,
 } from './core';
 
 /**
@@ -17,7 +17,7 @@ import {
 export interface ProductLicence extends LicenceRow {
   id: string;
   product: string;
-  licence_key: string;
+  key_last4: string | null;
   email: string;
   account_id: string | null;
   source: string;
@@ -36,26 +36,62 @@ export interface NewLicence {
   checkoutSession?: string | null;
 }
 
-/** Create a licence and return its key. A checkout session or reservation already turned into a licence returns that one. */
-export async function createLicence(l: NewLicence, actor: string): Promise<{ key: string; created: boolean }> {
+/**
+ * Create a licence and return its key, which exists only in this return value and the email it is
+ * sent in: the database keeps a hash and the last four characters. A checkout session or reservation
+ * already turned into a licence returns { key: null, created: false }.
+ */
+export async function createLicence(l: NewLicence, actor: string): Promise<{ key: string | null; created: boolean }> {
   if (l.reservationId) {
-    const [had] = await db()<{ licence_key: string }[]>`select licence_key from product_licences where reservation_id = ${l.reservationId}`;
-    if (had) return { key: had.licence_key, created: false };
+    const [had] = await db()`select 1 from product_licences where reservation_id = ${l.reservationId}`;
+    if (had) return { key: null, created: false };
   }
   const key = newLicenceKey(l.product);
-  const rows = await db()<{ licence_key: string }[]>`
-    insert into product_licences (product, licence_key, email, account_id, kind, source, expires_at, reservation_id,
+  const rows = await db()`
+    insert into product_licences (product, key_hash, key_last4, email, account_id, kind, source, expires_at, reservation_id,
       stripe_payment_intent_id, stripe_invoice_id, checkout_session)
-    values (${l.product}, ${key}, ${l.email.toLowerCase()}, ${l.accountId}, ${l.kind}, ${l.source}, ${l.expiresAt ?? null},
+    values (${l.product}, ${keyHash(key)}, ${keyLast4(key)}, ${l.email.toLowerCase()}, ${l.accountId}, ${l.kind}, ${l.source}, ${l.expiresAt ?? null},
       ${l.reservationId ?? null}, ${l.paymentIntent ?? null}, ${l.invoiceId ?? null}, ${l.checkoutSession ?? null})
     on conflict (checkout_session) do nothing
-    returning licence_key`;
-  if (!rows.length) {
-    const [had] = await db()<{ licence_key: string }[]>`select licence_key from product_licences where checkout_session = ${l.checkoutSession ?? null}`;
-    return { key: had.licence_key, created: false };
-  }
+    returning id`;
+  if (!rows.length) return { key: null, created: false };
   await logEvent('licence_created', { product: l.product, kind: l.kind, source: l.source }, { accountId: l.accountId, actor });
   return { key, created: true };
+}
+
+/** Lost or exposed key: issue a new one, end the old one, free its computers, and email the new key. */
+export async function replaceKey(id: string, productName: string, actor: string): Promise<string | null> {
+  const [l] = await db()<{ product: string; email: string; kind: 'beta' | 'lifetime'; status: string }[]>`
+    select product, email, kind, status from product_licences where id = ${id}`;
+  if (!l) return 'Licence not found.';
+  if (l.status === 'revoked') return 'This licence is revoked.';
+  const key = newLicenceKey(l.product);
+  await db()`update product_licences set key_hash = ${keyHash(key)}, key_last4 = ${keyLast4(key)}, updated_at = now() where id = ${id}`;
+  await db()`delete from product_licence_devices where licence_id = ${id}`;
+  await logEvent('licence_key_replaced', { id }, { actor });
+  await licenceEmail(l.email, productName, key, l.kind, true);
+  return null;
+}
+
+export interface LicenceListRow {
+  id: string;
+  email: string;
+  kind: string;
+  source: string;
+  status: string;
+  key_last4: string | null;
+  expires_at: Date | null;
+  devices: number;
+  last_seen: Date | null;
+  created_at: Date;
+}
+
+export async function licenceList(product: string): Promise<LicenceListRow[]> {
+  return db()<LicenceListRow[]>`
+    select l.id, l.email, l.kind, l.source, l.status, l.key_last4, l.expires_at, l.created_at,
+      (select count(*)::int from product_licence_devices d where d.licence_id = l.id) as devices,
+      (select max(d.last_seen) from product_licence_devices d where d.licence_id = l.id) as last_seen
+    from product_licences l where l.product = ${product} order by l.created_at desc limit 1000`;
 }
 
 /** Turn a beta licence into a lifetime one, keeping its key. */
@@ -95,8 +131,8 @@ export const buyUrlFor = (product: string) => `${SITE_URL}/${product === 'motiv-
 export async function checkIn(product: string, key: string, deviceId: unknown, info: { name?: unknown; platform?: unknown }, now = Date.now()): Promise<ApiResult> {
   if (!validDeviceId(deviceId)) return licenceFail('invalid_request');
   const [l] = await db()<ProductLicence[]>`
-    select id, product, licence_key, email, account_id, kind, source, status, expires_at from product_licences
-    where licence_key = ${key} and product = ${product}`;
+    select id, product, key_last4, email, account_id, kind, source, status, expires_at from product_licences
+    where key_hash = ${keyHash(key)} and product = ${product}`;
   if (!l) return licenceFail('not_found');
   const problem = licenceProblem(l, now);
   if (problem) return licenceFail(problem, buyUrlFor(product));
@@ -120,7 +156,7 @@ export async function checkIn(product: string, key: string, deviceId: unknown, i
     v: 1,
     product,
     lease_id: randomUUID(),
-    key: l.licence_key,
+    key,
     device: deviceId,
     kind: l.kind,
     issued_at: iso(now),
@@ -131,19 +167,32 @@ export async function checkIn(product: string, key: string, deviceId: unknown, i
   return { status: 200, body: { lease, kind: l.kind, expires_at: l.expires_at ? iso(l.expires_at) : null } };
 }
 
-export async function licenceEmail(to: string, productName: string, key: string, kind: 'beta' | 'lifetime') {
-  const intro =
-    kind === 'beta'
+export async function licenceEmail(to: string, productName: string, key: string, kind: 'beta' | 'lifetime', replaced = false) {
+  const intro = replaced
+    ? `Here is your new ${productName} licence key. Your old key no longer works; enter this one on each computer:`
+    : kind === 'beta'
       ? `You're in the ${productName} beta. Here is your beta licence key for the command-line version:`
       : `Thank you. Here is your ${productName} lifetime licence key:`;
   await sendEmail(
     to,
-    kind === 'beta' ? `Your ${productName} beta licence` : `Your ${productName} licence`,
+    replaced ? `Your new ${productName} licence key` : kind === 'beta' ? `Your ${productName} beta licence` : `Your ${productName} licence`,
     `${intro}
 
 ${key}
 
-Keep this email. You'll need the key to activate ${productName} on up to ${LICENCE_DEVICES} computers.
+Keep this email: we don't store your key and can't show it again. If you lose it, ask us for a new one.
+It activates ${productName} on up to ${LICENCE_DEVICES} computers.
+
+Emruz`,
+  );
+}
+
+/** A beta licence bought at the beta price: same key, now lifetime. The key isn't stored, so it isn't repeated. */
+export async function licenceUpgradedEmail(to: string, productName: string, last4: string | null) {
+  await sendEmail(
+    to,
+    `Your ${productName} licence is now lifetime`,
+    `Thank you. Your ${productName} beta licence${last4 ? ` (key ending ${last4})` : ''} is now a lifetime licence. Keep using the same key; there's nothing to change on your computers.
 
 Emruz`,
   );

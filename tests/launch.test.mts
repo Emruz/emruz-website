@@ -11,6 +11,7 @@ const g = 'globalThis.__ln';
 const FAKES: Record<string, string> = {
   'server-only': 'export {};',
   './config': `export const SITE_URL = 'https://emruz.test';`,
+  '../config': `export const SITE_URL = 'https://emruz.test';`,
   './db': `export const db = () => (strings, ...values) => { ${g}.queries.push({ q: strings.join('?'), values }); return Promise.resolve(${g}.rows.shift() ?? []); };
     export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };`,
   '@/lib/server/db': `export const rateLimit = async () => ${g}.allow;`,
@@ -38,6 +39,9 @@ registerHooks({
 });
 
 const read = (p: string) => readFileSync(p, 'utf8');
+const SECRET = 'test-link-signing-secret-0123456789abcdef';
+process.env.LINK_SIGNING_SECRET = SECRET;
+const UUID = '0b0f9a3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 const core = await import('../src/lib/server/launch/core.ts');
 const shared = await import('../src/lib/launch-shared.ts');
@@ -148,6 +152,20 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.equal(core.isProductKey('motiv-brain'), true);
   assert.equal(core.isProductKey('Motiv Brain'), false);
   assert.ok(core.isAudience('founders') && core.isAudience('beta') && core.isAudience('waitlist'));
+
+  // Signed links: valid only for the same purpose, id and secret
+  const sig = core.linkSignature(SECRET, 'reservation-cancel', UUID);
+  assert.equal(sig.length, 32);
+  assert.equal(core.linkValid(SECRET, 'reservation-cancel', UUID, sig), true);
+  assert.equal(core.linkValid(SECRET, 'waitlist-leave', UUID, sig), false, 'another purpose');
+  assert.equal(core.linkValid('another-secret-0123456789abcdefghij', 'reservation-cancel', UUID, sig), false, 'another secret');
+  assert.equal(core.linkValid(SECRET, 'reservation-cancel', UUID.replace('0b', '0c'), sig), false, 'another id');
+  assert.equal(core.linkValid(SECRET, 'reservation-cancel', UUID, sig.slice(0, -1) + (sig.endsWith('A') ? 'B' : 'A')), false, 'tampered');
+  assert.equal(core.linkValid(SECRET, 'reservation-cancel', 'not-a-uuid', sig), false);
+  assert.equal(core.linkValid(SECRET, 'reservation-cancel', UUID, undefined), false);
+  // Licence keys stored as a hash and last four
+  assert.equal(core.keyHash('BRAIN-AAAA-BBBB-CCCC-DDDD'), crypto.createHash('sha256').update('BRAIN-AAAA-BBBB-CCCC-DDDD').digest('hex'));
+  assert.equal(core.keyLast4('BRAIN-AAAA-BBBB-CCCC-DDDD'), 'DDDD');
   assert.equal(core.isAudience('everyone'), false);
 }
 
@@ -165,23 +183,23 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
 
   // Sign-up with consent, source page, AI tools and a beta application: one confirmation email
   reset();
-  st.rows.push([brain], [{ token: 'tok1', confirmed_at: null, left_at: null }]);
+  st.rows.push([brain], [{ id: UUID, confirmed_at: null, left_at: null }]);
   assert.deepEqual(
     await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: ' Ann@Example.com ', consent: 'yes', source: '/motiv/brain', ai_tools: 'coding', beta: 'yes', beta_use: 'My SaaS' })),
     { status: 'check' },
   );
   const ins = st.queries[1];
-  assert.match(flat(ins.q), /insert into waitlist \(product, email, token, consent_text, source, ai_tools, beta_use, beta_status\)/);
+  assert.match(flat(ins.q), /insert into waitlist \(product, email, consent_text, source, ai_tools, beta_use, beta_status\)/, 'no token stored');
   assert.equal(ins.values[0], 'motiv-brain');
   assert.equal(ins.values[1], 'ann@example.com');
-  assert.match(String(ins.values[3]), /launch news and occasional updates about Motiv Brain/, 'consent recorded');
-  assert.equal(ins.values[4], '/motiv/brain', 'source page recorded');
-  assert.equal(ins.values[5], 'coding');
-  assert.equal(ins.values[6], 'My SaaS');
-  assert.equal(ins.values[7], 'applied', 'beta application recorded');
+  assert.match(String(ins.values[2]), /launch news and occasional updates about Motiv Brain/, 'consent recorded');
+  assert.equal(ins.values[3], '/motiv/brain', 'source page recorded');
+  assert.equal(ins.values[4], 'coding');
+  assert.equal(ins.values[5], 'My SaaS');
+  assert.equal(ins.values[6], 'applied', 'beta application recorded');
   assert.equal(st.emails.length, 1);
-  assert.match(st.emails[0].body, /https:\/\/emruz\.test\/waitlist\/confirm\?token=tok1/);
-  assert.match(st.emails[0].body, /https:\/\/emruz\.test\/waitlist\/leave\?token=tok1/);
+  assert.ok(st.emails[0].body.includes(`https://emruz.test/waitlist/confirm?id=${UUID}&sig=${core.linkSignature(SECRET, 'waitlist-confirm', UUID)}`), 'signed confirm link');
+  assert.ok(st.emails[0].body.includes(`https://emruz.test/waitlist/leave?id=${UUID}&sig=${core.linkSignature(SECRET, 'waitlist-leave', UUID)}`), 'signed leave link');
   assert.match(st.emails[0].body, /You agree to: Email me launch news/);
 
   // No consent, bad email, bad product key, unknown or paused product: refused
@@ -202,9 +220,9 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: 'a@b.co', consent: 'yes' })), { status: 'invalid' }, 'paused');
   // No beta places: a beta tick is not recorded as an application
   reset();
-  st.rows.push([{ key: 'other-app', name: 'Other app', active: true, beta_places: null }], [{ token: 't', confirmed_at: null, left_at: null }]);
+  st.rows.push([{ key: 'other-app', name: 'Other app', active: true, beta_places: null }], [{ id: UUID, confirmed_at: null, left_at: null }]);
   await joinWaitlistAction(idle, fd({ product: 'other-app', email: 'a@b.co', consent: 'yes', beta: 'yes' }));
-  assert.equal(st.queries[1].values[7], null);
+  assert.equal(st.queries[1].values[6], null);
   // A second product key works with no code change: its name comes from the database
   assert.equal(st.queries[1].values[0], 'other-app');
   assert.match(st.emails[0].subject, /Other app/);
@@ -219,26 +237,28 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
 
   // Already confirmed: no second email
   reset();
-  st.rows.push([{ token: 'tok1', confirmed_at: new Date(), left_at: null }]);
+  st.rows.push([{ id: UUID, confirmed_at: new Date(), left_at: null }]);
   await w.joinWaitlist(brain, 'ann@example.com', { source: null, aiTools: null, beta: false, betaUse: null });
   assert.equal(st.emails.length, 0);
 
-  // Confirm and leave
+  // Confirm and leave: signed links only; a bad or swapped signature never reaches the database
   reset();
   st.rows.push([{ product: 'motiv-brain' }], [brain]);
-  assert.equal(await w.confirmWaitlist('tok1'), 'Motiv Brain');
-  st.rows.push([]);
-  assert.equal(await w.leaveWaitlist('bad'), null);
+  assert.equal(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID)), 'Motiv Brain');
+  reset();
+  assert.equal(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-leave', UUID)), null, 'a leave link does not confirm');
+  assert.equal(await w.leaveWaitlist(UUID, 'x'.repeat(32)), null);
+  assert.equal(st.queries.length, 0);
 
   // Notify the list: once, to confirmed members who haven't left, logged
   reset();
-  st.rows.push([brain], [{ product: 'motiv-brain' }], [{ email: 'a@b.co', token: 'ta' }, { email: 'c@d.co', token: 'tc' }], []);
+  st.rows.push([brain], [{ product: 'motiv-brain' }], [{ id: UUID, email: 'a@b.co' }, { id: UUID.replace('0b0f', '1b0f'), email: 'c@d.co' }], []);
   const n1 = await w.notifyLaunch('motiv-brain', 'Motiv Brain is available', 'It is here.', 'admin:me');
   assert.deepEqual(n1, { ok: true, sent: 2 });
   assert.match(flat(st.queries[1].q), /insert into waitlist_notices .* on conflict do nothing returning product/);
   assert.match(flat(st.queries[2].q), /confirmed_at is not null and left_at is null/);
   assert.equal(st.batches[0].length, 2);
-  assert.match(st.batches[0][0].text, /waitlist\/leave\?token=ta/);
+  assert.ok(st.batches[0][0].text.includes(`waitlist/leave?id=${UUID}&sig=`), 'signed leave link in the notice');
   assert.ok(st.events.some((e) => (e as { kind: string }).kind === 'waitlist_notified'));
   reset();
   st.rows.push([brain], []);
@@ -264,6 +284,17 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.match(mig, /primary key \(product, kind\)/, 'launch notice once per product');
   assert.match(mig, /'motiv-brain', 'brain_founder_lifetime', 19900, 199, 900, 9900, 29900, 'brain_beta_lifetime', 9900/, 'approved prices and cap');
   assert.match(mig, /'motiv-brain', 'Motiv Brain', 50/, '50 beta places');
+
+  const m44 = read('netlify/database/migrations/044_hashed_links_and_keys.sql');
+  assert.match(m44, /add column if not exists key_hash text unique/);
+  assert.match(m44, /licence_key = null/, 'plain keys removed');
+  assert.match(m44, /update waitlist set token = null/);
+  assert.match(m44, /update reservations set cancel_token = null/);
+  assert.doesNotMatch(m44, /\bdrop table\b|\bdrop column\b|\brename\b/i);
+  assert.match(read('.env.example'), /LINK_SIGNING_SECRET=/);
+  const licSrc = read('src/lib/server/launch/licences.ts');
+  assert.match(licSrc, /where key_hash = \$\{keyHash\(key\)\}/, 'check-in looks up by hash');
+  assert.doesNotMatch(licSrc, /insert into product_licences \(product, licence_key/, 'plain key never stored');
 
   const offer = flat(read('src/lib/server/launch/offer.ts'));
   assert.match(offer, /mode: 'setup'/, 'card saved, nothing charged');

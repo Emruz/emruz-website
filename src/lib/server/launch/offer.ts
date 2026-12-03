@@ -1,5 +1,4 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
 import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
@@ -13,6 +12,7 @@ import {
   placesLeft, type OfferPhase, type OfferRow, type ReserveCheck,
 } from './core';
 import { createLicence, licenceEmail } from './licences';
+import { checkLink, signedLink } from './links';
 
 /**
  * The founder's offer (#114): a lifetime licence reserved now with a card saved in Stripe
@@ -118,7 +118,7 @@ async function detachCard(pm: string | null) {
   }
 }
 
-const cancelLink = (token: string) => `${SITE_URL}/reserve/cancel?token=${token}`;
+const cancelLink = (reservationId: string) => signedLink('reservation-cancel', reservationId);
 
 /** checkout.session.completed for a reservation (setup mode). Counts the place under a lock so the cap holds. */
 export async function onReservationCheckout(session: Stripe.Checkout.Session) {
@@ -151,21 +151,21 @@ export async function onReservationCheckout(session: Stripe.Checkout.Session) {
     const [done] = await tx`select 1 from reservations where checkout_session = ${session.id}`;
     if (done) return { kind: 'duplicate' as const };
     // Same email reserving again: the new card replaces the old one
-    const [existing] = await tx<{ id: string; stripe_payment_method_id: string | null; cancel_token: string }[]>`
-      select id, stripe_payment_method_id, cancel_token from reservations
+    const [existing] = await tx<{ id: string; stripe_payment_method_id: string | null }[]>`
+      select id, stripe_payment_method_id from reservations
       where product = ${product} and lower(email) = ${email} and status = 'reserved' for update`;
     if (existing) {
       await tx`update reservations set stripe_payment_method_id = ${pm}, stripe_customer_id = ${customer}, checkout_session = ${session.id}
         where id = ${existing.id}`;
-      return { kind: 'card_updated' as const, oldPm: existing.stripe_payment_method_id, token: existing.cancel_token };
+      return { kind: 'card_updated' as const, oldPm: existing.stripe_payment_method_id, id: existing.id };
     }
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from reservations where product = ${product} and status = any(${HOLDING})`;
     const ok = canReserve(o, n, false).ok;
-    const token = randomBytes(24).toString('base64url');
-    await tx`insert into reservations (product, email, account_id, price_cents, status, cancel_token, checkout_session,
+    const [row] = await tx<{ id: string }[]>`insert into reservations (product, email, account_id, price_cents, status, checkout_session,
         stripe_customer_id, stripe_payment_method_id)
-      values (${product}, ${email}, ${accountId}, ${o.founder_cents}, ${ok ? 'reserved' : 'released'}, ${token}, ${session.id}, ${customer}, ${pm})`;
-    return ok ? { kind: 'reserved' as const, token, cents: o.founder_cents } : { kind: 'full' as const };
+      values (${product}, ${email}, ${accountId}, ${o.founder_cents}, ${ok ? 'reserved' : 'released'}, ${session.id}, ${customer}, ${pm})
+      returning id`;
+    return ok ? { kind: 'reserved' as const, id: row.id, cents: o.founder_cents } : { kind: 'full' as const };
   });
 
   switch (outcome.kind) {
@@ -182,12 +182,12 @@ We'll also send you updates as we build.
 
 Emruz
 
-Changed your mind? Cancel at no cost before the charge: ${cancelLink(outcome.token)}`,
+Changed your mind? Cancel at no cost before the charge: ${cancelLink(outcome.id)}`,
       );
       break;
     case 'card_updated':
       await detachCard(outcome.oldPm);
-      await sendEmail(email, `Your ${name} reservation card was updated`, `The card for your ${name} founder's reservation has been updated. Nothing has been charged.\n\nEmruz\n\nCancel at no cost before the charge: ${cancelLink(outcome.token)}`);
+      await sendEmail(email, `Your ${name} reservation card was updated`, `The card for your ${name} founder's reservation has been updated. Nothing has been charged.\n\nEmruz\n\nCancel at no cost before the charge: ${cancelLink(outcome.id)}`);
       break;
     case 'full':
       await detachCard(pm);
@@ -198,13 +198,14 @@ Changed your mind? Cancel at no cost before the charge: ${cancelLink(outcome.tok
 
 export type CancelResult = { ok: true; name: string } | { ok: false; reason: 'not_found' | 'not_cancellable' };
 
-/** The founder cancels before the charge: the card is removed from Stripe. */
-export async function cancelReservation(token: string): Promise<CancelResult> {
+/** The founder cancels before the charge, from the signed link in their emails: the card is removed from Stripe. */
+export async function cancelReservation(id: unknown, sig: unknown): Promise<CancelResult> {
+  if (!checkLink('reservation-cancel', id, sig)) return { ok: false, reason: 'not_found' };
   const [r] = await db()<{ id: string; product: string; email: string; stripe_payment_method_id: string | null }[]>`
-    update reservations set status = 'cancelled', cancelled_at = now() where cancel_token = ${token} and status = 'reserved'
+    update reservations set status = 'cancelled', cancelled_at = now() where id = ${id} and status = 'reserved'
     returning id, product, email, stripe_payment_method_id`;
   if (!r) {
-    const [any] = await db()`select 1 from reservations where cancel_token = ${token}`;
+    const [any] = await db()`select 1 from reservations where id = ${id}`;
     return { ok: false, reason: any ? 'not_cancellable' : 'not_found' };
   }
   await detachCard(r.stripe_payment_method_id);
@@ -214,9 +215,11 @@ export async function cancelReservation(token: string): Promise<CancelResult> {
   return { ok: true, name };
 }
 
-export async function reservationByToken(token: string) {
+/** A reservation from its signed cancel link, or null. */
+export async function reservationByLink(id: unknown, sig: unknown) {
+  if (!checkLink('reservation-cancel', id, sig)) return null;
   const [r] = await db()<{ product: string; status: string; price_cents: number }[]>`
-    select product, status, price_cents from reservations where cancel_token = ${token}`;
+    select product, status, price_cents from reservations where id = ${id}`;
   return r ?? null;
 }
 
@@ -257,13 +260,13 @@ export async function closeOffer(product: string, subject: string, body: string,
   await db()`update product_licences set expires_at = ${betaWindowEnd(chargeAt, o.beta_window_days)}, updated_at = now()
     where product = ${product} and kind = 'beta' and status = 'active'`;
   const name = (await waitlistProduct(product))?.name ?? product;
-  const founders = await db()<{ email: string; cancel_token: string }[]>`
-    select email, cancel_token from reservations where product = ${product} and status = 'reserved'`;
+  const founders = await db()<{ id: string; email: string }[]>`
+    select id, email from reservations where product = ${product} and status = 'reserved'`;
   const sent = await sendEmailBatch(
     founders.map((f) => ({
       to: f.email,
       subject,
-      text: `${body}\n\nEmruz\n\n\nIf you no longer wish to receive ${name}, you can cancel before the charge: ${cancelLink(f.cancel_token)}`,
+      text: `${body}\n\nEmruz\n\n\nIf you no longer wish to receive ${name}, you can cancel before the charge: ${cancelLink(f.id)}`,
     })),
   );
   await logEvent('offer_closed', { product, chargeAt: chargeAt.toISOString(), founders: founders.length, sent }, { actor });
@@ -323,7 +326,7 @@ async function reservationPaid(reservationId: string, invoice: Stripe.Invoice) {
     { product: r.product, email: r.email, accountId: r.account_id, kind: 'lifetime', source: 'founder', reservationId: r.id, invoiceId: invoice.id, paymentIntent },
     'stripe',
   );
-  if (created) await licenceEmail(r.email, (await waitlistProduct(r.product))?.name ?? r.product, key, 'lifetime');
+  if (created && key) await licenceEmail(r.email, (await waitlistProduct(r.product))?.name ?? r.product, key, 'lifetime');
 }
 
 async function reservationDue(reservationId: string, invoice: Stripe.Invoice) {

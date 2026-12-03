@@ -9,7 +9,8 @@ Waiting lists for any product, a founder's offer reserved with a saved card and 
    The founder's and beta keys and amounts are stored in `product_offers` (migration 043); keep them in step with Stripe.
 2. **Webhook:** no new events. Reservations use `checkout.session.completed` (setup mode, `metadata.kind = reservation`), the release-day charge goes through an invoice (`invoice.paid`, `invoice.payment_failed`, `metadata.kind = reservation`), and the beta offer uses `checkout.session.completed` (`metadata.kind = beta_offer`). Refunds and lost disputes revoke the licence.
 3. **`LAUNCH_TICK_SECRET`** in Netlify (secret) and locally: any long random string. `netlify/functions/launch-tick.mts` calls `/api/launch/tick` with it every 15 minutes.
-4. **Terms:** add the reservation and saved-card terms to `/terms` and check them with counsel before switching the offer on.
+4. **`LINK_SIGNING_SECRET`** in Netlify (secret) and locally: 32+ random characters. It signs confirm, leave and cancel links, so no link token is stored. Changing it breaks links already emailed.
+5. **Terms:** section 4 of `/terms` covers reservations and the beta.
 
 ## How it works
 
@@ -20,3 +21,4 @@ Waiting lists for any product, a founder's offer reserved with a saved card and 
 - **Beta:** applicants tick the beta box on the form; approve up to the product's beta places in admin, which emails a beta licence key. The CLI checks in at `POST /api/brain/v1/checkin` `{ key, device_id, device_name?, platform? }` and gets a `BRAIN1` lease (14 days, never past the end of the beta), up to 3 computers per licence. At release testers are offered the $99 lifetime for 14 days (reminder 3 days before the end); the beta licence then stops working. Buying keeps the same key.
 - **Leases:** `BRAIN1.<kid>.<payload>.<signature>`, signed with the Motiv licence key over `BRAIN1.` plus the payload, so a Brain lease can't be relabelled as a Motiv `MOTIV2` lease. Motiv leases are unchanged.
 - **Updates:** compose in admin, choose founders, beta testers and/or the waiting list (one copy per address), optionally show it on the product page.
+- **Nothing usable is stored:** links are HMAC-signed over the record id (`LINK_SIGNING_SECRET`); licence keys are stored as a SHA-256 hash plus the last four characters and appear only in the email that sends them. A lost key is replaced from `/admin/launch` (Licences, "Send a new key"), which ends the old key and frees its computers. Migration 044.

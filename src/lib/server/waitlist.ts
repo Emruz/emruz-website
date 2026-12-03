@@ -1,10 +1,9 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
-import { SITE_URL } from './config';
 import { db, logEvent } from './db';
 import { sendEmail, sendEmailBatch } from './email';
 import { consentText, type AiTools } from '@/lib/launch-shared';
 import { csvRow, isProductKey } from './launch/core';
+import { checkLink, signedLink } from './launch/links';
 
 /**
  * Waiting lists for any product (#113, #114). Products are rows in waitlist_products, added on
@@ -47,11 +46,10 @@ export interface JoinOptions {
 
 /** Start (or restart) a double opt-in sign-up and send the confirmation email. */
 export async function joinWaitlist(product: WaitlistProduct, email: string, opts: JoinOptions) {
-  const token = randomBytes(24).toString('base64url');
   const consent = consentText(product.name);
-  const [row] = await db()<{ token: string; confirmed_at: Date | null; left_at: Date | null }[]>`
-    insert into waitlist (product, email, token, consent_text, source, ai_tools, beta_use, beta_status)
-    values (${product.key}, ${email}, ${token}, ${consent}, ${opts.source}, ${opts.aiTools}, ${opts.beta ? opts.betaUse : null},
+  const [row] = await db()<{ id: string; confirmed_at: Date | null; left_at: Date | null }[]>`
+    insert into waitlist (product, email, consent_text, source, ai_tools, beta_use, beta_status)
+    values (${product.key}, ${email}, ${consent}, ${opts.source}, ${opts.aiTools}, ${opts.beta ? opts.betaUse : null},
       ${opts.beta && product.beta_places ? 'applied' : null})
     on conflict (product, email) do update set
       consent_text = excluded.consent_text,
@@ -59,19 +57,19 @@ export async function joinWaitlist(product: WaitlistProduct, email: string, opts
       ai_tools = coalesce(excluded.ai_tools, waitlist.ai_tools),
       beta_use = coalesce(excluded.beta_use, waitlist.beta_use),
       beta_status = coalesce(waitlist.beta_status, excluded.beta_status)
-    returning token, confirmed_at, left_at`;
+    returning id, confirmed_at, left_at`;
   if (row.confirmed_at && !row.left_at) return; // already on the list
   await sendEmail(
     email,
     `Confirm your place on the ${product.name} list`,
     `Please confirm that you want to join the ${product.name} waiting list:
 
-${SITE_URL}/waitlist/confirm?token=${row.token}
+${signedLink('waitlist-confirm', row.id)}
 
 You agree to: ${consent}
 
 If you did not ask for this, ignore this email and you will not hear from us.
-To leave the list later: ${SITE_URL}/waitlist/leave?token=${row.token}
+To leave the list later: ${signedLink('waitlist-leave', row.id)}
 
 Emruz`,
   );
@@ -79,18 +77,23 @@ Emruz`,
 
 const nameOf = async (product: string) => (await waitlistProduct(product))?.name ?? product;
 
-/** Confirm a sign-up; returns the product name, or null for a bad token. */
-export async function confirmWaitlist(token: string): Promise<string | null> {
+/** Confirm a sign-up from its signed link; returns the product name, or null for a bad link. */
+export async function confirmWaitlist(id: unknown, sig: unknown): Promise<string | null> {
+  if (!checkLink('waitlist-confirm', id, sig)) return null;
   const [row] = await db()<{ product: string }[]>`
-    update waitlist set confirmed_at = coalesce(confirmed_at, now()), left_at = null where token = ${token} returning product`;
+    update waitlist set confirmed_at = coalesce(confirmed_at, now()), left_at = null where id = ${id} returning product`;
   return row ? nameOf(row.product) : null;
 }
 
-export async function leaveWaitlist(token: string): Promise<string | null> {
+export async function leaveWaitlist(id: unknown, sig: unknown): Promise<string | null> {
+  if (!checkLink('waitlist-leave', id, sig)) return null;
   const [row] = await db()<{ product: string }[]>`
-    update waitlist set left_at = coalesce(left_at, now()) where token = ${token} returning product`;
+    update waitlist set left_at = coalesce(left_at, now()) where id = ${id} returning product`;
   return row ? nameOf(row.product) : null;
 }
+
+/** A member's signed link to leave the list, for emails. */
+export const leaveLink = (waitlistId: string) => signedLink('waitlist-leave', waitlistId);
 
 // ---------- Admin ----------
 
@@ -127,9 +130,9 @@ export async function waitlistCsv(product: string): Promise<string> {
 }
 
 /** Confirmed members who haven't left. */
-export async function activeMembers(product: string): Promise<{ email: string; token: string }[]> {
-  return db()<{ email: string; token: string }[]>`
-    select email, token from waitlist where product = ${product} and confirmed_at is not null and left_at is null`;
+export async function activeMembers(product: string): Promise<{ id: string; email: string }[]> {
+  return db()<{ id: string; email: string }[]>`
+    select id, email from waitlist where product = ${product} and confirmed_at is not null and left_at is null`;
 }
 
 export type NotifyResult = { ok: true; sent: number } | { ok: false; reason: 'already_sent' | 'unknown_product' };
@@ -143,7 +146,7 @@ export async function notifyLaunch(productKey: string, subject: string, body: st
   if (!claimed.length) return { ok: false, reason: 'already_sent' };
   const members = await activeMembers(product.key);
   const sent = await sendEmailBatch(
-    members.map((m) => ({ to: m.email, subject, text: `${body}\n\nTo leave the ${product.name} list: ${SITE_URL}/waitlist/leave?token=${m.token}\n\nEmruz` })),
+    members.map((m) => ({ to: m.email, subject, text: `${body}\n\nTo leave the ${product.name} list: ${leaveLink(m.id)}\n\nEmruz` })),
   );
   await db()`update waitlist_notices set sent_count = ${sent} where product = ${product.key} and kind = 'launch'`;
   await logEvent('waitlist_notified', { product: product.key, sent, members: members.length }, { actor });

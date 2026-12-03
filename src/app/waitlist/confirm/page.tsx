@@ -4,9 +4,9 @@ import { confirmWaitlist } from '@/lib/server/waitlist';
 
 export const metadata = { title: 'Waitlist', robots: { index: false } };
 
-export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
-  const { token } = await searchParams;
-  const name = token ? await confirmWaitlist(token) : null;
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ id?: string; sig?: string }> }) {
+  const { id, sig } = await searchParams;
+  const name = await confirmWaitlist(id, sig);
   return (
     <>
       <DetailHeader

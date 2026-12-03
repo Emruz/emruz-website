@@ -1,8 +1,7 @@
 import 'server-only';
-import { SITE_URL } from '../config';
 import { db, logEvent } from '../db';
 import { sendEmailBatch } from '../email';
-import { waitlistProduct } from '../waitlist';
+import { leaveLink, waitlistProduct } from '../waitlist';
 import type { Audience } from './core';
 
 /**
@@ -24,8 +23,8 @@ export interface ProductUpdate {
 export async function updateRecipients(product: string, audiences: Audience[]): Promise<{ email: string; footer: string }[]> {
   const out = new Map<string, string>();
   if (audiences.includes('founders')) {
-    for (const r of await db()<{ email: string; cancel_token: string }[]>`
-      select email, cancel_token from reservations where product = ${product} and status in ('reserved', 'charging', 'payment_due', 'paid')`) {
+    for (const r of await db()<{ email: string }[]>`
+      select email from reservations where product = ${product} and status in ('reserved', 'charging', 'payment_due', 'paid')`) {
       out.set(r.email.toLowerCase(), `You're getting this as a founder. Questions: reply to this email.`);
     }
   }
@@ -36,9 +35,9 @@ export async function updateRecipients(product: string, audiences: Audience[]): 
     }
   }
   if (audiences.includes('waitlist')) {
-    for (const r of await db()<{ email: string; token: string }[]>`
-      select email, token from waitlist where product = ${product} and confirmed_at is not null and left_at is null`) {
-      if (!out.has(r.email.toLowerCase())) out.set(r.email.toLowerCase(), `To leave the waiting list: ${SITE_URL}/waitlist/leave?token=${r.token}`);
+    for (const r of await db()<{ id: string; email: string }[]>`
+      select id, email from waitlist where product = ${product} and confirmed_at is not null and left_at is null`) {
+      if (!out.has(r.email.toLowerCase())) out.set(r.email.toLowerCase(), `To leave the waiting list: ${leaveLink(r.id)}`);
     }
   }
   return [...out].map(([email, footer]) => ({ email, footer }));

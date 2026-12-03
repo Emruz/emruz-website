@@ -1,0 +1,59 @@
+{
+  "counts": {
+    "A": 3,
+    "B": 1,
+    "C": 0,
+    "D": 0
+  },
+  "vetoes": [
+    {
+      "option": "D",
+      "role": "design-lead",
+      "reason": "Two parallel entry points on a coming-soon page split the hero, duplicate content and weaken the single waitlist action. At 375px it turns into a long stacked fork. Source tagging can't tell the two apart without extra flows."
+    },
+    {
+      "option": "C",
+      "role": "user-advocate",
+      "reason": "Leading with the three-product ecosystem makes Brain read as an add-on that needs Motiv and the kits. That runs into persona 3's lock-in deal-breaker and 'works across tools' must-have. Bundle pricing is also parked, so a persona 4 must-have cannot be met on this page."
+    },
+    {
+      "option": "C",
+      "role": "buyer",
+      "reason": "It promises one account and obvious bundle pricing, but pricing is parked and one account isn't confirmed. It also asks a buyer to own Motiv and the kits before Brain makes sense, which shrinks the market and implies lock-in."
+    }
+  ],
+  "steelmen": [
+    {
+      "role": "business",
+      "option": "A",
+      "case": "Brain's long-term market is anyone who uses AI, not only solo builders. A bigger list helps set pricing and proves demand. Starting with the broad pain (re-explaining context) and showing the founder case as an example keeps the large audience without losing the kit buyers.",
+      "wins_when": "The desktop UI and model picker are close enough that non-CLI users convert within about a quarter, or tagged sign-ups show persona 3 joining at clearly higher volume and quality than persona 2."
+    },
+    {
+      "role": "design-lead",
+      "option": "B",
+      "case": "Phase 1 (CLI plus MCP inside AI coding tools) fits persona 2 exactly. Kits buyers are a real, reachable audience already writing to the vault layout. Leading with them sets honest expectations and gives the most qualified early users for dogfooding.",
+      "wins_when": "Phase 1 stays CLI-only for a long time, the founder's offer goes mainly to kits buyers, or early tagged sign-ups come mostly from kits pages and developers."
+    },
+    {
+      "role": "user-advocate",
+      "option": "B",
+      "case": "Phase 1 is a CLI plus MCP endpoint. Persona 2 already lives in a terminal and GitHub, and the kits already write to the Brain vault layout. Leading with them makes the promise match the first thing anyone can use and builds a waiting list that will actually convert.",
+      "wins_when": "The gap between phase 1 and the desktop UI is long (over 6 months), or early tagged sign-ups come mostly from kit buyers and terminal users rather than general AI power users."
+    },
+    {
+      "role": "buyer",
+      "option": "B",
+      "case": "Only persona 2 can use phase 1 (CLI plus MCP, terminal, git). Kits buyers are a warm, paying audience already in the vault layout, so their sign-ups are the likeliest to turn into founder's-offer buyers and useful early feedback.",
+      "wins_when": "The desktop UI is many months behind phase 1, the founder's offer is sold at phase 1, and most sign-ups come from kits pages or existing customers."
+    }
+  ],
+  "monoculture": true,
+  "monoculture_reason": "Both vetoes on C rest on Brain reading as a lock-in add-on while bundle pricing and one account are undecided.",
+  "latest_choice": {
+    "business": "B",
+    "design-lead": "A",
+    "user-advocate": "A",
+    "buyer": "A"
+  }
+}

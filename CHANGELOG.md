@@ -13,6 +13,7 @@ Releases are numbered vYYYYMM.#: the year and month, then the release number in 
 - Site polish (#116): branded not-found and error pages with Try again, home, a page search and contact; every error message says what to do next. `/motiv/download` explains the Windows SmartScreen warning until the new **Windows installer signed** setting on `/admin/settings` is turned on (no migration). Sign-in says one Emruz account covers Motiv, Motiv Brain and the kits, with Google and Microsoft first. Sentence case on buttons, 44px breadcrumbs and tabs, Annual marked Recommended on `/motiv`.
 - Flat color (#118): the purple gradient bands, pale purple backgrounds and blurred or pulsing circles are gone; bands use flat dark, surface or tint colors with one brand blue. The `dark-accent` token is removed. DESIGN.md records the choice and the design-tokens test enforces it.
 - Mac download (#120): `/motiv/download` offers both Mac installers, Apple Silicon (M1 or later) and Intel, labelled by chip from the file name, with a hint on finding your chip. Intel Macs no longer get the Apple Silicon build, and nothing says Motiv is Apple Silicon only.
+- Dependencies (#121, #122, #123): CodeQL init and analyze 4.39.5; @netlify/database 2.0.4, lucide-react 1.84.0, marked 18.3.0, postgres 4.2.0, @types/node 24.19.4, @types/react 19.3.3 and eslint 10.16.0.
 
 ## v202611.14
 

@@ -90,7 +90,7 @@ export default function DetailHeader({
               <a
                 key={s.href}
                 href={s.href}
-                className="chip-link whitespace-nowrap text-sm px-3 py-1.5 rounded-full border border-line bg-surface text-body hover:bg-surface-strong"
+                className="chip-link inline-flex min-h-11 items-center whitespace-nowrap text-sm px-4 rounded-full border border-line bg-surface text-body hover:bg-surface-strong"
               >
                 {s.label}
               </a>

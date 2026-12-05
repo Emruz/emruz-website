@@ -18,3 +18,8 @@ export { default as ServiceCard } from './ServiceCard';
 // Interactive Components
 export { default as FAQAccordion } from './FAQAccordion';
 export { default as Logo } from './Logo';
+
+// Product components (#115)
+export { default as CopyField } from './CopyField';
+export { default as ConnectGuide } from './ConnectGuide';
+export { default as WorksWith } from './WorksWith';

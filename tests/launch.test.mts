@@ -369,7 +369,9 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   const copy = JSON.stringify([content.brainWhat, content.brainPrivacy, content.brainTogether, content.brainFaq]);
   assert.doesNotMatch(copy + page, /available now|now available|out now/i, 'nothing described as available');
   assert.doesNotMatch(copy + page, /\b20\d\d\b/, 'no dates');
-  for (const p of ['src/app/motiv/page.tsx', 'src/app/kits/page.tsx']) assert.match(read(p), /href="\/motiv\/brain"/, `${p} links to the Brain page`);
+  // /motiv and /kits link to the Brain page through the shared block (#115)
+  for (const p of ['src/app/motiv/page.tsx', 'src/app/kits/page.tsx']) assert.match(read(p), /<WorksWith current=/, `${p} shows the Works with block`);
+  assert.match(read('src/components/WorksWith.tsx'), /href: '\/motiv\/brain'/, 'the block links to the Brain page');
 }
 
 console.log('launch tests passed');

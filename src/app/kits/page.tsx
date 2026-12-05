@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Plug, RefreshCw, ShieldCheck } from 'lucide-react';
-import { DetailHeader, Container } from '@/components';
-import { BUNDLE_PACK, kitOffers, kitResults, LEAD_PACK, type KitOffer } from '@/content/kits';
+import { DetailHeader, Container, ConnectGuide, WorksWith } from '@/components';
+import { BUNDLE_PACK, buyLabel, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, LEAD_PACK, type KitOffer } from '@/content/kits';
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
 import { lifetimeOffer } from '@/lib/server/kits/sales';
@@ -12,9 +12,9 @@ import { siteSettings } from '@/lib/server/settings';
 import { signInHref } from '@/lib/signin-next';
 
 export const metadata = {
-  title: 'Emruz Release Kit: Claude skills that check every release before it ships',
+  title: `${KITS_NAME}: Claude skills that check your work before it ships`,
   description:
-    'Claude skills that test, secure and check every release before it ships, with Founder, Marketing and Product Kits as add-ons. Connect once over MCP.',
+    'Claude skills that test, secure and check your work before it ships: the Release, Founder, Marketing and Product Kits. Start free and connect over MCP in a few minutes.',
 };
 
 const notices: Record<string, string> = {
@@ -64,25 +64,21 @@ function PackLogo({ offer, size }: { offer: KitOffer; size: number }) {
   return <img src={logoFor(offer.pack)} alt="" width={size} height={size} className="flex-shrink-0 rounded-[22%] shadow-sm" />;
 }
 
-const PLAN_LABEL: Record<KitPlan, string> = { once: 'one time', upgrade: 'upgrade', month: 'monthly', year: 'annual', lifetime: 'lifetime' };
-
-function BuyButton({ pack, plan, label, primary, onDark }: { pack: string; plan: KitPlan; label: string; primary?: boolean; onDark?: boolean }) {
-  // Posts with the price list form (BuyForm), also from the banner (#91); Stripe Checkout asks what made them buy now (#86)
+function BuyButton({ offer, plan, primary }: { offer: KitOffer; plan: KitPlan; primary?: boolean }) {
+  // Posts with the price list form (BuyForm); Stripe Checkout asks what made them buy now (#86).
+  // The visible name says which kit and plan, so every button has a unique name (#115).
   return (
     <button
       form={BUY_FORM}
       name="offer"
-      value={`${pack}:${plan}`}
-      aria-label={`${label}: ${kitOffers.find((o) => o.pack === pack)?.name ?? pack}, ${PLAN_LABEL[plan]}`}
+      value={`${offer.pack}:${plan}`}
       className={
-        onDark
-          ? 'w-full bg-page text-primary px-4 py-2 rounded-lg font-semibold hover:bg-surface-tint transition-colors'
-          : primary
-          ? 'w-full bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors'
-          : 'w-full border border-primary text-primary px-4 py-2 rounded-lg font-semibold hover:bg-surface-tint transition-colors'
+        primary
+          ? 'min-h-11 bg-primary text-on-primary px-4 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors'
+          : 'min-h-11 border border-primary text-primary px-4 rounded-lg text-sm font-semibold hover:bg-surface-tint transition-colors'
       }
     >
-      {label}
+      {buyLabel(offer, plan)}
     </button>
   );
 }
@@ -97,17 +93,43 @@ function BuyForm({ open, children }: { open: boolean; children: React.ReactNode 
 
 function PriceRow({ price, period, children }: { price: number; period: string; children?: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <p>
         <span className="text-2xl font-bold text-heading">${price}</span> <span className="text-sm text-muted whitespace-nowrap">{period}</span>
       </p>
-      <div className="w-32">{children}</div>
+      {children}
+    </div>
+  );
+}
+
+interface Lifetime { price: number; left: number; cap: number; until: string }
+
+/** The two ways to buy all kits outright, side by side with the difference in one line each (#115). */
+function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lifetime: Lifetime; latest: string | null; open: boolean }) {
+  const choice = 'flex flex-col rounded-lg border border-line p-4';
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className={`${choice} border-2 border-primary`}>
+        <p className="font-semibold text-heading">Lifetime</p>
+        <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
+        <p className="mt-1 text-sm text-body">Every future release, with no more payments.</p>
+        <p className="mt-1 text-xs text-muted">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
+        {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="lifetime" primary /></div>}
+      </div>
+      <div className={choice}>
+        <p className="font-semibold text-heading">This release</p>
+        <p className="mt-1"><span className="text-2xl font-bold text-heading">${offer.prices.once}</span> <span className="text-sm text-muted">once</span></p>
+        <p className="mt-1 text-sm text-body">
+          Keeps {latest ? `release ${latest}` : 'the current release'}; upgrade to a later one for ${offer.prices.upgrade}.
+        </p>
+        {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="once" /></div>}
+      </div>
     </div>
   );
 }
 
 function OfferCard({
-  offer, count, have, open, lead, wide,
+  offer, count, have, open, lead, wide, lifetime, latest,
 }: {
   offer: KitOffer;
   count?: { total: number; free: number };
@@ -116,6 +138,9 @@ function OfferCard({
   lead?: boolean;
   /** Full width with prices beside the description, like the lead card (the bundle, #81). */
   wide?: boolean;
+  /** All kits only, while the founding offer is open for this account. */
+  lifetime?: Lifetime | null;
+  latest?: string | null;
 }) {
   // Only the bundle spreads across the row; the four kits sit two by two (#91)
   const split = wide;
@@ -156,18 +181,21 @@ function OfferCard({
           <>
             {upgradable ? (
               <PriceRow price={p.upgrade} period="upgrade">
-                {open && <BuyButton pack={offer.pack} plan="upgrade" label="Upgrade" primary />}
+                {open && <BuyButton offer={offer} plan="upgrade" primary />}
               </PriceRow>
+            ) : lifetime ? (
+              <BundleChoices offer={offer} lifetime={lifetime} latest={latest ?? null} open={open} />
             ) : (
               <PriceRow price={p.once} period="one time">
-                {open && <BuyButton pack={offer.pack} plan="once" label="Buy" primary />}
+                {open && <BuyButton offer={offer} plan="once" primary />}
               </PriceRow>
             )}
+            {lifetime && !upgradable && <p className="text-sm font-semibold text-heading">Or subscribe and always get the latest release</p>}
             <PriceRow price={p.month} period="per month">
-              {open && <BuyButton pack={offer.pack} plan="month" label="Subscribe" />}
+              {open && <BuyButton offer={offer} plan="month" />}
             </PriceRow>
             <PriceRow price={p.year} period="per year">
-              {open && <BuyButton pack={offer.pack} plan="year" label="Subscribe" />}
+              {open && <BuyButton offer={offer} plan="year" />}
             </PriceRow>
             {have?.state === 'held' && (
               <p className="text-sm text-body">
@@ -185,6 +213,13 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
   const { notice } = await searchParams;
   const { account, latest, counts, ents, life, lifetimeForMe } = await loadState();
   const open = (await siteSettings()).kitsSalesOpen;
+  const lead = kitOffers.find((o) => o.pack === LEAD_PACK);
+  const bundle = kitOffers.find((o) => o.pack === BUNDLE_PACK);
+  const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
+  const leadCount = counts.get(LEAD_PACK);
+  const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
+  // The founding lifetime offer sits in the all-kits card next to the one-time price (#115)
+  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: life.cap - life.sold, cap: life.cap, until: life.until } : null;
   const card = (o: KitOffer, isLead = false, wide = false) => (
     <OfferCard
       key={o.pack}
@@ -194,27 +229,21 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
       count={counts.get(o.pack)}
       have={account && latest ? holding(o.pack, ents, latest) : null}
       open={open}
+      lifetime={o.pack === BUNDLE_PACK ? lifetime : null}
+      latest={latest}
     />
   );
-  // Banner: free testing kit or All kits lifetime. Then the four kits, Release first, and the bundle (#91)
-  const lead = kitOffers.find((o) => o.pack === LEAD_PACK);
-  const bundle = kitOffers.find((o) => o.pack === BUNDLE_PACK);
-  const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
-  const leadCount = counts.get(LEAD_PACK);
-  const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
-  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: life.cap - life.sold, cap: life.cap, until: life.until } : null;
-  const ownsBundle = !!(account && latest && holding(BUNDLE_PACK, ents, latest).state === 'latest');
   return (
     <>
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Kits' }]}
-        title="Emruz Release Kit"
-        summary="Claude skills that test, secure and check every release before it ships. Add the Founder, Marketing and Product Kits when you need them."
-        primaryCta={{ label: open ? 'See prices' : 'Get notified at launch', href: open ? '#pricing' : '/contact?topic=kits' }}
-        secondaryCta={account ? { label: 'Your kits', href: '/motiv/account#kits' } : { label: 'Sign in', href: '/signin?next=%2Fkits' }}
+        title={KITS_NAME}
+        summary={KITS_SUMMARY}
+        primaryCta={{ label: 'Start free', href: '#connect' }}
+        secondaryCta={open ? { label: 'See prices', href: '#pricing' } : { label: 'Get notified at launch', href: '/contact?topic=kits' }}
         sections={[
           { label: 'Overview', href: '#overview' },
-          { label: 'How it works', href: '#how' },
+          { label: 'Connect', href: '#connect' },
           { label: 'Prices', href: '#pricing' },
           ...(kitResults.length ? [{ label: 'Results', href: '#results' }] : []),
           { label: 'Security', href: '/kits/security' },
@@ -230,51 +259,17 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             </p>
             <h2 className="text-3xl md:text-4xl font-bold leading-tight">Skills that make Claude check the work before it ships.</h2>
             <p className="mt-4 text-lg text-on-dark">
-              Start with the Release Kit for tests, security and launch checks. Add the Founder, Marketing and Product Kits when you need
-              them, or get every kit in one bundle.
+              Four kits: Release for tests, security and launch checks, plus Founder, Marketing and Product. Start free with the testing
+              kit, then buy the kits you need or all of them.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:w-[34rem]">
-            <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20">
-              {lead && <PackLogo offer={lead} size={48} />}
-              <h3 className="mt-3 text-lg font-bold">Start free</h3>
-              <p className="mt-1 text-sm text-on-dark">Start with the testing kit, free. It&apos;s part of the Release Kit.</p>
-              <Link
-                href={account ? '#how' : signInHref('/kits')}
-                className="mt-auto pt-4 block"
-              >
-                <span className="block w-full rounded-lg bg-page px-4 py-2 text-center font-semibold text-primary hover:bg-surface-tint">
-                  {account ? 'Connect your app' : 'Sign in to start'}
-                </span>
-              </Link>
-            </div>
-            {bundle && (
-              <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20">
-                <PackLogo offer={bundle} size={48} />
-                <h3 className="mt-3 text-lg font-bold">All four kits</h3>
-                {ownsBundle ? (
-                  <p className="mt-1 text-sm text-on-dark">You have every kit. <Link href="/motiv/account#kits" className="underline">See your kits</Link></p>
-                ) : lifetime ? (
-                  <>
-                    <p className="mt-1 text-sm text-on-dark">Every future release, one payment.</p>
-                    <p className="mt-3"><span className="text-3xl font-bold">${lifetime.price}</span> <span className="text-sm text-on-dark">lifetime</span></p>
-                    <p className="mt-1 text-xs text-on-dark">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
-                    <div className="mt-auto pt-4">
-                      {open ? <BuyButton pack={LIFETIME_PACK} plan="lifetime" label="Buy lifetime" onDark /> : <p className="text-sm font-semibold">Available at launch.</p>}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="mt-1 text-sm text-on-dark">Release, Founder, Marketing and Product Kits in one purchase.</p>
-                    <Link href="#bundle" className="mt-auto pt-4 block">
-                      <span className="block w-full rounded-lg bg-page px-4 py-2 text-center font-semibold text-primary hover:bg-surface-tint">
-                        From ${bundle.prices.month} per month
-                      </span>
-                    </Link>
-                  </>
-                )}
-              </div>
-            )}
+          <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20 lg:w-80">
+            {lead && <PackLogo offer={lead} size={48} />}
+            <h3 className="mt-3 text-lg font-bold">Start free</h3>
+            <p className="mt-1 text-sm text-on-dark">Start with the testing kit, free with any Emruz account. It&apos;s part of the Release Kit.</p>
+            <a href="#connect" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-page px-4 font-semibold text-primary hover:bg-surface-tint">
+              Connect in a few minutes
+            </a>
           </div>
         </Container>
       </section>
@@ -289,8 +284,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </div>
               <h3 className="font-semibold text-heading">Connect once</h3>
               <p className="mt-1 text-sm text-body">
-                Add <span className="font-mono text-heading break-all">{SITE_URL}/api/mcp</span> to Claude or another MCP app and sign
-                in with your Emruz account. No files to copy.
+                Add the kits to Claude or another MCP app and sign in with your Emruz account. No files to copy.
               </p>
             </div>
             <div>
@@ -319,7 +313,21 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         </Container>
       </section>
 
-      <section id="pricing" className="scroll-mt-20 py-12 md:py-16 bg-surface border-y border-line">
+      <section id="connect" className="scroll-mt-20 py-12 md:py-16 bg-surface border-y border-line">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading">Connect your app</h2>
+          <p className="mt-2 mb-6 text-body">
+            {account ? (
+              <>You&apos;re signed in. Use the same account when your app asks. <Link href="/motiv/account#kits" className="font-semibold text-primary underline">See your kits</Link></>
+            ) : (
+              <>You need a free Emruz account. <Link href={signInHref('/kits#connect')} className="font-semibold text-primary underline">Sign in or create one</Link>, then follow the steps for your app.</>
+            )}
+          </p>
+          <ConnectGuide siteUrl={SITE_URL} />
+        </Container>
+      </section>
+
+      <section id="pricing" className="scroll-mt-20 py-12 md:py-16">
         <Container>
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Prices</h2>
           <p className="mt-2 text-body mb-6">
@@ -334,7 +342,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{kits.map((o) => card(o, o === lead))}</div>
             {bundle && (
               <div id="bundle" className="scroll-mt-20">
-                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">Every kit</h3>
+                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">All kits</h3>
                 {card(bundle, false, true)}
               </div>
             )}
@@ -371,15 +379,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      {/* Motiv Brain (#114) */}
-      <section aria-label="Motiv Brain" className="border-y border-line bg-surface py-8">
-        <Container>
-          <p className="text-body">
-            <span className="font-semibold text-heading">Coming soon: Motiv Brain.</span> A private memory that gives the kits, and your other AI tools, your project context.{' '}
-            <Link href="/motiv/brain" className="font-semibold text-primary hover:text-primary-hover">Learn about Motiv Brain →</Link>
-          </p>
-        </Container>
-      </section>
+      {/* Motiv, Motiv Brain and the kits share one account (#115) */}
+      <WorksWith current="kits" />
 
       <section id="faq" className="scroll-mt-20 py-12 md:py-16">
         <Container>

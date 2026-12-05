@@ -12,7 +12,7 @@ const ERR: Record<string, string> = {
   not_tester: "We couldn't find a beta licence for the email you're signed in with. Sign in with the email the licence was sent to.",
   not_open: 'The beta tester offer is not open.',
   no_price: 'Checkout is not available right now. Please try again later.',
-  error: 'Something went wrong. Please try again.',
+  error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 
 /** Beta testers keep the product at the beta price, from release for the beta window (#114). */

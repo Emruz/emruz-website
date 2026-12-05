@@ -8,7 +8,7 @@ export const metadata = { title: 'Sign in', robots: { index: false } };
 
 const errors: Record<string, string> = {
   expired: 'That sign-in took too long or was interrupted. Please try again.',
-  cancelled: 'Sign-in was cancelled.',
+  cancelled: 'Sign-in was cancelled. Choose a sign-in option below to try again.',
   failed: 'Sign-in failed. Please try again or use an email link.',
   unavailable: 'That sign-in option is not available yet. Use an email link instead.',
   email: 'Enter a valid email address.',
@@ -29,7 +29,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Sign in' }]}
         title="Sign in or create an account"
-        summary="Manage your Motiv subscription, register computers and see receipts."
+        summary="One Emruz account for Motiv, Motiv Brain and the kits."
       />
       <section className="py-10 md:py-12">
         <Container>

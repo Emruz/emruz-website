@@ -123,8 +123,11 @@ export default async function MotivPage() {
           <p className="mt-2 text-body mb-8">Prices in USD. Sales tax or VAT is added at checkout where it applies.{!salesOpen && ' Available when Motiv launches.'}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {plans.map((plan) => (
-              <div key={plan.name} className="flex flex-col rounded-xl border border-line p-6">
-                <h3 className="text-xl font-bold text-heading">{plan.name}</h3>
+              <div key={plan.name} className={`flex flex-col rounded-xl p-6 ${'recommended' in plan ? 'border-2 border-primary' : 'border border-line'}`}>
+                <h3 className="flex flex-wrap items-center gap-2 text-xl font-bold text-heading">
+                  {plan.name}
+                  {'recommended' in plan && <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-xs font-semibold text-primary">Recommended</span>}
+                </h3>
                 <p className="mt-4">
                   <span className="text-4xl font-bold text-heading">{plan.price}</span>{' '}
                   <span className="text-muted">{plan.period}</span>
@@ -133,7 +136,13 @@ export default async function MotivPage() {
                 {salesOpen && (
                   <form action="/api/motiv/checkout" method="post" className="mt-auto pt-5">
                     <input type="hidden" name="plan" value={plan.plan} />
-                    <button className="w-full bg-primary text-on-primary px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-hover transition-colors">
+                    <button
+                      className={
+                        'recommended' in plan
+                          ? 'w-full min-h-11 bg-primary text-on-primary px-5 rounded-lg font-semibold hover:bg-primary-hover transition-colors'
+                          : 'w-full min-h-11 border border-primary text-primary px-5 rounded-lg font-semibold hover:bg-surface-tint transition-colors'
+                      }
+                    >
                       Buy {plan.name}
                     </button>
                   </form>

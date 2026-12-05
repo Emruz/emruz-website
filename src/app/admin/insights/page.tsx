@@ -24,7 +24,7 @@ export default async function InsightsAdmin({ searchParams }: { searchParams: Pr
         title="Insights"
         summary="Write, edit and publish articles. Drafts are only visible to admins."
         primaryCta={{ label: 'New article', href: '/admin/insights/new' }}
-        secondaryCta={{ label: 'View Insights', href: '/insights' }}
+        secondaryCta={{ label: 'View insights', href: '/insights' }}
       />
       <section className="py-8">
         <Container>

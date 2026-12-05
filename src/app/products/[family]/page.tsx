@@ -113,8 +113,8 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
       <CTABanner
         heading={`Is ${f.label} the right fit?`}
         description="A short assessment shows where you are today and which edition closes the gaps that matter."
-        primaryCta={{ label: 'Schedule an Assessment', href: `/contact?topic=${encodeURIComponent(`${f.label} Assessment`)}` }}
-        secondaryCta={{ label: 'Get in Touch', href: '/contact' }}
+        primaryCta={{ label: 'Schedule an assessment', href: `/contact?topic=${encodeURIComponent(`${f.label} Assessment`)}` }}
+        secondaryCta={{ label: 'Get in touch', href: '/contact' }}
       />
     </>
   );
@@ -255,7 +255,7 @@ function AddOnPage({ path }: { path: string }) {
         heading={`Do you need ${l.label}?`}
         description="The security self-assessment shows which gaps you have and which services close them."
         primaryCta={{ label: 'Take the self-assessment', href: '/assessments/self' }}
-        secondaryCta={{ label: 'Get in Touch', href: '/contact' }}
+        secondaryCta={{ label: 'Get in touch', href: '/contact' }}
       />
     </>
   );

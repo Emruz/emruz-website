@@ -5,6 +5,7 @@ import { DetailHeader, Container } from '@/components';
 import { MOTIV_RELEASES_URL } from '@/content/products';
 import { detectPlatform, formatSize, PLATFORM_LABEL, type Platform } from '@/lib/motiv-downloads';
 import { latestMotivRelease } from '@/lib/server/releases';
+import { siteSettings } from '@/lib/server/settings';
 
 export const metadata = {
   title: 'Download Motiv',
@@ -38,6 +39,7 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
   const release = await latestMotivRelease();
   const main = platform && release ? release.primary[platform] : undefined;
   const others = PLATFORMS.filter((p) => p !== platform);
+  const { motivWindowsSigned } = await siteSettings();
 
   return (
     <>
@@ -106,6 +108,13 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                     <li key={s}>{s}</li>
                   ))}
                 </ol>
+                {platform === 'windows' && !motivWindowsSigned && (
+                  <p role="note" className="mt-4 rounded-lg border border-warning-line bg-warning-surface p-4 text-sm text-warning-strong">
+                    Windows may show <strong>Windows protected your PC</strong> because the installer is not code-signed yet. If you downloaded it from this page, choose{' '}
+                    <strong>More info</strong>, then{' '}
+                    <strong>Run anyway</strong>.
+                  </p>
+                )}
               </div>
             )}
 

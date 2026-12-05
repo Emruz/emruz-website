@@ -23,7 +23,7 @@ const RESERVE_ERRORS: Record<string, string> = {
   already: "You've already reserved a place with this email.",
   limited: 'Too many tries. Please wait an hour and try again.',
   no_price: 'Reservations are paused for a moment. Please try again later.',
-  error: 'Something went wrong. Please try again.',
+  error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 
 const flow = [

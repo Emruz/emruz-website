@@ -20,7 +20,7 @@ const list = (v: FormDataEntryValue | null) =>
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
-const failure = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.').slice(0, 300);
+const failure = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again, and check the Netlify function log if it keeps failing.').slice(0, 300);
 
 export interface FaqFormValues {
   key: string;

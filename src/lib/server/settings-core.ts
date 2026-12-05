@@ -24,6 +24,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Emruz kits', label: 'Founding lifetime offer ends', help: 'Last day of the offer. A past day ends it now.', kind: 'day', fallback: '2027-12-31' },
   { key: 'skills_ref', env: 'SKILLS_REF', group: 'Emruz kits', label: 'Hold kits at release', help: 'Serve this release instead of the newest, for example to back out a bad release. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
   { key: 'motiv_sales_open', env: 'MOTIV_SALES_OPEN', group: 'Motiv', label: 'Motiv sales open', help: 'Shows Get Pro buttons on /motiv.', kind: 'switch', fallback: 'false' },
+  { key: 'motiv_windows_signed', group: 'Motiv', label: 'Windows installer signed', help: 'Off shows the SmartScreen note on /motiv/download. Turn on once the Windows build is code-signed.', kind: 'switch', fallback: 'false' },
   { key: 'motiv_default_seats', env: 'MOTIV_DEFAULT_SEATS', group: 'Motiv', label: 'Computers per new licence', help: 'Seats on each new Motiv Pro subscription.', kind: 'number', fallback: '2', min: 1, max: 50 },
   { key: 'motiv_lease_days', env: 'MOTIV_LEASE_DAYS', group: 'Motiv', label: 'Lease length (days)', help: 'How long a monthly or annual lease lasts between check-ins.', kind: 'number', fallback: '14', min: 1, max: 60 },
   { key: 'motiv_past_due_grace_days', env: 'MOTIV_PAST_DUE_GRACE_DAYS', group: 'Motiv', label: 'Past-due grace (days)', help: 'Days Pro keeps working after a failed payment or the end of the paid period.', kind: 'number', fallback: '7', min: 0, max: 30 },
@@ -98,6 +99,8 @@ export interface SiteSettings {
   kitsLifetimeUntil: string;
   skillsRef: string | null;
   motivSalesOpen: boolean;
+  /** Off: /motiv/download explains the SmartScreen warning (#116). */
+  motivWindowsSigned: boolean;
   motivDefaultSeats: number;
   motivLeaseDays: number;
   motivPastDueGraceDays: number;
@@ -170,6 +173,7 @@ export function resolveSettings(
     kitsLifetimeUntil: get('kits_lifetime_until')!,
     skillsRef: get('skills_ref'),
     motivSalesOpen: get('motiv_sales_open') === 'true',
+    motivWindowsSigned: get('motiv_windows_signed') === 'true',
     motivDefaultSeats: num('motiv_default_seats'),
     motivLeaseDays: num('motiv_lease_days'),
     motivPastDueGraceDays: num('motiv_past_due_grace_days'),

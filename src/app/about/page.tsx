@@ -50,7 +50,7 @@ export default function About() {
         eyebrow="Company"
         title="About Emruz"
         description="We created Emruz because the choice between expensive consultants who advise (but don't execute) and vendors who execute (but don't advise) was false. We do both."
-        cta={{ label: 'Get in Touch', href: '/contact' }}
+        cta={{ label: 'Get in touch', href: '/contact' }}
       />
 
       {/* Company Story */}
@@ -227,11 +227,11 @@ export default function About() {
         heading="Ready to work together?"
         description="Schedule a consultation or assessment. Let's discuss your challenges and explore how Emruz can help."
         primaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
         secondaryCta={{
-          label: 'Schedule Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
       />

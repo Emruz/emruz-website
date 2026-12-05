@@ -46,3 +46,33 @@ export const mainNav: NavGroup[] = [
   { label: 'Insights', href: '/insights' },
   { label: 'Contact', href: '/contact' },
 ];
+
+/** Every page in the menus plus a few more, for the search on the not-found and error pages (#116). */
+export function sitePages(): NavLink[] {
+  const extra: NavLink[] = [
+    { label: 'Download Motiv', href: '/motiv/download' },
+    { label: 'Motiv Brain', href: '/motiv/brain' },
+    { label: 'Kits security and data', href: '/kits/security' },
+    { label: 'Your account', href: '/motiv/account' },
+    { label: 'Sign in', href: '/signin' },
+    { label: 'Privacy policy', href: '/privacy' },
+    { label: 'Terms of service', href: '/terms' },
+  ];
+  const all = [
+    { label: 'Home', href: '/' },
+    ...mainNav.flatMap((g) => [{ label: g.label, href: g.href, description: g.overview?.label }, ...(g.children ?? [])]),
+    ...extra,
+  ];
+  const seen = new Set<string>();
+  return all.filter((p) => !seen.has(p.href) && seen.add(p.href));
+}
+
+/** Pages whose words all appear in the label, description or path, ignoring case. */
+export function findPages(pages: NavLink[], query: string): NavLink[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return pages.filter((p) => {
+    const text = `${p.label} ${p.description ?? ''} ${p.href}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}

@@ -13,8 +13,8 @@ export default function AIAdvisory() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'AI Advisory & Enablement' }]}
         title="AI Advisory & Enablement"
         summary="Understand AI opportunity and risk. Build governance. Upskill your team. Execute with confidence."
-        primaryCta={{ label: 'Schedule AI Readiness Assessment', href: '/contact?topic=AI%20Readiness%20Assessment' }}
-        secondaryCta={{ label: 'Explore AI Strategy', href: '/contact' }}
+        primaryCta={{ label: 'Schedule an AI readiness assessment', href: '/contact?topic=AI%20Readiness%20Assessment' }}
+        secondaryCta={{ label: 'Explore AI strategy', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -37,11 +37,11 @@ export default function AIAdvisory() {
         heading="Ready to develop your AI strategy?"
         description="Schedule an AI readiness assessment. We'll evaluate your current state and chart a path to responsible, strategic AI adoption."
         primaryCta={{
-          label: 'Schedule Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=AI%20Readiness%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

@@ -9,7 +9,7 @@ import { member, orgPath } from './member';
 
 const str = (f: FormData, k: string, max = 2000) => String(f.get(k) ?? '').slice(0, max);
 const go = (path: string, msg: string, err = false): never => redirect(`${path}?${err ? 'err=1&' : ''}msg=${encodeURIComponent(msg)}`);
-const failure = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.').slice(0, 300);
+const failure = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again, and check the Netlify function log if it keeps failing.').slice(0, 300);
 
 export async function saveSiteAction(form: FormData) {
   const org = str(form, 'org', 40);

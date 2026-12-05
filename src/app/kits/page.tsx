@@ -21,10 +21,10 @@ const notices: Record<string, string> = {
   owned: 'You already have the latest release of that kit.',
   use_upgrade: 'You own an earlier release of that kit. Choose Upgrade to get the latest release at the lower price.',
   no_upgrade: 'Upgrade is for owners of an earlier release of that kit.',
-  unknown_pack: 'That kit is not on sale.',
+  unknown_pack: 'That kit is not on sale. Choose one of the kits below.',
   unavailable: 'That option is not available right now. Please try again later.',
-  lifetime_closed: 'The founding lifetime offer has closed.',
-  impersonating: 'Switch back to your own account to buy.',
+  lifetime_closed: 'The founding lifetime offer has closed. You can still buy all kits once or subscribe below.',
+  impersonating: 'You are viewing as another account. Switch back to your own account to buy.',
 };
 
 async function loadState() {

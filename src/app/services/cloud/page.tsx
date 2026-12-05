@@ -57,8 +57,8 @@ export default function Cloud() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Cloud Strategy & Security' }]}
         title="Cloud Strategy & Security"
         summary="Architect cloud for security, cost, and organizational capability. From readiness assessment through implementation and optimization."
-        primaryCta={{ label: 'Schedule Cloud Assessment', href: '/contact?topic=Cloud%20Assessment' }}
-        secondaryCta={{ label: 'Discuss Your Cloud Journey', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a cloud assessment', href: '/contact?topic=Cloud%20Assessment' }}
+        secondaryCta={{ label: 'Discuss your cloud journey', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -172,11 +172,11 @@ export default function Cloud() {
         heading="Ready to architect your cloud strategy?"
         description="Schedule a cloud assessment. We'll understand your applications, data, compliance needs, and opportunities—then chart a clear path forward."
         primaryCta={{
-          label: 'Schedule Cloud Assessment',
+          label: 'Schedule a cloud assessment',
           href: '/contact?topic=Cloud%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

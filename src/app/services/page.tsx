@@ -101,8 +101,8 @@ export default function Services() {
         eyebrow="Services"
         title="What we deliver"
         description="Advisory and managed services across security, cloud, data science and AI. Pick a service below, or start with an assessment."
-        ctasAbove={[{ label: 'Perform a Self-assessment', href: '/assessments/self' }]}
-        cta={{ label: 'Schedule an Assessment', href: '/contact?topic=Assessment' }}
+        ctasAbove={[{ label: 'Perform a self-assessment', href: '/assessments/self' }]}
+        cta={{ label: 'Schedule an assessment', href: '/contact?topic=Assessment' }}
       />
 
       {/* Services Grid */}
@@ -244,11 +244,11 @@ export default function Services() {
         heading="Ready to get started?"
         description="Choose your starting point: assessment, consultation, or let's discuss your specific needs."
         primaryCta={{
-          label: 'Schedule an Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

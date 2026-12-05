@@ -63,7 +63,7 @@ export const motivPrivacy = [
 /** Motiv Pro plans, shown on /motiv and as "price from" on home (#113). Must match the Stripe prices. */
 export const motivPlans = [
   { plan: 'monthly', name: 'Monthly', usd: 9, price: '$9', period: 'per month', note: 'Renews every month until you cancel. Cancel any time.' },
-  { plan: 'annual', name: 'Annual', usd: 99, price: '$99', period: 'per year', note: 'Renews every year until you cancel. One month free compared with monthly.' },
+  { plan: 'annual', name: 'Annual', recommended: true, usd: 99, price: '$99', period: 'per year', note: 'Renews every year until you cancel. One month free compared with monthly.' },
   { plan: 'lifetime', name: 'Lifetime', usd: 299, price: '$299', period: 'one time', note: 'One payment. Pro never expires, and keeps working after support ends. Updates while Emruz offers Motiv.' },
 ] as const;
 

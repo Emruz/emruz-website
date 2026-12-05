@@ -47,8 +47,8 @@ export default function Assessments() {
         eyebrow="Start here"
         title="Assessments"
         description="Start with clarity. Diagnostic assessments across security, compliance, cloud, and AI. Understanding your current state leads to better decisions."
-        ctasAbove={[{ label: 'Perform a Self-assessment', href: '/assessments/self' }]}
-        cta={{ label: 'Schedule an Assessment', href: '/contact?topic=Assessment' }}
+        ctasAbove={[{ label: 'Perform a self-assessment', href: '/assessments/self' }]}
+        cta={{ label: 'Schedule an assessment', href: '/contact?topic=Assessment' }}
       />
 
       <section id="types" className="py-12 md:py-16">
@@ -153,11 +153,11 @@ export default function Assessments() {
         heading="Ready to understand your current state?"
         description="Schedule an assessment and get clear insights into your situation, gaps, and opportunities."
         primaryCta={{
-          label: 'Schedule an Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
         secondaryCta={{
-          label: 'Contact Us',
+          label: 'Contact us',
           href: '/contact',
         }}
       />

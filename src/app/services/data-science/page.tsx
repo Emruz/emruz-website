@@ -13,8 +13,8 @@ export default function DataScience() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Data Science & Analytics' }]}
         title="Data Science & Analytics"
         summary="Turn data into insight. Threat hunting, anomaly detection, operational analytics, risk prediction."
-        primaryCta={{ label: 'Schedule Data Analytics Discovery', href: '/contact?topic=Data%20Analytics%20Discovery' }}
-        secondaryCta={{ label: 'Discuss Your Data', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a data analytics discovery', href: '/contact?topic=Data%20Analytics%20Discovery' }}
+        secondaryCta={{ label: 'Discuss your data', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -37,11 +37,11 @@ export default function DataScience() {
         heading="Ready to leverage your data?"
         description="Schedule a data analytics discovery. Let's understand your data sources and high-value use cases."
         primaryCta={{
-          label: 'Schedule Discovery',
+          label: 'Schedule a discovery call',
           href: '/contact?topic=Data%20Analytics%20Discovery',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

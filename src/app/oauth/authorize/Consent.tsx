@@ -36,7 +36,7 @@ export default function Consent({
         window.location.assign(body.redirect);
         return;
       }
-      setError(body.error || 'Something went wrong. Please try again.');
+      setError(body.error || 'Something went wrong. Try again, or close this window and connect again from your app.');
     } catch {
       setError('Could not reach emruz.com. Check your connection and try again.');
     }

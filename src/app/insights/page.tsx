@@ -16,7 +16,7 @@ const notices: Record<string, string> = {
   check: 'Almost done. Check your email for a link to confirm.',
   invalid: 'Please enter a valid email address.',
   limited: 'Too many attempts. Please try again later.',
-  error: 'Something went wrong. Please try again later.',
+  error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 
 export default async function Insights({ searchParams }: { searchParams: Promise<{ newsletter?: string }> }) {
@@ -30,7 +30,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         eyebrow="Insights"
         title="Insights"
         description="Security, cloud, and AI thinking from our team. Frameworks, trends, and practical guidance for organizations serious about outcomes."
-        cta={{ label: 'Subscribe for Updates', href: '#subscribe' }}
+        cta={{ label: 'Subscribe for updates', href: '#subscribe' }}
       />
 
       {/* Insights Grid */}
@@ -134,11 +134,11 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         heading="Ready to work with us?"
         description="Whether you're looking for insights or ready to engage, let's connect."
         primaryCta={{
-          label: 'Schedule an Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

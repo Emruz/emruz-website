@@ -8,7 +8,7 @@ const MESSAGES: Record<Exclude<WaitlistState['status'], 'idle'>, string> = {
   check: 'Check your inbox and confirm to join the list.',
   invalid: 'Enter a valid email address and tick the box to agree.',
   limited: 'Too many tries. Please wait an hour and try again.',
-  error: 'Something went wrong. Please try again later.',
+  error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 
 interface Props {

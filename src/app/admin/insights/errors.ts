@@ -5,4 +5,4 @@ const errors: Record<string, string> = {
   link: 'The related link must start with / or https://.',
 };
 
-export const errorText = (code?: string) => (code ? errors[code] ?? 'Something went wrong.' : null);
+export const errorText = (code?: string) => (code ? errors[code] ?? 'Something went wrong. Try again, and check the Netlify function log if it keeps failing.' : null);

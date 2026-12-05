@@ -38,6 +38,6 @@ export async function POST(req: Request) {
     return reply({ redirect: deny(serverConfig, check.req) });
   } catch (e) {
     console.error('oauth consent failed', e);
-    return reply({ error: 'Something went wrong. Please try again.' }, 500);
+    return reply({ error: 'Something went wrong. Try again, or close this window and connect again from your app.' }, 500);
   }
 }

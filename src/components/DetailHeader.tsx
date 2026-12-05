@@ -42,7 +42,7 @@ export default function DetailHeader({
               <li key={i} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-muted" aria-hidden />}
                 {crumb.href ? (
-                  <Link href={crumb.href} className="crumb-link">
+                  <Link href={crumb.href} className="crumb-link inline-flex min-h-11 items-center">
                     {crumb.label}
                   </Link>
                 ) : (

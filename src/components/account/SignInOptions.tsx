@@ -1,9 +1,11 @@
 import { Mail } from 'lucide-react';
 import { PROVIDERS, providerConfigured, providerLabel } from '@/lib/server/oauth';
 
-/** Microsoft, Google, Apple buttons plus the email link form. Server component. */
+/** Google, Microsoft and Apple first, then the email link form (#116). Server component. */
+const ORDER = ['google', 'microsoft', 'apple'];
+
 export default function SignInOptions({ next }: { next: string }) {
-  const providers = PROVIDERS.filter(providerConfigured);
+  const providers = PROVIDERS.filter(providerConfigured).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   return (
     <div className="space-y-3">
       {providers.map((p) => (

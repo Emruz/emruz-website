@@ -39,8 +39,8 @@ export default function GRC() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Security & Compliance', href: '/services/security' }, { label: 'GRC Program' }]}
         title="GRC Program"
         summary="Build a compliance program grounded in the frameworks you answer to. Then maintain it without it becoming a second job."
-        primaryCta={{ label: 'Schedule GRC Assessment', href: '/contact?topic=GRC%20Assessment' }}
-        secondaryCta={{ label: 'Discuss Compliance Needs', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a GRC assessment', href: '/contact?topic=GRC%20Assessment' }}
+        secondaryCta={{ label: 'Discuss compliance needs', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -120,11 +120,11 @@ export default function GRC() {
         heading="Ready to build a sustainable compliance program?"
         description="Schedule a GRC assessment. We'll understand your current posture, compliance requirements, and build a program that actually works."
         primaryCta={{
-          label: 'Schedule GRC Assessment',
+          label: 'Schedule a GRC assessment',
           href: '/contact?topic=GRC%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

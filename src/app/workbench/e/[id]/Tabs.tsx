@@ -23,7 +23,7 @@ export default function Tabs({ id, counts }: { id: string; counts: { flags: numb
             key={t.href}
             href={t.href}
             aria-current={on ? 'page' : undefined}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm font-semibold whitespace-nowrap ${on ? 'border-primary text-primary' : 'border-transparent text-body hover:text-heading'}`}
+            className={`inline-flex min-h-11 items-center px-4 -mb-px border-b-2 text-sm font-semibold whitespace-nowrap ${on ? 'border-primary text-primary' : 'border-transparent text-body hover:text-heading'}`}
           >
             {t.label}
             {!!t.badge && <span className="ml-1.5 text-xs bg-danger-surface text-danger-strong rounded-full px-1.5 py-0.5">{t.badge}</span>}

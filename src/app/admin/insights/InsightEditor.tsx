@@ -74,7 +74,7 @@ export default function InsightEditor({
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 rounded-lg font-semibold ${tab === t ? 'bg-dark text-on-dark' : 'text-body hover:bg-surface-strong'}`}
+                className={`min-h-11 px-3 rounded-lg font-semibold ${tab === t ? 'bg-dark text-on-dark' : 'text-body hover:bg-surface-strong'}`}
               >
                 {t === 'write' ? 'Write' : 'Preview'}
               </button>

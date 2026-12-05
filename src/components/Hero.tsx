@@ -18,8 +18,8 @@ interface HeroProps {
 export default function Hero({
   headline,
   subheadline,
-  primaryCta = { label: 'Schedule Assessment', href: '/contact?topic=Assessment' },
-  secondaryCta = { label: 'Learn More', href: '#services' },
+  primaryCta = { label: 'Schedule an assessment', href: '/contact?topic=Assessment' },
+  secondaryCta = { label: 'Learn more', href: '#services' },
   backgroundClass = 'bg-gradient-to-br from-dark via-dark-accent to-dark',
 }: HeroProps) {
   return (

@@ -283,7 +283,7 @@ export default function TermsPage() {
 
       <h2>7. Disclaimers</h2>
       <p>
-        The site and Motiv are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
+        The site, Motiv and the kits are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
         we disclaim all implied warranties, including merchantability, fitness for a particular purpose and
         non-infringement. AI-generated summaries, transcripts and answers can be wrong or incomplete; check anything
         important.
@@ -292,8 +292,8 @@ export default function TermsPage() {
       <h2>8. Limitation of liability</h2>
       <p>
         To the extent the law allows, Emruz isn&apos;t liable for indirect, incidental, special, consequential or
-        punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site or
-        Motiv is limited to the amount you paid us for Motiv in the 12 months before the claim. Some places don&apos;t
+        punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site, Motiv or
+        the kits is limited to the total amount you paid us in the 6 months before the claim. Some places don&apos;t
         allow these limits, so they may not all apply to you.
       </p>
 

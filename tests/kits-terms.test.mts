@@ -37,3 +37,7 @@ assert.ok((kits.match(/href="\/terms#kits"/g) ?? []).length >= 2, '/kits links t
 assert.match(kits, /Full refund within 14 days of a first purchase/);
 assert.match(kits, /12 months&apos; notice and a download of every release you\s+own/);
 assert.match(kits, /Each purchase is for one person/);
+
+// Disclaimers and the liability cap cover the kits (owner decision 2026-12-05: total paid in the last 6 months)
+assert.match(terms, /The site, Motiv and the kits are provided/);
+assert.match(terms, /the kits is limited to the total amount you paid us in the 6 months before the claim/);

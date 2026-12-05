@@ -9,9 +9,9 @@ import { motivPrivacy, softwareProducts } from '@/content/products';
 // the three products, how they connect, privacy, then one row for businesses and a short FAQ.
 
 export const metadata = {
-  title: { absolute: 'Emruz | Private AI tools that work together' },
+  title: { absolute: 'Emruz | Private meeting notes and Claude skills' },
   description:
-    'Motiv records and transcribes meetings on your computer, Motiv Brain gives your AI tools a memory, and Emruz kits check every release.',
+    'Motiv records and transcribes meetings on your computer, and Emruz kits check every release. Motiv Brain, coming soon, will give your AI tools a memory.',
 };
 
 const anchor = (slug: string) => `#${slug}`;
@@ -20,9 +20,9 @@ const anchor = (slug: string) => `#${slug}`;
 const heroLinks = softwareProducts.map((p) => ({ name: p.name, href: p.href ?? anchor(p.slug) }));
 
 const together = [
-  { title: 'Motiv records the meeting', text: 'Your calls are recorded and transcribed on your own computer, with summaries and action items.' },
-  { title: 'Motiv Brain remembers it', text: 'Coming soon: meetings and project context become memory your AI tools can use, so you stop re-explaining.' },
-  { title: 'Emruz kits put it to work', text: 'Claude skills that check releases and make technical decisions, with your project context in hand.' },
+  { title: 'Motiv records the meeting', text: 'Motiv records and transcribes your calls on your computer, then writes summaries and action items with the AI you pick.' },
+  { title: 'Motiv Brain will remember it', text: 'Planned: send meetings from Motiv to Motiv Brain, so your AI tools can use them as memory.' },
+  { title: 'Emruz kits check the work', text: 'Claude skills that test releases and record technical decisions. Planned: they will read your project context from Motiv Brain.' },
 ];
 
 /** Approved Motiv privacy claims, word for word from the Motiv page. */
@@ -37,14 +37,14 @@ const business = [
 const faq = [
   {
     q: 'Do I need all three products?',
-    a: 'No. Each one works on its own. They are worth more together: meetings in Motiv feed Motiv Brain, and Motiv Brain gives the kits your project context.',
+    a: 'No. Motiv and the kits each work on their own, and Motiv Brain will too. Connecting Motiv meetings and the kits to Motiv Brain is planned.',
   },
   { q: 'Where does my meeting audio go?', a: motivPrivacy[0].description },
   {
     q: 'Can I start for free?',
-    a: 'Yes. Motiv has a free version, and the Release Kit includes free skills, such as the testing kit, that work with any Emruz account.',
+    a: "Yes. Motiv has a free version, and the Release Kit's free skills (testing, plus name, trademark and open-source license checks) work with any Emruz account.",
   },
-  { q: 'When is Motiv Brain available?', a: 'It is not available yet. Join the waiting list on the Motiv Brain page and we will email you when it is.' },
+  { q: 'When is Motiv Brain available?', a: "It isn't available yet. Join the waiting list on the Motiv Brain page and we'll email you when it is." },
 ];
 
 export default function Home() {
@@ -54,9 +54,9 @@ export default function Home() {
       <section className="border-b border-line bg-surface-tint py-12 md:py-16">
         <Container>
           <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight text-heading">Private AI tools that work together</h1>
+            <h1 className="text-4xl md:text-5xl font-bold leading-tight text-heading">Private meeting notes and Claude skills that check releases</h1>
             <p className="mt-4 text-lg md:text-xl leading-relaxed text-body">
-              Record your meetings, give your AI tools a memory and check every release before it ships.
+              Record your meetings on your computer and check every release before it ships. AI memory is coming soon with Motiv Brain.
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2" aria-label="Products">
               {heroLinks.map((p) => (
@@ -71,7 +71,7 @@ export default function Home() {
               href="#products"
               className="mt-7 inline-flex items-center rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary hover:bg-primary-hover"
             >
-              Compare the products
+              See the products
               <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
@@ -124,7 +124,7 @@ export default function Home() {
       {/* Better together: an ordered list, not only a diagram */}
       <section aria-labelledby="together-heading" className="bg-surface py-12 md:py-16">
         <Container>
-          <h2 id="together-heading" className="text-2xl md:text-3xl font-bold text-heading">Better together</h2>
+          <h2 id="together-heading" className="text-2xl md:text-3xl font-bold text-heading">How they will work together</h2>
           <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {together.map((step, i) => (
               <li key={step.title} className="flex gap-4">
@@ -165,7 +165,7 @@ export default function Home() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="business-heading" className="text-2xl font-bold text-heading">For businesses</h2>
-              <p className="mt-1 text-body">Security, cloud and AI consulting, assessments and managed security.</p>
+              <p className="mt-1 text-body">Consulting on security, cloud and AI, plus assessments and managed security.</p>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {business.map((b) => (

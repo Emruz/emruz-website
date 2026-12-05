@@ -10,7 +10,7 @@ import { fmtDate } from '@/lib/server/queries';
 export const metadata = {
   title: 'Motiv Brain: private memory for your AI tools (coming soon)',
   description:
-    'Coming soon: Motiv Brain gives your AI tools a private, local memory of your projects, decisions and people, so you stop re-explaining your context.',
+    'Coming soon: Motiv Brain will give your AI tools a private, local memory of your projects, decisions and people, so you stop re-explaining your context.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -18,9 +18,9 @@ export const dynamic = 'force-dynamic';
 const PRODUCT = 'motiv-brain';
 
 const RESERVE_ERRORS: Record<string, string> = {
-  full: "All founder's places are taken.",
-  not_open: "The founder's offer isn't open.",
-  already: "You've already reserved a place with this email.",
+  full: "All founder's places are taken. Join the waiting list below for launch news.",
+  not_open: "The founder's offer isn't open. Join the waiting list below to hear about launch.",
+  already: "You've already reserved a place with this email, so there's no need to reserve again.",
   limited: 'Too many tries. Please wait an hour and try again.',
   no_price: 'Reservations are paused for a moment. Please try again later.',
   error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
@@ -49,9 +49,9 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         title="Motiv Brain"
         summary="Coming soon: a private memory for your AI tools, so you stop re-explaining who you are and what you're working on."
         primaryCta={{ label: 'Join the waiting list', href: '#join' }}
-        secondaryCta={showFounder && view.phase === 'open' ? { label: "Founder's offer", href: '#founder' } : undefined}
+        secondaryCta={showFounder && view.phase === 'open' ? { label: "See the founder's offer", href: '#founder' } : undefined}
         sections={[
-          { label: 'What it does', href: '#what' },
+          { label: 'What it will do', href: '#what' },
           { label: 'Privacy', href: '#privacy' },
           { label: 'Better together', href: '#together' },
           { label: 'Pricing', href: '#founder' },
@@ -87,8 +87,8 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
             <h3 className="font-semibold text-heading">For example: a founder building with AI coding tools</h3>
             <p className="mt-2 text-body">
               Today each coding session starts without the project&apos;s history: why the database was chosen, what the
-              last release broke, what the client asked for on Tuesday. With Motiv Brain, the coding tool asks your vault
-              through MCP and starts with that context, with sources and dates, instead of you pasting it in again.
+              last release broke, what the client asked for on Tuesday. With Motiv Brain, the coding tool will ask your vault
+              (your memory files) through MCP and start with that context, with sources and dates, instead of you pasting it in again.
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-sm text-body">An optional cloud model can help with heavier work, but never sees content you mark local-only.</p>
+          <p className="mt-3 text-sm text-body">An optional cloud model will be able to help with heavier work, but will never see content you mark local-only.</p>
         </Container>
       </section>
 
@@ -139,7 +139,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         <Container>
           <h2 className="text-2xl font-bold text-heading md:text-3xl">Pricing</h2>
           <p className="mt-2 text-body">
-            Motiv Brain launches with a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro.` : ''} Prices in USD; sales tax is added where it applies.
+            Motiv Brain is planned to launch as a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro.` : ''} Prices in USD; sales tax is added where it applies.
           </p>
           {reserve && RESERVE_ERRORS[reserve] && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
           {showFounder && o && (
@@ -163,11 +163,11 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
                       <button className="w-full rounded-lg bg-primary px-5 py-2.5 font-semibold text-on-primary hover:bg-primary-hover">Reserve my place</button>
                     </form>
                   ) : (
-                    <p className="mt-5 font-semibold text-heading">All places are taken.</p>
+                    <p className="mt-5 font-semibold text-heading">All places are taken. <a href="#join" className="text-primary underline">Join the waiting list below.</a></p>
                   )}
                 </>
               ) : (
-                <p className="mt-2 text-sm text-body">The founder&apos;s offer is closed. Motiv Brain is on its way.</p>
+                <p className="mt-2 text-sm text-body">The founder&apos;s offer is closed. <a href="#join" className="font-semibold text-primary underline">Join the waiting list</a> to hear when Motiv Brain is ready.</p>
               )}
             </div>
           )}

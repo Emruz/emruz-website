@@ -7,7 +7,7 @@ import { siteSettings } from '@/lib/server/settings';
 export const metadata = {
   title: 'Motiv: private AI meeting assistant',
   description:
-    'Motiv records your meetings, transcribes them on your own computer, and turns them into summaries, action items and answers. For macOS, Windows and Linux.',
+    'Motiv records your meetings, transcribes them on your own computer and turns them into summaries, action items and answers. For macOS, Windows and Linux.',
 };
 
 const privacyIcons = [Lock, Cpu, EyeOff, CalendarCheck];
@@ -24,13 +24,13 @@ export default async function MotivPage() {
           { label: 'Motiv' },
         ]}
         title="Motiv"
-        summary="Your meetings, recorded, transcribed and understood, without sending your audio anywhere."
+        summary="Record, transcribe and summarize your meetings on your own computer."
         primaryCta={salesOpen ? { label: 'Get Pro', href: '#plans' } : { label: 'Get notified at launch', href: '/contact?topic=motiv' }}
-        secondaryCta={salesOpen ? { label: 'Download', href: MOTIV_DOWNLOAD_URL } : { label: 'Your account', href: '/motiv/account' }}
+        secondaryCta={salesOpen ? { label: 'Download Motiv', href: MOTIV_DOWNLOAD_URL } : { label: 'Open your account', href: '/motiv/account' }}
         sections={[
           { label: 'Overview', href: '#overview' },
           { label: 'Privacy', href: '#privacy' },
-          { label: 'Free vs Pro', href: '#features' },
+          { label: 'Free and Pro', href: '#features' },
           { label: 'Plans', href: '#plans' },
         ]}
       />
@@ -40,15 +40,15 @@ export default async function MotivPage() {
         <Container className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 items-center">
           <div className="max-w-2xl">
             <p className="inline-block text-xs font-semibold uppercase tracking-widest bg-on-dark/15 rounded-full px-3 py-1 mb-4">
-              Now available · macOS, Windows and Linux
+              {salesOpen ? 'Now available' : 'Coming soon'} · macOS, Windows and Linux
             </p>
             <h2 className="text-3xl md:text-4xl font-bold leading-tight">
-              Otter-style notes, without giving a cloud service your audio.
+              Meeting notes without sending your audio to anyone&apos;s cloud.
             </h2>
             <p className="mt-4 text-lg text-on-dark">
-              Motiv records Teams, Zoom and Google Meet calls, transcribes them on your own computer, and turns them
+              Motiv records Teams, Zoom and Google Meet calls, transcribes them on your own computer and turns them
               into summaries, action items and answers you can ask for in plain language. Built for consultants,
-              managers, sales and anyone in regulated or confidential work.
+              managers, salespeople and anyone in regulated or confidential work.
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,7 +83,7 @@ export default async function MotivPage() {
       {/* Features */}
       <section id="features" className="scroll-mt-20 py-12 md:py-16 bg-surface border-y border-line">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-8">Free vs Pro</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-8">Free and Pro</h2>
           <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6">
             <div className="bg-page rounded-xl border border-line p-6">
               <h3 className="text-xl font-bold text-heading">Free</h3>
@@ -152,13 +152,14 @@ export default async function MotivPage() {
           </div>
           {salesOpen && (
             <p className="mt-4 text-sm text-muted">
-              By buying you agree to the <Link href="/terms" className="underline">terms of service</Link> and the{' '}
+              By buying, you agree to the <Link href="/terms" className="underline">terms of service</Link> and the{' '}
               <Link href="/motiv/eula" className="underline">Motiv license agreement</Link>.
             </p>
           )}
           <p className="mt-6 text-sm text-muted">
-            Register a computer by signing in on emruz.com and entering the code Motiv shows you, or paste your
-            subscription ID. Manage billing and devices from your account.
+            Register a computer by signing in on emruz.com and entering the code Motiv shows you, or by pasting your
+            subscription ID. Manage billing and devices from{' '}
+            <Link href="/motiv/account" className="underline">your account</Link>.
           </p>
           {!salesOpen && (
             <Link

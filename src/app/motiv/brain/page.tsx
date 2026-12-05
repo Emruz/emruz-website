@@ -27,7 +27,7 @@ const RESERVE_ERRORS: Record<string, string> = {
 };
 
 const flow = [
-  { title: 'Your sources', text: 'Notes, files, Motiv meetings, kit projects' },
+  { title: 'Your sources', text: 'Notes, files, Motiv meetings (planned), kit projects (planned)' },
   { title: 'Your vault', text: 'Markdown files in git, on your computer' },
   { title: 'Local model and index', text: 'Search and answers with sources and dates' },
   { title: 'Your AI tools', text: 'Through MCP, with your context' },

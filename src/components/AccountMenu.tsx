@@ -55,7 +55,7 @@ export function Avatar({ me, size = 'md' }: { me: NonNullable<Me['account']>; si
   return (
     <span
       aria-hidden
-      className={`inline-flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-on-primary font-semibold ${
+      className={`inline-flex items-center justify-center rounded-full bg-primary text-on-primary font-semibold ${
         size === 'lg' ? 'w-10 h-10 text-sm' : 'w-8 h-8 text-xs'
       }`}
     >

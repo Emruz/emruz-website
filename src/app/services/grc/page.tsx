@@ -79,7 +79,7 @@ export default function GRC() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="Typical Deliverables" />
 

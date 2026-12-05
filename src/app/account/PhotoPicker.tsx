@@ -59,7 +59,7 @@ export default function PhotoPicker({ current, initials }: { current: string | n
         // eslint-disable-next-line @next/next/no-img-element
         <img src={shown} alt="Your photo" className="w-24 h-24 rounded-full object-cover border border-line" />
       ) : (
-        <span className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary-hover text-on-primary text-3xl font-semibold flex items-center justify-center">
+        <span className="w-24 h-24 rounded-full bg-primary text-on-primary text-3xl font-semibold flex items-center justify-center">
           {initials}
         </span>
       )}

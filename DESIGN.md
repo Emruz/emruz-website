@@ -28,7 +28,7 @@ Semantic tokens, defined once in `globals.css` under Tailwind's `@theme`, replac
 | --color-primary | #155DFC | Links, primary buttons, logo on light, focus |
 | --color-primary-hover | #1447E6 | Primary hover and pressed |
 | --color-primary-text | #FFFFFF | Text on primary |
-| --color-accent | #9810FA | Badges, one gradient stop |
+| --color-accent | #9810FA | Badges only |
 | --color-dark | #0F172B | Footer, dark bands |
 | --color-text-on-dark | #FFFFFF | Headings on dark |
 | --color-text-on-dark-muted | #99A1AF | Body on dark |
@@ -47,13 +47,13 @@ Names in code (`src/app/globals.css` `@theme`, #112). Utilities read as role nam
 | surface, surface-tint | --color-surface, --color-surface-tint | `bg-surface`, `bg-surface-tint` |
 | text, text-body, text-muted | --color-heading, --color-body, --color-muted | `text-heading`, `text-body`, `text-muted` |
 | primary, primary-hover, primary-text | --color-primary, --color-primary-hover, --color-on-primary | `bg-primary`, `hover:bg-primary-hover`, `text-on-primary`, `text-primary` (links) |
-| accent | --color-accent | `bg-accent`, `to-accent` |
+| accent | --color-accent | `text-accent` (badges) |
 | dark, text-on-dark, text-on-dark-muted | --color-dark, --color-on-dark, --color-on-dark-muted | `bg-dark`, `text-on-dark`, `text-on-dark-muted` |
 | border, border-input | --color-line, --color-input | `border-line`, `divide-line`, `border-input` |
 | focus | --color-focus | global `:focus-visible` outline |
 | success, warning, danger, info | --color-{status}, -strong, -surface, -line | fill `bg-danger`, text `text-danger-strong`, notice `bg-danger-surface border-danger-line` |
 
-Added in code to cover what the site already draws (same Tailwind values, no new colors): `surface-strong` #F3F4F6 (hover on surface, code, chips), `primary-soft` #BEDBFF (tinted borders and input focus rings), `accent-surface` #FAF5FF (light gradient stop), `dark-raised` #1D293D (cards and gradient stops on dark), `dark-accent` #59168B (purple stop in dark hero bands). Status text uses the `-strong` shade (red-700, green-700, amber-800) because the base status colors are under 4.5:1 as text; white text sits on `danger` or `success-strong`, never on `success` or `warning`.
+Added in code to cover what the site already draws (same Tailwind values, no new colors): `surface-strong` #F3F4F6 (hover on surface, code, chips), `primary-soft` #BEDBFF (tinted borders and input focus rings), `accent-surface` #FAF5FF (badge background), `dark-raised` #1D293D (cards on dark). `dark-accent` was removed in #118 with the gradient bands. Status text uses the `-strong` shade (red-700, green-700, amber-800) because the base status colors are under 4.5:1 as text; white text sits on `danger` or `success-strong`, never on `success` or `warning`.
 
 Rules the test enforces (`tests/design-tokens.test.mts`): no raw palette classes (`text-gray-400`, `bg-indigo-50`, `bg-white`, `[#4F46E5]`) in `src/` outside the email templates; no plain `rounded` or `rounded-md`; no `outline-none`; every pair below meets AA.
 
@@ -119,7 +119,7 @@ Every interactive component shows a 2px `--color-focus` ring with 2px offset on 
 | Tailwind blue/gray palette as the base | Keeps Tailwind defaults (tell: default framework palette) | Fast to build, accessible ratios, consistent; brand comes from type, logo and content | Owner (style guide) | 2026-11-28 |
 | Outfit headings, Geist body | Replaces nothing | Open source, self-hosted, distinct from system fonts | Owner (style guide) | 2026-11-28 |
 | Lucide icons | Keeps a common default icon set | Consistent stroke, open source, already in use | Owner (style guide) | 2026-11-28 |
-| Blue-to-purple gradient on home bands only | Keeps a common gradient pattern (tell: purple gradient hero) | Pending: the panel and tells check decide whether it stays | Open | |
+| No gradient bands or decorative blobs | Replaces blue-to-purple and dark-purple gradient bands, pale purple section backgrounds and blurred or pulsing circles (tell: generic AI template) | Flat role tokens read as deliberate: bands use `bg-dark`, `bg-surface` or `bg-surface-tint`, with one brand blue. `tests/design-tokens.test.mts` fails on a gradient with an accent stop and on `blur-3xl` or `animate-pulse` decorations | Owner | 2026-12-04 |
 | Light mode only | No dark mode | Small team; one theme done well first | Proposal | |
 | Semantic role tokens in Tailwind @theme, applied in one batch (A1) | Replaces raw palette classes and the unused :root variables | One place to change color; role names keep AI tools from drifting; one release, one rollback point. UX panel 5 of 5 for tokens; architecture panel split 2 to 2 on batching | Owner | 2026-11-28 |
 
@@ -129,7 +129,6 @@ One batch on its own branch and release: define the role tokens in `@theme`, mig
 ## Open proposals
 - Status colors (success, warning, danger): routed to marketing-kit to confirm.
 - Dark mode: not planned.
-- Whether the home gradient bands stay (see the panel).
 
 ## Routed
 - marketing-kit: write a voice guide; confirm the status colors.

@@ -20,13 +20,10 @@ export default function Hero({
   subheadline,
   primaryCta = { label: 'Schedule an assessment', href: '/contact?topic=Assessment' },
   secondaryCta = { label: 'Learn more', href: '#services' },
-  backgroundClass = 'bg-gradient-to-br from-dark via-dark-accent to-dark',
+  backgroundClass = 'bg-dark',
 }: HeroProps) {
   return (
     <section className={`${backgroundClass} py-14 md:py-20 relative overflow-hidden`}>
-      {/* Decorative elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-      <div className="absolute -bottom-8 left-20 w-72 h-72 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-3xl">

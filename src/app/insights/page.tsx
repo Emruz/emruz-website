@@ -79,7 +79,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       </section>
 
       {/* Newsletter */}
-      <section id="subscribe" className="scroll-mt-20 bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
+      <section id="subscribe" className="scroll-mt-20 bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Stay Updated"

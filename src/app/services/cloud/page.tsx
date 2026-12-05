@@ -97,7 +97,7 @@ export default function Cloud() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Engagement Model"
@@ -123,7 +123,7 @@ export default function Cloud() {
                 </Card>
 
                 {i < phases.length - 1 && (
-                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-primary to-accent"></div>
+                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-line"></div>
                 )}
               </div>
             ))}
@@ -155,7 +155,7 @@ export default function Cloud() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Frequently Asked Questions"

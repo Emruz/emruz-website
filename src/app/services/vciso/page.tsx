@@ -125,7 +125,7 @@ export default function VCISo() {
       </section>
 
       {/* When Needed */}
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="When Organizations Need a vCISO"
@@ -147,7 +147,6 @@ export default function VCISo() {
 
       {/* Engagement Model */}
       <section className="py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent-surface rounded-full -mr-48 opacity-10"></div>
         <Container className="relative z-10">
           <SectionIntro
             heading="Engagement Model"
@@ -173,7 +172,7 @@ export default function VCISo() {
                 </Card>
 
                 {i < phases.length - 1 && (
-                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-primary to-accent"></div>
+                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-line"></div>
                 )}
               </div>
             ))}
@@ -182,7 +181,7 @@ export default function VCISo() {
       </section>
 
       {/* Deliverables */}
-      <section className="bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro heading="Typical Deliverables" />
 

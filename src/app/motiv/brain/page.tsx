@@ -60,7 +60,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
       />
 
       {/* Status first: nothing here is available yet */}
-      <section className="bg-gradient-to-br from-primary to-accent text-on-primary">
+      <section className="bg-dark text-on-dark">
         <Container className="py-10 md:py-14">
           <p className="mb-4 inline-block rounded-full bg-on-dark/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest">Coming soon</p>
           <h2 className="max-w-3xl text-3xl font-bold leading-tight md:text-4xl">Every new AI chat starts from zero. Yours won&apos;t have to.</h2>

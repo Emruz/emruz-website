@@ -29,7 +29,7 @@ export default function SecurityHub() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* GRC */}
             <Card hoverable className="border-0 shadow-lg flex flex-col">
-              <div className="bg-gradient-to-br from-primary to-primary-hover text-on-primary w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+              <div className="bg-primary text-on-primary w-14 h-14 rounded-xl flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="text-2xl font-bold text-heading mb-3">
@@ -62,7 +62,7 @@ export default function SecurityHub() {
 
             {/* Security Ops */}
             <Card hoverable className="border-0 shadow-lg flex flex-col">
-              <div className="bg-gradient-to-br from-primary to-primary-hover text-on-primary w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+              <div className="bg-primary text-on-primary w-14 h-14 rounded-xl flex items-center justify-center mb-4">
                 <Shield className="w-8 h-8" />
               </div>
               <h3 className="text-2xl font-bold text-heading mb-3">
@@ -96,7 +96,7 @@ export default function SecurityHub() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Why Both Matter"

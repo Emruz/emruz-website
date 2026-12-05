@@ -113,4 +113,24 @@ const token: Record<string, string> = Object.fromEntries(
   assert.ok(ratio('on-dark-muted', 'page') < 4.5, 'on-dark-muted stays a dark-background color');
 }
 
+// ---------- Flat color: no accent gradients or decorative blobs (#118) ----------
+const ACCENT_GRADIENT = /(?<![\w-])bg-gradient-to-[a-z]+(?=[^'"`]*(?<![\w-])(?:from|via|to)-(?:accent|dark-accent|accent-surface)(?![\w-]))/g;
+const BLOB = /(?<![\w-])(?:[a-z]+:)*(?:blur-3xl|animate-pulse)(?![\w-])/g;
+export const accentGradients = (src: string) => src.match(ACCENT_GRADIENT) ?? [];
+export const blobs = (src: string) => src.match(BLOB) ?? [];
+{
+  assert.deepEqual(accentGradients(`'bg-gradient-to-br from-primary to-accent text-on-primary'`), ['bg-gradient-to-br']);
+  assert.deepEqual(accentGradients(`'bg-gradient-to-r from-dark via-dark-accent to-dark'`), ['bg-gradient-to-r']);
+  assert.deepEqual(accentGradients(`'bg-gradient-to-br from-surface-tint to-accent-surface'`), ['bg-gradient-to-br']);
+  assert.deepEqual(accentGradients(`'bg-dark text-on-dark' 'bg-accent-surface text-accent'`), []);
+  assert.deepEqual(blobs(`'w-96 h-96 rounded-full filter blur-3xl opacity-20 animate-pulse'`), ['blur-3xl', 'animate-pulse']);
+  assert.deepEqual(blobs(`'blur-sm backdrop-blur'`), []);
+  const files = walk('src').filter((f) => /\.(ts|tsx)$/.test(f) && !EMAILS.has(f));
+  const bad = files.flatMap((f) => [...accentGradients(read(f)), ...blobs(read(f))].map((c) => `${f}: ${c}`));
+  assert.deepEqual(bad, [], `gradient bands with an accent stop or decorative blobs:\n${bad.join('\n')}`);
+  assert.ok(!token['dark-accent'], 'dark-accent is gone with the gradient bands');
+  assert.doesNotMatch(read('DESIGN.md'), /gradient stop/, 'DESIGN.md does not allow accent as a gradient stop');
+  assert.match(read('DESIGN.md'), /\| No gradient bands or decorative blobs \|/, 'deliberate choice recorded');
+}
+
 console.log('design tokens: ok');

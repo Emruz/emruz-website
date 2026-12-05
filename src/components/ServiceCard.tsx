@@ -17,9 +17,9 @@ interface ServiceCardProps {
 }
 
 const colorMap = {
-  blue: { bg: 'bg-gradient-to-br from-primary to-primary-hover', text: 'text-on-primary' },
-  teal: { bg: 'bg-gradient-to-br from-primary to-primary-hover', text: 'text-on-primary' },
-  purple: { bg: 'bg-gradient-to-br from-accent to-accent', text: 'text-on-primary' },
+  blue: { bg: 'bg-primary', text: 'text-on-primary' },
+  teal: { bg: 'bg-primary', text: 'text-on-primary' },
+  purple: { bg: 'bg-primary', text: 'text-on-primary' },
   slate: { bg: 'bg-dark', text: 'text-on-dark' },
 };
 
@@ -29,16 +29,13 @@ export default function ServiceCard({
   description,
   benefits,
   href,
-  ctaLabel = 'Learn More',
+  ctaLabel = 'Learn more',
   color = 'blue',
   note,
   ctaStyle = 'button',
 }: ServiceCardProps) {
   return (
     <Card hoverable className="flex flex-col relative overflow-hidden">
-      {/* Gradient background accent */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-surface-tint to-accent-surface rounded-full -mr-12 -mt-12 opacity-30"></div>
-
       {/* Icon */}
       <div className={`${colorMap[color].bg} ${colorMap[color].text} w-14 h-14 rounded-xl flex items-center justify-center mb-4 relative z-10 shadow-lg`}>
         <Icon className="w-7 h-7" />

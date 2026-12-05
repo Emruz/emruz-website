@@ -132,7 +132,7 @@ export default function Services() {
             <IndividualServices />
           </div>
 
-          <div className="mt-12 bg-gradient-to-br from-surface-tint to-accent-surface rounded-xl p-8 border border-primary-soft">
+          <div className="mt-12 bg-surface-tint rounded-xl p-8 border border-primary-soft">
             <h3 className="text-2xl font-bold text-heading mb-4">
               All engagements start with an assessment.
             </h3>
@@ -167,7 +167,7 @@ export default function Services() {
       </section>
 
       {/* Engagement Models */}
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="How Engagements Work"

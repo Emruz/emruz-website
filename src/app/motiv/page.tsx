@@ -36,7 +36,7 @@ export default async function MotivPage() {
       />
 
       {/* Overview */}
-      <section id="overview" className="scroll-mt-20 bg-gradient-to-br from-primary to-accent text-on-primary">
+      <section id="overview" className="scroll-mt-20 bg-dark text-on-dark">
         <Container className="py-10 md:py-14 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 items-center">
           <div className="max-w-2xl">
             <p className="inline-block text-xs font-semibold uppercase tracking-widest bg-on-dark/15 rounded-full px-3 py-1 mb-4">

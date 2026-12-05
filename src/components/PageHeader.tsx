@@ -18,7 +18,7 @@ interface PageHeaderProps {
 export default function PageHeader({ eyebrow, title, description, cta, ctasAbove = [] }: PageHeaderProps) {
   const buttons = [...ctasAbove, ...(cta ? [cta] : [])];
   return (
-    <section className="bg-gradient-to-r from-dark via-dark-raised to-dark text-on-dark">
+    <section className="bg-dark text-on-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div className="max-w-3xl">
           {eyebrow && (

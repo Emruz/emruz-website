@@ -20,13 +20,10 @@ export default function CTABanner({
   description,
   primaryCta,
   secondaryCta,
-  backgroundClass = 'bg-gradient-to-r from-dark via-dark-accent to-dark',
+  backgroundClass = 'bg-dark',
 }: CTABannerProps) {
   return (
     <section className={`${backgroundClass} py-16 md:py-20 relative overflow-hidden`}>
-      {/* Decorative elements */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-      <div className="absolute -bottom-8 left-0 w-96 h-96 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-on-dark text-center relative z-10">
         {/* Heading */}

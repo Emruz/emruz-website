@@ -64,7 +64,7 @@ export default function ProfileCard({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photo} alt="" className="w-20 h-20 rounded-full object-cover border border-line" />
             ) : (
-              <span className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary-hover text-on-primary text-2xl font-semibold flex items-center justify-center">
+              <span className="w-20 h-20 rounded-full bg-primary text-on-primary text-2xl font-semibold flex items-center justify-center">
                 {initials}
               </span>
             )}

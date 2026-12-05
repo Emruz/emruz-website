@@ -82,7 +82,7 @@ export default function About() {
       </section>
 
       {/* Core Values */}
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="How We Think About This Work" />
 
@@ -114,7 +114,7 @@ export default function About() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             <div>
-              <div className="bg-gradient-to-br from-primary to-primary-hover text-on-primary w-full h-64 rounded-lg flex items-center justify-center mb-6">
+              <div className="bg-primary text-on-primary w-full h-64 rounded-lg flex items-center justify-center mb-6">
                 <Users className="w-32 h-32 opacity-50" />
               </div>
               <h3 className="text-2xl font-bold text-heading mb-4">
@@ -163,7 +163,7 @@ export default function About() {
       </section>
 
       {/* Approach */}
-      <section className="bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Our Approach"

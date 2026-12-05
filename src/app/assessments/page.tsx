@@ -79,7 +79,7 @@ export default function Assessments() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-surface-tint to-accent-surface py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="What to Expect"

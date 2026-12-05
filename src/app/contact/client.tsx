@@ -112,7 +112,7 @@ export default function ContactForm() {
 
             {/* Contact Form */}
             <div className="md:col-span-2">
-              <div id="contact-form" className="bg-gradient-to-br from-surface-tint to-accent-surface rounded-lg p-8">
+              <div id="contact-form" className="bg-surface-tint rounded-lg p-8">
                 <h3 className="text-2xl font-bold text-heading mb-2">
                   Send us a message
                 </h3>
@@ -249,7 +249,7 @@ export default function ContactForm() {
       </section>
 
       {/* Quick Links */}
-      <section className="bg-gradient-to-br from-surface to-accent-surface py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="Quick Links" />
 

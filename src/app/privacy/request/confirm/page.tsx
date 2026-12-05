@@ -23,17 +23,17 @@ export default async function ConfirmPrivacyRequestPage({
       <section className="py-10 min-h-[40vh]">
         <Container>
           {due ? (
-            <p role="status" className="max-w-2xl p-4 rounded-md bg-green-50 border border-green-200 text-green-900">
+            <p role="status" className="max-w-2xl p-4 rounded-lg bg-success-surface border border-success-line text-success-strong">
               Your request is confirmed. We&apos;ll respond by {due}.
             </p>
           ) : sp.error ? (
-            <p role="alert" className="max-w-2xl p-4 rounded-md bg-red-50 border border-red-200 text-red-900">
+            <p role="alert" className="max-w-2xl p-4 rounded-lg bg-danger-surface border border-danger-line text-danger-strong">
               This link has expired or was already used. You can send a new request from the privacy requests page.
             </p>
           ) : (
             <form action={confirmPrivacyRequest}>
               <input type="hidden" name="token" value={sp.token || ''} />
-              <button className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">Confirm</button>
+              <button className="bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors">Confirm</button>
             </form>
           )}
         </Container>

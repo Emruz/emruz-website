@@ -15,7 +15,7 @@ export default function Tabs({ id, counts }: { id: string; counts: { flags: numb
     { href: `${base}/report`, label: 'Report' },
   ];
   return (
-    <nav className="flex gap-1 border-b border-gray-200 mb-6 overflow-x-auto" aria-label="Engagement">
+    <nav className="flex gap-1 border-b border-line mb-6 overflow-x-auto" aria-label="Engagement">
       {tabs.map((t) => {
         const on = t.exact ? path === t.href : path.startsWith(t.href);
         return (
@@ -23,10 +23,10 @@ export default function Tabs({ id, counts }: { id: string; counts: { flags: numb
             key={t.href}
             href={t.href}
             aria-current={on ? 'page' : undefined}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm font-semibold whitespace-nowrap ${on ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
+            className={`inline-flex min-h-11 items-center px-4 -mb-px border-b-2 text-sm font-semibold whitespace-nowrap ${on ? 'border-primary text-primary' : 'border-transparent text-body hover:text-heading'}`}
           >
             {t.label}
-            {!!t.badge && <span className="ml-1.5 text-xs bg-red-100 text-red-700 rounded-full px-1.5 py-0.5">{t.badge}</span>}
+            {!!t.badge && <span className="ml-1.5 text-xs bg-danger-surface text-danger-strong rounded-full px-1.5 py-0.5">{t.badge}</span>}
           </Link>
         );
       })}

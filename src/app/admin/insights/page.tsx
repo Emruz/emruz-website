@@ -24,31 +24,31 @@ export default async function InsightsAdmin({ searchParams }: { searchParams: Pr
         title="Insights"
         summary="Write, edit and publish articles. Drafts are only visible to admins."
         primaryCta={{ label: 'New article', href: '/admin/insights/new' }}
-        secondaryCta={{ label: 'View Insights', href: '/insights' }}
+        secondaryCta={{ label: 'View insights', href: '/insights' }}
       />
       <section className="py-8">
         <Container>
-          {deleted && <p className="mb-4 text-sm font-semibold text-green-700">Article deleted.</p>}
+          {deleted && <p className="mb-4 text-sm font-semibold text-success-strong">Article deleted.</p>}
 <LiveSearch placeholder="Search articles" className="max-w-xl mb-6" />
-          <ul data-search-list className="divide-y divide-gray-100 border-y border-gray-100">
+          <ul data-search-list className="divide-y divide-line border-y border-line">
             {rows.map((r) => (
               <li key={r.slug} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-gray-900">
-                    <Link href={`/admin/insights/${r.slug}`} className="hover:text-blue-700">{r.title}</Link>
+                  <p className="font-medium text-heading">
+                    <Link href={`/admin/insights/${r.slug}`} className="hover:text-primary">{r.title}</Link>
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted">
                     {r.category || 'No category'} · {monthYear(r.published_on)} ·{' '}
-                    {r.published ? <span className="text-green-700 font-semibold">Published</span> : <span className="text-amber-700 font-semibold">Draft</span>}
+                    {r.published ? <span className="text-success-strong font-semibold">Published</span> : <span className="text-warning-strong font-semibold">Draft</span>}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
-                  <Link href={`/insights/${r.slug}`} className="text-gray-600 hover:text-gray-900">View</Link>
-                  <Link href={`/admin/insights/${r.slug}`} className="text-blue-700 font-semibold">Edit</Link>
+                  <Link href={`/insights/${r.slug}`} className="text-body hover:text-heading">View</Link>
+                  <Link href={`/admin/insights/${r.slug}`} className="text-primary font-semibold">Edit</Link>
                   <form action={setPublished}>
                     <input type="hidden" name="slug" value={r.slug} />
                     <input type="hidden" name="published" value={String(!r.published)} />
-                    <button className="px-3 py-1 rounded-md border border-gray-300 font-semibold hover:bg-gray-50">
+                    <button className="px-3 py-1 rounded-lg border border-input font-semibold hover:bg-surface">
                       {r.published ? 'Unpublish' : 'Publish'}
                     </button>
                   </form>
@@ -56,15 +56,15 @@ export default async function InsightsAdmin({ searchParams }: { searchParams: Pr
               </li>
             ))}
           </ul>
-          {rows.length === 0 && <p className="text-gray-600">No articles yet.</p>}
+          {rows.length === 0 && <p className="text-body">No articles yet.</p>}
 
-          <div className="mt-10 rounded-xl border border-gray-200 p-5">
-            <h2 className="text-lg font-bold text-gray-900">Newsletter subscribers</h2>
-            <p className="text-sm text-gray-600 mt-1">
+          <div className="mt-10 rounded-xl border border-line p-5">
+            <h2 className="text-lg font-bold text-heading">Newsletter subscribers</h2>
+            <p className="text-sm text-body mt-1">
               {active} confirmed · {pending} waiting for confirmation · {subs.length - active - pending} unsubscribed
             </p>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file download */}
-            <a href="/admin/insights/subscribers" className="mt-3 inline-block text-sm text-blue-700 font-semibold">
+            <a href="/admin/insights/subscribers" className="mt-3 inline-block text-sm text-primary font-semibold">
               Download subscribers (CSV)
             </a>
           </div>

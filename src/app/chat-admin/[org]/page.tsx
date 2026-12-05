@@ -25,40 +25,40 @@ export default async function OrgHome({ params, searchParams }: { params: Promis
         <Container className="space-y-8">
           <Notice msg={sp.msg} error={!!sp.err} />
           <div className="grid gap-4 sm:grid-cols-4">
-            <Link href={orgPath(org, '/review')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
-              <p className="text-2xl font-bold text-gray-900">{waiting}</p>
-              <p className="text-sm text-gray-700">to review</p>
+            <Link href={orgPath(org, '/review')} className="rounded-xl border border-line p-5 hover:border-primary-soft">
+              <p className="text-2xl font-bold text-heading">{waiting}</p>
+              <p className="text-sm text-body">to review</p>
             </Link>
-            <Link href={orgPath(org, '/leads')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
-              <p className="text-2xl font-bold text-gray-900">{t.leads}</p>
-              <p className="text-sm text-gray-700">leads in 30 days</p>
+            <Link href={orgPath(org, '/leads')} className="rounded-xl border border-line p-5 hover:border-primary-soft">
+              <p className="text-2xl font-bold text-heading">{t.leads}</p>
+              <p className="text-sm text-body">leads in 30 days</p>
             </Link>
-            <Link href={orgPath(org, '/settings')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
-              <p className="text-2xl font-bold text-gray-900">Settings</p>
-              <p className="text-sm text-gray-700">sites, bots and routes</p>
+            <Link href={orgPath(org, '/settings')} className="rounded-xl border border-line p-5 hover:border-primary-soft">
+              <p className="text-2xl font-bold text-heading">Settings</p>
+              <p className="text-sm text-body">sites, bots and routes</p>
             </Link>
             {ctx.role === 'owner' ? (
-              <Link href={orgPath(org, '/people')} className="rounded-xl border border-gray-200 p-5 hover:border-blue-300">
-                <p className="text-2xl font-bold text-gray-900">People</p>
-                <p className="text-sm text-gray-700">invite and manage</p>
+              <Link href={orgPath(org, '/people')} className="rounded-xl border border-line p-5 hover:border-primary-soft">
+                <p className="text-2xl font-bold text-heading">People</p>
+                <p className="text-sm text-body">invite and manage</p>
               </Link>
             ) : (
-              <div className="rounded-xl border border-gray-200 p-5">
-                <p className="text-2xl font-bold text-gray-900">Editor</p>
-                <p className="text-sm text-gray-700">your role</p>
+              <div className="rounded-xl border border-line p-5">
+                <p className="text-2xl font-bold text-heading">Editor</p>
+                <p className="text-sm text-body">your role</p>
               </div>
             )}
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Knowledge bases</h2>
+            <h2 className="text-lg font-semibold text-heading">Knowledge bases</h2>
             {kbs.length === 0 ? (
-              <p className="mt-2 text-sm text-gray-700">No knowledge bases yet. Emruz sets them up with your bots.</p>
+              <p className="mt-2 text-sm text-body">No knowledge bases yet. Emruz sets them up with your bots.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                 {kbs.map((k) => (
                   <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                    <Link href={kbPath(org, k.key)} className="font-semibold text-blue-700 hover:underline">{k.name}</Link>
-                    <span className="text-sm text-gray-600">
+                    <Link href={kbPath(org, k.key)} className="font-semibold text-primary hover:underline">{k.name}</Link>
+                    <span className="text-sm text-body">
                       {k.live ? `Live ${k.live}${k.hold ? ' (held)' : ''}` : 'Nothing published'} · {k.entries} entries
                       {k.draftChanges > 0 && ` · ${k.draftChanges} draft change${k.draftChanges === 1 ? '' : 's'}`}
                     </span>

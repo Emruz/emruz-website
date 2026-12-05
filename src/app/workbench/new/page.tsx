@@ -35,9 +35,9 @@ export default async function NewEngagement({ searchParams }: { searchParams: Pr
         title="New engagement"
         summary="Pick the engagement and assessment type. Questions, intake, document requests and the report follow the type."
       />
-      <section className="py-8 bg-gray-50">
+      <section className="py-8 bg-surface">
         <Container>
-          {sp.error && <p role="alert" className="mb-4 text-red-700 font-semibold">Choose a client or enter a new client name.</p>}
+          {sp.error && <p role="alert" className="mb-4 text-danger-strong font-semibold">Choose a client or enter a new client name.</p>}
           <form action={createEngagement} className={`${card} p-6 md:p-8 max-w-2xl space-y-5`}>
             <ClientPicker clients={clients} contacts={contacts} defaultClient={sp.client ?? ''} />
             <TypeFields

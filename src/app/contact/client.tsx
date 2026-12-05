@@ -73,12 +73,12 @@ export default function ContactForm() {
               <div className="space-y-6">
                 <Card hoverable className="border-0 shadow-lg">
                   <div className="flex items-start gap-4">
-                    <Mail className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                    <Mail className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-1">Email</h4>
+                      <h4 className="font-bold text-heading mb-1">Email</h4>
                       <a
                         href="mailto:info@emruz.com"
-                        className="text-blue-600 hover:text-blue-700"
+                        className="text-primary hover:text-primary-hover"
                       >
                         info@emruz.com
                       </a>
@@ -88,22 +88,22 @@ export default function ContactForm() {
 
                 <Card hoverable className="border-0 shadow-lg">
                   <div className="flex items-start gap-4">
-                    <Phone className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                    <Phone className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-1">Phone</h4>
-                      <p className="text-gray-600">Available by appointment</p>
+                      <h4 className="font-bold text-heading mb-1">Phone</h4>
+                      <p className="text-body">Available by appointment</p>
                     </div>
                   </div>
                 </Card>
 
                 <Card hoverable className="border-0 shadow-lg">
                   <div className="flex items-start gap-4">
-                    <MapPin className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                    <MapPin className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-1">
+                      <h4 className="font-bold text-heading mb-1">
                         Distributed Team
                       </h4>
-                      <p className="text-gray-600">We work across time zones</p>
+                      <p className="text-body">We work across time zones</p>
                     </div>
                   </div>
                 </Card>
@@ -112,22 +112,22 @@ export default function ContactForm() {
 
             {/* Contact Form */}
             <div className="md:col-span-2">
-              <div id="contact-form" className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-8">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              <div id="contact-form" className="bg-surface-tint rounded-lg p-8">
+                <h3 className="text-2xl font-bold text-heading mb-2">
                   Send us a message
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-body mb-6">
                   Tell us about your project or challenge and we’ll get back to you.
                 </p>
 
                 <div aria-live="polite">
                   {status === 'sent' && (
-                    <div className="mb-6 p-4 bg-green-100 border border-green-400 text-green-800 rounded-lg">
+                    <div className="mb-6 p-4 bg-success-surface border border-success-line text-success-strong rounded-lg">
                       Thanks, your message was sent. We&apos;ll be in touch.
                     </div>
                   )}
                   {status === 'error' && (
-                    <div className="mb-6 p-4 bg-red-50 border border-red-300 text-red-800 rounded-lg">
+                    <div className="mb-6 p-4 bg-danger-surface border border-danger-line text-danger-strong rounded-lg">
                       Your message could not be sent. Please email{' '}
                       <a href="mailto:info@emruz.com" className="underline">info@emruz.com</a> instead.
                     </div>
@@ -143,7 +143,7 @@ export default function ContactForm() {
                   <div>
                     <label
                       htmlFor="name"
-                      className="block text-sm font-semibold text-gray-900 mb-2"
+                      className="block text-sm font-semibold text-heading mb-2"
                     >
                       Name *
                     </label>
@@ -154,7 +154,7 @@ export default function ContactForm() {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                       placeholder="Your name"
                     />
                   </div>
@@ -162,7 +162,7 @@ export default function ContactForm() {
                   <div>
                     <label
                       htmlFor="email"
-                      className="block text-sm font-semibold text-gray-900 mb-2"
+                      className="block text-sm font-semibold text-heading mb-2"
                     >
                       Email *
                     </label>
@@ -173,7 +173,7 @@ export default function ContactForm() {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                       placeholder="your@email.com"
                     />
                   </div>
@@ -181,7 +181,7 @@ export default function ContactForm() {
                   <div>
                     <label
                       htmlFor="company"
-                      className="block text-sm font-semibold text-gray-900 mb-2"
+                      className="block text-sm font-semibold text-heading mb-2"
                     >
                       Company (Optional)
                     </label>
@@ -191,13 +191,13 @@ export default function ContactForm() {
                       name="company"
                       value={formData.company}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                       placeholder="Your company"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="topic" className="block text-sm font-semibold text-gray-900 mb-2">
+                    <label htmlFor="topic" className="block text-sm font-semibold text-heading mb-2">
                       Topic (Optional)
                     </label>
                     <input
@@ -206,7 +206,7 @@ export default function ContactForm() {
                       name="topic"
                       value={formData.topic}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                      className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                       placeholder="e.g. vCISO, XDR-ES, Motiv"
                     />
                   </div>
@@ -214,7 +214,7 @@ export default function ContactForm() {
                   <div>
                     <label
                       htmlFor="message"
-                      className="block text-sm font-semibold text-gray-900 mb-2"
+                      className="block text-sm font-semibold text-heading mb-2"
                     >
                       Message *
                     </label>
@@ -225,7 +225,7 @@ export default function ContactForm() {
                       onChange={handleChange}
                       required
                       rows={6}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 resize-none"
+                      className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft resize-none"
                       placeholder="Tell us about your challenge..."
                     />
                   </div>
@@ -233,12 +233,12 @@ export default function ContactForm() {
                   <button
                     type="submit"
                     disabled={status === 'sending'}
-                    className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-60"
+                    className="w-full bg-primary text-on-primary py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors disabled:opacity-60"
                   >
                     {status === 'sending' ? 'Sending…' : 'Send Message'}
                   </button>
 
-                  <p className="text-xs text-gray-600 text-center">
+                  <p className="text-xs text-body text-center">
                     We use your details to reply to you and follow up on your request. See our <Link href="/privacy" className="underline">privacy policy</Link>.
                   </p>
                 </form>
@@ -249,7 +249,7 @@ export default function ContactForm() {
       </section>
 
       {/* Quick Links */}
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="Quick Links" />
 
@@ -274,10 +274,10 @@ export default function ContactForm() {
               <a
                 key={i}
                 href={item.link}
-                className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow border-0"
+                className="block p-6 bg-page rounded-lg shadow-md hover:shadow-lg transition-shadow border-0"
               >
-                <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
-                <p className="text-sm text-gray-600">{item.description}</p>
+                <h4 className="font-bold text-heading mb-2">{item.title}</h4>
+                <p className="text-sm text-body">{item.description}</p>
               </a>
             ))}
           </div>

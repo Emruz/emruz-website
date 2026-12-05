@@ -70,8 +70,8 @@ export default function VCISo() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'vCISO & Leadership' }]}
         title="vCISO & Leadership"
         summary="Strategic security leadership and governance from someone who thinks like a CISO. Define and execute security strategy. Get board-ready risk reporting."
-        primaryCta={{ label: 'Schedule vCISO Assessment', href: '/contact?topic=vCISO%20Assessment' }}
-        secondaryCta={{ label: 'Discuss Your Needs', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a vCISO assessment', href: '/contact?topic=vCISO%20Assessment' }}
+        secondaryCta={{ label: 'Discuss your needs', href: '/contact' }}
       />
 
       {/* What It Is */}
@@ -84,7 +84,7 @@ export default function VCISo() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card className="border-0 shadow-lg">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
+              <h3 className="text-xl font-bold text-heading mb-4">
                 Strategic Leadership
               </h3>
               <ul className="space-y-3">
@@ -95,15 +95,15 @@ export default function VCISo() {
                   'Compliance posture assessment',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">{item}</span>
+                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span className="text-body">{item}</span>
                   </li>
                 ))}
               </ul>
             </Card>
 
             <Card className="border-0 shadow-lg">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
+              <h3 className="text-xl font-bold text-heading mb-4">
                 Execution Support
               </h3>
               <ul className="space-y-3">
@@ -114,8 +114,8 @@ export default function VCISo() {
                   'Implementation oversight and validation',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">{item}</span>
+                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span className="text-body">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -125,7 +125,7 @@ export default function VCISo() {
       </section>
 
       {/* When Needed */}
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="When Organizations Need a vCISO"
@@ -136,9 +136,9 @@ export default function VCISo() {
             {triggers.map((trigger, i) => (
               <div
                 key={i}
-                className="bg-white rounded-lg p-6 border-l-4 border-blue-600 shadow-sm hover:shadow-md transition-shadow"
+                className="bg-page rounded-lg p-6 border-l-4 border-primary shadow-sm hover:shadow-md transition-shadow"
               >
-                <p className="text-gray-700">{trigger}</p>
+                <p className="text-body">{trigger}</p>
               </div>
             ))}
           </div>
@@ -147,7 +147,6 @@ export default function VCISo() {
 
       {/* Engagement Model */}
       <section className="py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-200 rounded-full -mr-48 opacity-10"></div>
         <Container className="relative z-10">
           <SectionIntro
             heading="Engagement Model"
@@ -159,21 +158,21 @@ export default function VCISo() {
               <div key={i} className="relative">
                 <Card hoverable className="border-0 shadow-lg">
                   <div className="flex items-start justify-between mb-4">
-                    <h3 className="text-lg font-bold text-gray-900">
+                    <h3 className="text-lg font-bold text-heading">
                       {phase.title}
                     </h3>
-                    <div className="bg-blue-600 text-white text-sm font-bold px-3 py-1 rounded-full">
+                    <div className="bg-primary text-on-primary text-sm font-bold px-3 py-1 rounded-full">
                       {i + 1}
                     </div>
                   </div>
-                  <p className="text-gray-600 mb-4">{phase.description}</p>
-                  <p className="text-sm text-gray-500 font-semibold">
+                  <p className="text-body mb-4">{phase.description}</p>
+                  <p className="text-sm text-muted font-semibold">
                     Duration: {phase.duration}
                   </p>
                 </Card>
 
                 {i < phases.length - 1 && (
-                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-line"></div>
                 )}
               </div>
             ))}
@@ -182,7 +181,7 @@ export default function VCISo() {
       </section>
 
       {/* Deliverables */}
-      <section className="bg-gradient-to-br from-blue-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro heading="Typical Deliverables" />
 
@@ -197,8 +196,8 @@ export default function VCISo() {
             ].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}
@@ -225,11 +224,11 @@ export default function VCISo() {
         heading="Ready to define and execute your security strategy?"
         description="Schedule a vCISO assessment to understand your current state, gaps, and opportunities. No sales pitch—just honest diagnosis and a clear path forward."
         primaryCta={{
-          label: 'Schedule vCISO Assessment',
+          label: 'Schedule a vCISO assessment',
           href: '/contact?topic=vCISO%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

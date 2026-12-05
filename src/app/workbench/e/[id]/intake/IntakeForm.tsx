@@ -33,7 +33,7 @@ export default function IntakeForm({ id, type, initial }: { id: string; type: st
         {intakeSections.map((s) => (
           <fieldset key={s.title} className={`${card} p-5`}>
             <legend className="sr-only">{s.title}</legend>
-            <h2 className="font-bold text-gray-900 mb-4">{s.title}</h2>
+            <h2 className="font-bold text-heading mb-4">{s.title}</h2>
             <div className="grid md:grid-cols-2 gap-4">
               {s.fields.map((f) => {
                 const missing = f.required && !String(data[f.key] ?? '').trim();
@@ -42,12 +42,12 @@ export default function IntakeForm({ id, type, initial }: { id: string; type: st
                   value: data[f.key] ?? '',
                   onChange: (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
                     setData((d) => ({ ...d, [f.key]: ev.target.value })),
-                  className: `${input} ${missing ? 'border-amber-400 bg-amber-50/40' : ''}`,
+                  className: `${input} ${missing ? 'border-warning-line bg-warning-surface/40' : ''}`,
                 };
                 return (
                   <div key={f.key} className={f.type === 'textarea' ? 'md:col-span-2' : ''}>
                     <label className={label} htmlFor={f.key}>
-                      {f.label} {f.required && <span className="text-amber-700 font-normal text-xs">Required</span>}
+                      {f.label} {f.required && <span className="text-warning-strong font-normal text-xs">Required</span>}
                     </label>
                     {f.type === 'textarea' ? (
                       <textarea rows={3} {...common} />
@@ -59,7 +59,7 @@ export default function IntakeForm({ id, type, initial }: { id: string; type: st
                     ) : (
                       <input type={f.type === 'number' ? 'number' : 'text'} {...common} />
                     )}
-                    {f.help && <p className="text-xs text-gray-500 mt-1">{f.help}</p>}
+                    {f.help && <p className="text-xs text-muted mt-1">{f.help}</p>}
                   </div>
                 );
               })}
@@ -68,15 +68,15 @@ export default function IntakeForm({ id, type, initial }: { id: string; type: st
         ))}
       </div>
       <aside className={`${card} p-5 h-fit lg:sticky lg:top-20`}>
-        <p className="text-sm text-gray-500">Required fields</p>
-        <p className="text-2xl font-bold text-gray-900">{c.done} of {c.total}</p>
-        <p className={`text-xs mt-1 ${state === 'error' ? 'text-red-700 font-semibold' : 'text-gray-500'}`}>
+        <p className="text-sm text-muted">Required fields</p>
+        <p className="text-2xl font-bold text-heading">{c.done} of {c.total}</p>
+        <p className={`text-xs mt-1 ${state === 'error' ? 'text-danger-strong font-semibold' : 'text-muted'}`}>
           {state === 'saving' ? 'Saving…' : state === 'error' ? 'Not saved. Check your connection.' : 'All changes saved'}
         </p>
         {c.missing.length > 0 && (
           <ul className="mt-4 space-y-1 text-sm">
             {c.missing.map((f) => (
-              <li key={f.key}><a href={`#${f.key}`} className="text-amber-800 hover:underline">{f.label}</a></li>
+              <li key={f.key}><a href={`#${f.key}`} className="text-warning-strong hover:underline">{f.label}</a></li>
             ))}
           </ul>
         )}

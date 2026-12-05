@@ -7,7 +7,7 @@ export default function CopySnippet({ snippet }: { snippet: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-md bg-gray-100 px-3 py-2 text-xs text-gray-800">{snippet}</code>
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-full bg-surface-strong px-3 py-2 text-xs text-heading">{snippet}</code>
       <button
         type="button"
         onClick={() =>
@@ -19,7 +19,7 @@ export default function CopySnippet({ snippet }: { snippet: string }) {
             () => setCopied(false),
           )
         }
-        className="rounded-md border border-gray-300 px-3 py-2 text-xs font-semibold hover:bg-gray-50"
+        className="rounded-full border border-input px-3 py-2 text-xs font-semibold hover:bg-surface"
       >
         {copied ? 'Copied' : 'Copy'}
       </button>

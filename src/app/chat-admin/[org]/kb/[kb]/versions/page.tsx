@@ -33,13 +33,13 @@ export default async function OrgVersions({ params, searchParams }: { params: Pr
           {reauth && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
           {kb.hold && <Hold org={org} kb={kbKey} locked={locked} version="" label="Serve the newest version again" />}
-          <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
-            {versions.length === 0 && <li className="p-4 text-sm text-gray-700">Nothing published yet.</li>}
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {versions.length === 0 && <li className="p-4 text-sm text-body">Nothing published yet.</li>}
             {versions.map((v) => (
               <li key={v.version} className="flex flex-wrap items-center gap-3 p-4 text-sm">
                 <span className="font-semibold">{v.version}</span>
                 {v.version === kb.live && <StatusPill tone="good">Live</StatusPill>}
-                <span className="mr-auto text-gray-600">
+                <span className="mr-auto text-body">
                   {fmtDate(v.published_at)} · {v.entries} entries{v.published_by && ` · ${v.published_by.replace(/^member:/, '')}`}
                 </span>
                 {v.version !== kb.live && <Hold org={org} kb={kbKey} locked={locked} version={v.version} label="Serve this version" />}

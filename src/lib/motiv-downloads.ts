@@ -16,7 +16,17 @@ export interface Download {
   name: string;
   url: string;
   size: number;
+  /** Mac only: which chip the build runs on */
+  arch?: MacArch;
 }
+
+export type MacArch = 'apple-silicon' | 'intel' | 'universal';
+
+export const MAC_ARCH_LABEL: Record<MacArch, string> = {
+  'apple-silicon': 'Apple Silicon',
+  intel: 'Intel',
+  universal: 'Apple Silicon and Intel',
+};
 
 export interface MotivRelease {
   version: string;
@@ -24,6 +34,8 @@ export interface MotivRelease {
   primary: Partial<Record<Platform, Download>>;
   /** Every installer, recommended ones included */
   all: Download[];
+  /** Mac installers, Apple Silicon first. The browser can't tell Intel from Apple Silicon, so the page offers each one. */
+  mac: Download[];
 }
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
@@ -34,7 +46,7 @@ export const PLATFORM_LABEL: Record<Platform, string> = {
 
 // Order sets which file is recommended when a platform has more than one
 const KINDS: { test: RegExp; platform: Platform; kind: string }[] = [
-  { test: /\.dmg$/i, platform: 'mac', kind: 'Mac installer (Apple Silicon)' },
+  { test: /\.dmg$/i, platform: 'mac', kind: 'Mac installer' },
   { test: /-setup\.exe$/i, platform: 'windows', kind: 'Windows installer' },
   { test: /\.msi$/i, platform: 'windows', kind: 'Windows installer for IT (MSI)' },
   { test: /\.AppImage$/i, platform: 'linux', kind: 'Linux AppImage' },
@@ -47,12 +59,26 @@ export function parseRelease(tag: string, assets: ReleaseAsset[]): MotivRelease 
   for (const k of KINDS) {
     for (const a of assets) {
       if (!k.test.test(a.name)) continue;
-      all.push({ platform: k.platform, label: PLATFORM_LABEL[k.platform], kind: k.kind, name: a.name, url: a.url, size: a.size });
+      const d: Download = { platform: k.platform, label: PLATFORM_LABEL[k.platform], kind: k.kind, name: a.name, url: a.url, size: a.size };
+      if (k.platform === 'mac') {
+        d.arch = macArch(a.name);
+        d.kind = `Mac installer (${MAC_ARCH_LABEL[d.arch]})`;
+      }
+      all.push(d);
     }
   }
+  const order: MacArch[] = ['universal', 'apple-silicon', 'intel'];
+  const mac = all.filter((d) => d.platform === 'mac').sort((a, b) => order.indexOf(a.arch!) - order.indexOf(b.arch!));
   const primary: MotivRelease['primary'] = {};
-  for (const d of all) primary[d.platform] ??= d;
-  return { version: tag.replace(/^v/, ''), primary, all };
+  for (const d of [...mac, ...all]) primary[d.platform] ??= d;
+  return { version: tag.replace(/^v/, ''), primary, all, mac };
+}
+
+/** Chip a Mac build runs on, from its file name. Unmarked builds count as universal. */
+export function macArch(name: string): MacArch {
+  if (/(aarch64|arm64|apple[-_]?silicon)/i.test(name)) return 'apple-silicon';
+  if (/(x64|x86_64|amd64|intel)/i.test(name)) return 'intel';
+  return 'universal';
 }
 
 /** Best guess from a User-Agent header. Phones and tablets get null. */

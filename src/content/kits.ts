@@ -48,6 +48,36 @@ export const kitOffers: KitOffer[] = [
   },
 ];
 
+/**
+ * What the kits are called on the site (#115). The final name is still open, so pages
+ * read it from here instead of typing it.
+ */
+export const KITS_NAME = 'Emruz kits';
+export const KITS_SUMMARY = 'Claude skills that test, secure and check your work before it ships. Start free with the testing kit.';
+
+/** Name of the MCP server in the apps people connect (Claude Code, others). */
+export const MCP_SERVER_NAME = 'emruz-kits';
+
+/** What to paste into each app to connect the kits (#115). */
+export function kitsConnect(siteUrl: string) {
+  const url = `${siteUrl}/api/mcp`;
+  return { url, claudeCode: `claude mcp add --transport http ${MCP_SERVER_NAME} ${url}` };
+}
+
+export type KitPlanName = 'once' | 'upgrade' | 'month' | 'year' | 'lifetime';
+
+/** Visible name of a buy or subscribe button, unique for every kit and plan (#115). */
+export function buyLabel(offer: Pick<KitOffer, 'pack' | 'name'>, plan: KitPlanName): string {
+  const n = offer.pack === BUNDLE_PACK ? 'all kits' : offer.name;
+  switch (plan) {
+    case 'once': return `Buy ${n}`;
+    case 'upgrade': return `Upgrade ${n}`;
+    case 'month': return `Subscribe to ${n} monthly`;
+    case 'year': return `Subscribe to ${n} yearly`;
+    case 'lifetime': return `Buy ${n} for life`;
+  }
+}
+
 /** The Release Kit leads /kits; the others are sold as add-ons, with the all-kits bundle after (#71). */
 export const LEAD_PACK = 'release';
 export const BUNDLE_PACK = 'all';

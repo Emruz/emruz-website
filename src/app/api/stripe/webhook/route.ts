@@ -11,6 +11,13 @@ import {
 } from '@/lib/server/stripe';
 import { securityEvent } from '@/lib/server/alerts';
 import { onKitCheckoutCompleted, onKitSubscriptionChanged, revokeKitsForPayment } from '@/lib/server/kits/sales';
+import { onBetaCheckout } from '@/lib/server/launch/beta';
+import { revokeLicences } from '@/lib/server/launch/licences';
+import { onReservationCheckout, onReservationInvoiceFailed, onReservationInvoicePaid } from '@/lib/server/launch/offer';
+
+/** Refunds and lost disputes: kits, then product licences (#114). */
+const revokeOthers = (category: 'refund' | 'chargeback') => async (p: string | null, s: string | null) =>
+  (await revokeKitsForPayment(p, s, category)) + (await revokeLicences({ paymentIntent: p }, category));
 
 const pi = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
@@ -34,6 +41,8 @@ export async function POST(req: Request) {
     switch (event.type) {
       case 'checkout.session.completed':
         if (event.data.object.metadata?.product === 'kits') await onKitCheckoutCompleted(event.data.object);
+        else if (event.data.object.metadata?.kind === 'reservation') await onReservationCheckout(event.data.object);
+        else if (event.data.object.metadata?.kind === 'beta_offer') await onBetaCheckout(event.data.object);
         else await onCheckoutCompleted(event.data.object);
         break;
       case 'checkout.session.async_payment_succeeded':
@@ -41,10 +50,12 @@ export async function POST(req: Request) {
         if (event.data.object.metadata?.product === 'kits') await onKitCheckoutCompleted(event.data.object);
         break;
       case 'invoice.paid':
-        await onInvoicePaid(event.data.object);
+        if (event.data.object.metadata?.kind === 'reservation') await onReservationInvoicePaid(event.data.object);
+        else await onInvoicePaid(event.data.object);
         break;
       case 'invoice.payment_failed':
-        await onInvoiceFailed(event.data.object);
+        if (event.data.object.metadata?.kind === 'reservation') await onReservationInvoiceFailed(event.data.object);
+        else await onInvoiceFailed(event.data.object);
         break;
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted':
@@ -53,7 +64,7 @@ export async function POST(req: Request) {
         break;
       case 'charge.refunded': {
         const charge = event.data.object;
-        if (charge.refunded) await revokeForCharge(charge.id, 'refund', (p, s) => revokeKitsForPayment(p, s, 'refund'));
+        if (charge.refunded) await revokeForCharge(charge.id, 'refund', revokeOthers('refund'));
         break;
       }
       case 'charge.dispute.closed': {
@@ -61,7 +72,7 @@ export async function POST(req: Request) {
         if (dispute.status === 'lost') {
           const chargeId = pi(dispute.charge);
           if (!chargeId) throw new Error(`Dispute ${dispute.id} has no charge`);
-          await revokeForCharge(chargeId, 'chargeback', (p, s) => revokeKitsForPayment(p, s, 'chargeback'));
+          await revokeForCharge(chargeId, 'chargeback', revokeOthers('chargeback'));
         }
         break;
       }

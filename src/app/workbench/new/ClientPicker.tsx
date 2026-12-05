@@ -48,25 +48,25 @@ export default function ClientPicker({
             </option>
           ))}
         </select>
-        <p className="text-xs text-gray-500 mt-1">Fills in the client, executive sponsor and locations from their profile.</p>
+        <p className="text-xs text-muted mt-1">Fills in the client, executive sponsor and locations from their profile.</p>
       </div>
 
-      {loading && <p className="text-sm text-gray-500">Loading profile…</p>}
+      {loading && <p className="text-sm text-muted">Loading profile…</p>}
       {contact && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4 text-sm space-y-2">
-          <p className="font-semibold text-gray-900">
+        <div className="rounded-lg border border-primary-soft bg-surface-tint/50 p-4 text-sm space-y-2">
+          <p className="font-semibold text-heading">
             {contact.name || contact.email}
             {(contact.job_title || contact.company) && (
-              <span className="font-normal text-gray-600"> · {[contact.job_title, contact.company].filter(Boolean).join(', ')}</span>
+              <span className="font-normal text-body"> · {[contact.job_title, contact.company].filter(Boolean).join(', ')}</span>
             )}
           </p>
-          <p className="text-gray-700">
+          <p className="text-body">
             {contact.email}
             {contact.phone_mobile && <> · {contact.phone_mobile} (mobile)</>}
             {contact.phone_work && <> · {contact.phone_work} (work)</>}
           </p>
           {contact.addresses.length > 0 && (
-            <ul className="grid sm:grid-cols-2 gap-2 text-gray-700">
+            <ul className="grid sm:grid-cols-2 gap-2 text-body">
               {contact.addresses.map((a, i) => (
                 <li key={i} className="whitespace-pre-line">
                   <span className="font-semibold">{a.label || 'Address'}{a.is_default && contact.addresses.length > 1 ? ' (default)' : ''}</span>
@@ -76,7 +76,7 @@ export default function ClientPicker({
               ))}
             </ul>
           )}
-          <label className="flex gap-2 text-gray-800 pt-1">
+          <label className="flex gap-2 text-heading pt-1">
             <input type="checkbox" name="contact_portal" defaultChecked /> Add them as a client contact with portal access
           </label>
         </div>

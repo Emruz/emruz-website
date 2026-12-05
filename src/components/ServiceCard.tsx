@@ -17,10 +17,10 @@ interface ServiceCardProps {
 }
 
 const colorMap = {
-  blue: { bg: 'bg-gradient-to-br from-blue-500 to-blue-600', text: 'text-white' },
-  teal: { bg: 'bg-gradient-to-br from-cyan-500 to-teal-600', text: 'text-white' },
-  purple: { bg: 'bg-gradient-to-br from-purple-500 to-purple-600', text: 'text-white' },
-  slate: { bg: 'bg-slate-900', text: 'text-white' },
+  blue: { bg: 'bg-primary', text: 'text-on-primary' },
+  teal: { bg: 'bg-primary', text: 'text-on-primary' },
+  purple: { bg: 'bg-primary', text: 'text-on-primary' },
+  slate: { bg: 'bg-dark', text: 'text-on-dark' },
 };
 
 export default function ServiceCard({
@@ -29,34 +29,31 @@ export default function ServiceCard({
   description,
   benefits,
   href,
-  ctaLabel = 'Learn More',
+  ctaLabel = 'Learn more',
   color = 'blue',
   note,
   ctaStyle = 'button',
 }: ServiceCardProps) {
   return (
     <Card hoverable className="flex flex-col relative overflow-hidden">
-      {/* Gradient background accent */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full -mr-12 -mt-12 opacity-30"></div>
-
       {/* Icon */}
       <div className={`${colorMap[color].bg} ${colorMap[color].text} w-14 h-14 rounded-xl flex items-center justify-center mb-4 relative z-10 shadow-lg`}>
         <Icon className="w-7 h-7" />
       </div>
 
       {/* Title */}
-      <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
+      <h3 className="text-xl font-bold text-heading mb-2">{title}</h3>
 
       {/* Description */}
-      <p className="text-gray-600 mb-4 flex-grow">{description}</p>
+      <p className="text-body mb-4 flex-grow">{description}</p>
 
       {/* Benefits */}
       {benefits.length > 0 && (
         <ul className="space-y-2 mb-6">
           {benefits.map((benefit, i) => (
             <li key={i} className="flex items-start">
-              <span className="text-blue-600 mr-2">✓</span>
-              <span className="text-sm text-gray-600">{benefit}</span>
+              <span className="text-primary mr-2">✓</span>
+              <span className="text-sm text-body">{benefit}</span>
             </li>
           ))}
         </ul>
@@ -67,13 +64,13 @@ export default function ServiceCard({
         href={href}
         className={
           ctaStyle === 'link'
-            ? 'inline-flex items-center font-semibold text-slate-900 hover:text-indigo-700 transition-colors mt-auto'
-            : 'inline-flex items-center bg-blue-600 text-white px-4 py-2 rounded-md font-semibold hover:bg-blue-700 transition-colors mt-auto'
+            ? 'inline-flex items-center font-semibold text-heading hover:text-primary transition-colors mt-auto'
+            : 'inline-flex items-center bg-primary text-on-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors mt-auto'
         }
       >
         {ctaLabel} →
       </Link>
-      {note && <span className="block mt-3 text-[11px] text-gray-400">{note}</span>}
+      {note && <span className="block mt-3 text-[11px] text-muted">{note}</span>}
     </Card>
   );
 }

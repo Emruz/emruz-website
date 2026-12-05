@@ -50,14 +50,14 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-slate-900 text-white">
+    <footer className="bg-dark text-on-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Footer Grid */}
         <div className="grid grid-cols-2 md:grid-cols-7 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Logo className="inline-block mb-4 text-[2.8125rem] text-white" />
-            <p className="text-gray-400 text-sm">
+            <Logo className="inline-block mb-4 text-[2.8125rem] text-on-dark" />
+            <p className="text-on-dark-muted text-sm">
               Strategy and execution. Technical clarity without the overhead.
             </p>
           </div>
@@ -70,7 +70,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-gray-400 hover:text-white transition-colors text-sm"
+                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                   >
                     {item.label}
                   </Link>
@@ -87,7 +87,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-gray-400 hover:text-white transition-colors text-sm"
+                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                   >
                     {item.label}
                   </Link>
@@ -105,7 +105,7 @@ export default function Footer() {
                   <li key={item.href}>
                     <Link
                     href={item.href}
-                    className="text-gray-400 hover:text-white transition-colors text-sm"
+                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                   >
                     {item.label}
                   </Link>
@@ -120,7 +120,7 @@ export default function Footer() {
                   <li key={item.href}>
                     <Link
                     href={item.href}
-                    className="text-gray-400 hover:text-white transition-colors text-sm"
+                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                   >
                     {item.label}
                   </Link>
@@ -138,7 +138,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-gray-400 hover:text-white transition-colors text-sm"
+                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                   >
                     {item.label}
                   </Link>
@@ -154,7 +154,7 @@ export default function Footer() {
               <li>
                 <a
                   href="mailto:info@emruz.com"
-                  className="text-gray-400 hover:text-white transition-colors text-sm flex items-center gap-2"
+                  className="text-on-dark-muted hover:text-on-dark transition-colors text-sm flex items-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
                   Email
@@ -165,7 +165,7 @@ export default function Footer() {
                   href="https://www.linkedin.com/company/emruz"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white transition-colors text-sm"
+                  className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
                 >
                   LinkedIn
                 </a>
@@ -175,8 +175,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <div className="text-gray-400 text-sm mb-4 md:mb-0">
+        <div className="border-t border-dark-raised pt-8 flex flex-col md:flex-row justify-between items-center">
+          <div className="text-on-dark-muted text-sm mb-4 md:mb-0">
             &copy; {currentYear} Emruz. All rights reserved.
           </div>
 
@@ -185,7 +185,7 @@ export default function Footer() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-gray-400 hover:text-white transition-colors text-sm"
+                className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
               >
                 {item.label}
               </Link>

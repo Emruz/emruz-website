@@ -113,6 +113,13 @@ const core: PrivacySection[] = [
     erase: async (tx, s) => (await tx`delete from newsletter_subscribers where lower(email) = any(${emailsOf(s)})`).count,
   },
   {
+    key: 'waitlists',
+    export: async (sql, s) =>
+      sql`select product, email, consent_text, source, ai_tools, beta_use, beta_status, confirmed_at, left_at, created_at
+          from waitlist where lower(email) = any(${emailsOf(s)}) order by created_at`,
+    erase: async (tx, s) => (await tx`delete from waitlist where lower(email) = any(${emailsOf(s)})`).count,
+  },
+  {
     key: 'purchases',
     // Kept after deletion: Stripe and tax records (see the privacy policy)
     export: async (sql, s) => ({
@@ -121,8 +128,16 @@ const core: PrivacySection[] = [
       kits: s.accountId
         ? await sql`select pack, source, granted_at, revoked_at from kit_entitlements where account_id = ${s.accountId} order by granted_at`
         : [],
+      // Founder's reservations and product licences (#114)
+      reservations: await sql`select product, status, price_cents, created_at, charged_at, cancelled_at from reservations
+          where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
+      licences: await sql`select product, key_last4, kind, source, status, expires_at, created_at from product_licences
+          where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
     }),
-    erase: async () => 0,
+    // Paid purchases are kept; reservations that ended without a charge are removed (#114)
+    erase: async (tx, s) =>
+      (await tx`delete from reservations where (account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}))
+        and status in ('cancelled', 'released', 'project_cancelled')`).count,
   },
   {
     key: 'connected_apps',
@@ -212,7 +227,9 @@ export async function eraseSubject(sql: Sql, s: Subject): Promise<EraseResult> {
     }
     const [{ purchases }] = await tx<{ purchases: boolean }[]>`
       select exists(select 1 from kit_entitlements where account_id = ${id})
-          or exists(select 1 from subscriptions where account_id = ${id}) as purchases`;
+          or exists(select 1 from subscriptions where account_id = ${id})
+          or exists(select 1 from product_licences where account_id = ${id} and kind = 'lifetime')
+          or exists(select 1 from reservations where account_id = ${id} and status in ('reserved', 'charging', 'payment_due', 'paid')) as purchases`;
     if (purchases) {
       keptShell = true;
       await tx`update accounts set email = ${erasedEmail(id)}, name = null, job_title = null, phone_mobile = null,

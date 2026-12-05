@@ -44,6 +44,10 @@ After cloning, turn on the git hooks once: `scripts/install-hooks.sh`
 
 After opening the pull request, ship polls it every 15 seconds and prints the check progress. It merges when GitHub shows the pull request mergeable, stops on any failed check, and gives up after 30 minutes. `SHIP_CHECK_TIMEOUT` (seconds) and `SHIP_CHECK_INTERVAL` change these. Don't use Update branch on GitHub: rebase on main and run the review again.
 
+## Product launches
+
+Waiting lists, founder's offers, the Motiv Brain beta and updates: see `docs/launches.md` (needs `LAUNCH_TICK_SECRET`).
+
 ## Site settings
 
 Sales switches, lease length, seats, the kits release hold and contact and alert addresses are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).

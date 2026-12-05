@@ -79,12 +79,12 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
           {locked && <ReauthBanner next="/admin/settings" />}
           <Notice msg={sp.msg} error={sp.err === '1'} />
           {applying.length > 0 && (
-            <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="mb-4 rounded-lg border border-warning-line bg-warning-surface p-3 text-sm text-warning-strong">
               Still set in Netlify and in effect until saved here: <span className="font-mono break-all">{applying.join(', ')}</span>. Save the settings below (the form shows the Netlify values), then remove the variables from Netlify.
             </p>
           )}
           {ignored.length > 0 && (
-            <p className="mb-6 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+            <p className="mb-6 rounded-lg border border-line bg-surface p-3 text-sm text-body">
               Still set in Netlify but replaced by a value saved here: <span className="font-mono break-all">{ignored.join(', ')}</span>. They can be removed from Netlify.
             </p>
           )}
@@ -92,8 +92,8 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
           <form action={saveSettings} className="max-w-3xl space-y-10">
             <SaveBar />
             {GROUPS.map((g) => (
-              <fieldset key={g} className="rounded-lg border border-gray-200 p-5 md:p-6">
-                <legend className="px-2 text-lg font-bold text-gray-900">{g}</legend>
+              <fieldset key={g} className="rounded-lg border border-line p-5 md:p-6">
+                <legend className="px-2 text-lg font-bold text-heading">{g}</legend>
                 <div className="space-y-6">
                   {SETTINGS.filter((s) => s.group === g).map((def) => {
                     const row = stored.get(def.key);
@@ -108,13 +108,13 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
                       : ' · default';
                     return (
                       <div key={def.key} className="text-sm">
-                        <label htmlFor={`s-${def.key}`} className="font-semibold text-gray-900">{def.label}</label>
-                        <p id={`s-${def.key}-help`} className="text-gray-600">
+                        <label htmlFor={`s-${def.key}`} className="font-semibold text-heading">{def.label}</label>
+                        <p id={`s-${def.key}-help`} className="text-body">
                           {def.help} Default: {displayValue(def, def.fallback)}.
                         </p>
                         <div className="mt-2"><Field def={def} value={fieldValue} tags={def.key === 'kb_hold' ? kbTags : tags} /></div>
-                        <p className="mt-1 text-xs text-gray-500 break-words">
-                          Now: <span className="font-medium text-gray-800">{displayValue(def, now.value)}</span>
+                        <p className="mt-1 text-xs text-muted break-words">
+                          Now: <span className="font-medium text-heading">{displayValue(def, now.value)}</span>
                           {source}
                         </p>
                       </div>
@@ -125,16 +125,16 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
             ))}
           </form>
 
-          <h2 className="mt-12 mb-3 text-xl font-bold text-gray-900">Recent changes</h2>
+          <h2 className="mt-12 mb-3 text-xl font-bold text-heading">Recent changes</h2>
           {changes.length === 0 ? (
-            <p className="text-sm text-gray-600">None yet.</p>
+            <p className="text-sm text-body">None yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 text-sm">
+            <ul className="divide-y divide-line rounded-lg border border-line text-sm">
               {changes.map((c, i) => (
                 <li key={i} className="p-4 break-words">
-                  <span className="font-semibold text-gray-900">{labelFor(c.detail.key)}</span>
-                  <span className="text-gray-600"> · {shown(c.detail.old)} → {shown(c.detail.new)}</span>
-                  <span className="block text-xs text-gray-500">{fmtDate(c.at)} · {(c.actor ?? '').replace(/^admin:/, '')}</span>
+                  <span className="font-semibold text-heading">{labelFor(c.detail.key)}</span>
+                  <span className="text-body"> · {shown(c.detail.old)} → {shown(c.detail.new)}</span>
+                  <span className="block text-xs text-muted">{fmtDate(c.at)} · {(c.actor ?? '').replace(/^admin:/, '')}</span>
                 </li>
               ))}
             </ul>

@@ -104,7 +104,7 @@ const wb = flat(read('src/app/workbench/actions.ts'));
 {
   const rg = flat(read('src/components/assessment/RequestGroup.tsx'));
   assert.match(rg, /const picked = chosen\.filter\(\(id\) => open\.some\(\(r\) => r\.id === id\)\)/, 'answered requests drop out of the selection');
-  assert.match(rg, /\{r\.status !== 'open' \? \( <span className="mt-0\.5 text-emerald-700" aria-label="Received">/, 'the received tick only for answered requests');
+  assert.match(rg, /\{r\.status !== 'open' \? \( <span className="mt-0\.5 text-success-strong" aria-label="Received">/, 'the received tick only for answered requests');
   assert.match(rg, /aria-label="Open"/, 'the staff preview shows open requests as open');
   assert.match(read('src/components/assessment/ReportDocument.tsx'), /c\.assessors\.map\(\(a, i\) => \(\s*<li key=\{i\}>/);
 }

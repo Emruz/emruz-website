@@ -1,22 +1,22 @@
 import Link from 'next/link';
-import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
+import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT, SUPPORT_CONTACT, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
 
 export const metadata = {
   title: 'Terms of service',
-  description: 'Terms for using emruz.com, Emruz accounts and Motiv subscriptions.',
+  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions and Motiv Brain reservations.',
 };
 
 export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      summary="The terms for using emruz.com, your Emruz account and Motiv subscriptions."
-      updated="15 November 2026"
+      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions and Motiv Brain reservations."
+      updated="3 December 2026"
       path="/terms"
     >
       <p>
         These terms are an agreement between you and {LEGAL_PARTY} (&quot;Emruz&quot;, &quot;we&quot;,
-        &quot;us&quot;). They apply when you use emruz.com, create an account, or buy a Motiv subscription. If you
+        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, or reserve or test Motiv Brain. If you
         use them for an organization, you agree on its behalf and confirm you have authority to do so. Use of the
         Motiv app itself is also governed by the <Link href="/motiv/eula">Motiv license agreement (EULA)</Link>, and
         our <Link href="/privacy">privacy policy</Link> explains how we handle personal information.
@@ -45,7 +45,7 @@ export default function TermsPage() {
       <h2>2. Your account</h2>
       <p>
         Keep your sign-in methods secure and your email address current; we send important notices there. You are
-        responsible for activity in your account. Tell us at <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>{' '}
+        responsible for activity in your account. Tell us at <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a>{' '}
         if you think someone else has used it. To give support, Emruz administrators can view your account as you see
         it; that access is logged.
       </p>
@@ -87,13 +87,13 @@ export default function TermsPage() {
 
       <h3>Refunds</h3>
       <p>
-        If Motiv Pro isn&apos;t right for you, email <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>{' '}
+        If Motiv Pro isn&apos;t right for you, email <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>{' '}
         within 14 days of your first purchase of a plan for a full refund. Renewals aren&apos;t refunded, but you can
         cancel at any time to stop the next one. A refund ends the subscription and Pro stops. Nothing here limits
         a refund right you have under the law where you live.
       </p>
 
-      <h3>Lifetime plan</h3>
+      <h3 id="lifetime">Lifetime plan</h3>
       <p>
         A lifetime plan is a perpetual licence. Pro does not expire and keeps working after Emruz ends support
         for Motiv, without a check-in. While Motiv is supported, Emruz releases updates for it without further payment.
@@ -135,7 +135,64 @@ export default function TermsPage() {
         period.
       </p>
 
-      <h2>4. Copyright and trademarks</h2>
+      <h2 id="brain">4. Motiv Brain reservations and beta</h2>
+      <p>
+        Motiv Brain is not released yet. These terms cover reserving a founder&apos;s licence and taking part in the
+        beta before release. After release, a Motiv Brain lifetime licence follows the{' '}
+        <a href="#lifetime">lifetime plan</a> terms above, with up to three computers per licence.
+      </p>
+
+      <h3>Founder&apos;s reservation</h3>
+      <ul>
+        <li>
+          A reservation saves your card with Stripe, our payment provider. Nothing is charged when you reserve.
+        </li>
+        <li>
+          By reserving, you authorize Emruz to charge that card once, for the reserved price plus any sales tax, on
+          release day. The price shown when you reserve is locked.
+        </li>
+        <li>
+          Places are limited. One reservation per email address; reserving again with the same email replaces the
+          saved card.
+        </li>
+        <li>
+          When Motiv Brain is ready, we email you. Your card is charged seven days after that email, on release
+          day. We don&apos;t promise a release date.
+        </li>
+        <li>
+          You can cancel at no cost any time before the charge, from the link in our emails or by writing to{' '}
+          <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>. Cancelling removes the saved card.
+        </li>
+        <li>
+          If the charge fails, we email you a link to pay. Your place and price are held for 14 days, then the place
+          is released and the reservation ends.
+        </li>
+        <li>
+          If we decide not to release Motiv Brain, we cancel every reservation, remove the saved cards and tell you.
+          Nothing is charged.
+        </li>
+        <li>
+          After the charge, your licence key arrives by email. You can ask for a full refund within 14 days of the
+          charge by writing to <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>; a refund ends the licence.
+        </li>
+      </ul>
+
+      <h3>Command-line beta</h3>
+      <ul>
+        <li>The beta is free, by invitation, and limited in places. We decide who takes part.</li>
+        <li>
+          Beta software is a preview. It is provided as is, may have errors, and may change or stop at any time.
+          Keep your own backups.
+        </li>
+        <li>
+          A beta licence ends 14 days after release unless you buy the beta tester&apos;s lifetime licence in that
+          time; we email you on release day and before the end. When it ends, the command-line version stops
+          working. Your vault files stay yours and stay readable.
+        </li>
+        <li>Beta licence keys are personal and must not be shared.</li>
+      </ul>
+
+      <h2>5. Copyright and trademarks</h2>
       <p>
         © {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved. The content, design and code of emruz.com, and the Motiv
         software, are protected by copyright. You may view the site and print or save pages for your own reference;
@@ -158,7 +215,7 @@ export default function TermsPage() {
         details.
       </p>
 
-      <h2>5. Disclaimers</h2>
+      <h2>6. Disclaimers</h2>
       <p>
         The site and Motiv are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
         we disclaim all implied warranties, including merchantability, fitness for a particular purpose and
@@ -166,7 +223,7 @@ export default function TermsPage() {
         important.
       </p>
 
-      <h2>6. Limitation of liability</h2>
+      <h2>7. Limitation of liability</h2>
       <p>
         To the extent the law allows, Emruz isn&apos;t liable for indirect, incidental, special, consequential or
         punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site or
@@ -174,14 +231,14 @@ export default function TermsPage() {
         allow these limits, so they may not all apply to you.
       </p>
 
-      <h2>7. Ending these terms</h2>
+      <h2>8. Ending these terms</h2>
       <p>
         You can stop using the site and close your account at any time by emailing us. We may suspend or close
         accounts that break these terms. Sections that by their nature should survive (such as payment owed,
         disclaimers and limits of liability) continue after these terms end.
       </p>
 
-      <h2>8. Law and disputes</h2>
+      <h2>9. Law and disputes</h2>
       <p>
         These terms are governed by the laws of the State of California, USA, without regard to conflict-of-law rules.
         Disputes will be resolved in the state or federal courts located in Santa Clara County, California, and you and
@@ -189,14 +246,14 @@ export default function TermsPage() {
         gives you.
       </p>
 
-      <h2>9. Changes to these terms</h2>
+      <h2>10. Changes to these terms</h2>
       <p>
         We may update these terms. We&apos;ll post the new version here and update the date above, and we&apos;ll email
         account holders about material changes before they take effect. Continuing to use the site or your
         subscription after that means you accept the new terms.
       </p>
 
-      <h2>10. Contact</h2>
+      <h2>11. Contact</h2>
       <p>
         {LEGAL_PARTY}, Santa Clara, California, USA. <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>

@@ -57,26 +57,26 @@ export default function PhotoPicker({ current, initials }: { current: string | n
     <div className="flex flex-wrap items-center gap-5">
       {shown ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={shown} alt="Your photo" className="w-24 h-24 rounded-full object-cover border border-gray-200" />
+        <img src={shown} alt="Your photo" className="w-24 h-24 rounded-full object-cover border border-line" />
       ) : (
-        <span className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-3xl font-semibold flex items-center justify-center">
+        <span className="w-24 h-24 rounded-full bg-primary text-on-primary text-3xl font-semibold flex items-center justify-center">
           {initials}
         </span>
       )}
       <div className="space-y-2">
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => input.current?.click()} className="px-4 py-2 rounded-md font-semibold border border-gray-300 text-gray-800 hover:bg-gray-50">
+          <button type="button" onClick={() => input.current?.click()} className="px-4 py-2 rounded-lg font-semibold border border-input text-heading hover:bg-surface">
             {current || preview ? 'Choose another photo' : 'Choose a photo'}
           </button>
           {preview && (
-            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg font-semibold bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60">
               {busy ? 'Saving…' : 'Save photo'}
             </button>
           )}
         </div>
-        <p className="text-xs text-gray-500">Square photos look best. It replaces your initials in the menu.</p>
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        <p className="text-xs text-muted">Square photos look best. It replaces your initials in the menu.</p>
+        {error && <p className="text-sm text-danger-strong">{error}</p>}
       </div>
     </div>
   );

@@ -38,12 +38,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         title="Your profile"
         summary="Your contact details. Emruz uses them when we work together."
       />
-      <section className="py-10 bg-gray-50 min-h-[60vh]">
+      <section className="py-10 bg-surface min-h-[60vh]">
         <Container>
           <RefreshMe when={sp.saved || sp.email || sp.edit} />
           <div className="max-w-3xl space-y-6">
             {a.impersonatedBy && (
-              <p className="p-3 rounded-md bg-amber-50 border border-amber-200 text-sm text-amber-900">
+              <p className="p-3 rounded-lg bg-warning-surface border border-warning-line text-sm text-warning-strong">
                 You are viewing as this user. Switch back to edit a profile.
               </p>
             )}
@@ -56,28 +56,28 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               locked={!!a.impersonatedBy}
             />
             {!a.impersonatedBy && (
-              <div className="rounded-xl border border-gray-200 bg-white p-6">
-                <h2 className="text-lg font-semibold text-gray-900">Your data</h2>
+              <div className="rounded-xl border border-line bg-page p-6">
+                <h2 className="text-lg font-semibold text-heading">Your data</h2>
                 {sp.data === 'limit' && (
-                  <p role="alert" className="mt-2 text-sm text-red-700">Too many downloads. Try again in an hour.</p>
+                  <p role="alert" className="mt-2 text-sm text-danger-strong">Too many downloads. Try again in an hour.</p>
                 )}
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-body">
                   Download a copy of what Emruz holds about you, or ask us to delete your account. Both ask you to sign in
                   again if it&apos;s been more than an hour.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <a href="/account/export" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+                  <a href="/account/export" className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface">
                     Download my data
                   </a>
-                  <Link href="/account/delete" className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+                  <Link href="/account/delete" className="rounded-lg border border-danger-line px-4 py-2 text-sm font-semibold text-danger-strong hover:bg-danger-surface">
                     Request account deletion
                   </Link>
                 </div>
               </div>
             )}
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-body">
               Sign-in methods and subscriptions are on{' '}
-              <Link href="/motiv/account" className="text-blue-700 font-semibold hover:underline">your account page</Link>.
+              <Link href="/motiv/account" className="text-primary font-semibold hover:underline">your account page</Link>.
             </p>
           </div>
         </Container>

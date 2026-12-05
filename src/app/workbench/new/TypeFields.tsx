@@ -42,7 +42,7 @@ export default function TypeFields({
           </select>
         </div>
       </div>
-      <p className="text-xs text-gray-500 -mt-2">
+      <p className="text-xs text-muted -mt-2">
         {fw.items.length} {fw.itemLabel === 'subcategory' ? 'NIST CSF 2.0 subcategories' : 'practices'} across {fw.functions.map((f) => f.title).join(', ')}.
         Creates {at.documents.length} standard document requests for the client.
       </p>
@@ -71,10 +71,10 @@ export default function TypeFields({
             <option value="">Start blank</option>
             {selfs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <p className="text-xs text-gray-500 mt-1">Pre-filled ratings are flagged until an assessor confirms each one.</p>
+          <p className="text-xs text-muted mt-1">Pre-filled ratings are flagged until an assessor confirms each one.</p>
         </div>
       )}
-      {!fw.usesProfile && <p className="text-xs text-gray-500">Targets start at 3 (Defined) for every practice; adjust them while rating.</p>}
+      {!fw.usesProfile && <p className="text-xs text-muted">Targets start at 3 (Defined) for every practice; adjust them while rating.</p>}
     </>
   );
 }

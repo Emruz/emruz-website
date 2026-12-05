@@ -52,13 +52,13 @@ export default async function ChatOperatorOrg({ params, searchParams }: { params
           {locked && canSuspend(o) && <ReauthBanner next={back} />}
           <Notice msg={sp.msg} error={!!sp.err} />
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line p-5">
             <div>
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-body">
                 Status:{' '}
                 {o.kind === 'host' ? <StatusPill tone="info">Emruz</StatusPill> : o.active ? <StatusPill tone="good">Active</StatusPill> : <StatusPill tone="bad">Suspended</StatusPill>}
               </p>
-              <p className="mt-2 max-w-xl text-sm text-gray-600">
+              <p className="mt-2 max-w-xl text-sm text-body">
                 {o.kind === 'host'
                   ? "Emruz's own organization can't be suspended."
                   : o.active
@@ -76,20 +76,20 @@ export default async function ChatOperatorOrg({ params, searchParams }: { params
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Sites</h2>
+            <h2 className="text-lg font-semibold text-heading">Sites</h2>
             {d.sites.length === 0 ? (
-              <p className="mt-2 text-sm text-gray-700">No sites yet.</p>
+              <p className="mt-2 text-sm text-body">No sites yet.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                 {d.sites.map((s) => (
                   <li key={s.key} className="p-4 text-sm">
                     <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-gray-900">{s.name}</span>
-                      <span className="font-mono text-xs text-gray-500">{s.key}</span>
+                      <span className="font-semibold text-heading">{s.name}</span>
+                      <span className="font-mono text-xs text-muted">{s.key}</span>
                       {!s.active && <StatusPill tone="muted">Off</StatusPill>}
-                      {s.default_bot && <span className="text-gray-600">default bot {s.default_bot}</span>}
+                      {s.default_bot && <span className="text-body">default bot {s.default_bot}</span>}
                     </p>
-                    <p className="mt-1 break-all font-mono text-xs text-gray-600">{s.allowed_origins.length ? s.allowed_origins.join(', ') : 'No allowed origins'}</p>
+                    <p className="mt-1 break-all font-mono text-xs text-body">{s.allowed_origins.length ? s.allowed_origins.join(', ') : 'No allowed origins'}</p>
                   </li>
                 ))}
               </ul>
@@ -98,31 +98,31 @@ export default async function ChatOperatorOrg({ params, searchParams }: { params
 
           <div className="grid gap-8 md:grid-cols-2">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Bots</h2>
+              <h2 className="text-lg font-semibold text-heading">Bots</h2>
               {d.bots.length === 0 ? (
-                <p className="mt-2 text-sm text-gray-700">No bots yet.</p>
+                <p className="mt-2 text-sm text-body">No bots yet.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                   {d.bots.map((b) => (
                     <li key={b.key} className="p-4 text-sm">
-                      <span className="font-semibold text-gray-900">{b.name}</span> <span className="font-mono text-xs text-gray-500">{b.key}</span>
+                      <span className="font-semibold text-heading">{b.name}</span> <span className="font-mono text-xs text-muted">{b.key}</span>
                       {!b.active && <> <StatusPill tone="muted">Off</StatusPill></>}
-                      <p className="mt-1 text-gray-600">{b.kbs.length ? `Answers from ${b.kbs.join(', ')}` : 'No knowledge bases'}</p>
+                      <p className="mt-1 text-body">{b.kbs.length ? `Answers from ${b.kbs.join(', ')}` : 'No knowledge bases'}</p>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Knowledge bases</h2>
+              <h2 className="text-lg font-semibold text-heading">Knowledge bases</h2>
               {d.kbs.length === 0 ? (
-                <p className="mt-2 text-sm text-gray-700">No knowledge bases yet.</p>
+                <p className="mt-2 text-sm text-body">No knowledge bases yet.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                   {d.kbs.map((k) => (
                     <li key={k.key} className="p-4 text-sm">
-                      <span className="font-semibold text-gray-900">{k.name}</span> <span className="font-mono text-xs text-gray-500">{k.key}</span>
-                      <span className="ml-2 text-gray-600">{k.source === 'github' ? 'emruz-kb' : k.hold ? `held at ${k.hold}` : 'newest version'}</span>
+                      <span className="font-semibold text-heading">{k.name}</span> <span className="font-mono text-xs text-muted">{k.key}</span>
+                      <span className="ml-2 text-body">{k.source === 'github' ? 'emruz-kb' : k.hold ? `held at ${k.hold}` : 'newest version'}</span>
                     </li>
                   ))}
                 </ul>
@@ -131,57 +131,57 @@ export default async function ChatOperatorOrg({ params, searchParams }: { params
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">People</h2>
-            <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+            <h2 className="text-lg font-semibold text-heading">People</h2>
+            <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
               {d.members.map((m) => (
                 <li key={m.account_id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-                  <span className="break-all text-gray-900">{emailOf.get(m.account_id) ?? 'Deleted account'}</span>
-                  <span className="text-gray-600">{m.role} since {fmtDate(m.created_at)}</span>
+                  <span className="break-all text-heading">{emailOf.get(m.account_id) ?? 'Deleted account'}</span>
+                  <span className="text-body">{m.role} since {fmtDate(m.created_at)}</span>
                 </li>
               ))}
               {d.invites.map((i) => (
                 <li key={`${i.email}-${i.role}`} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-                  <span className="break-all text-gray-700">{i.email}</span>
-                  <span className="text-gray-600">invited as {i.role}, expires {fmtDate(i.expires_at)}</span>
+                  <span className="break-all text-body">{i.email}</span>
+                  <span className="text-body">invited as {i.role}, expires {fmtDate(i.expires_at)}</span>
                 </li>
               ))}
-              {d.members.length + d.invites.length === 0 && <li className="p-4 text-sm text-gray-700">No members or open invitations.</li>}
+              {d.members.length + d.invites.length === 0 && <li className="p-4 text-sm text-body">No members or open invitations.</li>}
             </ul>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Created, suspended and resumed</h2>
+              <h2 className="text-lg font-semibold text-heading">Created, suspended and resumed</h2>
               {history.length === 0 ? (
-                <p className="mt-2 text-sm text-gray-700">Nothing recorded yet.</p>
+                <p className="mt-2 text-sm text-body">Nothing recorded yet.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                   {history.map((e) => (
                     <li key={e.id} className="p-4 text-sm">
-                      <span className="font-semibold capitalize text-gray-900">{what(e.kind).replace(/^org /, '')}</span>
-                      <span className="text-gray-600"> by {e.actor?.replace(/^admin:/, '') ?? 'unknown'}, {fmt(e.at)}</span>
+                      <span className="font-semibold capitalize text-heading">{what(e.kind).replace(/^org /, '')}</span>
+                      <span className="text-body"> by {e.actor?.replace(/^admin:/, '') ?? 'unknown'}, {fmt(e.at)}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Recent activity</h2>
+              <h2 className="text-lg font-semibold text-heading">Recent activity</h2>
               {activity.length === 0 ? (
-                <p className="mt-2 text-sm text-gray-700">No changes by members yet.</p>
+                <p className="mt-2 text-sm text-body">No changes by members yet.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-200">
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
                   {activity.map((e) => (
                     <li key={e.id} className="p-4 text-sm">
-                      <span className="text-gray-900">{what(e.kind)}</span>
-                      <span className="text-gray-600"> · {e.actor?.replace(/^(member|admin):/, '') ?? 'visitor'} · {fmt(e.at)}</span>
+                      <span className="text-heading">{what(e.kind)}</span>
+                      <span className="text-body"> · {e.actor?.replace(/^(member|admin):/, '') ?? 'visitor'} · {fmt(e.at)}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
           </div>
-          <p className="text-sm"><Link href="/admin/chat" className="text-blue-700 hover:underline">All chat customers</Link></p>
+          <p className="text-sm"><Link href="/admin/chat" className="text-primary hover:underline">All chat customers</Link></p>
         </Container>
       </section>
     </>

@@ -8,7 +8,7 @@ import {
   stripeTriggerValue, triggerField, triggerFromSession, triggerLabel, TRIGGER_FIELD_KEY, type PurchaseRow,
 } from '../src/lib/server/kits/launch-core.ts';
 import { subscriptionType } from '../src/lib/server/kits/sales-core.ts';
-import { BUNDLE_PACK, kitOffers, kitResults, LEAD_PACK } from '../src/content/kits.ts';
+import { BUNDLE_PACK, buyLabel, kitOffers, kitResults, kitsConnect, LEAD_PACK } from '../src/content/kits.ts';
 
 // ---------- Triggers ----------
 assert.deepEqual(PURCHASE_TRIGGERS.map((t) => t.id), ['launch', 'customer_request', 'pricing_fundraise', 'incident', 'technical_decision', 'other']);
@@ -139,18 +139,56 @@ for (const o of kitOffers) {
   assert.doesNotMatch(svg, /c2pa|<metadata/i, `${o.pack} logo carries no embedded metadata or provenance record`);
 }
 const page = readFileSync('src/app/kits/page.tsx', 'utf8');
-// Banner: free testing kit or All kits lifetime; then the four kits two by two, Release first and highlighted; then the bundle (#91)
-assert.match(page, /id="overview"[\s\S]*Start free[\s\S]*All four kits[\s\S]*id="how"/, 'both paths in the banner');
+// Start free is the one filled primary; the h1 names all the kits (#115)
+assert.match(page, /title=\{KITS_NAME\}/, 'h1 from the kits name, easy to change');
+assert.match(page, /primaryCta=\{\{ label: 'Start free', href: '#connect' \}\}/);
+assert.doesNotMatch(page, /primaryCta=\{[^}]*See prices/, 'See prices is not the primary');
+assert.match(page, /id="overview"[\s\S]*Start free[\s\S]*id="how"/, 'start free in the banner');
+assert.doesNotMatch(page.slice(page.indexOf('id="overview"'), page.indexOf('id="how"')), /BuyButton|lifetime/, 'no second all-kits offer in the banner');
 assert.match(page, /Start with the testing kit, free/);
-assert.match(page, /href=\{account \? '#how' : signInHref\('\/kits'\)\}/, 'signed out: sign in and come back; signed in: connect');
-assert.match(page, /plan="lifetime" label="Buy lifetime" onDark/, 'lifetime is bought from the banner');
-assert.match(page, /\) : \(\s*<>\s*<p[^>]*>Release, Founder, Marketing and Product Kits in one purchase/, 'falls back to the regular bundle when lifetime is closed');
-assert.match(page, /form=\{BUY_FORM\}/, 'banner button posts with the checkout form');
+// One all-kits card: lifetime and this release side by side, each with its difference
+assert.match(page, /lifetime=\{o\.pack === BUNDLE_PACK \? lifetime : null\}/, 'lifetime only on the all-kits card');
+assert.match(page, /Every future release, with no more payments\./);
+assert.match(page, /upgrade to a later one for \$\{offer\.prices\.upgrade\}/);
+// Named buttons: no bare Buy or Subscribe, no aria-label overriding the visible name
+assert.match(page, /\{buyLabel\(offer, plan\)\}/);
+assert.doesNotMatch(page, /label="(Buy|Subscribe|Upgrade)"/);
+assert.doesNotMatch(page.slice(page.indexOf('function BuyButton'), page.indexOf('const BUY_FORM')), /aria-label/);
+{
+  const plans = ['once', 'upgrade', 'month', 'year'] as const;
+  const names = kitOffers.flatMap((o) => plans.map((p) => buyLabel(o, p)));
+  names.push(buyLabel(kitOffers.find((o) => o.pack === BUNDLE_PACK)!, 'lifetime'));
+  assert.equal(new Set(names).size, names.length, 'every buy and subscribe control has a unique name');
+  assert.equal(buyLabel(kitOffers[0], 'once'), 'Buy Release Kit');
+  assert.equal(buyLabel(kitOffers.find((o) => o.pack === 'founder')!, 'month'), 'Subscribe to Founder Kit monthly');
+  for (const n of names) assert.doesNotMatch(n, /^(Buy|Subscribe|Upgrade)$/);
+}
+// Connect guide per app, with copy buttons that confirm
+assert.match(page, /id="connect"[\s\S]*<ConnectGuide siteUrl=\{SITE_URL\} \/>/);
+{
+  const guide = readFileSync('src/components/ConnectGuide.tsx', 'utf8');
+  for (const app of ['Claude desktop app or claude.ai', 'Claude Code', 'Other MCP apps']) assert.ok(guide.includes(app), `guide for ${app}`);
+  assert.equal((guide.match(/<CopyField /g) ?? []).length, 3, 'a copy button in each guide');
+  const c = kitsConnect('https://emruz.test');
+  assert.equal(c.url, 'https://emruz.test/api/mcp');
+  assert.equal(c.claudeCode, 'claude mcp add --transport http emruz-kits https://emruz.test/api/mcp');
+  const copy = readFileSync('src/components/CopyField.tsx', 'utf8');
+  assert.match(copy, /^'use client';/);
+  assert.match(copy, /role="status" aria-live="polite"/, 'copying is announced');
+  assert.match(copy, /'Copied'/, 'the button confirms');
+  assert.match(copy, /min-h-11/);
+  assert.match(readFileSync('src/app/kits/thanks/page.tsx', 'utf8'), /<ConnectGuide /, 'same guide after buying');
+}
+// Motiv and Motiv Brain block, the same on /motiv
+assert.match(page, /<WorksWith current="kits" \/>/);
+assert.match(readFileSync('src/app/motiv/page.tsx', 'utf8'), /<WorksWith current="motiv" \/>/);
+// 44px sub-navigation
+assert.match(readFileSync('src/components/DetailHeader.tsx', 'utf8'), /chip-link inline-flex min-h-11/);
 assert.match(page, /<form id=\{BUY_FORM\}/);
+assert.match(page, /form=\{BUY_FORM\}/);
 assert.match(page, /md:grid-cols-2 gap-6">\{kits\.map\(\(o\) => card\(o, o === lead\)\)\}/, 'four kits two by two, Release highlighted');
 assert.deepEqual(kitOffers.filter((o) => o.pack !== BUNDLE_PACK).map((o) => o.pack)[0], LEAD_PACK, 'Release first');
 assert.match(page, /kits\.map[\s\S]*id="bundle"[\s\S]*card\(bundle, false, true\)/, 'bundle full width after the four kits');
-assert.doesNotMatch(page, /LifetimeRow/, 'lifetime row moved to the banner');
 assert.doesNotMatch(page, /name="trigger"/, 'no question on /kits: Stripe Checkout asks it (#86)');
 assert.match(page, /name="offer"/);
 assert.match(page, /href="\/kits\/security"/);

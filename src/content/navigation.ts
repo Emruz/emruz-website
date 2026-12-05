@@ -18,9 +18,12 @@ export interface NavGroup {
   overview?: NavLink;
 }
 
+// Software first, then the business offer (#113). The business menu keeps every /services URL.
 export const mainNav: NavGroup[] = [
+  { label: 'Motiv', href: '/motiv' },
+  { label: 'Kits', href: '/kits' },
   {
-    label: 'Services',
+    label: 'For businesses',
     href: '/services',
     children: [
       { label: 'vCISO & Leadership', href: '/services/vciso', description: 'Fractional security leadership and board reporting' },
@@ -35,12 +38,41 @@ export const mainNav: NavGroup[] = [
         description: 'EDR, MDR, XDR, ΔDR and individual services. Powered by WhiteDog Cyber.',
         divider: true,
       },
+      { label: 'Assessments', href: '/assessments', description: 'Security, cloud and AI diagnostics with a clear roadmap' },
     ],
     overview: { label: 'All services', href: '/services' },
   },
-  { label: 'Motiv', href: '/motiv' },
-  { label: 'Kits', href: '/kits' },
   { label: 'About', href: '/about' },
   { label: 'Insights', href: '/insights' },
   { label: 'Contact', href: '/contact' },
 ];
+
+/** Every page in the menus plus a few more, for the search on the not-found and error pages (#116). */
+export function sitePages(): NavLink[] {
+  const extra: NavLink[] = [
+    { label: 'Download Motiv', href: '/motiv/download' },
+    { label: 'Motiv Brain', href: '/motiv/brain' },
+    { label: 'Kits security and data', href: '/kits/security' },
+    { label: 'Your account', href: '/motiv/account' },
+    { label: 'Sign in', href: '/signin' },
+    { label: 'Privacy policy', href: '/privacy' },
+    { label: 'Terms of service', href: '/terms' },
+  ];
+  const all = [
+    { label: 'Home', href: '/' },
+    ...mainNav.flatMap((g) => [{ label: g.label, href: g.href, description: g.overview?.label }, ...(g.children ?? [])]),
+    ...extra,
+  ];
+  const seen = new Set<string>();
+  return all.filter((p) => !seen.has(p.href) && seen.add(p.href));
+}
+
+/** Pages whose words all appear in the label, description or path, ignoring case. */
+export function findPages(pages: NavLink[], query: string): NavLink[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return pages.filter((p) => {
+    const text = `${p.label} ${p.description ?? ''} ${p.href}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}

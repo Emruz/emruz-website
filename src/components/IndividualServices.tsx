@@ -20,23 +20,23 @@ export default function IndividualServices() {
           <Link
             key={l.slug}
             href={`/products/${l.path}`}
-            className="group flex flex-col bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow"
+            className="group flex flex-col bg-page rounded-xl border border-line p-6 hover:shadow-lg transition-shadow"
           >
             <div className="flex items-center gap-3 mb-3">
-              <span className="w-12 h-12 flex-shrink-0 rounded-xl bg-indigo-800 text-white flex items-center justify-center">
+              <span className="w-12 h-12 flex-shrink-0 rounded-xl bg-dark text-on-dark flex items-center justify-center">
                 <Icon className="w-6 h-6" aria-hidden />
               </span>
               <div>
-                <h3 className="text-xl font-bold text-gray-900">{l.label}</h3>
-                <p className="text-sm text-gray-500">{l.name}</p>
+                <h3 className="text-xl font-bold text-heading">{l.label}</h3>
+                <p className="text-sm text-muted">{l.name}</p>
               </div>
             </div>
-            <p className="font-semibold text-gray-900">{l.tagline}</p>
-            <p className="mt-2 text-gray-600 text-sm flex-1">{l.summary}</p>
-            <span className="mt-4 inline-flex items-center gap-1 font-semibold text-indigo-700 group-hover:gap-2 transition-all">
+            <p className="font-semibold text-heading">{l.tagline}</p>
+            <p className="mt-2 text-body text-sm flex-1">{l.summary}</p>
+            <span className="mt-4 inline-flex items-center gap-1 font-semibold text-primary group-hover:gap-2 transition-all">
               Learn more <ArrowRight className="w-4 h-4" />
             </span>
-            <span className="block mt-3 text-[11px] text-gray-400">{POWERED_BY}</span>
+            <span className="block mt-3 text-[11px] text-muted">{POWERED_BY}</span>
           </Link>
         );
       })}

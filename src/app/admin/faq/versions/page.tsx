@@ -25,25 +25,25 @@ export default async function Versions() {
       <section className="py-8">
         <Container>
           {settings.kbHold && (
-            <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="mb-4 rounded-lg border border-warning-line bg-warning-surface p-3 text-sm text-warning-strong">
               Held at {settings.kbHold}. <Link href="/admin/settings" className="underline">Clear the hold</Link> to follow new releases.
             </p>
           )}
           {versions.length === 0 ? (
-            <p className="text-gray-600">Nothing published yet.</p>
+            <p className="text-body">Nothing published yet.</p>
           ) : (
-            <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
+            <ul className="divide-y divide-line rounded-xl border border-line">
               {versions.map((v) => (
                 <li key={v.version} className="p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <a href={`https://github.com/${repo}/releases/tag/${v.version}`} className="font-semibold text-blue-700 hover:underline">{v.version}</a>
+                    <a href={`https://github.com/${repo}/releases/tag/${v.version}`} className="font-semibold text-primary hover:underline">{v.version}</a>
                     {v.version === current && <StatusPill tone="good">Live</StatusPill>}
                     {v.problems.length > 0 && <StatusPill tone="warn">{v.problems.length} skipped</StatusPill>}
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted">
                     {v.entries} entries · published {v.published_at ? fmtDate(v.published_at) : '-'} · commit <span className="font-mono">{v.commit_sha.slice(0, 7)}</span> · key {v.kid} · sha256 <span className="font-mono">{v.sha256.slice(0, 12)}</span>
                   </p>
-                  {v.problems.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-red-800">{v.problems.map((x) => <li key={x}>{x}</li>)}</ul>}
+                  {v.problems.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-danger-strong">{v.problems.map((x) => <li key={x}>{x}</li>)}</ul>}
                 </li>
               ))}
             </ul>

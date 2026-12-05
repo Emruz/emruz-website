@@ -15,7 +15,7 @@ export default function PoamDownload({ csv, filename, label }: { csv: string; fi
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (
-    <button type="button" onClick={save} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline print:hidden">
+    <button type="button" onClick={save} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline print:hidden">
       <Download className="w-4 h-4" aria-hidden /> {label}
     </button>
   );

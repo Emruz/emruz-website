@@ -17,10 +17,10 @@ export default async function PortalReport({ params }: { params: Promise<{ id: s
   const r = await getReport(rid);
   if (!r || r.engagement_id !== id || r.status !== 'sent') notFound();
   return (
-    <section className="py-8 bg-gray-50">
+    <section className="py-8 bg-surface">
       <Container>
         <div className="flex justify-between items-center mb-4 print:hidden">
-          <Link href={`/portal/e/${id}`} className="text-sm text-blue-700">Back to engagement</Link>
+          <Link href={`/portal/e/${id}`} className="text-sm text-primary">Back to engagement</Link>
           <PrintButton />
         </div>
         <ReportDocument c={r.content} version={r.version} draft={false} />

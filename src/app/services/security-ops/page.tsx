@@ -13,8 +13,8 @@ export default function SecurityOps() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Security & Compliance', href: '/services/security' }, { label: 'Security Operations' }]}
         title="Security Operations"
         summary="Build or optimize your security operations program. From SOC design through 24/7 monitoring and incident response."
-        primaryCta={{ label: 'Schedule Security Ops Assessment', href: '/contact?topic=Security%20Ops%20Assessment' }}
-        secondaryCta={{ label: 'Get in Touch', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a security operations assessment', href: '/contact?topic=Security%20Ops%20Assessment' }}
+        secondaryCta={{ label: 'Get in touch', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -24,8 +24,8 @@ export default function SecurityOps() {
             {['SOC assessment and optimization', 'Tool rationalization and integration', 'Incident response playbooks', 'Alert tuning and false-positive reduction', 'Team training and enablement', '24/7 monitoring and response (optional)'].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}
@@ -37,11 +37,11 @@ export default function SecurityOps() {
         heading="Ready to build or optimize your security operations?"
         description="Schedule a security ops assessment to understand your current SOC maturity and opportunities."
         primaryCta={{
-          label: 'Schedule Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Security%20Ops%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

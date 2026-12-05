@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
+import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
 
 export const metadata = {
   title: 'Privacy policy',
@@ -11,11 +11,11 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       summary="What we collect on emruz.com, why, who helps us run it, and the choices you have."
-      updated="27 November 2026"
+      updated="29 November 2026"
       path="/privacy"
     >
       <p>
-        This policy covers emruz.com, including the contact form, the Insights newsletter, your Emruz account, Motiv and kit purchases and the
+        This policy covers emruz.com, including the contact form, the Insights newsletter, product waitlists, your Emruz account, Motiv and kit purchases and the
         licensing service Motiv uses to keep Pro on. It is published by {LEGAL_PARTY} (&quot;Emruz&quot;,
         &quot;we&quot;, &quot;us&quot;). The Motiv desktop app has its own{' '}
         <Link href="/motiv/privacy">Motiv privacy policy</Link>, which explains what happens on your computer.
@@ -41,6 +41,26 @@ export default function PrivacyPage() {
         We collect your email address, when you signed up, when you confirmed and, if it happens, when you
         unsubscribed. We send one email asking you to confirm, and add you only after you do. Every newsletter
         email has a link to unsubscribe.
+      </p>
+
+      <h3>When you join a product waitlist</h3>
+      <p>
+        For a product that is coming soon, such as Motiv Brain, we collect your email address, the product, the
+        page you signed up on, the consent wording you agreed to, when you signed up, when you confirmed and, if it
+        happens, when you left the list. If you choose to answer, we also keep which AI tools you use and, if you
+        apply for a beta, what you would use it for. We send one email asking you to confirm, and add you only
+        after you do. We use it to send launch news and occasional updates about that product. Every email has a
+        link to leave the list.
+      </p>
+
+      <h3>When you reserve a founder&apos;s place or join a beta</h3>
+      <p>
+        A founder&apos;s reservation saves your card with Stripe, our payment provider; your card number never
+        reaches our servers. We keep your email address, the product, the reserved price, the status of the
+        reservation and Stripe&apos;s references to your card and invoice. Your card is charged only when the
+        product is released, after an email telling you so, and you can cancel before then at no cost, which
+        removes the card. For a beta or a licence, we keep the licence key, your email address and, for each
+        computer that uses it, an identifier, its name and platform, and when it last checked in.
       </p>
 
       <h3>When you create an account or sign in</h3>
@@ -150,6 +170,7 @@ export default function PrivacyPage() {
         <li>To answer questions and give support.</li>
         <li>To send you your self-assessment results and contact you about them, with your consent.</li>
         <li>To send the Insights newsletter, only if you subscribed and confirmed.</li>
+        <li>To tell you when a product is available, only if you joined its waitlist and confirmed.</li>
         <li>To detect and prevent fraud and abuse, and to meet legal and tax obligations.</li>
       </ul>
       <p>
@@ -168,9 +189,9 @@ export default function PrivacyPage() {
           </tr>
         </thead>
         <tbody>
-          <tr><td>Netlify</td><td>Hosts the website, the database and private file storage, including contact form messages, newsletter subscriptions, self-assessments and assessment evidence</td></tr>
+          <tr><td>Netlify</td><td>Hosts the website, the database and private file storage, including contact form messages, newsletter subscriptions, waitlist sign-ups, self-assessments and assessment evidence</td></tr>
           <tr><td>Stripe</td><td>Payments, tax calculation, invoices and the billing portal</td></tr>
-          <tr><td>Resend</td><td>Sends sign-in, purchase, newsletter and self-assessment emails, and delivers contact form messages to us</td></tr>
+          <tr><td>Resend</td><td>Sends sign-in, purchase, newsletter, waitlist and self-assessment emails, and delivers contact form messages to us</td></tr>
           <tr><td>Microsoft, Google, Apple</td><td>Sign-in, only if you choose that option</td></tr>
         </tbody>
       </table>
@@ -232,6 +253,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Contact form messages: as long as needed to handle your request and any follow-up.</li>
         <li>Newsletter subscriptions: until you unsubscribe or ask us to delete them; unconfirmed sign-ups are not used.</li>
+        <li>Waitlist sign-ups: until you leave the list or ask us to delete them; unconfirmed sign-ups are not used.</li>
         <li>Account and sign-in details: while your account is open.</li>
         <li>
           Purchase and billing records: for as long as tax and accounting law requires, usually up to seven years,
@@ -305,7 +327,7 @@ export default function PrivacyPage() {
       <p>
         We use encrypted connections, store sign-in tokens only in hashed form, keep secrets out of our code, and limit
         administrative access. No system is perfectly secure, so please tell us at{' '}
-        <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a> if you believe your account is at risk.
+        <a href={`mailto:${SECURITY_CONTACT}`}>{SECURITY_CONTACT}</a> if you believe your account is at risk.
       </p>
 
       <h2>Children</h2>
@@ -322,7 +344,7 @@ export default function PrivacyPage() {
         {LEGAL_PARTY}, Santa Clara, California, USA.{' '}
         <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>
-      <p className="text-sm text-gray-500">© {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved.</p>
+      <p className="text-sm text-muted">© {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved.</p>
     </LegalPage>
   );
 }

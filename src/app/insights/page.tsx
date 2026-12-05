@@ -16,7 +16,7 @@ const notices: Record<string, string> = {
   check: 'Almost done. Check your email for a link to confirm.',
   invalid: 'Please enter a valid email address.',
   limited: 'Too many attempts. Please try again later.',
-  error: 'Something went wrong. Please try again later.',
+  error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 
 export default async function Insights({ searchParams }: { searchParams: Promise<{ newsletter?: string }> }) {
@@ -30,12 +30,12 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         eyebrow="Insights"
         title="Insights"
         description="Security, cloud, and AI thinking from our team. Frameworks, trends, and practical guidance for organizations serious about outcomes."
-        cta={{ label: 'Subscribe for Updates', href: '#subscribe' }}
+        cta={{ label: 'Subscribe for updates', href: '#subscribe' }}
       />
 
       {/* Insights Grid */}
       <section className="py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-100 rounded-full -ml-32 -mt-32 opacity-20"></div>
+        <div className="absolute top-0 left-0 w-96 h-96 bg-surface-tint rounded-full -ml-32 -mt-32 opacity-20"></div>
         <Container className="relative z-10">
           <SectionIntro heading="Latest Insights" />
 
@@ -44,23 +44,23 @@ export default async function Insights({ searchParams }: { searchParams: Promise
               <Card key={insight.slug} hoverable className="border-0 shadow-lg flex flex-col">
                 {/* Category Badge */}
                 <div className="mb-4">
-                  <span className="inline-block bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">
+                  <span className="inline-block bg-surface-tint text-primary text-xs font-semibold px-3 py-1 rounded-full">
                     {insight.category}
                   </span>
                 </div>
 
                 {/* Title */}
-                <h3 className="text-lg font-bold text-gray-900 mb-3 line-clamp-2">
+                <h3 className="text-lg font-bold text-heading mb-3 line-clamp-2">
                   {insight.title}
                 </h3>
 
                 {/* Excerpt */}
-                <p className="text-gray-600 text-sm mb-4 flex-grow line-clamp-3">
+                <p className="text-body text-sm mb-4 flex-grow line-clamp-3">
                   {insight.excerpt}
                 </p>
 
                 {/* Date */}
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+                <div className="flex items-center gap-2 text-xs text-muted mb-4">
                   <Calendar className="w-4 h-4" />
                   {monthYear(insight.published_on)}
                 </div>
@@ -68,7 +68,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                 {/* Read More Link */}
                 <Link
                   href={`/insights/${insight.slug}`}
-                  className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700"
+                  className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary-hover"
                 >
                   Read More <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -79,7 +79,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
       </section>
 
       {/* Newsletter */}
-      <section id="subscribe" className="scroll-mt-20 bg-gradient-to-br from-blue-50 to-purple-50 py-12 md:py-16">
+      <section id="subscribe" className="scroll-mt-20 bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Stay Updated"
@@ -92,7 +92,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-semibold text-gray-900 mb-2"
+                    className="block text-sm font-semibold text-heading mb-2"
                   >
                     Email Address
                   </label>
@@ -103,24 +103,24 @@ export default async function Insights({ searchParams }: { searchParams: Promise
                     required
                     autoComplete="email"
                     placeholder="your@email.com"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                    className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                  className="w-full bg-primary text-on-primary py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
                 >
                   Subscribe
                 </button>
 
                 {notice && (
-                  <p role="status" className="text-sm font-semibold text-blue-800 text-center">
+                  <p role="status" className="text-sm font-semibold text-primary-hover text-center">
                     {notice}
                   </p>
                 )}
 
-                <p className="text-xs text-gray-600 text-center">
+                <p className="text-xs text-body text-center">
                   We email when we publish something worth reading. Unsubscribe any time. We use your email only for these updates. See our <Link href="/privacy" className="underline">privacy policy</Link>.
                 </p>
               </form>
@@ -134,11 +134,11 @@ export default async function Insights({ searchParams }: { searchParams: Promise
         heading="Ready to work with us?"
         description="Whether you're looking for insights or ready to engage, let's connect."
         primaryCta={{
-          label: 'Schedule an Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

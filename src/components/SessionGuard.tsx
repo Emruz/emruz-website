@@ -188,7 +188,7 @@ export default function SessionGuard() {
   return (
     <div className="fixed bottom-4 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none">
       {restored.length > 0 && (
-        <div role="status" className="pointer-events-auto max-w-lg w-full flex items-center justify-between gap-3 p-3 rounded-lg shadow-lg bg-blue-50 border border-blue-200 text-sm text-blue-900">
+        <div role="status" className="pointer-events-auto max-w-lg w-full flex items-center justify-between gap-3 p-3 rounded-lg shadow-lg bg-surface-tint border border-primary-soft text-sm text-primary-hover">
           <span>Your unsaved changes are back. Review and save.</span>
           <button
             type="button"
@@ -203,7 +203,7 @@ export default function SessionGuard() {
         </div>
       )}
       {due && (
-        <div role="status" className="pointer-events-auto max-w-lg w-full flex items-center justify-between gap-3 p-3 rounded-lg shadow-lg bg-amber-50 border border-amber-300 text-sm text-amber-900">
+        <div role="status" className="pointer-events-auto max-w-lg w-full flex items-center justify-between gap-3 p-3 rounded-lg shadow-lg bg-warning-surface border border-warning-line text-sm text-warning-strong">
           <span>For your security, sign in again before making changes. Anything you type now is kept.</span>
           <a href={signInUrl()} className="font-semibold underline shrink-0">Sign in</a>
         </div>

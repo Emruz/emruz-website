@@ -43,24 +43,24 @@ export default async function AskAdmin({ searchParams }: { searchParams: Promise
         <Container>
           {locked && <ReauthBanner next="/admin/ask" />}
           <Notice msg={sp.msg} />
-          {rows.length === 0 && <p className="text-gray-600">No questions yet.</p>}
+          {rows.length === 0 && <p className="text-body">No questions yet.</p>}
           <LiveSearch placeholder="Search questions" className="max-w-xl mb-6" />
           <ul data-search-list className="space-y-4">
             {rows.map((r) => (
-              <li key={r.id} className="rounded-xl border border-gray-200 p-5">
+              <li key={r.id} className="rounded-xl border border-line p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold text-gray-900">
-                    <a href={`mailto:${r.email}`} className="text-blue-700">{r.email}</a>
-                    <span className="font-normal text-gray-500"> · {r.app}{r.app_version ? ` ${r.app_version}` : ''}{r.kb_version ? ` · KB ${r.kb_version}` : ''}</span>
+                  <p className="font-semibold text-heading">
+                    <a href={`mailto:${r.email}`} className="text-primary">{r.email}</a>
+                    <span className="font-normal text-muted"> · {r.app}{r.app_version ? ` ${r.app_version}` : ''}{r.kb_version ? ` · KB ${r.kb_version}` : ''}</span>
                   </p>
-                  <p className="flex items-center gap-2 text-xs text-gray-500">
+                  <p className="flex items-center gap-2 text-xs text-muted">
                     {fmtDate(r.created_at)}
                     <StatusPill tone={r.status === 'new' ? 'warn' : 'muted'}>{r.status === 'new' ? 'New' : r.status === 'answered' ? 'Answered' : 'Closed'}</StatusPill>
                   </p>
                 </div>
-                <p className="mt-3 whitespace-pre-wrap text-gray-800">{r.question}</p>
+                <p className="mt-3 whitespace-pre-wrap text-heading">{r.question}</p>
                 {Object.keys(r.details).length > 0 && (
-                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm text-gray-600">
+                  <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm text-body">
                     {Object.entries(r.details).map(([k, v]) => (
                       <div key={k} className="contents"><dt className="font-mono">{k}</dt><dd className="break-words">{v}</dd></div>
                     ))}

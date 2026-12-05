@@ -171,13 +171,15 @@ export async function eraseForRequest(id: string, by: string): Promise<EraseResu
   return result;
 }
 
-/** Opt-out request: stop newsletter email for the requester. */
+/** Opt-out request: stop newsletter and waitlist email for the requester. */
 export async function optOutForRequest(id: string, by: string): Promise<number> {
   const r = await getRequest(id);
   if (!r || r.kind !== 'opt_out') return 0;
   const subject = await subjectForEmail(db(), r.email);
   const rows = await db()`update newsletter_subscribers set unsubscribed_at = coalesce(unsubscribed_at, now())
     where lower(email) = any(${subject.emails}) returning id`;
-  await logEvent('privacy_opt_out', { id, rows: rows.length }, { actor: by });
-  return rows.length;
+  const waits = await db()`update waitlist set left_at = coalesce(left_at, now())
+    where lower(email) = any(${subject.emails}) returning id`;
+  await logEvent('privacy_opt_out', { id, rows: rows.length + waits.length }, { actor: by });
+  return rows.length + waits.length;
 }

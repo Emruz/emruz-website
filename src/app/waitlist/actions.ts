@@ -1,0 +1,40 @@
+'use server';
+
+import { headers } from 'next/headers';
+import { rateLimit } from '@/lib/server/db';
+import { isAiTools } from '@/lib/launch-shared';
+import { cleanSource } from '@/lib/server/launch/core';
+import { EMAIL_RE } from '@/lib/server/newsletter';
+import { joinWaitlist, waitlistProduct } from '@/lib/server/waitlist';
+
+export type WaitlistState = { status: 'idle' | 'check' | 'invalid' | 'limited' | 'error' };
+
+/** Join a product waiting list (#113, #114). Returns a status for the form instead of redirecting, so the page stays static. */
+export async function joinWaitlistAction(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
+  // Spam trap: pretend success so bots move on
+  if (String(form.get('website') || '')) return { status: 'check' };
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) return { status: 'invalid' };
+  if (form.get('consent') !== 'yes') return { status: 'invalid' };
+  const product = await waitlistProduct(String(form.get('product') || '')).catch(() => null);
+  if (!product?.active) return { status: 'invalid' };
+  const h = await headers();
+  const ip = h.get('x-nf-client-connection-ip') || h.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  const ok = (await rateLimit(`wait:${email}`, 3, 3600)) && (await rateLimit(`wait-ip:${ip}`, 10, 3600));
+  if (!ok) return { status: 'limited' };
+  const tools = form.get('ai_tools');
+  const beta = form.get('beta') === 'yes';
+  const betaUse = String(form.get('beta_use') || '').trim().slice(0, 500) || null;
+  try {
+    await joinWaitlist(product, email, {
+      source: cleanSource(form.get('source')),
+      aiTools: isAiTools(tools) ? tools : null,
+      beta,
+      betaUse,
+    });
+  } catch (e) {
+    console.error('waitlist join failed', e);
+    return { status: 'error' };
+  }
+  return { status: 'check' };
+}

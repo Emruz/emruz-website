@@ -38,7 +38,7 @@ export default async function OrgEntryPage({ params, searchParams }: { params: P
             }}
           />
           {draft && (
-            <form action={removeEntryAction} className="mt-10 max-w-3xl border-t border-gray-200 pt-6">
+            <form action={removeEntryAction} className="mt-10 max-w-3xl border-t border-line pt-6">
               <input type="hidden" name="org" value={org} />
               <input type="hidden" name="kb" value={kbKey} />
               <input type="hidden" name="key" value={e.key} />

@@ -90,27 +90,27 @@ export default function LiveSearch({
   return (
     <div className={className}>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" aria-hidden />
         <input
           type="search"
           value={q}
           onChange={(e) => update(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full pl-9 pr-9 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 [&::-webkit-search-cancel-button]:hidden"
+          className="w-full pl-9 pr-9 py-2 border border-input rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (
           <button
             type="button"
             onClick={() => update('')}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-700"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted hover:text-body"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
-      <p ref={noMatches} hidden className="mt-3 text-sm text-gray-500">
+      <p ref={noMatches} hidden className="mt-3 text-sm text-muted">
         No matches for “{q}”.
       </p>
     </div>

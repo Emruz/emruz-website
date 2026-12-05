@@ -1,373 +1,199 @@
-import {
-  Hero,
-  SectionIntro,
-  Container,
-  Card,
-  ServiceCard,
-  CTABanner,
-  FAQAccordion,
-} from '@/components';
-import {
-  Shield,
-  Cloud,
-  Zap,
-  BarChart3,
-  Brain,
-  CheckCircle2,
-  ShieldCheck,
-} from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { MANAGED_SECURITY_CARD } from '@/content/packages';
+import { ArrowRight } from 'lucide-react';
+import { Container } from '@/components';
+import WaitlistForm from '@/components/WaitlistForm';
+import { motivPrivacy, softwareProducts } from '@/content/products';
+
+// Home, software first (#113, panel product/ux/panel/home-layout, option A): what Emruz makes,
+// the three products, how they connect, privacy, then one row for businesses and a short FAQ.
+
+export const metadata = {
+  title: { absolute: 'Emruz | Private AI tools that work together' },
+  description:
+    'Motiv records and transcribes meetings on your computer, Motiv Brain gives your AI tools a memory, and Emruz kits check every release.',
+};
+
+const anchor = (slug: string) => `#${slug}`;
+
+/** Hero product links: the product page, or the card on this page while there is no page yet. */
+const heroLinks = softwareProducts.map((p) => ({ name: p.name, href: p.href ?? anchor(p.slug) }));
+
+const together = [
+  { title: 'Motiv records the meeting', text: 'Your calls are recorded and transcribed on your own computer, with summaries and action items.' },
+  { title: 'Motiv Brain remembers it', text: 'Coming soon: meetings and project context become memory your AI tools can use, so you stop re-explaining.' },
+  { title: 'Emruz kits put it to work', text: 'Claude skills that check releases and make technical decisions, with your project context in hand.' },
+];
+
+/** Approved Motiv privacy claims, word for word from the Motiv page. */
+const privacy = motivPrivacy.slice(0, 3);
+
+const business = [
+  { label: 'Security, cloud and AI services', href: '/services' },
+  { label: 'Assessments', href: '/assessments' },
+  { label: 'Managed security', href: '/products/compare' },
+];
+
+const faq = [
+  {
+    q: 'Do I need all three products?',
+    a: 'No. Each one works on its own. They are worth more together: meetings in Motiv feed Motiv Brain, and Motiv Brain gives the kits your project context.',
+  },
+  { q: 'Where does my meeting audio go?', a: motivPrivacy[0].description },
+  {
+    q: 'Can I start for free?',
+    a: 'Yes. Motiv has a free version, and the Release Kit includes free skills, such as the testing kit, that work with any Emruz account.',
+  },
+  { q: 'When is Motiv Brain available?', a: 'It is not available yet. Join the waiting list on the Motiv Brain page and we will email you when it is.' },
+];
 
 export default function Home() {
-  // Capability cards data
-  const capabilities = [
-    {
-      icon: Shield,
-      title: 'vCISO & Leadership',
-      description: 'Security strategy and governance from someone who thinks like a CISO.',
-      benefits: [
-        'Strategic security roadmap',
-        'Board-ready reporting',
-        'Governance framework',
-      ],
-      href: '/services/vciso',
-      color: 'blue' as const,
-    },
-    {
-      icon: CheckCircle2,
-      title: 'Security & Compliance',
-      description: 'GRC programs and security operations that actually work.',
-      benefits: [
-        'Compliance framework',
-        'Risk assessment',
-        'Security operations',
-      ],
-      href: '/services/security',
-      color: 'teal' as const,
-    },
-    {
-      icon: Cloud,
-      title: 'Cloud Strategy & Security',
-      description: 'Cloud architecture that\'s secure and cost-effective from day one.',
-      benefits: [
-        'Migration roadmap',
-        'Security architecture',
-        'Cost optimization',
-      ],
-      href: '/services/cloud',
-      color: 'blue' as const,
-    },
-    {
-      icon: BarChart3,
-      title: 'Data Science & Analytics',
-      description: 'Turn data into insight. Threat hunting, anomaly detection, risk prediction.',
-      benefits: [
-        'Analytics roadmap',
-        'Threat hunting',
-        'Predictive models',
-      ],
-      href: '/services/data-science',
-      color: 'teal' as const,
-    },
-    {
-      icon: Brain,
-      title: 'AI Advisory & Enablement',
-      description: 'Understand AI opportunity and risk. Build governance. Upskill your team.',
-      benefits: [
-        'AI strategy',
-        'Governance framework',
-        'Team enablement',
-      ],
-      href: '/services/ai',
-      color: 'blue' as const,
-    },
-    { icon: ShieldCheck, ...MANAGED_SECURITY_CARD },
-  ];
-
-  // Value propositions
-  const valueProps = [
-    {
-      title: 'Framework-First Methodology',
-      description:
-        'Every engagement grounded in industry frameworks (regulatory or self-imposed). We speak the language of compliance, auditors, and boards.',
-      icon: CheckCircle2,
-    },
-    {
-      title: 'Assessment-Driven Engagement',
-      description:
-        'No guessing. We start by understanding where you are, what\'s at risk, and what\'s possible. Then we design and deliver based on real gaps.',
-      icon: Zap,
-    },
-    {
-      title: 'Operational Delivery Capability',
-      description:
-        'Strategy is just paper without execution. We have the team and platform to deliver outcomes at scale, not just advise from the sidelines.',
-      icon: Cloud,
-    },
-  ];
-
-  // Engagement model phases
-  const phases = [
-    {
-      number: '01',
-      title: 'Assess',
-      description: 'Understand current state, gaps, and opportunities',
-    },
-    {
-      number: '02',
-      title: 'Design',
-      description: 'Build roadmap and implementation plan',
-    },
-    {
-      number: '03',
-      title: 'Deliver',
-      description: 'Execute outcomes and support your team',
-    },
-    {
-      number: '04',
-      title: 'Optimize',
-      description: 'Refine, measure, and improve',
-    },
-  ];
-
-  // FAQ items
-  const faqItems = [
-    {
-      question: 'What does an assessment involve?',
-      answer:
-        'Our assessments are diagnostic engagements (typically 3-4 weeks) where we understand your current state, gaps, and opportunities. You\'ll receive a clear roadmap and next steps. No sales pitch—just honest diagnosis.',
-    },
-    {
-      question: 'How long do programs typically take?',
-      answer:
-        'It depends on scope and complexity. Most engagements range from 3-12 months. We\'ll give you realistic timelines and milestones upfront.',
-    },
-    {
-      question: 'Do you work with remote teams?',
-      answer:
-        'Yes. We work with distributed teams across multiple time zones. Most of our engagements blend remote and in-person work based on your needs.',
-    },
-    {
-      question: 'What makes you different from other consultancies?',
-      answer:
-        'We combine strategic clarity with execution capability. Most consultancies advise; most vendors execute. We do both. We\'re grounded in frameworks and focused on outcomes.',
-    },
-  ];
-
   return (
     <>
-      {/* Hero Section */}
-      <Hero
-        headline="Strategy and execution. Technical clarity without the overhead."
-        subheadline="Emruz helps organizations understand their security, cloud, and AI landscape, and how to evolve it. Through industry frameworks. Through outcomes we can measure."
-        primaryCta={{
-          label: 'Schedule an Assessment',
-          href: '/contact?topic=Assessment',
-        }}
-        secondaryCta={{
-          label: 'Explore Services',
-          href: '#capabilities',
-        }}
-      />
-
-      {/* Motiv */}
-      <section className="py-10 md:py-12">
+      {/* Hero: what Emruz makes and the three products, named on the first screen at 375px */}
+      <section className="border-b border-line bg-surface-tint py-12 md:py-16">
         <Container>
-          <Link
-            href="/motiv"
-            className="group flex flex-col md:flex-row md:items-center gap-6 rounded-2xl p-6 md:p-8 bg-gradient-to-br from-[#4F46E5] via-[#6D5AE6] to-[#7C3AED] text-white"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/motiv/motiv-logo.svg" alt="" width={64} height={64} className="w-16 h-16 flex-shrink-0 drop-shadow-lg" />
-            <div className="flex-grow">
-              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-100">New from Emruz · Now available</p>
-              <h2 className="text-2xl md:text-3xl font-bold mt-1">Motiv, the private AI meeting assistant</h2>
-              <p className="text-indigo-100 mt-1">Meetings recorded, transcribed and understood on your own computer. Your audio never leaves it.</p>
-            </div>
-            <span className="font-semibold whitespace-nowrap group-hover:translate-x-1 transition-transform">Meet Motiv →</span>
+          <div className="max-w-3xl">
+            <h1 className="text-4xl md:text-5xl font-bold leading-tight text-heading">Private AI tools that work together</h1>
+            <p className="mt-4 text-lg md:text-xl leading-relaxed text-body">
+              Record your meetings, give your AI tools a memory and check every release before it ships.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2" aria-label="Products">
+              {heroLinks.map((p) => (
+                <li key={p.name}>
+                  <Link href={p.href} className="font-semibold text-primary underline underline-offset-4 hover:text-primary-hover">
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="#products"
+              className="mt-7 inline-flex items-center rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary hover:bg-primary-hover"
+            >
+              Compare the products
+              <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      {/* Products: one card each, one named link each; Motiv Brain takes waitlist sign-ups */}
+      <section id="products" aria-labelledby="products-heading" className="scroll-mt-20 py-12 md:py-16">
+        <Container>
+          <h2 id="products-heading" className="text-2xl md:text-3xl font-bold text-heading">The products</h2>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {softwareProducts.map((p) => (
+              <article key={p.slug} id={p.slug} className="scroll-mt-20 flex flex-col rounded-xl border border-line bg-page p-6">
+                {p.screenshot && (
+                  <Image
+                    src={p.screenshot.src}
+                    width={p.screenshot.width}
+                    height={p.screenshot.height}
+                    alt={p.screenshot.alt}
+                    loading="lazy"
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="mb-5 h-auto w-full rounded-lg border border-line"
+                  />
+                )}
+                <div className="flex items-center gap-3">
+                  <h3 className="text-xl font-bold text-heading">{p.name}</h3>
+                  {(p.comingSoon || !p.href) && (
+                    <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-xs font-semibold text-primary">Coming soon</span>
+                  )}
+                </div>
+                <p className="mt-2 text-body">{p.value}</p>
+                {p.href ? (
+                  <>
+                    <p className="mt-3 text-sm font-medium text-heading">{p.price}</p>
+                    <Link href={p.href} className="mt-auto pt-4 font-semibold text-primary hover:text-primary-hover">
+                      {p.linkLabel} <span aria-hidden="true">→</span>
+                    </Link>
+                  </>
+                ) : (
+                  <div className="mt-auto">
+                    <WaitlistForm product={p.slug} productName={p.name} source="/" label={`Email me when ${p.name} is available`} />
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Better together: an ordered list, not only a diagram */}
+      <section aria-labelledby="together-heading" className="bg-surface py-12 md:py-16">
+        <Container>
+          <h2 id="together-heading" className="text-2xl md:text-3xl font-bold text-heading">Better together</h2>
+          <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {together.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-heading">{step.title}</h3>
+                  <p className="mt-1 text-body">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* Privacy: approved Motiv claims only */}
+      <section aria-labelledby="privacy-heading" className="py-12 md:py-16">
+        <Container>
+          <h2 id="privacy-heading" className="text-2xl md:text-3xl font-bold text-heading">What stays on your device</h2>
+          <dl className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {privacy.map((item) => (
+              <div key={item.title}>
+                <dt className="font-semibold text-heading">{item.title}</dt>
+                <dd className="mt-1 text-body">{item.description}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link href="/motiv#privacy" className="mt-6 inline-block font-semibold text-primary hover:text-primary-hover">
+            Motiv privacy details <span aria-hidden="true">→</span>
           </Link>
         </Container>
       </section>
 
-      {/* Trust Strip - Framework Logos */}
-      <section className="bg-gray-50 py-8 md:py-12 border-y border-gray-200">
+      {/* For businesses: one row of links; every service URL is unchanged */}
+      <section aria-labelledby="business-heading" className="border-y border-line bg-surface py-10">
         <Container>
-          <div className="flex items-center justify-center gap-8 md:gap-12 flex-wrap">
-            <div className="text-center">
-              <p className="text-sm text-gray-600 font-semibold mb-2">
-                Framework-Grounded
-              </p>
-              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 items-center">
-                <span className="font-bold text-gray-700">NIST CSF</span>
-                <span className="text-gray-300">•</span>
-                <span className="font-bold text-gray-700">ISO 27001</span>
-                <span className="text-gray-300">•</span>
-                <span className="font-bold text-gray-700">CMMC</span>
-              </div>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 id="business-heading" className="text-2xl font-bold text-heading">For businesses</h2>
+              <p className="mt-1 text-body">Security, cloud and AI consulting, assessments and managed security.</p>
             </div>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {business.map((b) => (
+                <li key={b.href}>
+                  <Link href={b.href} className="font-semibold text-primary hover:text-primary-hover">
+                    {b.label} <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </Container>
       </section>
 
-      {/* Capabilities Section */}
-      <section id="capabilities" className="py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-100 rounded-full -ml-32 -mt-32 opacity-20"></div>
-        <Container className="relative z-10">
-          <SectionIntro
-            heading="Core Capabilities"
-            description="We deliver across security, cloud, data science, and AI. Choose based on your challenge, or let's talk about what matters most."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {capabilities.map((cap, i) => (
-              <ServiceCard
-                key={i}
-                icon={cap.icon}
-                title={cap.title}
-                description={cap.description}
-                benefits={cap.benefits}
-                href={cap.href}
-                ctaLabel={'ctaLabel' in cap ? cap.ctaLabel : undefined}
-                color={cap.color}
-                note={'note' in cap ? cap.note : undefined}
-                ctaStyle={'ctaStyle' in cap ? cap.ctaStyle : undefined}
-              />
+      {/* FAQ: native details/summary */}
+      <section aria-labelledby="faq-heading" className="py-12 md:py-16">
+        <Container size="sm">
+          <h2 id="faq-heading" className="text-2xl md:text-3xl font-bold text-heading">Questions</h2>
+          <div className="mt-6 divide-y divide-line rounded-xl border border-line">
+            {faq.map((item) => (
+              <details key={item.q} className="group px-5 py-4">
+                <summary className="cursor-pointer font-semibold text-heading">{item.q}</summary>
+                <p className="mt-2 text-body">{item.a}</p>
+              </details>
             ))}
           </div>
         </Container>
       </section>
-
-      {/* Assessments Entry Section */}
-      <section className="bg-blue-50 py-12 md:py-16">
-        <Container>
-          <SectionIntro
-            heading="Start With a Diagnostic"
-            description="Every engagement starts with clarity. We'll assess where you are, what's at risk, and what's possible. Then we'll design and deliver outcomes."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { type: 'Security', description: 'Where your defenses stand, what is exposed and what to fix first' },
-              { type: 'Cloud', description: 'Readiness, architecture, cost and security of your cloud estate' },
-              { type: 'AI', description: 'Where AI can help, what it needs from your data and how to govern it' },
-            ].map(({ type, description }) => (
-              <Card key={type} className="text-center">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  {type} Assessment
-                </h3>
-                <p className="text-gray-600 text-sm">{description}</p>
-              </Card>
-            ))}
-          </div>
-
-          <div className="text-center mt-8">
-            <a
-              href="/assessments"
-              className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-            >
-              Explore All Assessments
-            </a>
-          </div>
-        </Container>
-      </section>
-
-
-      {/* Why Emruz Section */}
-      <section className="py-12 md:py-16 bg-gradient-to-br from-slate-50 to-purple-50 relative overflow-hidden">
-        <div className="absolute top-20 right-0 w-96 h-96 bg-purple-200 rounded-full -mr-48 opacity-10"></div>
-        <Container className="relative z-10">
-          <SectionIntro
-            heading="Why Emruz"
-            description="Three reasons organizations choose Emruz"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {valueProps.map((prop, i) => {
-              const Icon = prop.icon;
-              const gradients = [
-                'from-blue-500 to-cyan-500',
-                'from-purple-500 to-pink-500',
-                'from-orange-500 to-red-500',
-              ];
-              return (
-                <Card key={i} hoverable className="border-0 shadow-lg">
-                  <div className="flex justify-center mb-4">
-                    <div className={`bg-gradient-to-br ${gradients[i]} text-white w-16 h-16 rounded-xl flex items-center justify-center shadow-lg`}>
-                      <Icon className="w-8 h-8" />
-                    </div>
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-3 text-center">
-                    {prop.title}
-                  </h3>
-                  <p className="text-gray-600 text-center">{prop.description}</p>
-                </Card>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* Engagement Model Section */}
-      <section className="bg-gradient-to-br from-slate-900 to-slate-800 py-12 md:py-16 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
-        <Container className="relative z-10">
-          <SectionIntro
-            heading="How We Work"
-            description="Most consultancies stop at recommendations. We don't. We assess, design, and deliver outcomes."
-            align="left"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {phases.map((phase, i) => (
-              <div key={i} className="relative">
-                {/* Card background */}
-                <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-lg p-6 border border-purple-500/20">
-                  <div className="text-5xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-3">
-                    {phase.number}
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">
-                    {phase.title}
-                  </h3>
-                  <p className="text-slate-300">{phase.description}</p>
-                </div>
-                {/* Connector line */}
-                {i < phases.length - 1 && (
-                  <div className="hidden lg:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"></div>
-                )}
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="bg-gray-50 py-12 md:py-16">
-        <Container>
-          <SectionIntro
-            heading="Frequently Asked Questions"
-            description="Get answers to common questions about our approach and services"
-          />
-
-          <div className="max-w-3xl mx-auto">
-            <FAQAccordion items={faqItems} />
-          </div>
-        </Container>
-      </section>
-
-      {/* Final CTA Banner */}
-      <CTABanner
-        heading="Ready to assess your security, cloud, or AI posture?"
-        description="Schedule a diagnostic assessment with our team. No sales pitch. Just honest diagnosis and a clear roadmap."
-        primaryCta={{
-          label: 'Schedule an Assessment',
-          href: '/contact?topic=Assessment',
-        }}
-        secondaryCta={{
-          label: 'Get in Touch',
-          href: '/contact',
-        }}
-      />
     </>
   );
 }

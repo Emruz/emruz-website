@@ -44,45 +44,45 @@ export default async function MotivAdmin({ searchParams }: { searchParams: Promi
 
           <Link
             href="/admin/motiv/support"
-            className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border-l-4 border-indigo-600 bg-indigo-50 px-5 py-4 hover:bg-indigo-100"
+            className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border-l-4 border-primary bg-surface-tint px-5 py-4 hover:bg-surface-tint"
           >
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">Motiv support</p>
-              <p className="text-lg font-bold text-gray-900">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary-hover">Motiv support</p>
+              <p className="text-lg font-bold text-heading">
                 {!supportEnds ? 'Active' : support?.ended ? 'Ended' : `Ends ${fmtDate(supportEnds)}`}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-body">
                 {supportEnds
                   ? 'Lifetime licences can be revoked for misuse until this date.'
                   : 'No end date set. Lifetime licences can be revoked for misuse.'}
               </p>
             </div>
-            <span className="text-sm font-semibold text-indigo-800">Edit support dates →</span>
+            <span className="text-sm font-semibold text-primary-hover">Edit support dates →</span>
           </Link>
 
-          <details className="mb-6 rounded-lg border border-gray-200" open={checks.some((c) => !c.ok && !c.name.includes('sign-in'))}>
-            <summary className="cursor-pointer px-4 py-3 font-semibold text-gray-900">
+          <details className="mb-6 rounded-lg border border-line" open={checks.some((c) => !c.ok && !c.name.includes('sign-in'))}>
+            <summary className="cursor-pointer px-4 py-3 font-semibold text-heading">
               System check {checks.every((c) => c.ok) ? '· all good' : `· ${checks.filter((c) => !c.ok).length} to fix`}
             </summary>
             <ul className="px-4 pb-4 space-y-1 text-sm">
               {checks.map((c) => (
                 <li key={c.name} className="flex gap-2">
-                  <span className={c.ok ? 'text-green-700' : 'text-red-700'}>{c.ok ? '✓' : '✗'}</span>
-                  <span className="font-semibold text-gray-900 w-44 flex-shrink-0">{c.name}</span>
-                  <span className="text-gray-600 break-all">{c.detail}</span>
+                  <span className={c.ok ? 'text-success-strong' : 'text-danger-strong'}>{c.ok ? '✓' : '✗'}</span>
+                  <span className="font-semibold text-heading w-44 flex-shrink-0">{c.name}</span>
+                  <span className="text-body break-all">{c.detail}</span>
                 </li>
               ))}
             </ul>
           </details>
 
           {unregistered.length > 0 && (
-            <form action={sendWelcomeToUnregistered} className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
-              <p className="font-semibold text-gray-900">
+            <form action={sendWelcomeToUnregistered} className="mb-6 rounded-lg border border-primary-soft bg-surface-tint p-4 text-sm">
+              <p className="font-semibold text-heading">
                 {unregistered.length} active {unregistered.length === 1 ? 'licence has' : 'licences have'} no computer registered yet
               </p>
-              <p className="mt-1 text-gray-700">{unregistered.map((r) => r.customer_email).join(', ')}</p>
+              <p className="mt-1 text-body">{unregistered.map((r) => r.customer_email).join(', ')}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-2 text-gray-700">
+                <label className="flex items-center gap-2 text-body">
                   <input type="checkbox" name="confirm" /> Send each of them the welcome email with their subscription ID
                 </label>
                 <button className={btn} disabled={locked}>Send welcome emails</button>
@@ -98,11 +98,11 @@ export default async function MotivAdmin({ searchParams }: { searchParams: Promi
           </div>
 
           {customers.length === 0 ? (
-            <p className="text-gray-600">No customers found.</p>
+            <p className="text-body">No customers found.</p>
           ) : (
-            <div className="overflow-x-auto md:overflow-visible rounded-lg border border-gray-200">
+            <div className="overflow-x-auto md:overflow-visible rounded-lg border border-line">
               <table data-search-list className="min-w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+                <thead className="bg-surface text-left text-body">
                   <tr>
                     <th className="px-4 py-2 font-semibold">Customer</th>
                     <th className="px-4 py-2 font-semibold">Licences</th>
@@ -115,41 +115,41 @@ export default async function MotivAdmin({ searchParams }: { searchParams: Promi
                 </thead>
                 <tbody>
                   {customers.map((c) => (
-                    <tr key={c.email} className="border-t border-gray-200 hover:bg-gray-50">
+                    <tr key={c.email} className="border-t border-line hover:bg-surface">
                       <td className="px-4 py-3">
-                        <Link href={`/admin/motiv/customers/${encodeURIComponent(c.email)}`} className="font-semibold text-indigo-700 hover:underline">
+                        <Link href={`/admin/motiv/customers/${encodeURIComponent(c.email)}`} className="font-semibold text-primary hover:underline">
                           {c.email}
                         </Link>
                       </td>
                       <td className="px-4 py-3">{c.licences}</td>
                       <td className="px-4 py-3">{c.active}</td>
                       <td className="px-4 py-3">{c.revoked}</td>
-                      <td className={`px-4 py-3 ${c.seats > 0 && c.computers === 0 ? 'text-amber-700 font-semibold' : ''}`}>
+                      <td className={`px-4 py-3 ${c.seats > 0 && c.computers === 0 ? 'text-warning-strong font-semibold' : ''}`}>
                         {c.computers}/{c.seats}
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{fmtDate(c.last_bought)}</td>
+                      <td className="px-4 py-3 text-body">{fmtDate(c.last_bought)}</td>
                       <td data-search-ignore className="px-2 py-3 text-right">
                         <details className="relative inline-block text-left">
                           <summary
                             aria-label={`Actions for ${c.email}`}
-                            className="list-none cursor-pointer rounded-md p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+                            className="list-none cursor-pointer rounded-lg p-1 text-muted hover:bg-surface-strong hover:text-heading [&::-webkit-details-marker]:hidden"
                           >
                             <MoreHorizontal className="w-5 h-5" />
                           </summary>
-                          <div className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                          <div className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-line bg-page py-1 shadow-lg">
                             {c.active > 0 && (
                               <form action={resendWelcomeToCustomer}>
                                 <input type="hidden" name="email" value={c.email} />
                                 <input type="hidden" name="return" value={q ? `/admin/motiv?q=${encodeURIComponent(q)}` : '/admin/motiv'} />
-                                <button className="block w-full px-4 py-2 text-left text-gray-800 hover:bg-gray-50 disabled:text-gray-400">
+                                <button className="block w-full px-4 py-2 text-left text-heading hover:bg-surface disabled:text-muted">
                                   Resend welcome email with ID
                                 </button>
                               </form>
                             )}
-                            <Link href={`/admin/motiv/customers/${encodeURIComponent(c.email)}`} className="block px-4 py-2 text-gray-800 hover:bg-gray-50">
+                            <Link href={`/admin/motiv/customers/${encodeURIComponent(c.email)}`} className="block px-4 py-2 text-heading hover:bg-surface">
                               View customer
                             </Link>
-                            <Link href={`/admin/motiv/grant?email=${encodeURIComponent(c.email)}`} className="block px-4 py-2 text-gray-800 hover:bg-gray-50">
+                            <Link href={`/admin/motiv/grant?email=${encodeURIComponent(c.email)}`} className="block px-4 py-2 text-heading hover:bg-surface">
                               Grant another licence
                             </Link>
                           </div>
@@ -162,7 +162,7 @@ export default async function MotivAdmin({ searchParams }: { searchParams: Promi
             </div>
           )}
 
-          <p className="mt-6 text-xs text-gray-500">
+          <p className="mt-6 text-xs text-muted">
             Refunds: issue them in Stripe. A refund or lost chargeback ends the licence and cancels billing automatically.
             Revoking for EULA misuse does not refund anything.
           </p>

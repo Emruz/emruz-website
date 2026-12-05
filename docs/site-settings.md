@@ -8,6 +8,7 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Founding lifetime offer ends | `KITS_LIFETIME_UNTIL` | 2027-12-31 | A real day; a past day ends the offer |
 | Hold kits at release | `SKILLS_REF` | Not held (newest release) | A tag that loads and passes its checksums |
 | Motiv sales open | `MOTIV_SALES_OPEN` | Off | On or off |
+| Windows installer signed | none (#116) | Off | On or off. Off shows the SmartScreen note on `/motiv/download`; turn it on once the Windows build is code-signed |
 | Computers per new licence | `MOTIV_DEFAULT_SEATS` | 2 | 1 to 50 |
 | Lease length (days) | `MOTIV_LEASE_DAYS` | 14 | 1 to 60 |
 | Past-due grace (days) | `MOTIV_PAST_DUE_GRACE_DAYS` | 7 | 0 to 30 |

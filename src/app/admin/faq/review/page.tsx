@@ -16,11 +16,11 @@ function Now({ label, answer }: { label: string; answer: ChatAnswer }) {
     <span className="mr-3">
       {label}:{' '}
       {answer.kind === 'faq' ? (
-        <Link href={`/admin/faq/${answer.key}`} className="font-mono text-blue-700 hover:underline">{answer.key}</Link>
+        <Link href={`/admin/faq/${answer.key}`} className="font-mono text-primary hover:underline">{answer.key}</Link>
       ) : answer.kind === 'page' ? (
         <span className="font-mono">{answer.path}</span>
       ) : (
-        <span className="text-amber-800">no answer</span>
+        <span className="text-warning-strong">no answer</span>
       )}{' '}
       ({answer.confidence})
     </span>
@@ -30,26 +30,26 @@ function Now({ label, answer }: { label: string; answer: ChatAnswer }) {
 type Row = ReviewQuestion & { live: ChatAnswer; draft: ChatAnswer };
 
 function Questions({ rows, empty, locked, current }: { rows: Row[]; empty: string; locked: boolean; current: string | null }) {
-  if (!rows.length) return <p className="text-sm text-gray-600">{empty}</p>;
+  if (!rows.length) return <p className="text-sm text-body">{empty}</p>;
   return (
-    <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
+    <ul className="divide-y divide-line rounded-xl border border-line">
       {rows.map((r) => (
         <li key={`${r.norm}-${r.faq_key}`} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
-            <p className="font-medium text-gray-900">{r.question}</p>
-            <p className="text-xs text-gray-500">
+            <p className="font-medium text-heading">{r.question}</p>
+            <p className="text-xs text-muted">
               Asked {r.count} {r.count === 1 ? 'time' : 'times'}, last {fmtDate(r.last)}
               {r.versions.length > 0 && <> · in {r.versions.join(', ')}</>}
               {r.faq_key && <> · answered with <span className="font-mono">{r.faq_key}</span></>}
               {r.confidence !== null && <> ({r.confidence})</>}
             </p>
-            <p className="mt-1 text-xs text-gray-700">
+            <p className="mt-1 text-xs text-body">
               Now <Now label={current ?? 'live'} answer={r.live} />
               <Now label="draft" answer={r.draft} />
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/admin/faq/new?q=${encodeURIComponent(r.question)}&done=${encodeURIComponent(r.norm)}`} className="px-3 py-2 rounded-md text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">
+            <Link href={`/admin/faq/new?q=${encodeURIComponent(r.question)}&done=${encodeURIComponent(r.norm)}`} className="px-3 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover">
               Answer this
             </Link>
             <form action={markQuestionDone}>
@@ -107,13 +107,13 @@ export default async function ChatReview({ searchParams }: { searchParams: Promi
           {locked && <ReauthBanner next="/admin/faq/review" />}
           <Notice msg={sp.msg} />
           <div id="by-version" className="scroll-mt-20">
-            <h2 className="mb-3 text-xl font-bold text-gray-900">By version</h2>
+            <h2 className="mb-3 text-xl font-bold text-heading">By version</h2>
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead><tr className="text-left text-gray-500"><th className="py-1 pr-4">Version</th><th className="pr-4">Questions</th><th className="pr-4">Answered</th><th className="pr-4">Helpful</th><th>Not helpful</th></tr></thead>
+                <thead><tr className="text-left text-muted"><th className="py-1 pr-4">Version</th><th className="pr-4">Questions</th><th className="pr-4">Answered</th><th className="pr-4">Helpful</th><th>Not helpful</th></tr></thead>
                 <tbody>
                   {r.byVersion.map((v) => (
-                    <tr key={v.kb_version ?? 'none'} className="border-t border-gray-100">
+                    <tr key={v.kb_version ?? 'none'} className="border-t border-line">
                       <td className="py-1 pr-4 font-mono">{v.kb_version ?? '(none)'}{v.kb_version === current && ' (live)'}</td>
                       <td className="pr-4">{v.questions}</td>
                       <td className="pr-4">{v.questions ? Math.round((100 * v.answered) / v.questions) : 0}%</td>
@@ -126,19 +126,19 @@ export default async function ChatReview({ searchParams }: { searchParams: Promi
             </div>
           </div>
           <div id="unanswered" className="scroll-mt-20">
-            <h2 className="mb-3 text-xl font-bold text-gray-900">Unanswered</h2>
+            <h2 className="mb-3 text-xl font-bold text-heading">Unanswered</h2>
             <Questions rows={unanswered} empty="Nothing unanswered." locked={locked} current={current} />
           </div>
           <div id="low-confidence" className="scroll-mt-20">
-            <h2 className="mb-1 text-xl font-bold text-gray-900">Low confidence</h2>
-            <p className="mb-3 text-sm text-gray-600">Answered with confidence under {LOW_CONFIDENCE}.</p>
+            <h2 className="mb-1 text-xl font-bold text-heading">Low confidence</h2>
+            <p className="mb-3 text-sm text-body">Answered with confidence under {LOW_CONFIDENCE}.</p>
             <Questions rows={lowConfidence} empty="Nothing answered with low confidence." locked={locked} current={current} />
           </div>
           <div id="low-rated" className="scroll-mt-20">
-            <h2 className="mb-1 text-xl font-bold text-gray-900">Low rated</h2>
-            <p className="mb-3 text-sm text-gray-600">Entries rated not helpful at least as often as helpful, per version.</p>
+            <h2 className="mb-1 text-xl font-bold text-heading">Low rated</h2>
+            <p className="mb-3 text-sm text-body">Entries rated not helpful at least as often as helpful, per version.</p>
             {r.lowRated.length ? (
-              <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
+              <ul className="divide-y divide-line rounded-xl border border-line">
                 {r.lowRated.map((x) => {
                   const rated = hash(x.kb_version, x.faq_key);
                   const liveNow = hash(current, x.faq_key);
@@ -146,16 +146,16 @@ export default async function ChatReview({ searchParams }: { searchParams: Promi
                   const status = rated && liveNow && rated !== liveNow ? `changed in ${current}` : rated && draftNow && rated !== draftNow ? 'changed in the draft' : 'not changed since';
                   return (
                     <li key={`${x.faq_key}-${x.kb_version}`} className="p-4">
-                      <Link href={`/admin/faq/${x.faq_key}`} className="font-semibold text-blue-700 hover:underline">{x.question ?? x.faq_key}</Link>
-                      <p className="text-xs text-gray-500">
+                      <Link href={`/admin/faq/${x.faq_key}`} className="font-semibold text-primary hover:underline">{x.question ?? x.faq_key}</Link>
+                      <p className="text-xs text-muted">
                         {x.kb_version ?? '(no version)'}: {x.down} not helpful, {x.up} helpful, last {fmtDate(x.last)} · {status}
                       </p>
-                      {x.examples?.length > 0 && <p className="mt-1 text-sm text-gray-700">Asked as: {x.examples.join(' · ')}</p>}
+                      {x.examples?.length > 0 && <p className="mt-1 text-sm text-body">Asked as: {x.examples.join(' · ')}</p>}
                     </li>
                   );
                 })}
               </ul>
-            ) : <p className="text-sm text-gray-600">No entry is rated mostly unhelpful.</p>}
+            ) : <p className="text-sm text-body">No entry is rated mostly unhelpful.</p>}
           </div>
         </Container>
       </section>

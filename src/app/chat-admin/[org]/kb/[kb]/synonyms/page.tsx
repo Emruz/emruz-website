@@ -27,8 +27,8 @@ export default async function OrgSynonyms({ params, searchParams }: { params: Pr
             <SaveBar label="Save to draft" note="Saves to the draft. Publish to make it live." disabled={locked} />
             <input type="hidden" name="org" value={org} />
             <input type="hidden" name="kb" value={kbKey} />
-            <label htmlFor="syn" className="block text-sm font-medium text-gray-900">Synonyms</label>
-            <textarea id="syn" name="synonyms" defaultValue={text} rows={16} disabled={locked} placeholder="price: cost, costs, pricing" className="w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-sm" />
+            <label htmlFor="syn" className="block text-sm font-medium text-heading">Synonyms</label>
+            <textarea id="syn" name="synonyms" defaultValue={text} rows={16} disabled={locked} placeholder="price: cost, costs, pricing" className="w-full rounded-lg border border-input px-3 py-2 font-mono text-sm" />
           </form>
         </Container>
       </section>

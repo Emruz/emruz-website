@@ -101,8 +101,8 @@ export default function Services() {
         eyebrow="Services"
         title="What we deliver"
         description="Advisory and managed services across security, cloud, data science and AI. Pick a service below, or start with an assessment."
-        ctasAbove={[{ label: 'Perform a Self-assessment', href: '/assessments/self' }]}
-        cta={{ label: 'Schedule an Assessment', href: '/contact?topic=Assessment' }}
+        ctasAbove={[{ label: 'Perform a self-assessment', href: '/assessments/self' }]}
+        cta={{ label: 'Schedule an assessment', href: '/contact?topic=Assessment' }}
       />
 
       {/* Services Grid */}
@@ -127,22 +127,22 @@ export default function Services() {
           </div>
 
           <div id="individual-services" className="mt-12 scroll-mt-20">
-            <h2 className="text-2xl font-bold text-gray-900">Individual security services</h2>
-            <p className="text-gray-600 mt-1 mb-6">Managed services you can buy on their own or alongside any EDR, MDR, XDR or ΔDR edition.</p>
+            <h2 className="text-2xl font-bold text-heading">Individual security services</h2>
+            <p className="text-body mt-1 mb-6">Managed services you can buy on their own or alongside any EDR, MDR, XDR or ΔDR edition.</p>
             <IndividualServices />
           </div>
 
-          <div className="mt-12 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-8 border border-blue-100">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+          <div className="mt-12 bg-surface-tint rounded-xl p-8 border border-primary-soft">
+            <h3 className="text-2xl font-bold text-heading mb-4">
               All engagements start with an assessment.
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-body mb-6">
               Low-pressure, diagnostic engagements (3-4 weeks) where we understand your current state,
               gaps, and opportunities. You’ll receive a clear roadmap and next steps.
             </p>
             <Link
               href="/assessments"
-              className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700"
+              className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary-hover"
             >
               Explore assessments <ArrowRight className="w-4 h-4" />
             </Link>
@@ -151,14 +151,14 @@ export default function Services() {
       </section>
 
       {/* Package portfolio preview */}
-      <section className="py-12 md:py-16 bg-gray-50 border-y border-gray-200">
+      <section className="py-12 md:py-16 bg-surface border-y border-line">
         <Container>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Managed security packages</h2>
-              <p className="text-gray-600 mt-1">EDR, MDR, XDR and ΔDR: eleven editions from endpoint protection to full detect, defend and respond with compliance reporting.</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-heading">Managed security packages</h2>
+              <p className="text-body mt-1">EDR, MDR, XDR and ΔDR: eleven editions from endpoint protection to full detect, defend and respond with compliance reporting.</p>
             </div>
-            <Link href="/products/compare" className="text-indigo-700 font-semibold hover:text-indigo-900 whitespace-nowrap">
+            <Link href="/products/compare" className="text-primary font-semibold hover:text-primary-hover whitespace-nowrap">
               Compare all packages →
             </Link>
           </div>
@@ -167,7 +167,7 @@ export default function Services() {
       </section>
 
       {/* Engagement Models */}
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="How Engagements Work"
@@ -178,17 +178,17 @@ export default function Services() {
             {engagementModels.map((model, i) => (
               <Card key={i} hoverable className="flex flex-col">
                 <div className="flex items-start justify-between mb-4">
-                  <h3 className="text-xl font-bold text-gray-900">
+                  <h3 className="text-xl font-bold text-heading">
                     {model.title}
                   </h3>
-                  <div className="bg-blue-600 text-white text-sm font-semibold px-3 py-1 rounded-full">
+                  <div className="bg-primary text-on-primary text-sm font-semibold px-3 py-1 rounded-full">
                     {i + 1}
                   </div>
                 </div>
-                <p className="text-gray-600 mb-4 flex-grow">
+                <p className="text-body mb-4 flex-grow">
                   {model.description}
                 </p>
-                <div className="text-sm text-gray-500 font-semibold">
+                <div className="text-sm text-muted font-semibold">
                   Timeline: {model.timeline}
                 </div>
               </Card>
@@ -229,10 +229,10 @@ export default function Services() {
               },
             ].map((framework, i) => (
               <Card key={i} className="border-0 shadow-lg">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {framework.title}
                 </h3>
-                <p className="text-gray-600">{framework.description}</p>
+                <p className="text-body">{framework.description}</p>
               </Card>
             ))}
           </div>
@@ -244,11 +244,11 @@ export default function Services() {
         heading="Ready to get started?"
         description="Choose your starting point: assessment, consultation, or let's discuss your specific needs."
         primaryCta={{
-          label: 'Schedule an Assessment',
+          label: 'Schedule an assessment',
           href: '/contact?topic=Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

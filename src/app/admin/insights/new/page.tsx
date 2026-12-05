@@ -21,7 +21,7 @@ export default async function NewInsight({ searchParams }: { searchParams: Promi
       />
       <section className="py-8">
         <Container>
-          {error && <p className="mb-4 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p className="mb-4 text-sm font-semibold text-danger-strong">{error}</p>}
           <InsightEditor
             action={saveInsight}
             categories={categories}

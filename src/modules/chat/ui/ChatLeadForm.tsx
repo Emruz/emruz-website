@@ -23,8 +23,8 @@ const WINDOWS: [string, string][] = [
 ];
 const MAX_SLOTS = 3;
 
-const field = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200';
-const label = 'block text-sm font-medium text-gray-800';
+const field = 'mt-1 w-full rounded-lg border border-input px-3 py-2 text-base sm:text-sm focus:border-primary focus:ring-2 focus:ring-primary-soft';
+const label = 'block text-sm font-medium text-heading';
 
 function localDay(tz: string, plusDays = 0): string {
   try {
@@ -103,10 +103,10 @@ export default function ChatLeadForm({
   }
 
   return (
-    <form onSubmit={submit} aria-label={kind === 'call' ? 'Request a call' : 'Leave your details'} className="mr-2 space-y-3 rounded-lg border border-gray-200 bg-white p-3">
+    <form onSubmit={submit} aria-label={kind === 'call' ? 'Request a call' : 'Leave your details'} className="mr-2 space-y-3 rounded-lg border border-line bg-page p-3">
       <SaveBar label={busy ? 'Sending...' : 'Send'} note="We email you a link to confirm." />
-      <p className="font-semibold text-gray-900">{kind === 'call' ? 'Request a call' : 'Leave your details'}</p>
-      {error && <p role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+      <p className="font-semibold text-heading">{kind === 'call' ? 'Request a call' : 'Leave your details'}</p>
+      {error && <p role="alert" className="rounded-lg bg-danger-surface px-3 py-2 text-sm text-danger-strong">{error}</p>}
       <div>
         <label htmlFor={`${id}-name`} className={label}>Name</label>
         <input id={`${id}-name`} name="name" required maxLength={120} autoComplete="name" className={field} />
@@ -116,7 +116,7 @@ export default function ChatLeadForm({
         <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" className={field} />
       </div>
       <div>
-        <label htmlFor={`${id}-company`} className={label}>Company <span className="font-normal text-gray-500">(optional)</span></label>
+        <label htmlFor={`${id}-company`} className={label}>Company <span className="font-normal text-muted">(optional)</span></label>
         <input id={`${id}-company`} name="company" maxLength={160} autoComplete="organization" className={field} />
       </div>
       <div>
@@ -129,7 +129,7 @@ export default function ChatLeadForm({
         <fieldset className="space-y-2">
           <legend className={label}>When suits you?</legend>
           <div>
-            <label htmlFor={`${id}-tz`} className="block text-xs text-gray-600">Time zone</label>
+            <label htmlFor={`${id}-tz`} className="block text-xs text-body">Time zone</label>
             <select id={`${id}-tz`} value={timeZone} onChange={(e) => setTimeZone(e.target.value)} className={field}>
               {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
             </select>
@@ -159,14 +159,14 @@ export default function ChatLeadForm({
             </div>
           ))}
           {slots.length < MAX_SLOTS && (
-            <button type="button" onClick={() => setSlots((xs) => [...xs, { day: '', window: 'morning' }])} className="text-sm text-blue-700 underline">
+            <button type="button" onClick={() => setSlots((xs) => [...xs, { day: '', window: 'morning' }])} className="text-sm text-primary underline">
               Add another time
             </button>
           )}
         </fieldset>
       )}
       <div>
-        <label htmlFor={`${id}-note`} className={label}>Note <span className="font-normal text-gray-500">(optional)</span></label>
+        <label htmlFor={`${id}-note`} className={label}>Note <span className="font-normal text-muted">(optional)</span></label>
         <textarea id={`${id}-note`} name="note" rows={2} maxLength={1000} className={field} />
       </div>
       {/* Spam trap: hidden from people, filled in by bots */}
@@ -174,7 +174,7 @@ export default function ChatLeadForm({
         <label htmlFor={`${id}-website`}>Website</label>
         <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <button type="button" onClick={onCancel} className="text-sm text-gray-600 underline">Cancel</button>
+      <button type="button" onClick={onCancel} className="text-sm text-body underline">Cancel</button>
     </form>
   );
 }

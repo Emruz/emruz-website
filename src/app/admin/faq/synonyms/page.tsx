@@ -31,14 +31,14 @@ export default async function Synonyms({ searchParams }: { searchParams: Promise
           <Notice msg={sp.msg} error={!!sp.err} />
           <form action={saveSynonymsForm} className="max-w-3xl space-y-4">
             <SaveBar label="Save to draft" note="One line per word: word: synonym, synonym. Single words only." />
-            <label htmlFor="synonyms" className="block text-sm font-semibold text-gray-800">Synonyms</label>
+            <label htmlFor="synonyms" className="block text-sm font-semibold text-heading">Synonyms</label>
             <textarea
               id="synonyms"
               name="synonyms"
               rows={Math.min(30, syn.length + 4)}
               defaultValue={synonymsToText(syn)}
               disabled={locked}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md font-mono text-sm"
+              className="w-full px-3 py-2 border border-input rounded-lg font-mono text-sm"
             />
           </form>
         </Container>

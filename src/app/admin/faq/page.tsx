@@ -37,19 +37,19 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
           {locked && <ReauthBanner next="/admin/faq" />}
           <Notice msg={sp.msg} error={!!sp.err} />
           {!s.configured && (
-            <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p role="alert" className="rounded-lg border border-warning-line bg-warning-surface p-3 text-sm text-warning-strong">
               KB_TOKEN is not set here, so entries can be read but not changed or published. See docs/kb-api.md.
             </p>
           )}
-          {s.error && <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">GitHub: {s.error}</p>}
+          {s.error && <p role="alert" className="rounded-lg border border-danger-line bg-danger-surface p-3 text-sm text-danger-strong">GitHub: {s.error}</p>}
 
-          <div className="rounded-xl border border-gray-200 p-5">
-            <p className="text-sm text-gray-700">
+          <div className="rounded-xl border border-line p-5">
+            <p className="text-sm text-body">
               Live: <strong>{s.current ?? 'nothing published yet'}</strong>
-              {s.versions.length > 0 && <> · <Link href="/admin/faq/versions" className="text-blue-700 hover:underline">{s.versions.length} versions</Link></>}
+              {s.versions.length > 0 && <> · <Link href="/admin/faq/versions" className="text-primary hover:underline">{s.versions.length} versions</Link></>}
               {' '}· Pages indexed: {pages.pages}{pages.pagesAt && ` (last ${fmtDate(pages.pagesAt)})`}
             </p>
-            <p className="mt-2 text-sm text-gray-700">
+            <p className="mt-2 text-sm text-body">
               {pendingCount === 0 ? (
                 'The draft matches the live version.'
               ) : (
@@ -77,23 +77,23 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
           <TryBox />
 
           <div>
-            <h2 className="mb-1 text-xl font-bold text-gray-900">Entries {shown === DRAFT ? 'in the draft' : shown ? `in ${shown}` : ''}</h2>
+            <h2 className="mb-1 text-xl font-bold text-heading">Entries {shown === DRAFT ? 'in the draft' : shown ? `in ${shown}` : ''}</h2>
             {s.draft?.problems && s.draft.problems.length > 0 && (
-              <div role="alert" className="my-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+              <div role="alert" className="my-3 rounded-lg border border-danger-line bg-danger-surface p-3 text-sm text-danger-strong">
                 <p className="font-semibold">Some files in the draft were skipped:</p>
                 <ul className="mt-1 list-disc pl-5">{s.draft.problems.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             )}
             <LiveSearch placeholder="Search entries" className="max-w-xl my-4" />
-            <ul data-search-list className="divide-y divide-gray-200 rounded-xl border border-gray-200">
-              {entries.length === 0 && <li data-search-skip className="p-4 text-sm text-gray-600">No entries yet.</li>}
+            <ul data-search-list className="divide-y divide-line rounded-xl border border-line">
+              {entries.length === 0 && <li data-search-skip className="p-4 text-sm text-body">No entries yet.</li>}
               {entries.map((e) => (
                 <li key={e.key} className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/admin/faq/${e.key}`} className="font-semibold text-blue-700 hover:underline">{e.question}</Link>
+                    <Link href={`/admin/faq/${e.key}`} className="font-semibold text-primary hover:underline">{e.question}</Link>
                     {/* The answer as the chat shows it, so it can be read without opening the entry; sanitized by renderMarkdown */}
-                    <div className="mt-1 max-w-3xl space-y-1 text-sm text-gray-700 [&_a]:text-blue-700 [&_a]:underline" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.answer) }} />
-                    <p className="mt-1 text-xs text-gray-500 font-mono">{e.key} · {e.audience.join(', ')} · {e.products.join(', ')}{e.source ? ` · ${e.source}` : ''}</p>
+                    <div className="mt-1 max-w-3xl space-y-1 text-sm text-body [&_a]:text-primary [&_a]:underline" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.answer) }} />
+                    <p className="mt-1 text-xs text-muted font-mono">{e.key} · {e.audience.join(', ')} · {e.products.join(', ')}{e.source ? ` · ${e.source}` : ''}</p>
                   </div>
                   <div className="flex flex-wrap gap-2" data-search-ignore>
                     {mark(e.key) && <StatusPill tone="warn">{mark(e.key)}</StatusPill>}

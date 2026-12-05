@@ -9,8 +9,8 @@ import { MANAGED_SECURITY_CARD, POWERED_BY, addOnLines, capabilities } from '../
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '');
 assert.match(readFileSync('CHANGELOG.md', 'utf8'), new RegExp(`^## v${version.replace(/\./g, '\\.')}\\s*$`, 'm'), `CHANGELOG.md needs ## v${version}`);
 
-// Services menu: the label links to /services and All services comes first (#54)
-const services = mainNav.find((g) => g.label === 'Services');
+// Business menu (was Services, renamed For businesses in #113): links to /services and All services comes first (#54)
+const services = mainNav.find((g) => g.label === 'For businesses');
 assert.ok(services?.children?.length);
 assert.equal(services.href, '/services');
 assert.equal(services.overview?.href, '/services');
@@ -44,19 +44,17 @@ for (const f of files) {
     assert.match(m[2], /\/contact\?topic=/, `${f}: "${m[1]}" should open /contact?topic=`);
   }
 }
-const home = readFileSync('src/app/page.tsx', 'utf8');
-const diagnostic = home.slice(home.indexOf('Start With a Diagnostic'), home.indexOf('Explore All Assessments'));
-assert.doesNotMatch(diagnostic, /Learn More/, 'home assessment tiles should not have Learn More buttons');
+assert.doesNotMatch(readFileSync('src/app/page.tsx', 'utf8'), /Learn More/, 'home has no Learn More buttons (#53, #113)');
 
-// The home and Services pages share one Managed Security tile (#67)
-for (const f of ['src/app/page.tsx', 'src/app/services/page.tsx']) {
+// The Services page uses the shared Managed Security tile (#67); home links to it from For businesses (#113)
+for (const f of ['src/app/services/page.tsx']) {
   const src = readFileSync(f, 'utf8');
   assert.match(src, /\{ icon: ShieldCheck, \.\.\.MANAGED_SECURITY_CARD \}/, `${f}: Managed Security tile should use MANAGED_SECURITY_CARD`);
   assert.doesNotMatch(src, /title: 'Managed Security'/, `${f}: no second copy of the Managed Security tile`);
 }
 assert.equal(MANAGED_SECURITY_CARD.note, POWERED_BY);
 assert.equal(MANAGED_SECURITY_CARD.ctaStyle, 'link');
-assert.match(readFileSync('src/app/page.tsx', 'utf8'), /note=\{'note' in cap/, 'home cards pass the note through');
+assert.match(readFileSync('src/app/page.tsx', 'utf8'), /href: '\/products\/compare'/, 'home links to managed security');
 
 // Kits have a top-level page in the nav, footer and sitemap (#68)
 assert.ok(mainNav.some((g) => g.label === 'Kits' && g.href === '/kits'));

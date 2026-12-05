@@ -21,37 +21,37 @@ export default async function CookieSettingsPage() {
         title="Cookie settings"
         summary="Choose which cookies Emruz may use. You can change this at any time."
       />
-      <section className="py-10 bg-gray-50 min-h-[50vh]">
+      <section className="py-10 bg-surface min-h-[50vh]">
         <Container>
           <div className="max-w-3xl space-y-6">
-            <p role="status" className="p-3 rounded-md bg-blue-50 border border-blue-200 text-sm text-blue-900">{status}</p>
-            <form action={chooseCookies} className="rounded-xl border border-gray-200 bg-white p-6 space-y-5">
+            <p role="status" className="p-3 rounded-lg bg-surface-tint border border-primary-soft text-sm text-primary-hover">{status}</p>
+            <form action={chooseCookies} className="rounded-xl border border-line bg-page p-6 space-y-5">
               <fieldset className="space-y-4">
                 <legend className="sr-only">Cookie categories</legend>
                 <label className="flex gap-3">
                   <input type="checkbox" checked disabled className="mt-1" />
                   <span>
-                    <span className="block font-semibold text-gray-900">Necessary (always on)</span>
-                    <span className="block text-sm text-gray-600">Keep you signed in, protect sign-in and remember this choice.</span>
+                    <span className="block font-semibold text-heading">Necessary (always on)</span>
+                    <span className="block text-sm text-body">Keep you signed in, protect sign-in and remember this choice.</span>
                   </span>
                 </label>
                 <label className="flex gap-3">
                   <input type="checkbox" name="improve" value="1" defaultChecked={c.improve} disabled={c.gpc} className="mt-1" />
                   <span>
-                    <span className="block font-semibold text-gray-900">Improvement</span>
-                    <span className="block text-sm text-gray-600">
+                    <span className="block font-semibold text-heading">Improvement</span>
+                    <span className="block text-sm text-body">
                       First-party analytics, and linking a chat conversation to your visit. Off unless you turn it on.
                     </span>
                   </span>
                 </label>
               </fieldset>
-              <button className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+              <button className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Save choice
               </button>
             </form>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-body">
               The cookies we use are listed in our{' '}
-              <Link href="/privacy#cookies" className="text-blue-700 font-semibold hover:underline">privacy policy</Link>.
+              <Link href="/privacy#cookies" className="text-primary font-semibold hover:underline">privacy policy</Link>.
             </p>
           </div>
         </Container>

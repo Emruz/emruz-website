@@ -39,8 +39,8 @@ export default function GRC() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Security & Compliance', href: '/services/security' }, { label: 'GRC Program' }]}
         title="GRC Program"
         summary="Build a compliance program grounded in the frameworks you answer to. Then maintain it without it becoming a second job."
-        primaryCta={{ label: 'Schedule GRC Assessment', href: '/contact?topic=GRC%20Assessment' }}
-        secondaryCta={{ label: 'Discuss Compliance Needs', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a GRC assessment', href: '/contact?topic=GRC%20Assessment' }}
+        secondaryCta={{ label: 'Discuss compliance needs', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -69,17 +69,17 @@ export default function GRC() {
               },
             ].map((item, i) => (
               <Card key={i} hoverable className="border-0 shadow-lg">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {item.title}
                 </h3>
-                <p className="text-gray-600">{item.description}</p>
+                <p className="text-body">{item.description}</p>
               </Card>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro heading="Typical Deliverables" />
 
@@ -94,8 +94,8 @@ export default function GRC() {
             ].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}
@@ -120,11 +120,11 @@ export default function GRC() {
         heading="Ready to build a sustainable compliance program?"
         description="Schedule a GRC assessment. We'll understand your current posture, compliance requirements, and build a program that actually works."
         primaryCta={{
-          label: 'Schedule GRC Assessment',
+          label: 'Schedule a GRC assessment',
           href: '/contact?topic=GRC%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

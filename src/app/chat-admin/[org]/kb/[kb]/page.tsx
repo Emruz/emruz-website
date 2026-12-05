@@ -26,7 +26,7 @@ export default async function OrgKbPage({ params, searchParams }: { params: Prom
         <Container className="space-y-8">
           {reauth && <ReauthBanner next={kbPath(org, kbKey)} />}
           <Notice msg={sp.msg} error={!!sp.err} />
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-5 text-sm text-gray-700">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-5 text-sm text-body">
             <p className="mr-auto">
               Live: <strong>{kb.live ?? 'nothing published yet'}</strong>
               {kb.hold && ' (held: the chat answers from this older version)'} ·{' '}
@@ -35,7 +35,7 @@ export default async function OrgKbPage({ params, searchParams }: { params: Prom
             <form action={publishAction}>
               <input type="hidden" name="org" value={org} />
               <input type="hidden" name="kb" value={kbKey} />
-              <button disabled={locked || (kb.draftChanges === 0 && !!kb.live)} className="rounded-md bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+              <button disabled={locked || (kb.draftChanges === 0 && !!kb.live)} className="rounded-lg bg-primary px-3 py-2 font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50">
                 Publish
               </button>
             </form>
@@ -45,19 +45,19 @@ export default async function OrgKbPage({ params, searchParams }: { params: Prom
           </div>
           <TryBox org={org} kb={kbKey} />
           {removed.length > 0 && (
-            <p className="text-sm text-amber-900">Removed in the draft: {removed.join(', ')}</p>
+            <p className="text-sm text-warning-strong">Removed in the draft: {removed.join(', ')}</p>
           )}
-          <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200">
-            {entries.length === 0 && <li className="p-4 text-sm text-gray-700">No entries yet.</li>}
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {entries.length === 0 && <li className="p-4 text-sm text-body">No entries yet.</li>}
             {entries.map((e) => (
               <li key={e.key} className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={kbPath(org, kbKey, `/entry/${e.key}`)} className="font-semibold text-blue-700 hover:underline">{e.question}</Link>
+                  <Link href={kbPath(org, kbKey, `/entry/${e.key}`)} className="font-semibold text-primary hover:underline">{e.question}</Link>
                   {e.status !== 'live' && <StatusPill tone="warn">{e.status === 'new' ? 'New in draft' : 'Changed in draft'}</StatusPill>}
                   {e.featured && <StatusPill tone="good">Offered first</StatusPill>}
                 </div>
-                <div className="prose prose-sm mt-1 max-w-none text-gray-700" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.answer) }} />
-                <p className="mt-1 font-mono text-xs text-gray-500">
+                <div className="prose prose-sm mt-1 max-w-none text-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.answer) }} />
+                <p className="mt-1 font-mono text-xs text-muted">
                   {e.key}
                   {e.source_path && ` · ${e.source_path}`}
                   {e.also?.length ? ` · ${e.also.length} other way${e.also.length === 1 ? '' : 's'} to ask` : ''}

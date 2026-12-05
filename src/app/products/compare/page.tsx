@@ -33,42 +33,42 @@ export default function ComparePage() {
         ]}
       />
 
-      <section id="packages" className="py-10 md:py-12 bg-gray-50 scroll-mt-20">
+      <section id="packages" className="py-10 md:py-12 bg-surface scroll-mt-20">
         <Container>
           <PackagePortfolio filters />
-          <p className="mt-6 text-sm text-gray-500">
+          <p className="mt-6 text-sm text-muted">
             Every edition is monitored and managed by our 24x7 SOC. From MDR up, editions also include the AI-driven
             SIEM, continuous incident response, exposure management and continuous pen testing. Scope and pricing are set per engagement.
           </p>
-          <p className="mt-2 text-xs text-gray-400">{POWERED_BY}</p>
+          <p className="mt-2 text-xs text-muted">{POWERED_BY}</p>
         </Container>
       </section>
 
       <section id="individual-services" className="py-12 md:py-16 scroll-mt-20">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Individual services</h2>
-          <p className="text-gray-600 mb-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-2">Individual services</h2>
+          <p className="text-body mb-8">
             Managed services you can buy on their own or alongside any EDR, MDR, XDR or ΔDR edition.
           </p>
           <IndividualServices />
         </Container>
       </section>
 
-      <section id="glossary" className="py-12 md:py-16 bg-gray-50 border-t border-gray-200 scroll-mt-20">
+      <section id="glossary" className="py-12 md:py-16 bg-surface border-t border-line scroll-mt-20">
         <Container>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Capability glossary</h2>
-          <p className="text-gray-600 mb-8">What each abbreviation on the package cards means.</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-2">Capability glossary</h2>
+          <p className="text-body mb-8">What each abbreviation on the package cards means.</p>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
             {codes.map((c) => (
               <div key={c} className="flex gap-4">
                 <dt className="w-20 flex-shrink-0">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded border bg-gray-50 text-gray-700 border-gray-200">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-surface text-body border-line">
                     {c}
                   </span>
                 </dt>
                 <dd>
-                  <p className="font-semibold text-gray-900">{capabilities[c].name}</p>
-                  <p className="text-sm text-gray-600">{capabilities[c].description}</p>
+                  <p className="font-semibold text-heading">{capabilities[c].name}</p>
+                  <p className="text-sm text-body">{capabilities[c].description}</p>
                 </dd>
               </div>
             ))}
@@ -80,8 +80,8 @@ export default function ComparePage() {
       <CTABanner
         heading="Not sure which edition fits?"
         description="A short assessment shows where you are today and which package closes the gaps that matter."
-        primaryCta={{ label: 'Schedule an Assessment', href: '/contact?topic=Managed%20Security%20Assessment' }}
-        secondaryCta={{ label: 'Get in Touch', href: '/contact' }}
+        primaryCta={{ label: 'Schedule an assessment', href: '/contact?topic=Managed%20Security%20Assessment' }}
+        secondaryCta={{ label: 'Get in touch', href: '/contact' }}
       />
     </>
   );

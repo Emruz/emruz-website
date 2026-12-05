@@ -55,7 +55,7 @@ export function Avatar({ me, size = 'md' }: { me: NonNullable<Me['account']>; si
   return (
     <span
       aria-hidden
-      className={`inline-flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-semibold ${
+      className={`inline-flex items-center justify-center rounded-full bg-primary text-on-primary font-semibold ${
         size === 'lg' ? 'w-10 h-10 text-sm' : 'w-8 h-8 text-xs'
       }`}
     >
@@ -98,6 +98,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Partners', href: '/workbench/partners', description: 'Partner organizations and their teams' },
     { label: 'Motiv', href: '/admin/motiv', description: 'Subscriptions, seats and computers', divider: true },
     { label: 'Emruz kits', href: '/admin/kits', description: 'Kit grants and connected apps' },
+    { label: 'Launches', href: '/admin/launch', description: "Waiting lists, founder's offers, beta testers and updates" },
     { label: 'Insights', href: '/admin/insights', description: 'Write and publish articles' },
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
     { label: 'Knowledge base', href: '/admin/faq', description: 'What the chat and the apps answer, and what people asked' },
@@ -116,11 +117,11 @@ export function SessionButtons({ me, className = '' }: { me: Me; className?: str
     <>
       {me.impersonatedBy && (
         <form action="/auth/switch-back" method="post">
-          <button className={`${className} text-amber-800 font-semibold`}>Switch back to {me.impersonatedBy}</button>
+          <button className={`${className} text-warning-strong font-semibold`}>Switch back to {me.impersonatedBy}</button>
         </form>
       )}
       <form action="/auth/signout" method="post">
-        <button className={`${className} text-gray-700`}>Sign out</button>
+        <button className={`${className} text-body`}>Sign out</button>
       </form>
     </>
   );
@@ -155,7 +156,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
     return (
       <Link
         href={signInHref(pathname)}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md font-medium text-gray-700 hover:text-blue-700"
+        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-body hover:text-primary"
       >
         <LogIn className="w-4 h-4" /> Sign in
       </Link>
@@ -163,7 +164,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
   }
 
   const { links } = accountLinks(me);
-  const item = 'block w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-50';
+  const item = 'block w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-surface';
   return (
     <div ref={ref} className="relative">
       <button
@@ -171,31 +172,31 @@ export default function AccountMenu({ me }: { me: Me | null }) {
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={`Account menu for ${me.account.email}`}
-        className={`flex items-center gap-1 rounded-full p-0.5 ${me.impersonatedBy ? 'ring-2 ring-amber-400' : ''}`}
+        className={`flex items-center gap-1 rounded-full p-0.5 ${me.impersonatedBy ? 'ring-2 ring-warning-line' : ''}`}
       >
         <Avatar me={me.account} />
-        <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-gray-200 shadow-xl p-2 z-50">
-          <div className="flex items-center gap-3 px-3 py-2 border-b border-gray-100 mb-1">
+        <div className="absolute right-0 top-full mt-2 w-72 bg-page rounded-xl border border-line shadow-xl p-2 z-50">
+          <div className="flex items-center gap-3 px-3 py-2 border-b border-line mb-1">
             <Avatar me={me.account} size="lg" />
             <div className="min-w-0">
-              {me.account.name && <p className="font-semibold text-gray-900 truncate">{me.account.name}</p>}
-              <p className="text-sm text-gray-500 truncate">{me.account.email}</p>
+              {me.account.name && <p className="font-semibold text-heading truncate">{me.account.name}</p>}
+              <p className="text-sm text-muted truncate">{me.account.email}</p>
             </div>
           </div>
           {me.impersonatedBy && (
-            <p className="mx-1 mb-1 px-2 py-1.5 rounded-md bg-amber-50 text-xs text-amber-900">
+            <p className="mx-1 mb-1 px-2 py-1.5 rounded-full bg-warning-surface text-xs text-warning-strong">
               You are viewing as this user.
             </p>
           )}
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className={`${item} text-gray-800`}>
+            <Link key={l.href} href={l.href} className={`${item} text-heading`}>
               {l.label}
             </Link>
           ))}
-          <div className="border-t border-gray-100 mt-1 pt-1">
+          <div className="border-t border-line mt-1 pt-1">
             <SessionButtons me={me} className={item} />
           </div>
         </div>

@@ -57,8 +57,8 @@ export default function Cloud() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Cloud Strategy & Security' }]}
         title="Cloud Strategy & Security"
         summary="Architect cloud for security, cost, and organizational capability. From readiness assessment through implementation and optimization."
-        primaryCta={{ label: 'Schedule Cloud Assessment', href: '/contact?topic=Cloud%20Assessment' }}
-        secondaryCta={{ label: 'Discuss Your Cloud Journey', href: '/contact' }}
+        primaryCta={{ label: 'Schedule a cloud assessment', href: '/contact?topic=Cloud%20Assessment' }}
+        secondaryCta={{ label: 'Discuss your cloud journey', href: '/contact' }}
       />
 
       <section className="py-12 md:py-16">
@@ -87,17 +87,17 @@ export default function Cloud() {
               },
             ].map((item, i) => (
               <Card key={i} hoverable className="border-0 shadow-lg">
-                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-heading mb-2">
                   {item.title}
                 </h3>
-                <p className="text-gray-600">{item.description}</p>
+                <p className="text-body">{item.description}</p>
               </Card>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-slate-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Engagement Model"
@@ -109,21 +109,21 @@ export default function Cloud() {
               <div key={i} className="relative">
                 <Card hoverable className="border-0 shadow-lg">
                   <div className="flex items-start justify-between mb-4">
-                    <h3 className="text-lg font-bold text-gray-900">
+                    <h3 className="text-lg font-bold text-heading">
                       {phase.title}
                     </h3>
-                    <div className="bg-blue-600 text-white text-sm font-bold px-3 py-1 rounded-full">
+                    <div className="bg-primary text-on-primary text-sm font-bold px-3 py-1 rounded-full">
                       {i + 1}
                     </div>
                   </div>
-                  <p className="text-gray-600 mb-4">{phase.description}</p>
-                  <p className="text-sm text-gray-500 font-semibold">
+                  <p className="text-body mb-4">{phase.description}</p>
+                  <p className="text-sm text-muted font-semibold">
                     Duration: {phase.duration}
                   </p>
                 </Card>
 
                 {i < phases.length - 1 && (
-                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+                  <div className="hidden md:block absolute -right-3 top-1/2 w-6 h-0.5 bg-line"></div>
                 )}
               </div>
             ))}
@@ -146,8 +146,8 @@ export default function Cloud() {
             ].map((item, i) => (
               <Card key={i} className="border-0 shadow-md">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-gray-700">{item}</p>
+                  <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-body">{item}</p>
                 </div>
               </Card>
             ))}
@@ -155,7 +155,7 @@ export default function Cloud() {
         </Container>
       </section>
 
-      <section className="bg-gradient-to-br from-blue-50 to-purple-50 py-12 md:py-16">
+      <section className="bg-surface-tint py-12 md:py-16">
         <Container>
           <SectionIntro
             heading="Frequently Asked Questions"
@@ -172,11 +172,11 @@ export default function Cloud() {
         heading="Ready to architect your cloud strategy?"
         description="Schedule a cloud assessment. We'll understand your applications, data, compliance needs, and opportunities—then chart a clear path forward."
         primaryCta={{
-          label: 'Schedule Cloud Assessment',
+          label: 'Schedule a cloud assessment',
           href: '/contact?topic=Cloud%20Assessment',
         }}
         secondaryCta={{
-          label: 'Get in Touch',
+          label: 'Get in touch',
           href: '/contact',
         }}
       />

@@ -31,24 +31,24 @@ export default async function MessagesPage() {
       />
       <section className="py-8">
         <Container>
-          {rows.length === 0 && <p className="text-gray-600">No messages yet.</p>}
+          {rows.length === 0 && <p className="text-body">No messages yet.</p>}
 <LiveSearch placeholder="Search messages" className="max-w-xl mb-6" />
           <ul data-search-list className="space-y-4">
             {rows.map((r) => (
-              <li key={r.id} className="rounded-xl border border-gray-200 p-5">
+              <li key={r.id} className="rounded-xl border border-line p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold text-gray-900">
+                  <p className="font-semibold text-heading">
                     {r.name}{' '}
-                    <a href={`mailto:${r.email}`} className="font-normal text-blue-700">{r.email}</a>
-                    {r.company && <span className="font-normal text-gray-500"> · {r.company}</span>}
+                    <a href={`mailto:${r.email}`} className="font-normal text-primary">{r.email}</a>
+                    {r.company && <span className="font-normal text-muted"> · {r.company}</span>}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted">
                     {new Date(r.created_at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' })}
-                    {!r.emailed && <span className="ml-2 text-red-700 font-semibold">Email failed</span>}
+                    {!r.emailed && <span className="ml-2 text-danger-strong font-semibold">Email failed</span>}
                   </p>
                 </div>
-                {r.topic && <p className="text-sm text-gray-600 mt-1">Topic: {r.topic}</p>}
-                <p className="mt-3 text-gray-800 whitespace-pre-wrap">{r.message}</p>
+                {r.topic && <p className="text-sm text-body mt-1">Topic: {r.topic}</p>}
+                <p className="mt-3 text-heading whitespace-pre-wrap">{r.message}</p>
               </li>
             ))}
           </ul>

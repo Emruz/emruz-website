@@ -16,7 +16,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
       />
       <section className="py-8">
         <Container>
-          <Link href={ok ? '/insights' : '/contact'} className="text-blue-700 font-semibold">
+          <Link href={ok ? '/insights' : '/contact'} className="text-primary font-semibold">
             {ok ? 'Back to Insights →' : 'Contact us →'}
           </Link>
         </Container>

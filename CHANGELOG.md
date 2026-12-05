@@ -7,6 +7,7 @@ Releases are numbered vYYYYMM.#: the year and month, then the release number in 
 ## v202612.2
 
 - Copy fixes (#131): home, `/motiv`, `/motiv/brain` and `/kits` follow the approved brand voice guide. Motiv Brain is described in future tense or as planned everywhere, including the Works with block. The `/motiv` badge says Coming soon while sales are closed. The Motiv privacy cards state exactly what leaves the computer (transcript text and Assistant questions to the cloud provider you pick; a daily Motiv Pro check-in with subscription ID, random device ID, app version and OS; 14 days offline). The free Release Kit skills are called free skills, the bundle is All kits, and the lifetime and one-time terms say what happens if Emruz stops offering the kits. Reservation errors and kits notices give a next step, the Brain FAQ uses `NOTICE_DAYS`, and "licence" is now "license". `tests/brand-copy.test.mts` fails on em dashes, "licence", the banned phrases in the voice guide and "testing kit".
+- Kits terms (#132): `/terms#kits` covers one-time purchases and upgrades, subscriptions, the founding lifetime offer, one person per purchase, refunds, end of service (12 months' notice and a download of every owned release before shutdown), suspension and that the kits are not advice. `/kits` links to it from the buy line and the refunds answer. `tests/kits-terms.test.mts` checks the section and the links.
 
 ## v202612.1
 

@@ -351,7 +351,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           {open && (
             <p className="mt-4 text-sm text-muted">
               {account ? '' : "You'll be asked to sign in first, so the kit is linked to the account you connect with. "}
-              By buying, you agree to the <Link href="/terms" className="underline">terms of service</Link>.
+              By buying, you agree to the <Link href="/terms#kits" className="underline">kits terms</Link> in our terms of service.
             </p>
           )}
           <p className="mt-4 text-sm text-body">
@@ -411,7 +411,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               <dt className="font-semibold text-heading">Refunds</dt>
               <dd className="mt-1 text-body">
                 Full refund within 14 days of a first purchase. <Link href="/contact?topic=kits" className="underline">Contact us</Link> to ask
-                for one; access ends when it is refunded.
+                for one; access ends when it is refunded. The full <Link href="/terms#kits" className="underline">kits terms</Link> cover
+                purchases, subscriptions, the lifetime offer, refunds and end of service.
               </dd>
             </div>
             <div>

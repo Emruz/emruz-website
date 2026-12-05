@@ -3,20 +3,20 @@ import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT
 
 export const metadata = {
   title: 'Terms of service',
-  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions and Motiv Brain reservations.',
+  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions, Motiv Brain reservations and Emruz kits.',
 };
 
 export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions and Motiv Brain reservations."
-      updated="3 December 2026"
+      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations and Emruz kits."
+      updated="5 December 2026"
       path="/terms"
     >
       <p>
         These terms are an agreement between you and {LEGAL_PARTY} (&quot;Emruz&quot;, &quot;we&quot;,
-        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, or reserve or test Motiv Brain. If you
+        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits. If you
         use them for an organization, you agree on its behalf and confirm you have authority to do so. Use of the
         Motiv app itself is also governed by the <Link href="/motiv/eula">Motiv license agreement (EULA)</Link>, and
         our <Link href="/privacy">privacy policy</Link> explains how we handle personal information.
@@ -192,7 +192,73 @@ export default function TermsPage() {
         <li>Beta licence keys are personal and must not be shared.</li>
       </ul>
 
-      <h2>5. Copyright and trademarks</h2>
+      <h2 id="kits">5. Emruz kits</h2>
+      <p>
+        Emruz kits are sets of skills for AI apps, served from the emruz.com kits server to the apps you connect with
+        your Emruz account. Prices are shown on the <Link href="/kits">kits page</Link> and at checkout, in US dollars,
+        with sales tax, VAT or GST added where it applies. Payments are processed by Stripe.
+      </p>
+
+      <h3>One-time purchase</h3>
+      <p>
+        A one-time purchase gives you the kit as of the release you bought, with no renewal. When a later release
+        comes out, you can upgrade to it for the lower upgrade price shown on the kits page, or keep the release you
+        have.
+      </p>
+
+      <h3>Subscription</h3>
+      <p>
+        A subscription is billed monthly or yearly and renews automatically, charged to your payment method, until you
+        cancel. It always includes the latest release. Cancel any time from your account; access continues to the end
+        of the period you paid for, then the kit stops working. Free skills keep working.
+      </p>
+
+      <h3 id="kits-lifetime">Founding lifetime offer</h3>
+      <p>
+        The founding lifetime offer is a single payment for All kits. It includes every release of the kits while
+        Emruz offers them, with no further payments. It is limited to the first buyers and closes on the date shown on
+        the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that
+        from your account.
+      </p>
+
+      <h3>One person per purchase</h3>
+      <p>
+        Each purchase is for one person, linked to the Emruz account that bought it. It must not be shared, resold or
+        used by others; each team member buys their own.
+      </p>
+
+      <h3>Refunds</h3>
+      <p>
+        You can get a full refund within 14 days of a first purchase of a kit or plan.{' '}
+        <Link href="/contact?topic=kits">Contact us</Link> to ask for one. Access to that purchase ends when it is
+        refunded. Renewals and upgrades aren&apos;t refunded, but you can cancel a subscription at any time to stop the
+        next renewal. Nothing here limits a refund right you have under the law where you live.
+      </p>
+
+      <h3 id="kits-end">End of service</h3>
+      <p>
+        The kits run from the emruz.com kits server, so they stop working if that server stops. Emruz will give at least
+        12 months&apos; written notice before it stops offering the kits. Before the server shuts down, Emruz will give
+        one-time and lifetime buyers a download of the skill files for every release they own, so those releases keep
+        working without the emruz.com server. If Emruz stops trading, it will give as much notice as it reasonably can.
+        Subscriptions end at shutdown, and we refund the unused part of any prepaid period.
+      </p>
+
+      <h3>Suspension</h3>
+      <p>
+        We may end access to a kit, without refund, if it is shared or resold, if someone tries to get around the
+        kits server&apos;s sign-in or access checks, if a payment is obtained by fraud, or if it is used in serious
+        breach of these terms. A chargeback ends access to that purchase. Where it&apos;s reasonable, we&apos;ll tell
+        you first and give you a chance to fix the problem.
+      </p>
+
+      <h3>Not advice</h3>
+      <p>
+        The kits are tools. Their output is not legal, compliance or security advice, and you are responsible for
+        checking it and for how you use it.
+      </p>
+
+      <h2>6. Copyright and trademarks</h2>
       <p>
         © {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved. The content, design and code of emruz.com, and the Motiv
         software, are protected by copyright. You may view the site and print or save pages for your own reference;
@@ -215,7 +281,7 @@ export default function TermsPage() {
         details.
       </p>
 
-      <h2>6. Disclaimers</h2>
+      <h2>7. Disclaimers</h2>
       <p>
         The site and Motiv are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
         we disclaim all implied warranties, including merchantability, fitness for a particular purpose and
@@ -223,7 +289,7 @@ export default function TermsPage() {
         important.
       </p>
 
-      <h2>7. Limitation of liability</h2>
+      <h2>8. Limitation of liability</h2>
       <p>
         To the extent the law allows, Emruz isn&apos;t liable for indirect, incidental, special, consequential or
         punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site or
@@ -231,14 +297,14 @@ export default function TermsPage() {
         allow these limits, so they may not all apply to you.
       </p>
 
-      <h2>8. Ending these terms</h2>
+      <h2>9. Ending these terms</h2>
       <p>
         You can stop using the site and close your account at any time by emailing us. We may suspend or close
         accounts that break these terms. Sections that by their nature should survive (such as payment owed,
         disclaimers and limits of liability) continue after these terms end.
       </p>
 
-      <h2>9. Law and disputes</h2>
+      <h2>10. Law and disputes</h2>
       <p>
         These terms are governed by the laws of the State of California, USA, without regard to conflict-of-law rules.
         Disputes will be resolved in the state or federal courts located in Santa Clara County, California, and you and
@@ -246,14 +312,14 @@ export default function TermsPage() {
         gives you.
       </p>
 
-      <h2>10. Changes to these terms</h2>
+      <h2>11. Changes to these terms</h2>
       <p>
         We may update these terms. We&apos;ll post the new version here and update the date above, and we&apos;ll email
         account holders about material changes before they take effect. Continuing to use the site or your
         subscription after that means you accept the new terms.
       </p>
 
-      <h2>11. Contact</h2>
+      <h2>12. Contact</h2>
       <p>
         {LEGAL_PARTY}, Santa Clara, California, USA. <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>

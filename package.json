@@ -1,6 +1,6 @@
 {
   "name": "emruz-website",
-  "version": "202611.14.0",
+  "version": "202612.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

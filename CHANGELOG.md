@@ -4,6 +4,10 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYYYYMM.#: the year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YYYYMM.#.0 because npm needs three parts). Before `npm run ship`, add a `## vYYYYMM.#` section here for that number; ship stops if it is missing.
 
+## v202612.2
+
+- Copy fixes (#131): home, `/motiv`, `/motiv/brain` and `/kits` follow the approved brand voice guide. Motiv Brain is described in future tense or as planned everywhere, including the Works with block. The `/motiv` badge says Coming soon while sales are closed. The Motiv privacy cards state exactly what leaves the computer (transcript text and Assistant questions to the cloud provider you pick; a daily Motiv Pro check-in with subscription ID, random device ID, app version and OS; 14 days offline). The free Release Kit skills are called free skills, the bundle is All kits, and the lifetime and one-time terms say what happens if Emruz stops offering the kits. Reservation errors and kits notices give a next step, the Brain FAQ uses `NOTICE_DAYS`, and "licence" is now "license". `tests/brand-copy.test.mts` fails on em dashes, "licence", the banned phrases in the voice guide and "testing kit".
+
 ## v202612.1
 
 - Design tokens (#112): one set of role colors across the site in Tailwind `@theme` (text, surfaces, brand blue, status), named in DESIGN.md and AGENTS.md. Components use the role tokens instead of raw palette classes, indigo becomes the one brand blue, contrast fixes, radius by component, and a visible focus ring on every interactive element. The old `:root` color variables are gone; `tests/design-tokens.test.mts` fails on raw palette classes.

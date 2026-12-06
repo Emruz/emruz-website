@@ -148,7 +148,7 @@ assert.doesNotMatch(page.slice(page.indexOf('id="overview"'), page.indexOf('id="
 assert.match(page, /Start with the free skills: testing, plus name, trademark and open-source license checks/);
 // One all-kits card: lifetime and this release side by side, each with its difference
 assert.match(page, /lifetime=\{o\.pack === BUNDLE_PACK \? lifetime : null\}/, 'lifetime only on the all-kits card');
-assert.match(page, /Every release while Emruz offers the kits, with no more payments\./);
+assert.match(page, /Every release of every pack, including packs added later, while Emruz offers the kits\./);
 assert.match(page, /upgrade to a later one for \$\{offer\.prices\.upgrade\}/);
 // Named buttons: no bare Buy or Subscribe, no aria-label overriding the visible name
 assert.match(page, /\{buyLabel\(offer, plan\)\}/);

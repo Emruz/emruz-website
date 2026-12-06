@@ -215,8 +215,8 @@ export default function TermsPage() {
 
       <h3 id="kits-lifetime">Founding lifetime offer</h3>
       <p>
-        The founding lifetime offer is a single payment for All kits. It includes every release of the kits while
-        Emruz offers them, with no further payments. It is limited to the first buyers and closes on the date shown on
+        The founding lifetime offer is a single payment for All kits. It includes every release of every pack while
+        Emruz offers the kits, including packs added after you buy, with no further payments. It is limited to the first buyers and closes on the date shown on
         the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that
         from your account.
       </p>

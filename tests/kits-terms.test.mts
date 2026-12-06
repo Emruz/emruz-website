@@ -16,7 +16,7 @@ for (const [re, what] of [
   [/renews automatically/, 'subscription renewal'],
   [/end\s+of the period you paid for/, 'access to the end of the paid period'],
   [/Free skills keep working/, 'free skills keep working'],
-  [/every release of the kits while\s+Emruz offers them/, 'founding lifetime scope'],
+  [/every release of every pack while\s+Emruz offers the kits, including packs added after you buy/, 'founding lifetime scope, later packs included'],
   [/first buyers/, 'founding offer is limited'],
   [/one person/i, 'one person per purchase'],
   [/within 14 days of a first purchase/, '14-day refund'],
@@ -41,3 +41,4 @@ assert.match(kits, /Each purchase is for one person/);
 // Disclaimers and the liability cap cover the kits (owner decision 2026-12-05: total paid in the last 6 months)
 assert.match(terms, /The site, Motiv and the kits are provided/);
 assert.match(terms, /the kits is limited to the total amount you paid us in the 6 months before the claim/);
+assert.match(kits, /including packs added later/, '/kits says the lifetime includes later packs');

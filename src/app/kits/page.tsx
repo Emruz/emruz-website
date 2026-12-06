@@ -112,7 +112,7 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
       <div className={`${choice} border-2 border-primary`}>
         <p className="font-semibold text-heading">Lifetime</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
-        <p className="mt-1 text-sm text-body">Every release while Emruz offers the kits, with no more payments.</p>
+        <p className="mt-1 text-sm text-body">Every release of every pack, including packs added later, while Emruz offers the kits.</p>
         <p className="mt-1 text-xs text-muted">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
         {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="lifetime" primary /></div>}
       </div>
@@ -398,7 +398,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">What is the founding lifetime offer?</dt>
               <dd className="mt-1 text-body">
-                While it&apos;s open, you can buy All kits once and get every release for as long as Emruz offers the kits. If Emruz ever
+                While it&apos;s open, you can buy All kits once and get every release of every pack, including packs added later, for as long as Emruz
+                offers the kits. If Emruz ever
                 stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s limited to the first
                 buyers and closes on the date shown. If you already subscribe, cancel your subscription from your account after you buy.
               </dd>

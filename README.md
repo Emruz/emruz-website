@@ -64,4 +64,4 @@ Run every test file in `tests/` with `npm test`. It exits non-zero if any file f
 
 ## Releases and changelog
 
-Releases are numbered vYYYYMM.# (the first release of a month is .1). On the feature branch, run `npm run bump` to set the next number, then add a `## vYYYYMM.#` section to `CHANGELOG.md` with a line for each change. `npm run ship` stops if `CHANGELOG.md` has no section for the version in package.json.
+Releases are numbered vYY.MM.# (the first release of a month is .1), for example v26.12.2. package.json stores it as YY.M.# because npm versions can't have leading zeros; `scripts/release-name.sh` prints the padded name. On the feature branch, run `npm run bump` to set the next number, then add a `## vYY.MM.#` section to `CHANGELOG.md` with a line for each change. `npm run ship` stops if `CHANGELOG.md` has no section for the version in package.json.

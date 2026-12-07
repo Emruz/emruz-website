@@ -51,8 +51,7 @@ step "Issue"
 resolve_issue "$branch" "$ISSUE_ARG"
 
 step "Changelog"
-version="$(node -p "require('./package.json').version")"
-release="v${version%.0}"
+release="$(bash "$(dirname "$0")/release-name.sh")"
 grep -qE "^## ${release//./\\.}([[:space:]]|$)" CHANGELOG.md 2>/dev/null ||
   fail "CHANGELOG.md has no section for $release. Add a \"## $release\" heading with a line for each change, then run npm run ship again."
 echo "CHANGELOG.md has $release."

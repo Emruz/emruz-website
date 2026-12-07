@@ -167,12 +167,6 @@ export default function Header() {
         </div>
 
         <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/assessments"
-            className="hidden xl:inline-block bg-primary text-on-primary px-5 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-          >
-            Self-Assessment
-          </Link>
           <AccountMenu me={me} />
         </div>
 
@@ -277,14 +271,6 @@ export default function Header() {
                 Sign in or create an account
               </Link>
             )}
-          </div>
-          <div className="px-4 pb-4">
-            <Link
-              href="/assessments"
-              className="block text-center bg-primary text-on-primary px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-hover"
-            >
-              Self-Assessment
-            </Link>
           </div>
         </div>
       )}

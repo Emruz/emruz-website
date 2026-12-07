@@ -1,4 +1,4 @@
-// Home, software first (#113): hero links, product cards, the Motiv Brain waitlist, business links,
+// Home, software first (#113, #141): the hero's one action, product cards, the Motiv Brain waitlist, business links,
 // shared prices, the header nav and the waitlist's privacy coverage. Run: npm test
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -71,7 +71,6 @@ assert.equal(brain.slug, 'motiv-brain');
 assert.ok(existsSync('src/app/motiv/brain/page.tsx'), 'the Brain page exists');
 assert.match(home, /Coming soon/);
 assert.match(home, /p\.comingSoon \|\| !p\.href/, 'the card keeps Coming soon while linking to the page');
-assert.match(home, /p\.href \?\? anchor\(p\.slug\)/);
 const form = read('src/components/WaitlistForm.tsx');
 assert.match(form, /type="email"/);
 assert.match(form, /htmlFor=\{`\$\{id\}-email`\}/, 'the email field has a label');
@@ -119,9 +118,46 @@ for (const href of ['/services/vciso', '/services/grc', '/services/security', '/
 assert.ok(!mainNav.some((g) => g.label === 'Services'), 'no second Services menu');
 assert.deepEqual(mainNav.slice(0, 2).map((g) => g.label), ['Motiv', 'Kits'], 'software first in the nav');
 
+// ---------- Hero: one action, Try Motiv free, price under it (#141) ----------
+const sections0 = home.split('<section').slice(1);
+const hero = sections0[0];
+assert.match(hero, />Private AI tools that work together</, 'hero headline');
+assert.match(hero, /Start with Motiv: it records your meetings on your own computer and turns them into summaries and action items, using a local model or a cloud provider you choose\./);
+assert.match(hero, /href="\/motiv\/download"[\s\S]*?>\s*Try Motiv free\s*</, 'the button downloads Motiv');
+assert.equal((hero.match(/<Link/g) ?? []).length, 1, 'one link in the hero, no product links');
+assert.doesNotMatch(home, /See the products|Compare the products|heroLinks/);
+assert.ok(hero.indexOf('Try Motiv free') < hero.indexOf('{motiv.price}'), 'price line under the button');
+assert.equal(motiv.price, 'Free to start. Pro from $9 a month.');
+assert.equal(motivPlans[0].usd, 9);
+// Phones: the download page detects no desktop and says to open it on a computer
+const download = read('src/app/motiv/download/page.tsx');
+assert.match(download, /Motiv runs on a computer\. Open this page on your Mac or PC/);
+assert.match(read('src/lib/motiv-downloads.ts'), /iPhone\|iPad\|iPod\|Android/);
+
+// ---------- Section order: Better together right under the hero (#141) ----------
+assert.deepEqual(
+  sections0.map((s) => s.match(/aria-labelledby="([^"]+)"/)?.[1]),
+  ['hero-heading', 'together-heading', 'products-heading', 'privacy-heading', 'business-heading', 'faq-heading'],
+);
+assert.match(home, /title: 'Motiv Brain will remember it', comingSoon: true/, 'the Brain step is marked');
+assert.match(sections0[1], /step\.comingSoon &&[\s\S]*?Coming soon/, 'the Brain step shows Coming soon');
+
+// ---------- Motiv card: Start here; kits wording unchanged (#141) ----------
+assert.match(sections0[2], /p\.slug === 'motiv' &&[\s\S]*?>Start here</);
+assert.equal(kits.price, `Free to start. Kits from $${kitsFromUsd}.`);
+
+// ---------- Nav: Self-Assessment is a text link under For businesses, not a filled button (#141) ----------
+const header = read('src/components/Header.tsx');
+assert.doesNotMatch(header, /Self-Assessment/, 'no Self-Assessment button in the header, desktop or mobile');
+assert.doesNotMatch(header, /href="\/assessments"/);
+const self = mainNav.find((g) => g.label === 'For businesses')?.children?.find((c) => c.label === 'Self-Assessment');
+assert.equal(self?.href, '/assessments/self');
+assert.equal(self?.indent, true, 'listed under Assessments');
+assert.ok(existsSync('src/app/assessments/self/page.tsx'));
+
 // ---------- Page shape: one filled button per section, native FAQ, no template leftovers ----------
 const sections = home.split('<section').slice(1);
-assert.equal(sections.length, 6, 'hero, products, together, privacy, businesses, FAQ');
+assert.equal(sections.length, 6, 'hero, together, products, privacy, businesses, FAQ');
 for (const s of sections) assert.ok((s.match(/bg-primary px-/g) ?? []).length <= 1, 'at most one filled button per section');
 assert.match(home, /<ol /, 'Better together is an ordered list');
 assert.match(home, /<details /);

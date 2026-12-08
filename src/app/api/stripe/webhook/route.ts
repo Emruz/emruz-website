@@ -12,12 +12,11 @@ import {
 import { securityEvent } from '@/lib/server/alerts';
 import { onKitCheckoutCompleted, onKitSubscriptionChanged, revokeKitsForPayment } from '@/lib/server/kits/sales';
 import { onBetaCheckout } from '@/lib/server/launch/beta';
-import { revokeLicences } from '@/lib/server/launch/licences';
-import { onReservationCheckout, onReservationInvoiceFailed, onReservationInvoicePaid } from '@/lib/server/launch/offer';
+import { onReservationCheckout, onReservationInvoiceFailed, onReservationInvoicePaid, revokeLicencesForPayment } from '@/lib/server/launch/offer';
 
-/** Refunds and lost disputes: kits, then product licences (#114). */
+/** Refunds and lost disputes: kits, then product licences by payment or by its invoice (#114, #125). */
 const revokeOthers = (category: 'refund' | 'chargeback') => async (p: string | null, s: string | null) =>
-  (await revokeKitsForPayment(p, s, category)) + (await revokeLicences({ paymentIntent: p }, category));
+  (await revokeKitsForPayment(p, s, category)) + (await revokeLicencesForPayment(p, category));
 
 const pi = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
@@ -46,8 +45,9 @@ export async function POST(req: Request) {
         else await onCheckoutCompleted(event.data.object);
         break;
       case 'checkout.session.async_payment_succeeded':
-        // A delayed payment method (bank debit and the like) confirmed after checkout (#68)
+        // A delayed payment method (bank debit and the like) confirmed after checkout (#68, #125)
         if (event.data.object.metadata?.product === 'kits') await onKitCheckoutCompleted(event.data.object);
+        else if (event.data.object.metadata?.kind === 'beta_offer') await onBetaCheckout(event.data.object);
         break;
       case 'invoice.paid':
         if (event.data.object.metadata?.kind === 'reservation') await onReservationInvoicePaid(event.data.object);

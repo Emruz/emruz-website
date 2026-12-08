@@ -1,12 +1,13 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { passesBotCheck } from '@/lib/server/bot-check';
 import { rateLimit } from '@/lib/server/db';
 import { isAiTools } from '@/lib/launch-shared';
 import { cleanSource } from '@/lib/server/launch/core';
 import { EMAIL_RE } from '@/lib/server/newsletter';
-import { joinWaitlist, waitlistProduct } from '@/lib/server/waitlist';
+import { joinWaitlist, leaveWaitlist, waitlistProduct } from '@/lib/server/waitlist';
 
 export type WaitlistState = { status: 'idle' | 'check' | 'invalid' | 'limited' | 'error' };
 
@@ -38,4 +39,12 @@ export async function joinWaitlistAction(_prev: WaitlistState, form: FormData): 
     return { status: 'error' };
   }
   return { status: 'check' };
+}
+
+/** Leave a waiting list from the leave page's button (#125, edge-8): a POST, so opening the emailed link changes nothing. */
+export async function leaveWaitlistAction(form: FormData): Promise<void> {
+  const id = String(form.get('id') || '');
+  const sig = String(form.get('sig') || '');
+  await leaveWaitlist(id, sig);
+  redirect(`/waitlist/leave?id=${encodeURIComponent(id)}&sig=${encodeURIComponent(sig)}`);
 }

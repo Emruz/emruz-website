@@ -3,11 +3,12 @@ import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
 import { db, logEvent } from '../db';
+import { sendEmail } from '../email';
 import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import { betaWindowEnd } from './core';
-import { createLicence, licenceEmail, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
+import { createLicence, deliverLicence, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
 import { betaOfferStatus, getOffer } from './offer';
 
 /**
@@ -66,7 +67,10 @@ export async function approveApplicant(product: string, waitlistId: string, acto
   if ('error' in res) return res.error!;
   const accountId = await accountForEmail(res.email);
   const { key } = await createLicence({ product, email: res.email, accountId, kind: 'beta', source: 'beta', expiresAt: expires }, actor);
-  if (key) await licenceEmail(res.email, p.name, key, 'beta');
+  // The key exists only in this email: if it fails, say so, and the admin sends a new key (#125, edge-1)
+  if (key && !(await deliverLicence(res.email, p.name, key, 'beta', product, actor))) {
+    return `Approved, but the license email to ${res.email} failed. Use New key on their license to send one.`;
+  }
   return null;
 }
 
@@ -94,6 +98,8 @@ export async function startBetaPurchase(product: string, account: { id: string; 
   if (!price || price.type !== 'one_time') return { ok: false, reason: 'no_price' };
   const session = await stripe().checkout.sessions.create({
     mode: 'payment',
+    // Cards only (#125, logic-3): a delayed method would confirm after checkout, outside the beta window
+    allowed_payment_method_types: ['card'],
     line_items: [{ price: price.id, quantity: 1 }],
     automatic_tax: { enabled: (await siteSettings()).stripeAutomaticTax },
     billing_address_collection: 'auto',
@@ -110,7 +116,10 @@ export async function startBetaPurchase(product: string, account: { id: string; 
 
 const sid = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
-/** checkout.session.completed for the beta offer: the beta licence becomes lifetime, same key. */
+/**
+ * checkout.session.completed (or async_payment_succeeded) for the beta offer: the beta licence becomes
+ * lifetime, same key. A second payment for a licence that is already lifetime is refunded (#125, logic-5).
+ */
 export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   const id = session.metadata?.licence;
   const product = session.metadata?.product;
@@ -118,6 +127,15 @@ export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   const [l] = await db()<{ email: string; key_last4: string | null; kind: string; checkout_session: string | null }[]>`
     select email, key_last4, kind, checkout_session from product_licences where id = ${id} and product = ${product}`;
   if (!l || l.checkout_session === session.id) return;
-  await upgradeBetaLicence(id, sid(session.payment_intent), session.id, 'stripe');
-  await licenceUpgradedEmail(l.email, (await waitlistProduct(product))?.name ?? product, l.key_last4);
+  const name = (await waitlistProduct(product))?.name ?? product;
+  const paymentIntent = sid(session.payment_intent);
+  if (l.kind === 'lifetime' || !(await upgradeBetaLicence(id, paymentIntent, session.id, 'stripe'))) {
+    if (paymentIntent) await stripe().refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `beta-offer-repeat-${session.id}` });
+    await logEvent('beta_offer_repeat_refunded', { product, licence: id }, { actor: 'stripe' });
+    await sendEmail(l.email, `Your second ${name} payment is refunded`, `Your ${name} license was already lifetime, so we refunded the second payment in full. Nothing changes on your computers.\n\nEmruz`, { kind: 'purchase' }).catch((e) =>
+      console.error('beta repeat refund email failed', e),
+    );
+    return;
+  }
+  await licenceUpgradedEmail(l.email, name, l.key_last4).catch((e) => console.error('licence upgraded email failed', e));
 }

@@ -8,11 +8,11 @@ import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import {
-  betaOfferOpen, betaReminderDue, betaWindowEnd, canReserve, chargeAtFor, dollars, HOLDS_PLACE, holdExpired, NOTICE_DAYS, offerPhase, PAYMENT_HOLD_DAYS,
-  placesLeft, type OfferPhase, type OfferRow, type ReserveCheck,
+  betaOfferOpen, betaReminderDue, betaWindowEnd, canReserve, chargeAtFor, dollars, HOLDS_PLACE, holdExpired, mapLimit, MAX_CHARGE_ATTEMPTS, NOTICE_DAYS,
+  offerPhase, PAYMENT_HOLD_DAYS, placesLeft, sendInChunks, type OfferPhase, type OfferRow, type ReserveCheck,
 } from './core';
 import { founderEnd, founderExpired, founderLeft, founderOpen, type FounderOffer, type FounderTerms } from '../founder-core';
-import { createLicence, licenceEmail } from './licences';
+import { createLicence, deliverLicence, revokeLicences } from './licences';
 import { checkLink, signedLink } from './links';
 
 /**
@@ -34,6 +34,8 @@ export interface Offer extends OfferRow {
   closed_by: string | null;
   launch_sent_at: Date | null;
   beta_reminded_at: Date | null;
+  announce_subject: string | null;
+  announce_body: string | null;
 }
 
 export interface OfferView {
@@ -155,12 +157,26 @@ export async function startReservation(product: string, account: { id: string; e
 
 const sid = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
-async function detachCard(pm: string | null) {
-  if (!pm) return;
+/** Remove a saved card. True when it's gone: detached now, or Stripe says it can't be (already detached or deleted). */
+async function detachCard(pm: string | null): Promise<boolean> {
+  if (!pm) return true;
   try {
     await stripe().paymentMethods.detach(pm);
+    return true;
   } catch (e) {
     console.error('detach payment method failed', e);
+    return (e as { type?: string })?.type === 'StripeInvalidRequestError';
+  }
+}
+
+/** One email after a database change: a failure is logged (email_log too), not thrown, so the change stands and Stripe doesn't retry it (#125). */
+async function mailSafely(to: string, subject: string, text: string): Promise<boolean> {
+  try {
+    await sendEmail(to, subject, text, { kind: 'purchase' });
+    return true;
+  } catch (e) {
+    console.error(`email "${subject}" failed`, e);
+    return false;
   }
 }
 
@@ -197,29 +213,34 @@ export async function onReservationCheckout(session: Stripe.Checkout.Session) {
     if (!o) return { kind: 'none' as const };
     const [done] = await tx`select 1 from reservations where checkout_session = ${session.id}`;
     if (done) return { kind: 'duplicate' as const };
-    // Same email reserving again: the new card replaces the old one
-    const [existing] = await tx<{ id: string; stripe_payment_method_id: string | null }[]>`
-      select id, stripe_payment_method_id from reservations
-      where product = ${product} and lower(email) = ${email} and status = 'reserved' for update`;
+    // Same email again: only the signed-in owner of the reservation replaces its card. A checkout with
+    // someone else's email (signed out, or another account) changes nothing (#125, inj-1).
+    const [existing] = await tx<{ id: string; status: string; account_id: string | null; stripe_payment_method_id: string | null }[]>`
+      select id, status, account_id, stripe_payment_method_id from reservations
+      where product = ${product} and lower(email) = ${email} and status = any(${HOLDING}) order by created_at limit 1 for update`;
     if (existing) {
+      const owner = existing.status === 'reserved' && !!existing.account_id && session.client_reference_id === existing.account_id;
+      if (!owner) return { kind: 'already' as const };
       await tx`update reservations set stripe_payment_method_id = ${pm}, stripe_customer_id = ${customer}, checkout_session = ${session.id}
         where id = ${existing.id}`;
       return { kind: 'card_updated' as const, oldPm: existing.stripe_payment_method_id, id: existing.id };
     }
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from reservations where product = ${product} and status = any(${HOLDING})`;
     // The last day is judged when checkout started, so a checkout begun on the last day still counts (#138)
-    const ok = canReserve(o, n, false, terms, session.created * 1000).ok;
+    const check = canReserve(o, n, false, terms, session.created * 1000);
     const [row] = await tx<{ id: string }[]>`insert into reservations (product, email, account_id, price_cents, status, checkout_session,
         stripe_customer_id, stripe_payment_method_id)
-      values (${product}, ${email}, ${accountId}, ${o.founder_cents}, ${ok ? 'reserved' : 'released'}, ${session.id}, ${customer}, ${pm})
+      values (${product}, ${email}, ${accountId}, ${o.founder_cents}, ${check.ok ? 'reserved' : 'released'}, ${session.id}, ${customer}, ${pm})
       returning id`;
-    return ok ? { kind: 'reserved' as const, id: row.id, cents: o.founder_cents } : { kind: 'full' as const };
+    if (check.ok) return { kind: 'reserved' as const, id: row.id, cents: o.founder_cents };
+    // Closed while checking out gets its own message (#125, logic-6)
+    return check.reason === 'full' ? { kind: 'full' as const } : { kind: 'closed' as const };
   });
 
   switch (outcome.kind) {
     case 'reserved':
       await logEvent('reservation_made', { product }, { accountId, actor: 'stripe' });
-      await sendEmail(
+      await mailSafely(
         email,
         `Your ${name} founder's place is reserved`,
         `You're one of ${name}'s founders. Your place is reserved at ${dollars(outcome.cents)} for a lifetime licence.
@@ -235,11 +256,19 @@ Changed your mind? Cancel at no cost before the charge: ${cancelLink(outcome.id)
       break;
     case 'card_updated':
       await detachCard(outcome.oldPm);
-      await sendEmail(email, `Your ${name} reservation card was updated`, `The card for your ${name} founder's reservation has been updated. Nothing has been charged.\n\nEmruz\n\nCancel at no cost before the charge: ${cancelLink(outcome.id)}`);
+      await mailSafely(email, `Your ${name} reservation card was updated`, `The card for your ${name} founder's reservation has been updated. Nothing has been charged.\n\nEmruz\n\nCancel at no cost before the charge: ${cancelLink(outcome.id)}`);
       break;
     case 'full':
       await detachCard(pm);
-      await sendEmail(email, `${name} founder's places are taken`, `Sorry: the last founder's place for ${name} was taken while you were checking out. Your card was not saved and nothing was charged.\n\nYou're welcome to join the waiting list for launch news.\n\nEmruz`);
+      await mailSafely(email, `${name} founder's places are taken`, `Sorry: the last founder's place for ${name} was taken while you were checking out. Your card was not saved and nothing was charged.\n\nYou're welcome to join the waiting list for launch news.\n\nEmruz`);
+      break;
+    case 'closed':
+      await detachCard(pm);
+      await mailSafely(email, `${name} founder's offer has closed`, `Sorry: the founder's offer for ${name} closed while you were checking out. Your card was not saved and nothing was charged.\n\nYou're welcome to join the waiting list for launch news.\n\nEmruz`);
+      break;
+    case 'already':
+      await detachCard(pm);
+      await mailSafely(email, `Your ${name} founder's place is already reserved`, `A founder's place for ${name} is already reserved with this email address, so nothing changed: this card was not saved and nothing was charged.\n\nIf you want to change the card on your reservation, reply to this email.\n\nEmruz`);
       break;
   }
 }
@@ -259,7 +288,7 @@ export async function cancelReservation(id: unknown, sig: unknown): Promise<Canc
   await detachCard(r.stripe_payment_method_id);
   const name = (await waitlistProduct(r.product))?.name ?? r.product;
   await logEvent('reservation_cancelled', { product: r.product }, { actor: 'founder' });
-  await sendEmail(r.email, `Your ${name} reservation is cancelled`, `Your founder's reservation for ${name} is cancelled. Your card has been removed and nothing was charged.\n\nEmruz`);
+  await mailSafely(r.email, `Your ${name} reservation is cancelled`, `Your founder's reservation for ${name} is cancelled. Your card has been removed and nothing was charged.\n\nEmruz`);
   return { ok: true, name };
 }
 
@@ -291,58 +320,133 @@ As one of our founders, your lifetime licence is locked in at ${dollars(cents)}.
 Thank you for believing in ${name} before anyone else.`,
 });
 
+export type AnnounceResult = { ok: true; sent: number; failed: number; unsent: number } | { ok: false; error: string };
+
+/**
+ * The launch announcement to founders who haven't had it yet, 100 at a time (#125, edge-2). Each
+ * reservation is marked when its email goes, and its card is charged only NOTICE_DAYS after that, so
+ * nobody is charged without the notice. A failed batch is left unmarked for Resend announcement.
+ */
+async function sendAnnouncement(o: Offer, name: string): Promise<{ sent: number; failed: number }> {
+  const subject = o.announce_subject ?? defaultAnnouncement(name, o.founder_cents).subject;
+  const body = o.announce_body ?? defaultAnnouncement(name, o.founder_cents).body;
+  return sendInChunks<{ id: string; email: string }>({
+    claim: (n) => db()<{ id: string; email: string }[]>`
+      update reservations set notice_sent_at = now() where id in (
+        select id from reservations where product = ${o.product} and status = 'reserved' and notice_sent_at is null
+        order by created_at limit ${n} for update skip locked)
+      returning id, email`,
+    unclaim: (ids) => db()`update reservations set notice_sent_at = null where id = any(${ids})`,
+    mail: (f) => ({
+      to: f.email,
+      subject,
+      text: `${body}\n\nEmruz\n\n\nIf you no longer wish to receive ${name}, you can cancel before the charge: ${cancelLink(f.id)}`,
+    }),
+    send: sendEmailBatch,
+  });
+}
+
+/** Founders holding a reservation who haven't had the launch announcement. */
+export async function unannounced(product: string): Promise<number> {
+  const [r] = await db()<{ n: number }[]>`
+    select count(*)::int as n from reservations where product = ${product} and status = 'reserved' and notice_sent_at is null`;
+  return r.n;
+}
+
 /**
  * Close the offer: the product is ready. Sends the launch announcement to every founder and
  * schedules the charge NOTICE_DAYS later. Beta licences end at the close of the beta offer.
  * There is no postpone; Project cancelled is the only way back.
  */
-export async function closeOffer(product: string, subject: string, body: string, actor: string): Promise<string | null> {
+export async function closeOffer(product: string, subject: string, body: string, actor: string): Promise<AnnounceResult> {
   const o = await getOffer(product);
-  if (!o) return 'No offer for this product.';
-  if (offerPhase(o) !== 'open' && offerPhase(o) !== 'off') return 'The offer is already closed or cancelled.';
+  if (!o) return { ok: false, error: 'No offer for this product.' };
+  if (offerPhase(o) !== 'open' && offerPhase(o) !== 'off') return { ok: false, error: 'The offer is already closed or cancelled.' };
   const now = new Date();
   const chargeAt = chargeAtFor(now);
-  const updated = await db()`update product_offers set is_open = false, closed_at = ${now}, closed_by = ${actor}, charge_at = ${chargeAt}
-    where product = ${product} and closed_at is null and cancelled_at is null returning product`;
-  if (!updated.length) return 'The offer is already closed.';
+  const [updated] = await db()<Offer[]>`update product_offers set is_open = false, closed_at = ${now}, closed_by = ${actor}, charge_at = ${chargeAt},
+      announce_subject = ${subject}, announce_body = ${body}
+    where product = ${product} and closed_at is null and cancelled_at is null returning *`;
+  if (!updated) return { ok: false, error: 'The offer is already closed.' };
   await db()`update product_licences set expires_at = ${betaWindowEnd(chargeAt, o.beta_window_days)}, updated_at = now()
     where product = ${product} and kind = 'beta' and status = 'active'`;
   const name = (await waitlistProduct(product))?.name ?? product;
-  const founders = await db()<{ id: string; email: string }[]>`
-    select id, email from reservations where product = ${product} and status = 'reserved'`;
-  const sent = await sendEmailBatch(
-    founders.map((f) => ({
-      to: f.email,
-      subject,
-      text: `${body}\n\nEmruz\n\n\nIf you no longer wish to receive ${name}, you can cancel before the charge: ${cancelLink(f.id)}`,
-    })),
-  );
-  await logEvent('offer_closed', { product, chargeAt: chargeAt.toISOString(), founders: founders.length, sent }, { actor });
-  return null;
+  const { sent, failed } = await sendAnnouncement(updated, name);
+  const unsent = await unannounced(product);
+  await logEvent('offer_closed', { product, chargeAt: chargeAt.toISOString(), sent, failed, unsent }, { actor });
+  return { ok: true, sent, failed, unsent };
 }
 
-/** Project cancelled: every reservation is cancelled and every saved card removed. Final. */
-export async function cancelProject(product: string, actor: string): Promise<string | null> {
+/** Resend the announcement to founders whose email failed (#125, edge-2). Their charge waits NOTICE_DAYS from it. */
+export async function resendAnnouncement(product: string, actor: string): Promise<AnnounceResult> {
   const o = await getOffer(product);
-  if (!o) return 'No offer for this product.';
+  if (!o) return { ok: false, error: 'No offer for this product.' };
   const phase = offerPhase(o);
-  if (phase === 'cancelled') return 'Already cancelled.';
-  if (phase === 'launched') return 'Charges have already run; refund in Stripe instead.';
+  if (phase !== 'closing' && phase !== 'launched') return { ok: false, error: 'The announcement is sent when the offer closes.' };
   const name = (await waitlistProduct(product))?.name ?? product;
-  await db()`update product_offers set is_open = false, cancelled_at = now(), cancelled_by = ${actor} where product = ${product}`;
-  const rows = await db()<{ email: string; stripe_payment_method_id: string | null }[]>`
-    update reservations set status = 'project_cancelled', cancelled_at = now() where product = ${product} and status = 'reserved'
-    returning email, stripe_payment_method_id`;
-  for (const r of rows) await detachCard(r.stripe_payment_method_id);
-  const sent = await sendEmailBatch(
-    rows.map((r) => ({
-      to: r.email,
-      subject: `${name}: your reservation is cancelled`,
-      text: `We're sorry: we've decided not to release ${name} as planned, so your founder's reservation is cancelled. Your card has been removed and nothing was charged.\n\nThank you for your support.\n\nEmruz`,
-    })),
-  );
-  await logEvent('project_cancelled', { product, reservations: rows.length, sent }, { actor });
-  return null;
+  const { sent, failed } = await sendAnnouncement(o, name);
+  const unsent = await unannounced(product);
+  await logEvent('offer_announcement_resent', { product, sent, failed, unsent }, { actor });
+  return { ok: true, sent, failed, unsent };
+}
+
+/** Cancelled reservations whose saved card hasn't been removed yet. */
+export async function cardsToRemove(product: string): Promise<number> {
+  const [r] = await db()<{ n: number }[]>`
+    select count(*)::int as n from reservations where product = ${product} and status = 'project_cancelled' and stripe_payment_method_id is not null`;
+  return r.n;
+}
+
+export type CancelProjectResult = { ok: true; removed: number; left: number } | { ok: false; error: string };
+
+/**
+ * Project cancelled: every reservation is cancelled and every saved card removed. Final. Cards are removed
+ * a few at a time within a time budget, each row marked when done (#125, edge-6), so running it again
+ * finishes the rest. The cancel only lands before the charge time, in the database (sens-7), so it can't
+ * race the charge run.
+ */
+export async function cancelProject(product: string, actor: string, budgetMs = 6000): Promise<CancelProjectResult> {
+  const started = Date.now();
+  const o = await getOffer(product);
+  if (!o) return { ok: false, error: 'No offer for this product.' };
+  const phase = offerPhase(o);
+  if (phase === 'launched') return { ok: false, error: 'Charges have already run; refund in Stripe instead.' };
+  if (phase === 'cancelled') {
+    if (!(await cardsToRemove(product))) return { ok: false, error: 'Already cancelled.' };
+  } else {
+    const [done] = await db()`update product_offers set is_open = false, cancelled_at = now(), cancelled_by = ${actor}
+      where product = ${product} and cancelled_at is null and (charge_at is null or charge_at > now()) returning product`;
+    if (!done) return { ok: false, error: 'Charges have started; refund in Stripe instead.' };
+    const [{ n }] = await db()<{ n: number }[]>`with c as (
+        update reservations set status = 'project_cancelled', cancelled_at = now() where product = ${product} and status = 'reserved' returning 1)
+      select count(*)::int as n from c`;
+    await logEvent('project_cancelled', { product, reservations: n }, { actor });
+  }
+  const name = (await waitlistProduct(product))?.name ?? product;
+  let removed = 0;
+  while (Date.now() - started < budgetMs) {
+    const rows = await db()<{ id: string; email: string; stripe_payment_method_id: string }[]>`
+      select id, email, stripe_payment_method_id from reservations
+      where product = ${product} and status = 'project_cancelled' and stripe_payment_method_id is not null
+      order by created_at limit 20`;
+    if (!rows.length) break;
+    const gone = await mapLimit(rows, 5, (r) => detachCard(r.stripe_payment_method_id));
+    const done = rows.filter((_, i) => gone[i]);
+    if (!done.length) break; // Stripe is failing: stop, a rerun retries
+    await sendEmailBatch(
+      done.map((r) => ({
+        to: r.email,
+        subject: `${name}: your reservation is cancelled`,
+        text: `We're sorry: we've decided not to release ${name} as planned, so your founder's reservation is cancelled. Your card has been removed and nothing was charged.\n\nThank you for your support.\n\nEmruz`,
+      })),
+    ).catch((e) => console.error('project cancelled emails failed', e));
+    await db()`update reservations set stripe_payment_method_id = null where id = any(${done.map((r) => r.id)})`;
+    removed += done.length;
+    if (done.length < rows.length) break;
+  }
+  const left = await cardsToRemove(product);
+  await logEvent('project_cancel_cards_removed', { product, removed, left }, { actor });
+  return { ok: true, removed, left };
 }
 
 export interface ReservationRow {
@@ -353,28 +457,42 @@ export interface ReservationRow {
   created_at: Date;
   charged_at: Date | null;
   payment_due_since: Date | null;
+  notice_sent_at: Date | null;
+  charge_attempts: number;
+  charge_error: string | null;
 }
 
 export async function reservationList(product: string): Promise<ReservationRow[]> {
-  return db()<ReservationRow[]>`select id, email, status, price_cents, created_at, charged_at, payment_due_since
+  return db()<ReservationRow[]>`select id, email, status, price_cents, created_at, charged_at, payment_due_since,
+      notice_sent_at, charge_attempts, charge_error
     from reservations where product = ${product} order by created_at`;
 }
 
 // ---------- Charging (scheduled) ----------
 
-/** Paid: mark the reservation and issue the lifetime licence, once. */
-async function reservationPaid(reservationId: string, invoice: Stripe.Invoice) {
-  const [r] = await db()<{ id: string; product: string; email: string; account_id: string | null }[]>`
-    update reservations set status = 'paid', charged_at = coalesce(charged_at, now()), payment_due_since = null
-    where id = ${reservationId} and status in ('reserved', 'charging', 'payment_due') returning id, product, email, account_id`;
-  if (!r) return;
-  const payments = await stripe().invoicePayments.list({ invoice: invoice.id!, limit: 1 }).catch(() => null);
+type LicenceTarget = { id: string; product: string; email: string; account_id: string | null };
+
+/**
+ * The founder's lifetime licence for a paid reservation, once (unique per reservation). Also run by the
+ * launch job for paid reservations with no licence, so a failure here is retried (#125, edge-1).
+ */
+async function issueFounderLicence(r: LicenceTarget, invoiceId: string | null) {
+  const payments = invoiceId ? await stripe().invoicePayments.list({ invoice: invoiceId, limit: 1 }).catch(() => null) : null;
   const paymentIntent = sid(payments?.data[0]?.payment?.payment_intent);
   const { key, created } = await createLicence(
-    { product: r.product, email: r.email, accountId: r.account_id, kind: 'lifetime', source: 'founder', reservationId: r.id, invoiceId: invoice.id, paymentIntent },
+    { product: r.product, email: r.email, accountId: r.account_id, kind: 'lifetime', source: 'founder', reservationId: r.id, invoiceId, paymentIntent },
     'stripe',
   );
-  if (created && key) await licenceEmail(r.email, (await waitlistProduct(r.product))?.name ?? r.product, key, 'lifetime');
+  if (created && key) await deliverLicence(r.email, (await waitlistProduct(r.product))?.name ?? r.product, key, 'lifetime', r.product, 'stripe');
+}
+
+/** Paid: mark the reservation and issue the lifetime licence. A repeat (already paid) still issues a missing licence. */
+async function reservationPaid(reservationId: string, invoice: Stripe.Invoice) {
+  const [r] = await db()<LicenceTarget[]>`
+    update reservations set status = 'paid', charged_at = coalesce(charged_at, now()), payment_due_since = null, charge_error = null
+    where id = ${reservationId} and status in ('reserved', 'charging', 'payment_due', 'paid') returning id, product, email, account_id`;
+  if (!r) return;
+  await issueFounderLicence(r, invoice.id ?? null);
 }
 
 async function reservationDue(reservationId: string, invoice: Stripe.Invoice) {
@@ -383,7 +501,7 @@ async function reservationDue(reservationId: string, invoice: Stripe.Invoice) {
     where id = ${reservationId} and status in ('charging', 'reserved') returning email, product`;
   if (!r) return;
   const name = (await waitlistProduct(r.product))?.name ?? r.product;
-  await sendEmail(
+  await mailSafely(
     r.email,
     `Complete your ${name} payment`,
     `${name} is released, but we couldn't charge the card saved for your founder's place. Your place and price are held for ${PAYMENT_HOLD_DAYS} days.
@@ -394,13 +512,18 @@ Emruz`,
   );
 }
 
-/** Charge one reservation through an invoice. Idempotent per reservation, so a retry after a crash reuses the same invoice. */
-type ChargeRow = { id: string; product: string; stripe_customer_id: string; stripe_payment_method_id: string; invoice_id: string | null };
+type ChargeRow = {
+  id: string; product: string; price_cents: number; stripe_customer_id: string; stripe_payment_method_id: string; invoice_id: string | null;
+};
 
-async function chargeReservation(r: ChargeRow, offer: Offer) {
-  const price = await priceFor(offer.founder_key);
-  if (!price) throw new Error(`No price ${offer.founder_key}`);
-  const tax = (await siteSettings()).stripeAutomaticTax;
+/**
+ * Charge one reservation through an invoice. Idempotent per reservation, so a retry after a crash reuses
+ * the same invoice. The Stripe price must still be the price locked at reservation (#125, logic-1).
+ */
+async function chargeReservation(r: ChargeRow, price: Stripe.Price, tax: boolean) {
+  if (price.unit_amount !== r.price_cents) {
+    throw new Error(`Stripe price ${price.id} is ${price.unit_amount} cents, the reservation is locked at ${r.price_cents}`);
+  }
   const s = stripe();
   // An invoice from an interrupted run is reused. A new one's idempotency key includes the
   // settings it was made with, so a retry after a refused request (bad settings) can succeed.
@@ -436,6 +559,24 @@ async function chargeReservation(r: ChargeRow, offer: Offer) {
   else await reservationDue(r.id, invoice);
 }
 
+/**
+ * A charge that threw (Stripe or database error, or a price mismatch): counted, with the error kept for
+ * admin. The row stays "charging" and is picked up again after 15 minutes; after MAX_CHARGE_ATTEMPTS it
+ * moves to payment_due (#125, edge-4). The founder gets the payment link only if an invoice exists.
+ */
+async function chargeFailed(r: ChargeRow, e: unknown) {
+  const error = (e instanceof Error ? e.message : String(e)).slice(0, 500);
+  const [row] = await db()<{ charge_attempts: number; invoice_id: string | null }[]>`
+    update reservations set charge_attempts = charge_attempts + 1, charge_error = ${error}
+    where id = ${r.id} and status = 'charging' returning charge_attempts, invoice_id`;
+  if (!row || row.charge_attempts < MAX_CHARGE_ATTEMPTS) return;
+  await logEvent('reservation_charge_failed', { product: r.product, id: r.id, attempts: row.charge_attempts, error }, { actor: 'launch' });
+  const invoice = row.invoice_id ? await stripe().invoices.retrieve(row.invoice_id).catch(() => null) : null;
+  if (invoice?.hosted_invoice_url && invoice.status === 'open') return reservationDue(r.id, invoice);
+  await db()`update reservations set status = 'payment_due', payment_due_since = coalesce(payment_due_since, now())
+    where id = ${r.id} and status = 'charging'`;
+}
+
 /** invoice.paid for a reservation invoice (for example after the founder paid the payment link). */
 export async function onReservationInvoicePaid(inv: Stripe.Invoice) {
   const id = inv.metadata?.reservation;
@@ -447,103 +588,225 @@ export async function onReservationInvoiceFailed(inv: Stripe.Invoice) {
   if (id) await reservationDue(id, inv);
 }
 
-const BATCH = 20;
+/**
+ * Refund or lost dispute: product licences by payment intent, or by the invoice that payment belongs to
+ * (founder licences may have only the invoice, #125, logic-4).
+ */
+export async function revokeLicencesForPayment(paymentIntent: string | null, category: 'refund' | 'chargeback'): Promise<number> {
+  if (!paymentIntent) return 0;
+  const n = await revokeLicences({ paymentIntent }, category);
+  if (n) return n;
+  const payments = await stripe().invoicePayments.list({ payment: { type: 'payment_intent', payment_intent: paymentIntent }, limit: 1 });
+  const invoiceId = sid(payments.data[0]?.invoice);
+  return invoiceId ? revokeLicences({ invoiceId }, category) : 0;
+}
 
 /**
- * Scheduled work (runs every 15 minutes): charge due reservations in small batches, release
- * places whose payment hold has ended, and send the beta testers' launch offer and reminder.
+ * Release a place whose payment hold ended. The invoice must be voided first: a void that fails, or an
+ * invoice paid meanwhile, keeps the place (paid issues the licence), so nobody pays without a licence
+ * (#125, logic-2). Returns true when released.
  */
-export async function runLaunchTick(now = Date.now()): Promise<Record<string, number>> {
-  const out = { charged: 0, released: 0, betaLaunch: 0, betaReminder: 0 };
+async function releaseHold(h: { id: string; email: string; invoice_id: string | null }): Promise<boolean> {
+  if (h.invoice_id) {
+    const s = stripe();
+    let invoice = await s.invoices.retrieve(h.invoice_id);
+    if (invoice.status === 'paid') {
+      await reservationPaid(h.id, invoice);
+      return false;
+    }
+    if (invoice.status === 'draft') await s.invoices.del(h.invoice_id);
+    else if (invoice.status === 'open' || invoice.status === 'uncollectible') {
+      try {
+        await s.invoices.voidInvoice(h.invoice_id);
+      } catch (e) {
+        console.error(`void ${h.invoice_id} failed`, e);
+        invoice = await s.invoices.retrieve(h.invoice_id);
+        if (invoice.status === 'paid') await reservationPaid(h.id, invoice);
+        return false;
+      }
+    }
+  }
+  const [r] = await db()`update reservations set status = 'released' where id = ${h.id} and status = 'payment_due' returning id`;
+  if (!r) return false;
+  await mailSafely(h.email, "Your founder's place has been released", `We didn't receive payment within ${PAYMENT_HOLD_DAYS} days, so your founder's place has been released and the invoice cancelled.\n\nYou can still buy at the regular price.\n\nEmruz`);
+  return true;
+}
+
+const BATCH = 20;
+const CHARGE_CONCURRENCY = 4;
+/** The tick stops starting new work after this long, below the function timeout (#125, edge-5). */
+const TICK_BUDGET_MS = 7000;
+
+type TickOut = { charged: number; failed: number; released: number; licences: number; betaLaunch: number; betaReminder: number; errors: number };
+
+/**
+ * Scheduled work (runs every 15 minutes): charge due reservations in small batches, release places whose
+ * payment hold has ended, issue licences a failed run missed, and send the beta testers' launch offer and
+ * reminder. Each offer runs on its own, so one failing doesn't stop the others; everything stops starting
+ * new work at the time budget and carries on at the next tick.
+ */
+export async function runLaunchTick(now = Date.now(), budgetMs = TICK_BUDGET_MS): Promise<TickOut> {
+  const started = Date.now();
+  const more = () => Date.now() - started < budgetMs;
+  const out: TickOut = { charged: 0, failed: 0, released: 0, licences: 0, betaLaunch: 0, betaReminder: 0, errors: 0 };
   const offers = await db()<Offer[]>`select * from product_offers where closed_at is not null and cancelled_at is null`;
   for (const o of offers) {
     if (offerPhase(o, now) !== 'launched') continue;
-    // Charge: claim reserved rows (and stale "charging" rows left by an interrupted run)
-    const due = await db()<ChargeRow[]>`
-      update reservations set status = 'charging', charging_since = now() where id in (
-        select id from reservations where product = ${o.product}
-          and (status = 'reserved' or (status = 'charging' and charging_since < now() - interval '15 minutes'))
-        order by created_at limit ${BATCH} for update skip locked)
-      returning id, product, stripe_customer_id, stripe_payment_method_id, invoice_id`;
-    for (const r of due) {
-      try {
-        await chargeReservation(r, o);
-        out.charged++;
-      } catch (e) {
-        console.error(`charge ${r.id} failed`, e);
-      }
+    try {
+      await tickOffer(o, now, more, out);
+    } catch (e) {
+      out.errors++;
+      console.error(`launch tick for ${o.product} failed`, e);
     }
-    // Release places whose payment hold has ended
-    const holds = await db()<{ id: string; email: string; invoice_id: string | null; payment_due_since: Date }[]>`
-      select id, email, invoice_id, payment_due_since from reservations where product = ${o.product} and status = 'payment_due'`;
-    for (const h of holds.filter((x) => holdExpired(x.payment_due_since, now))) {
-      if (h.invoice_id) await stripe().invoices.voidInvoice(h.invoice_id).catch((e) => console.error('void failed', e));
-      const [r] = await db()`update reservations set status = 'released' where id = ${h.id} and status = 'payment_due' returning id`;
-      if (r) {
-        out.released++;
-        await sendEmail(h.email, "Your founder's place has been released", `We didn't receive payment within ${PAYMENT_HOLD_DAYS} days, so your founder's place has been released and the invoice cancelled.\n\nYou can still buy at the regular price.\n\nEmruz`).catch(() => {});
-      }
-    }
-    out.betaLaunch += await betaLaunchEmails(o, now);
-    out.betaReminder += await betaReminderEmails(o, now);
   }
   return out;
 }
 
-async function betaTesters(product: string) {
-  return db()<{ email: string }[]>`select email from product_licences where product = ${product} and kind = 'beta' and status = 'active'`;
+async function tickOffer(o: Offer, now: number, more: () => boolean, out: TickOut) {
+  // Charge: claim reserved rows (and stale "charging" rows left by an interrupted or failed run) whose
+  // founder had the announcement NOTICE_DAYS ago, while the offer is still not cancelled (sens-7)
+  if (more()) {
+    const price = await priceFor(o.founder_key);
+    const tax = (await siteSettings()).stripeAutomaticTax;
+    const due = await db()<ChargeRow[]>`
+      update reservations set status = 'charging', charging_since = now() where id in (
+        select r.id from reservations r where r.product = ${o.product}
+          and (r.status = 'reserved' or (r.status = 'charging' and r.charging_since < now() - interval '15 minutes'))
+          and r.notice_sent_at is not null and r.notice_sent_at <= now() - make_interval(days => ${NOTICE_DAYS})
+          and exists (select 1 from product_offers p where p.product = r.product and p.cancelled_at is null and p.charge_at <= now())
+        order by r.created_at limit ${BATCH} for update skip locked)
+      returning id, product, price_cents, stripe_customer_id, stripe_payment_method_id, invoice_id`;
+    const skipped: string[] = [];
+    await mapLimit(due, CHARGE_CONCURRENCY, async (r) => {
+      if (!more()) {
+        skipped.push(r.id);
+        return;
+      }
+      try {
+        if (!price) throw new Error(`No one-time USD Stripe price with lookup key ${o.founder_key}`);
+        await chargeReservation(r, price, tax);
+        out.charged++;
+      } catch (e) {
+        out.failed++;
+        console.error(`charge ${r.id} failed`, e);
+        await chargeFailed(r, e).catch((e2) => console.error(`charge ${r.id}: recording the failure failed`, e2));
+      }
+    });
+    // Claimed but not started before the time budget: back in the queue for the next tick
+    if (skipped.length) {
+      await db()`update reservations set status = 'reserved', charging_since = null
+        where id = any(${skipped}) and status = 'charging' and invoice_id is null`;
+    }
+  }
+  // Release places whose payment hold has ended (rows with no invoice wait for the admin: nobody could pay them)
+  if (more()) {
+    const holds = await db()<{ id: string; email: string; invoice_id: string | null; payment_due_since: Date }[]>`
+      select id, email, invoice_id, payment_due_since from reservations
+      where product = ${o.product} and status = 'payment_due' and invoice_url is not null`;
+    for (const h of holds.filter((x) => holdExpired(x.payment_due_since, now))) {
+      if (!more()) break;
+      try {
+        if (await releaseHold(h)) out.released++;
+      } catch (e) {
+        out.errors++;
+        console.error(`release ${h.id} failed`, e);
+      }
+    }
+  }
+  // Paid with no licence: an earlier run failed between the two (edge-1)
+  if (more()) {
+    const orphans = await db()<(LicenceTarget & { invoice_id: string | null })[]>`
+      select r.id, r.product, r.email, r.account_id, r.invoice_id from reservations r
+      where r.product = ${o.product} and r.status = 'paid' and r.charged_at < now() - interval '10 minutes'
+        and not exists (select 1 from product_licences l where l.reservation_id = r.id)
+      order by r.charged_at limit ${BATCH}`;
+    for (const r of orphans) {
+      if (!more()) break;
+      try {
+        await issueFounderLicence(r, r.invoice_id);
+        out.licences++;
+      } catch (e) {
+        out.errors++;
+        console.error(`licence for reservation ${r.id} failed`, e);
+      }
+    }
+  }
+  if (more()) out.betaLaunch += await betaLaunchEmails(o, now, more);
+  if (more()) out.betaReminder += await betaReminderEmails(o, now, more);
 }
 
-async function betaLaunchEmails(o: Offer, now: number): Promise<number> {
-  if (o.launch_sent_at || !o.beta_cents || !o.charge_at) return 0;
-  // The beta tester lifetime is a founder offer (#138): once its places or last day are gone, testers only hear when the beta ends.
-  // Read before the claim, so a failed read retries on the next tick instead of losing the email (#149 review)
-  const status = await betaOfferStatus(o, now);
-  const [claimed] = await db()`update product_offers set launch_sent_at = now() where product = ${o.product} and launch_sent_at is null returning product`;
-  if (!claimed) return 0;
-  const name = (await waitlistProduct(o.product))?.name ?? o.product;
+type Tester = { id: string; email: string };
+
+/**
+ * The beta testers' launch email, once per licence (#125, edge-3): each licence is marked when its
+ * email goes and a failed batch is retried at the next tick. Testers approved after release get it too.
+ */
+async function betaLaunchEmails(o: Offer, now: number, more: () => boolean): Promise<number> {
+  if (!o.beta_cents || !o.charge_at) return 0;
   const end = betaWindowEnd(o.charge_at, o.beta_window_days);
-  const testers = await betaTesters(o.product);
+  if (now >= end.getTime()) return 0;
+  // The beta tester lifetime is a founder offer (#138): once its places or last day are gone, testers only hear when the beta ends
+  const status = await betaOfferStatus(o, now);
+  const name = (await waitlistProduct(o.product))?.name ?? o.product;
   const buyBy = status.ends;
-  if (!status.open || !buyBy) {
-    return sendEmailBatch(
-      testers.map((t) => ({
-        to: t.email,
-        subject: `${name} is released`,
-        text: `${name} is released, and thank you for testing it. The beta tester lifetime offer has closed, so your beta licence stops working on ${end.toISOString().slice(0, 10)}.
+  const mail = (t: Tester) =>
+    !status.open || !buyBy
+      ? {
+          to: t.email,
+          subject: `${name} is released`,
+          text: `${name} is released, and thank you for testing it. The beta tester lifetime offer has closed, so your beta licence stops working on ${end.toISOString().slice(0, 10)}.
 
 Emruz`,
-      })),
-    );
-  }
-  return sendEmailBatch(
-    testers.map((t) => ({
-      to: t.email,
-      subject: `${name} is released: your beta tester price`,
-      text: `${name} is released, and thank you for testing it. As a beta tester you can keep it with a lifetime licence for ${dollars(o.beta_cents!)}, your key stays the same. It's a founder offer: ${status.left} of ${status.places} places left.
+        }
+      : {
+          to: t.email,
+          subject: `${name} is released: your beta tester price`,
+          text: `${name} is released, and thank you for testing it. As a beta tester you can keep it with a lifetime licence for ${dollars(o.beta_cents!)}, your key stays the same. It's a founder offer: ${status.left} of ${status.places} places left.
 
 Buy before ${buyBy.toISOString().slice(0, 10)}: ${SITE_URL}/reserve/beta?product=${o.product}
 
 The beta licence stops working on ${end.toISOString().slice(0, 10)}.
 
 Emruz`,
-    })),
-  );
+        };
+  const { sent } = await sendInChunks<Tester>({
+    claim: (n) => db()<Tester[]>`
+      update product_licences set launch_mailed_at = now() where id in (
+        select id from product_licences where product = ${o.product} and kind = 'beta' and status = 'active' and launch_mailed_at is null
+          and (expires_at is null or expires_at > now())
+        order by created_at limit ${n} for update skip locked)
+      returning id, email`,
+    unclaim: (ids) => db()`update product_licences set launch_mailed_at = null where id = any(${ids})`,
+    mail,
+    send: sendEmailBatch,
+    more,
+  });
+  if (!o.launch_sent_at) await db()`update product_offers set launch_sent_at = now() where product = ${o.product} and launch_sent_at is null`;
+  return sent;
 }
 
-async function betaReminderEmails(o: Offer, now: number): Promise<number> {
-  if (!o.beta_cents || !betaReminderDue(o.charge_at, o.beta_window_days, o.beta_reminded_at, now)) return 0;
-  const [claimed] = await db()`update product_offers set beta_reminded_at = now() where product = ${o.product} and beta_reminded_at is null returning product`;
-  if (!claimed) return 0;
+/** The reminder BETA_REMINDER_DAYS before the beta ends, once per licence still on the beta (#125, edge-3). */
+async function betaReminderEmails(o: Offer, now: number, more: () => boolean): Promise<number> {
+  if (!o.beta_cents || !betaReminderDue(o.charge_at, o.beta_window_days, null, now)) return 0;
   // No reminder once the beta tester lifetime has closed (#138)
   if (!(await betaOfferStatus(o, now)).open) return 0;
   const name = (await waitlistProduct(o.product))?.name ?? o.product;
   const end = betaWindowEnd(o.charge_at!, o.beta_window_days);
-  return sendEmailBatch(
-    (await betaTesters(o.product)).map((t) => ({
+  const { sent } = await sendInChunks<Tester>({
+    claim: (n) => db()<Tester[]>`
+      update product_licences set reminder_mailed_at = now() where id in (
+        select id from product_licences where product = ${o.product} and kind = 'beta' and status = 'active' and reminder_mailed_at is null
+        order by created_at limit ${n} for update skip locked)
+      returning id, email`,
+    unclaim: (ids) => db()`update product_licences set reminder_mailed_at = null where id = any(${ids})`,
+    mail: (t) => ({
       to: t.email,
       subject: `3 days left: keep ${name} for ${dollars(o.beta_cents!)}`,
       text: `Your ${name} beta licence ends on ${end.toISOString().slice(0, 10)}. Keep it with a lifetime licence for ${dollars(o.beta_cents!)}: ${SITE_URL}/reserve/beta?product=${o.product}\n\nEmruz`,
-    })),
-  );
+    }),
+    send: sendEmailBatch,
+    more,
+  });
+  if (!o.beta_reminded_at) await db()`update product_offers set beta_reminded_at = now() where product = ${o.product} and beta_reminded_at is null`;
+  return sent;
 }

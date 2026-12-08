@@ -115,7 +115,8 @@ const core: PrivacySection[] = [
   {
     key: 'waitlists',
     export: async (sql, s) =>
-      sql`select product, email, consent_text, source, ai_tools, beta_use, beta_status, confirmed_at, left_at, created_at
+      sql`select product, email, consent_text, source, ai_tools, beta_use, beta_status, confirmed_at, left_at, created_at,
+            pending_ai_tools, pending_beta_use, pending_beta, pending_at
           from waitlist where lower(email) = any(${emailsOf(s)}) order by created_at`,
     erase: async (tx, s) => (await tx`delete from waitlist where lower(email) = any(${emailsOf(s)})`).count,
   },
@@ -133,11 +134,20 @@ const core: PrivacySection[] = [
           where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
       licences: await sql`select product, key_last4, kind, source, status, expires_at, created_at from product_licences
           where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}) order by created_at`,
+      // Computers a licence is used on (#125)
+      licence_devices: await sql`select l.product, l.key_last4, d.name, d.platform, d.first_seen, d.last_seen
+          from product_licence_devices d join product_licences l on l.id = d.licence_id
+          where l.account_id = ${s.accountId} or lower(l.email) = any(${emailsOf(s)}) order by d.first_seen`,
     }),
-    // Paid purchases are kept; reservations that ended without a charge are removed (#114)
+    // Paid purchases are kept; reservations that ended without a charge are removed (#114). Beta licences
+    // (free) and every licence's computers are removed; lifetime licences stay as purchase records (#125, logic-7).
     erase: async (tx, s) =>
       (await tx`delete from reservations where (account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}))
-        and status in ('cancelled', 'released', 'project_cancelled')`).count,
+        and status in ('cancelled', 'released', 'project_cancelled')`).count +
+      (await tx`delete from product_licence_devices where licence_id in (select id from product_licences
+        where account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}))`).count +
+      (await tx`delete from product_licences where (account_id = ${s.accountId} or lower(email) = any(${emailsOf(s)}))
+        and kind = 'beta'`).count,
   },
   {
     key: 'connected_apps',

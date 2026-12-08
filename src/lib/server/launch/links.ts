@@ -12,8 +12,9 @@ function secret(): string {
 const PATH: Record<LinkPurpose, string> = {
   'waitlist-confirm': '/waitlist/confirm',
   'waitlist-leave': '/waitlist/leave',
+  'waitlist-update': '/waitlist/update',
   'reservation-cancel': '/reserve/cancel',
 };
 
-export const signedLink = (purpose: LinkPurpose, id: string) => `${SITE_URL}${PATH[purpose]}?${signedQuery(secret(), purpose, id)}`;
-export const checkLink = (purpose: LinkPurpose, id: unknown, sig: unknown): id is string => linkValid(secret(), purpose, id, sig);
+export const signedLink = (purpose: LinkPurpose, id: string, t?: string) => `${SITE_URL}${PATH[purpose]}?${signedQuery(secret(), purpose, id, t)}`;
+export const checkLink = (purpose: LinkPurpose, id: unknown, sig: unknown, t?: unknown): id is string => linkValid(secret(), purpose, id, sig, t);

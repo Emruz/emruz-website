@@ -43,7 +43,7 @@ export default async function BetaOfferPage({ searchParams }: { searchParams: Pr
       />
       <section className="py-8">
         <Container>
-          {err && ERR[err] && <p role="alert" className="mb-4 text-sm text-danger-strong">{ERR[err]}</p>}
+          {err && Object.hasOwn(ERR, err) && <p role="alert" className="mb-4 text-sm text-danger-strong">{ERR[err]}</p>}
           {open && p ? (
             account ? (
               isTester ? (

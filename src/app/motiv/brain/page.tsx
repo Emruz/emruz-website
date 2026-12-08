@@ -144,7 +144,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
           <p className="mt-2 text-body">
             Motiv Brain is planned to launch as a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro. Lifetimes are founder offers only.` : ''} Prices in USD; sales tax is added where it applies.
           </p>
-          {reserve && RESERVE_ERRORS[reserve] && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
+          {reserve && Object.hasOwn(RESERVE_ERRORS, reserve) && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
           {showFounder && o && (
             <div className="mt-6 max-w-xl rounded-xl border-2 border-primary bg-page p-6">
               <h3 className="text-xl font-bold text-heading">Founder&apos;s lifetime</h3>

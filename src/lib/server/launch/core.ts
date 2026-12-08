@@ -15,6 +15,10 @@ export const BETA_REMINDER_DAYS = 3;
 export const BETA_LEASE_DAYS = 14;
 /** Computers per licence. */
 export const LICENCE_DEVICES = 3;
+/** Failed charge attempts (one per tick) before a reservation moves to payment_due with its error shown in admin (#125). */
+export const MAX_CHARGE_ATTEMPTS = 3;
+/** Days a waiting-list confirmation link works (#125); unconfirmed sign-ups are purged after 7 days too. */
+export const CONFIRM_LINK_DAYS = 7;
 
 export const AUDIENCES = ['founders', 'beta', 'waitlist'] as const;
 export type Audience = (typeof AUDIENCES)[number];
@@ -219,22 +223,82 @@ export function betaOfferOpen(o: OfferRow & { beta_cents: number | null; beta_wi
 
 // ---------- Signed links and hashed keys ----------
 
-export type LinkPurpose = 'waitlist-confirm' | 'waitlist-leave' | 'reservation-cancel';
+export type LinkPurpose = 'waitlist-confirm' | 'waitlist-leave' | 'waitlist-update' | 'reservation-cancel';
 
 /** Signature for a link: HMAC-SHA256 over purpose and record id, base64url, 32 characters. Nothing is stored. */
-export function linkSignature(secret: string, purpose: LinkPurpose, id: string): string {
-  return crypto.createHmac('sha256', secret).update(`${purpose}:${id}`).digest('base64url').slice(0, 32);
+export function linkSignature(secret: string, purpose: LinkPurpose, id: string, t?: string): string {
+  return crypto.createHmac('sha256', secret).update(`${purpose}:${id}${t === undefined ? '' : `:${t}`}`).digest('base64url').slice(0, 32);
 }
 
-export function linkValid(secret: string, purpose: LinkPurpose, id: unknown, sig: unknown): boolean {
+export function linkValid(secret: string, purpose: LinkPurpose, id: unknown, sig: unknown, t?: unknown): boolean {
   if (typeof id !== 'string' || typeof sig !== 'string' || !/^[0-9a-f-]{36}$/.test(id) || sig.length !== 32) return false;
-  const want = Buffer.from(linkSignature(secret, purpose, id));
+  if (t !== undefined && (typeof t !== 'string' || !/^\d{1,15}$/.test(t))) return false;
+  const want = Buffer.from(linkSignature(secret, purpose, id, t as string | undefined));
   const got = Buffer.from(sig);
   return want.length === got.length && crypto.timingSafeEqual(want, got);
 }
 
 /** Query string for a signed link. */
-export const signedQuery = (secret: string, purpose: LinkPurpose, id: string) => `id=${id}&sig=${linkSignature(secret, purpose, id)}`;
+/** A link's query string. `t` (request time in ms) is signed too, for links that expire (#125). */
+export const signedQuery = (secret: string, purpose: LinkPurpose, id: string, t?: string) =>
+  `id=${id}${t === undefined ? '' : `&t=${t}`}&sig=${linkSignature(secret, purpose, id, t)}`;
+
+/** A waiting-list confirmation link is good for CONFIRM_LINK_DAYS from the request (#125). */
+export const confirmLinkFresh = (t: string, now = Date.now()) => {
+  const at = Number(t);
+  return Number.isSafeInteger(at) && at <= now + 60_000 && now - at <= CONFIRM_LINK_DAYS * DAY;
+};
+
+/** Run fn over items, at most `limit` at a time, in order of start (#125). */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+export interface Mail { to: string; subject: string; text: string }
+
+/**
+ * Send a one-off email to a group, 100 at a time, marking each recipient when their email goes (#125).
+ * `claim` marks and returns up to n unsent rows; `unclaim` clears the mark when their batch fails, so
+ * the next run retries only those. Stops at the first failed batch or when `more` says time is up.
+ */
+export async function sendInChunks<Row extends { id: string }>(opts: {
+  claim: (n: number) => Promise<Row[]>;
+  unclaim: (ids: string[]) => Promise<unknown>;
+  mail: (row: Row) => Mail;
+  send: (mails: Mail[]) => Promise<number>;
+  more?: () => boolean;
+}): Promise<{ sent: number; failed: number }> {
+  const CHUNK = 100;
+  let sent = 0;
+  let failed = 0;
+  while (!opts.more || opts.more()) {
+    const rows = await opts.claim(CHUNK);
+    if (!rows.length) break;
+    let n = 0;
+    try {
+      n = await opts.send(rows.map(opts.mail));
+    } catch (e) {
+      console.error('email batch failed', e);
+    }
+    if (n < rows.length) {
+      await opts.unclaim(rows.map((r) => r.id));
+      failed += rows.length;
+      break;
+    }
+    sent += n;
+    if (rows.length < CHUNK) break;
+  }
+  return { sent, failed };
+}
 
 /** How a licence key is stored: SHA-256 of its canonical form. */
 export const keyHash = (canonicalKey: string) => crypto.createHash('sha256').update(canonicalKey, 'utf8').digest('hex');

@@ -48,6 +48,10 @@ After opening the pull request, ship polls it every 15 seconds and prints the ch
 
 Waiting lists, founder's offers, the Motiv Brain beta and updates: see `docs/launches.md` (needs `LAUNCH_TICK_SECRET`).
 
+## Email and bot checks
+
+Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, email sign-in) have a bot check with no outside service. Signed-out visitors see no Sign in in the header; `/signin` folds the email link under "Other ways to sign in". See `docs/email.md` (#149, live after `npm run ship` merges v26.12.2).
+
 ## Site settings
 
 Sales switches, lease length, seats, the kits release hold and contact and alert addresses are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).

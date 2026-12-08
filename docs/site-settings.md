@@ -26,6 +26,7 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Reply-to address | `EMAIL_REPLY_TO` | info@emruz.com | One email address |
 | Sales leads to (#96) | None (new) | sales@emruz.com | One email address |
 | Support requests to (#96) | None (new) | support@emruz.com | One email address |
+| Daily email budget (#149) | None (new) | 80 | 0 to 9999. Once today's sends (UTC day, as Resend counts) reach it, newsletter and waiting list confirmations, chat emails, notices and alerts wait; sign-in links, receipts and licences still go. See `/admin/email` |
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 

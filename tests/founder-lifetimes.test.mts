@@ -109,5 +109,16 @@ const terms = flat(read('src/app/terms/page.tsx'));
 assert.match(terms, /Every lifetime plan Emruz sells is a founder offer/, 'terms section 3');
 assert.match(terms, /stops selling when its places run out or after its closing date, whichever comes first/);
 assert.match(terms, /reservations close on the closing date shown on the Motiv Brain page or when the places run out/, 'terms Brain reservation');
+assert.match(terms, /beta tester&apos;s lifetime licence is a founder offer/, 'terms beta tester lifetime');
+
+// ---------- Beta tester lifetime is a founder offer too ----------
+const offerSrc = read('src/lib/server/launch/offer.ts');
+assert.match(offerSrc, /open: betaOfferOpen\(o, now\) && founderOpen\(terms, r\.n, now\)/, 'beta window and founder places and day');
+assert.match(flat(offerSrc), /from product_licences where product = \$\{o\.product\} and source = 'beta_offer'/, 'every upgraded beta licence counts, refunded or not');
+assert.match(offerSrc, /Math\.min\(window, last\)/, 'buy-by day is the earlier of the window end and the last day');
+assert.match(offerSrc, /if \(!\(await betaOfferStatus\(o, now\)\)\.open\) return 0;/, 'no reminder once closed');
+assert.match(offerSrc, /beta tester lifetime offer has closed/, 'launch email says it has closed');
+assert.match(read('src/lib/server/launch/beta.ts'), /!\(await betaOfferStatus\(o, now\)\)\.open\) return \{ ok: false, reason: 'not_open' \}/, 'checkout refuses a closed beta lifetime');
+assert.match(read('src/app/reserve/beta/page.tsx'), /places left/);
 
 console.log('founder lifetimes ok');

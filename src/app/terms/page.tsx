@@ -194,7 +194,9 @@ export default function TermsPage() {
         </li>
         <li>
           A beta licence ends 14 days after release unless you buy the beta tester&apos;s lifetime licence in that
-          time; we email you on release day and before the end. When it ends, the command-line version stops
+          time; we email you on release day and before the end. The beta tester&apos;s lifetime licence is a founder
+          offer like every lifetime plan: it has limited places and a closing date, and stops selling when either runs
+          out, even inside those 14 days. When the beta licence ends, the command-line version stops
           working. Your vault files stay yours and stay readable.
         </li>
         <li>Beta licence keys are personal and must not be shared.</li>

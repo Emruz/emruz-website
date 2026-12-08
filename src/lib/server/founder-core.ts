@@ -3,7 +3,7 @@
 import 'server-only';
 
 /** The offers that sell a lifetime. Emruz Suite joins this list once it exists. */
-export const FOUNDER_OFFERS = ['motiv', 'brain', 'kits'] as const;
+export const FOUNDER_OFFERS = ['motiv', 'brain', 'brain_beta', 'kits'] as const;
 export type FounderOffer = (typeof FOUNDER_OFFERS)[number];
 
 /** Places and last day of one offer, from site settings. */

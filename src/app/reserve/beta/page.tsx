@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Container, DetailHeader } from '@/components';
 import { db } from '@/lib/server/db';
-import { betaOfferOpen, betaWindowEnd, dollars, isProductKey } from '@/lib/server/launch/core';
-import { getOffer } from '@/lib/server/launch/offer';
+import { dollars, isProductKey } from '@/lib/server/launch/core';
+import { betaOfferStatus, getOffer } from '@/lib/server/launch/offer';
 import { currentAccount } from '@/lib/server/session';
 import { waitlistProduct } from '@/lib/server/waitlist';
 
@@ -21,7 +21,9 @@ export default async function BetaOfferPage({ searchParams }: { searchParams: Pr
   const p = isProductKey(product) ? await waitlistProduct(product) : null;
   const o = p ? await getOffer(p.key) : null;
   const account = await currentAccount();
-  const open = !!o && betaOfferOpen(o);
+  // A founder offer (#138): places and a last day, as well as the beta window
+  const status = o?.beta_cents ? await betaOfferStatus(o).catch(() => null) : null;
+  const open = !!status?.open && !!status.ends;
   let isTester = false;
   if (account && p) {
     const [l] = await db()`select 1 from product_licences where product = ${p.key} and source in ('beta', 'beta_offer') and status = 'active'
@@ -35,7 +37,7 @@ export default async function BetaOfferPage({ searchParams }: { searchParams: Pr
         title={p ? `Keep ${p.name}` : 'Beta tester offer'}
         summary={
           open && o
-            ? `Thank you for testing. Keep ${p!.name} with a lifetime licence for ${dollars(o.beta_cents!)}, until ${betaWindowEnd(o.charge_at!, o.beta_window_days).toISOString().slice(0, 10)}. Your key stays the same.`
+            ? `Thank you for testing. Keep ${p!.name} with a lifetime licence for ${dollars(o.beta_cents!)}, until ${status!.ends!.toISOString().slice(0, 10)}. Founder offer: ${status!.left} of ${status!.places} places left. Your key stays the same.`
             : 'This offer is not open right now.'
         }
       />

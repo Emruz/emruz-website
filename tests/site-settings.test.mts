@@ -20,7 +20,7 @@ const RETIRED = ['STRIPE_PRICE_MONTHLY', 'STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_LI
 
 // ---------- Registry ----------
 assert.deepEqual(SETTINGS.filter((s) => s.env).map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
-assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'motiv_lifetime_places', 'motiv_lifetime_until', 'brain_lifetime_places', 'brain_lifetime_until', 'kits_lifetime_places', 'sales_to', 'support_to', 'kb_hold', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116, #138)');
+assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'motiv_lifetime_places', 'motiv_lifetime_until', 'brain_lifetime_places', 'brain_lifetime_until', 'brain_beta_lifetime_places', 'brain_beta_lifetime_until', 'kits_lifetime_places', 'sales_to', 'support_to', 'kb_hold', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116, #138)');
 assert.equal(new Set(SETTINGS.map((s) => s.key)).size, SETTINGS.length, 'keys are unique');
 for (const s of [...SETTINGS.map((d) => d.key), KITS_LAUNCH_DATE]) assert.match(s, /^[a-z_]{1,40}$/, `${s} fits the migration 027 check`);
 for (const s of SETTINGS) {
@@ -34,7 +34,7 @@ assert.equal(settingDef('nope'), undefined);
 const d = resolveSettings({});
 assert.equal(d.kitsSalesOpen, false);
 assert.equal(d.motivSalesOpen, false);
-assert.deepEqual(d.founder, { motiv: { places: 152, until: '2027-12-21' }, brain: { places: 152, until: '2027-12-21' }, kits: { places: 152, until: '2027-12-21' } }, 'founder lifetimes (#138)');
+assert.deepEqual(d.founder, { motiv: { places: 152, until: '2027-12-21' }, brain: { places: 152, until: '2027-12-21' }, brain_beta: { places: 152, until: '2027-12-21' }, kits: { places: 152, until: '2027-12-21' } }, 'founder lifetimes (#138)');
 assert.equal(d.skillsRef, null);
 assert.equal(d.motivDefaultSeats, 2);
 assert.equal(d.motivLeaseDays, 30);

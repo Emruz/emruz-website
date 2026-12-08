@@ -6,7 +6,7 @@ import type { FounderOffer, FounderTerms } from './founder-core';
 /** Founder lifetime defaults (#138), set by the owner on 2026-12-06. Same as FOUNDER_PLACES and FOUNDER_UNTIL in founder-core. */
 const FOUNDER_PLACES = 152;
 const FOUNDER_UNTIL = '2027-12-21';
-const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'kits'];
+const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'brain_beta', 'kits'];
 
 export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 'release';
 
@@ -38,6 +38,8 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'motiv_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Pro lifetime last day', help: 'Last day the Motiv Pro lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'brain_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Brain founder places', help: 'Most Motiv Brain reservations held at once.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'brain_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Brain founder last day', help: 'Last day to reserve a Motiv Brain founder place (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
+  { key: 'brain_beta_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Brain beta tester lifetime places', help: 'Most beta tester lifetimes sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'brain_beta_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Brain beta tester lifetime last day', help: 'Last day a beta tester can buy the lifetime (UTC), even if the beta window runs longer. A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'kits_lifetime_places', group: 'Founder lifetimes', label: 'Kits lifetime places', help: 'Most kits lifetimes (All kits) sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Founder lifetimes', label: 'Kits lifetime last day', help: 'Last day the kits lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'stripe_automatic_tax', env: 'STRIPE_AUTOMATIC_TAX', group: 'Stripe', label: 'Sales tax at checkout', help: 'Stripe Tax on Motiv and kits checkouts. Off only for a sandbox, where Stripe Tax cannot be turned on.', kind: 'switch', fallback: 'true' },

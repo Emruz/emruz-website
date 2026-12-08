@@ -1,6 +1,6 @@
 # PR review: fix/149-stop-subscription-bombing
 
-Commit: 35ce0a2d19be6899267bce7dfcfe1d9efc22c60f
+Commit: 44e43359410f404b481f63275791bb250f13127b
 Base: db04130bb827d3bde45be9e53b0dc74b4a34e861
 Date: 2026-12-08
 Critical: 0
@@ -17,6 +17,7 @@ Low: 3
 - Lanes: logic, injection and data access, edge cases and performance, sensitive paths. Isolated: yes, four separate agents at 64bdb50. Over 1,500 lines, so each lane covered the whole diff from its own angle rather than a split by file.
 - Verification: done in the main session while fixing, not by a separate verifier agent. Each finding was read against the code before fixing or accepting.
 - Fixes landed in 35ce0a2 (this commit). They were checked with the tests, type check and lint, not by a second lane run.
+- After the first ship attempt, CodeQL flagged tests/site-content.test.mts:13 (incomplete escaping in a test regex). Fixed in the commit this record names: the changelog check now escapes every regex character. Test-only, no runtime change.
 - Sensitive paths touched: auth (email sign-in, bot check, OAuth sign-in link), payments (Motiv lifetime checkout, founder places, Brain reservations and beta offer, kits lifetime), data deletion (purge of unconfirmed sign-ups, email_log, rate_limits; migration 045 adds a table only).
 
 ## Findings

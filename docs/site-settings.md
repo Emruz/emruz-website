@@ -15,6 +15,8 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Motiv Pro lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day ends the offer |
 | Motiv Brain founder places (#138) | None (new) | 152 | 1 to 9999. Reservations that hold a place. Replaces `product_offers.founder_cap`, which is no longer read |
 | Motiv Brain founder last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day stops new reservations |
+| Motiv Brain beta tester lifetime places (#138) | None (new) | 152 | 1 to 9999. Beta licences upgraded to lifetime; refunded ones count |
+| Motiv Brain beta tester lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC). The offer ends at this day or the end of the beta window, whichever is first |
 | Kits lifetime places (#138) | None (new) | 152 | 1 to 9999. Was `kits.lifetimeCap` in `config.ts`; refunded ones count |
 | Kits lifetime last day | `KITS_LIFETIME_UNTIL` | 2027-12-21 (was 2027-12-31) | A real day (UTC); a past day ends the offer |
 | Sales tax at checkout | `STRIPE_AUTOMATIC_TAX` | On | On or off (off only in a sandbox) |
@@ -27,7 +29,7 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 
-The six founder lifetime settings (#138) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. Emruz Suite gets its own pair once it exists.
+The eight founder lifetime settings (#138) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. Emruz Suite gets its own pair once it exists.
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

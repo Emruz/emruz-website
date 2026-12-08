@@ -37,7 +37,7 @@ assert.equal(d.motivSalesOpen, false);
 assert.equal(d.kitsLifetimeUntil, '2027-12-31');
 assert.equal(d.skillsRef, null);
 assert.equal(d.motivDefaultSeats, 2);
-assert.equal(d.motivLeaseDays, 14);
+assert.equal(d.motivLeaseDays, 30);
 assert.equal(d.motivPastDueGraceDays, 7);
 assert.ok(!('stripePrices' in d), 'Motiv prices are found by Stripe lookup key, not set here (#87)');
 assert.ok(!SETTINGS.some((x) => x.key.startsWith('stripe_price_')), 'no Motiv price settings (#87)');
@@ -73,7 +73,7 @@ assert.equal(s.skillsRef, 'v2026.11.5');
 assert.equal(s.kitsLaunchDate, '2026-12-01');
 // A stored value that no longer passes falls back to the default rather than breaking the site
 const bad = resolveSettings({ motiv_lease_days: '0', motiv_default_seats: 'lots', kits_lifetime_until: '2027-02-30', contact_to: 'nope', skills_ref: 'main', kits_launch_date: 'soon' });
-assert.equal(bad.motivLeaseDays, 14);
+assert.equal(bad.motivLeaseDays, 30);
 assert.equal(bad.motivDefaultSeats, 2);
 assert.equal(bad.kitsLifetimeUntil, '2027-12-31');
 assert.equal(bad.contactTo, 'info@emruz.com');
@@ -185,7 +185,7 @@ console.log('site settings tests passed');
   assert.equal(r.kitsLifetimeUntil, '2026-12-01');
   assert.equal(r.stripeAutomaticTax, false);
   assert.equal(r.kitsSalesOpen, true);
-  assert.equal(r.motivLeaseDays, 14, 'out-of-range variable falls back to the default');
+  assert.equal(r.motivLeaseDays, 30, 'out-of-range variable falls back to the default');
   assert.equal(resolveSettings({ kits_sales_open: 'false' }, env).kitsSalesOpen, false, 'saved value wins');
   assert.equal(resolveSettings({}, {}).skillsRef, null);
 }

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Container } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
 import { motivPrivacy, softwareProducts } from '@/content/products';
+import { siteSettings } from '@/lib/server/settings';
 
 // Home, software first (#113, panel product/ux/panel/home-layout, option A): what Emruz makes,
 // how they connect (#141: right under the hero), the three products, privacy, then one row for businesses and a short FAQ.
@@ -22,9 +23,6 @@ const together = [
   { title: 'Emruz kits check the work', text: 'Claude skills that test releases and record technical decisions. Planned: they will read your project context from Motiv Brain.' },
 ];
 
-/** Approved Motiv privacy claims, word for word from the Motiv page. */
-const privacy = motivPrivacy.slice(0, 3);
-
 const business = [
   { label: 'Security, cloud and AI services', href: '/services' },
   { label: 'Assessments', href: '/assessments' },
@@ -36,7 +34,6 @@ const faq = [
     q: 'Do I need all three products?',
     a: 'No. Motiv and the kits each work on their own, and Motiv Brain will too. Connecting Motiv meetings and the kits to Motiv Brain is planned.',
   },
-  { q: 'Where does my meeting audio go?', a: motivPrivacy[0].description },
   {
     q: 'Can I start for free?',
     a: "Yes. Motiv has a free version, and the Release Kit's free skills (testing, plus name, trademark and open-source license checks) work with any Emruz account.",
@@ -44,7 +41,11 @@ const faq = [
   { q: 'When is Motiv Brain available?', a: "It isn't available yet. Join the waiting list on the Motiv Brain page and we'll email you when it is." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { motivLeaseDays } = await siteSettings();
+  /** Approved Motiv privacy claims, word for word from the Motiv page. */
+  const privacy = motivPrivacy(motivLeaseDays).slice(0, 3);
+  const questions = [faq[0], { q: 'Where does my meeting audio go?', a: privacy[0].description }, ...faq.slice(1)];
   return (
     <>
       {/* Hero: one filled button, Try Motiv free, with the price under it (#141) */}
@@ -181,7 +182,7 @@ export default function Home() {
         <Container size="sm">
           <h2 id="faq-heading" className="text-2xl md:text-3xl font-bold text-heading">Questions</h2>
           <div className="mt-6 divide-y divide-line rounded-xl border border-line">
-            {faq.map((item) => (
+            {questions.map((item) => (
               <details key={item.q} className="group px-5 py-4">
                 <summary className="cursor-pointer font-semibold text-heading">{item.q}</summary>
                 <p className="mt-2 text-body">{item.a}</p>

@@ -69,6 +69,12 @@ assert.match(read('src/content/products.ts'), /transcript text, participant name
 
 // Linked from /motiv, /motiv/privacy, the footer, the legal sidebar, site search and the sitemap
 assert.match(read('src/app/motiv/page.tsx'), /href="\/motiv\/security"/, '/motiv links the sheet');
+const motivPage = read('src/app/motiv/page.tsx');
+const faq = motivPage.slice(motivPage.indexOf('<section id="faq"'));
+assert.ok(faq.length > 100, '/motiv has a Questions section with id="faq"');
+assert.match(motivPage, /\{ label: 'Questions', href: '#faq' \}/, 'the /motiv section links include Questions');
+assert.match(faq, /Can my security team review it\?[\s\S]*href="\/motiv\/security"/, 'the /motiv FAQ links the sheet');
+assert.match(faq, /up to \{leaseDays\} days/, 'the FAQ offline period follows the lease setting');
 assert.match(read('src/components/Footer.tsx'), /href: '\/motiv\/security'/, 'footer links the sheet');
 assert.match(read('src/components/LegalPage.tsx'), /href: '\/motiv\/security'/, 'legal sidebar links the sheet');
 assert.match(read('src/content/navigation.ts'), /href: '\/motiv\/security'/, 'site search knows the sheet');

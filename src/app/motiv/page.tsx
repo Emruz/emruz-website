@@ -15,7 +15,8 @@ const privacyIcons = [Lock, Cpu, EyeOff, CalendarCheck];
 const plans = motivPlans;
 
 export default async function MotivPage() {
-  const { motivSalesOpen: salesOpen } = await siteSettings();
+  const { motivSalesOpen: salesOpen, motivLeaseDays: leaseDays } = await siteSettings();
+  const privacy = motivPrivacy(leaseDays);
   return (
     <>
       <DetailHeader
@@ -32,6 +33,7 @@ export default async function MotivPage() {
           { label: 'Privacy', href: '#privacy' },
           { label: 'Free and Pro', href: '#features' },
           { label: 'Plans', href: '#plans' },
+          { label: 'Questions', href: '#faq' },
         ]}
       />
 
@@ -67,7 +69,7 @@ export default async function MotivPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {motivPrivacy.map((item, i) => {
+            {privacy.map((item, i) => {
               const Icon = privacyIcons[i];
               return (
                 <div key={item.title}>
@@ -172,6 +174,57 @@ export default async function MotivPage() {
               Get notified at launch
             </Link>
           )}
+        </Container>
+      </section>
+      {/* Questions (#133) */}
+      <section id="faq" className="scroll-mt-20 py-12 md:py-16 bg-surface border-t border-line">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold text-heading mb-6">Questions</h2>
+          <dl className="space-y-5 max-w-3xl">
+            <div>
+              <dt className="font-semibold text-heading">Does my meeting audio leave my computer?</dt>
+              <dd className="mt-1 text-body">
+                No. Recording, transcription and speaker identification run on your computer, and Motiv sends no audio to any service.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">What does a cloud AI provider receive?</dt>
+              <dd className="mt-1 text-body">
+                Only if you pick one: the transcript text, participant names and your Assistant questions, plus with Pro your meeting notes
+                and the invitation text. With the built-in engine or Ollama on your computer, summaries and answers stay on your computer.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">Can my security team review it?</dt>
+              <dd className="mt-1 text-body">
+                Yes. The <Link href="/motiv/security" className="underline">security and data sheet</Link> lists every connection Motiv
+                makes, what each one sends, what is stored where and how to turn each one off. The{' '}
+                <Link href="/motiv/privacy" className="underline">Motiv privacy policy</Link> covers the same ground in full.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">Does Motiv work offline?</dt>
+              <dd className="mt-1 text-body">
+                Recording, transcription and local summaries work offline once the models are downloaded. Monthly and annual Pro keep
+                working for up to {leaseDays} days without a check-in; Lifetime keeps working offline.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">What happens if I cancel Pro?</dt>
+              <dd className="mt-1 text-body">
+                Pro stays on until the end of the period you paid for. Free features and your meetings keep working. You can ask for a full
+                refund within 14 days of your first purchase of a plan; the <Link href="/terms" className="underline">terms of service</Link>{' '}
+                have the details.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">Which computers does it run on?</dt>
+              <dd className="mt-1 text-body">
+                macOS (Apple Silicon and Intel), Windows and Linux. Get it from the{' '}
+                <Link href="/motiv/download" className="underline">download page</Link>.
+              </dd>
+            </div>
+          </dl>
         </Container>
       </section>
     </>

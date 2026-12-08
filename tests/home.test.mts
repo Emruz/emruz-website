@@ -100,9 +100,10 @@ assert.match(read('src/lib/server/privacy.ts'), /update waitlist set left_at/);
 assert.match(read('src/app/privacy/page.tsx'), /When you join a product waitlist/);
 
 // ---------- Privacy section uses approved Motiv claims only ----------
-assert.match(home, /motivPrivacy\.slice\(0, 3\)/);
-assert.match(home, /a: motivPrivacy\[0\]\.description/);
-assert.equal(motivPrivacy[0].title, 'Audio stays on your computer');
+assert.match(home, /motivPrivacy\(motivLeaseDays\)\.slice\(0, 3\)/);
+assert.match(home, /a: privacy\[0\]\.description/);
+assert.equal(motivPrivacy(30)[0].title, 'Audio stays on your computer');
+assert.match(motivPrivacy(21)[2].description, /offline for up to 21 days/, 'the offline period follows the lease setting');
 
 // ---------- For businesses: one row of links, existing URLs ----------
 for (const href of ['/services', '/assessments', '/products/compare']) {

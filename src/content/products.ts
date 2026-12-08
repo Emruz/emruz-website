@@ -53,12 +53,18 @@ export const motivPremium: { title: string; description: string }[] = [
   { title: 'Import and retranscribe', description: 'Import audio files and retranscribe meetings.' },
 ];
 
-export const motivPrivacy = [
-  { title: 'Audio stays on your computer', description: 'Recording and transcription happen locally. Recordings and voiceprints never leave your computer.' },
-  { title: 'You choose the AI', description: 'With a local model, your meetings stay on your computer. With a cloud provider such as Anthropic or OpenAI, transcript text, participant names and your Assistant questions go only to the provider you pick.' },
-  { title: 'No usage tracking', description: 'No analytics. Motiv Pro checks in with emruz.com once a day, sending only your subscription ID, a random device ID, the app version and your OS. It keeps working offline for up to 14 days.' },
-  { title: 'Read-only access', description: 'Calendar access is read-only. Voiceprints are opt-in, stored on your computer and can be deleted.' },
-];
+/**
+ * Approved Motiv privacy cards (#131). `leaseDays` is the Lease length site setting, so the offline
+ * period matches the leases emruz.com issues (#133).
+ */
+export function motivPrivacy(leaseDays: number) {
+  return [
+    { title: 'Audio stays on your computer', description: 'Recording and transcription happen locally. Recordings and voiceprints never leave your computer.' },
+    { title: 'You choose the AI', description: 'With a local model, your meetings stay on your computer. With a cloud provider such as Anthropic or OpenAI, transcript text, participant names and your Assistant questions go only to the provider you pick.' },
+    { title: 'No usage tracking', description: `No analytics. Motiv Pro checks in with emruz.com once a day, sending only your subscription ID, a random device ID, the app version and your OS. It keeps working offline for up to ${leaseDays} days.` },
+    { title: 'Read-only access', description: 'Calendar access is read-only. Voiceprints are opt-in, stored on your computer and can be deleted.' },
+  ];
+}
 
 /** Motiv Pro plans, shown on /motiv and as "price from" on home (#113). Must match the Stripe prices. */
 export const motivPlans = [

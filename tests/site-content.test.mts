@@ -10,7 +10,8 @@ import { MANAGED_SECURITY_CARD, POWERED_BY, addOnLines, capabilities } from '../
 const release = execFileSync('bash', ['scripts/release-name.sh'], { encoding: 'utf8' }).trim();
 const legacy = `v${JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '')}`;
 const changelog = readFileSync('CHANGELOG.md', 'utf8');
-const hasSection = (name: string) => new RegExp(`^## ${name.replace(/\./g, '\\.')}\\s*$`, 'm').test(changelog);
+// Escape every regex character, backslash included (CodeQL js/incomplete-sanitization)
+const hasSection = (name: string) => new RegExp(`^## ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm').test(changelog);
 // Until the first vYY.MM.# bump, package.json still holds the old YYYYMM.#.0 form
 assert.ok(hasSection(release) || (/^v\d{6}\./.test(legacy) && hasSection(legacy)), `CHANGELOG.md needs ## ${release}`);
 

@@ -160,18 +160,15 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
 // ---------- Quieter sign-in ----------
 {
   const opts = read('src/components/account/SignInOptions.tsx');
-  assert.match(opts, /<summary[^>]*>Other ways to sign in<\/summary>/, 'email link folded away');
-  assert.match(opts, /providers\.length === 0 \|\| emailOpen/, 'shown when no provider is set up or asked for');
-  assert.match(read('src/app/signin/page.tsx'), /sp\.method === 'email'/);
-  for (const [f, re] of [
-    ['src/lib/server/partners.ts', /signin\?method=email&next=\/partner/],
-    ['src/app/workbench/actions.ts', /signin\?method=email&next=\/portal/],
-    ['src/app/workbench/actions.ts', /signin\?method=email&next=\/workbench/],
-    ['src/lib/server/invites.ts', /signin\?method=email&next=\/assessments\/self/],
-    ['src/app/motiv/thanks/page.tsx', /signin\?method=email&next=\/motiv\/account/],
-    ['src/app/oauth/authorize/page.tsx', /signin\?method=email&next=/],
-  ] as const) {
-    assert.match(read(f), re, `${f} opens the email form`);
+  assert.doesNotMatch(opts, /Other ways to sign in|<details/, 'no visible email link when a provider is set up (#154)');
+  assert.match(opts, /providers\.length === 0 \|\| emailOpen \? \([\s\S]*\) : null\}/, 'email form only without providers or when asked for');
+  const page = read('src/app/signin/page.tsx');
+  assert.match(page, /sp\.method === 'email'/);
+  assert.doesNotMatch(page, /use an email link/i, 'errors no longer point to the email link');
+  assert.match(read('src/components/AccountMenu.tsx'), /> Sign in/, 'Sign in back in the header (#154)');
+  // Invite and purchase links use social sign-in too (#154); method=email is only typed by hand
+  for (const f of ['src/lib/server/partners.ts', 'src/app/workbench/actions.ts', 'src/lib/server/invites.ts', 'src/app/motiv/thanks/page.tsx', 'src/app/oauth/authorize/page.tsx', 'src/app/reserve/beta/page.tsx']) {
+    assert.doesNotMatch(read(f), /method=email/, `${f} doesn't open the email form`);
   }
 }
 

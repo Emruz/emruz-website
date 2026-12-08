@@ -74,7 +74,7 @@ async function sendInviteEmail(email: string, name: string | null, partnerName: 
 ${from} invited you to take the Emruz Security Self-Assessment. It takes about 15 minutes, saves as you go, and gives you a maturity score, your biggest gaps and what closes them.
 
 Start here and sign in with this email address (${email}):
-${SITE_URL}/signin?method=email&next=/assessments/self
+${SITE_URL}/signin?next=/assessments/self
 
 ${partnerName ? `Your results are shared with ${partnerName} and Emruz.` : 'Your results are shared with Emruz.'}
 

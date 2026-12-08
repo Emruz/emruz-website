@@ -129,7 +129,7 @@ export async function addContact(form: FormData) {
     await sendEmail(
       email,
       `Your Emruz client portal`,
-      `Hello${name ? ` ${name.split(' ')[0]}` : ''},\n\n${account.name || 'The Emruz team'} has given you access to the Emruz client portal for ${c.name}. You can share evidence and view your assessment reports there.\n\nSign in with this email address: ${SITE_URL}/signin?method=email&next=/portal\n\nEmruz`,
+      `Hello${name ? ` ${name.split(' ')[0]}` : ''},\n\n${account.name || 'The Emruz team'} has given you access to the Emruz client portal for ${c.name}. You can share evidence and view your assessment reports there.\n\nSign in with this email address: ${SITE_URL}/signin?next=/portal\n\nEmruz`,
     ).catch((e) => console.error('invite email failed', e));
   }
   revalidatePath(`/workbench/clients/${clientId}`);
@@ -767,7 +767,7 @@ export async function addStaff(form: FormData) {
     await sendEmail(
       email,
       'You have access to the Emruz Workbench',
-      `Hello${name ? ` ${name.split(' ')[0]}` : ''},\n\n${account.name || account.email} has given you access to the Emruz Workbench as ${r === 'lead' ? 'a lead' : 'an assessor'}.\n\nSign in with this email address: ${SITE_URL}/signin?method=email&next=/workbench\n\nEmruz`,
+      `Hello${name ? ` ${name.split(' ')[0]}` : ''},\n\n${account.name || account.email} has given you access to the Emruz Workbench as ${r === 'lead' ? 'a lead' : 'an assessor'}.\n\nSign in with this email address: ${SITE_URL}/signin?next=/workbench\n\nEmruz`,
     ).catch((e) => console.error('staff invite failed', e));
   }
   revalidatePath('/workbench/staff');

@@ -41,7 +41,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   const account = await currentAccount();
   if (!account) {
     const q = new URLSearchParams(params as Record<string, string>).toString();
-    redirect(`/signin?method=email&next=${encodeURIComponent(`/oauth/authorize?${q}`)}`);
+    redirect(`/signin?next=${encodeURIComponent(`/oauth/authorize?${q}`)}`);
   }
 
   const check = await checkAuthorize(oauthStore, serverConfig, params);

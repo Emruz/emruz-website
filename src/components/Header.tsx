@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { signInHref } from '@/lib/signin-next';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { mainNav } from '@/content/navigation';
 import Logo from './Logo';
@@ -245,9 +246,8 @@ export default function Header() {
               </li>
             )}
           </ul>
-          {/* Signed-out visitors get no Sign in here (#149) */}
-          {me?.account && (
-            <div className="px-4 pb-3 border-t border-line pt-3">
+          <div className="px-4 pb-3 border-t border-line pt-3">
+            {me?.account ? (
               <>
                 <div className="flex items-center gap-3 mb-2">
                   <Avatar me={me.account} />
@@ -266,8 +266,12 @@ export default function Header() {
                   <SessionButtons me={me} className="block text-left" />
                 </div>
               </>
-            </div>
-          )}
+            ) : (
+              <Link href={signInHref(pathname)} className="block py-1 font-semibold text-heading">
+                Sign in or create an account
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </header>

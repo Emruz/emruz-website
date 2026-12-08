@@ -29,7 +29,6 @@ The challenge is signed with a key derived from `LINK_SIGNING_SECRET`, so no new
 
 ## Sign-in
 
-- The header has no Sign in for signed-out visitors. Pages that need an account redirect to `/signin?next=...`.
-- `/signin` shows Google and Microsoft. The email link form is folded under "Other ways to sign in", because each link costs a send.
-- Links in invite and purchase emails, the Motiv thanks page, the beta reservation page and the kits MCP sign-in add `method=email`, which opens the email form. Email sign-in errors keep it open.
+- The header shows Sign in (#154). `/signin` shows Google and Microsoft only; there is no visible email link, because each link costs a send.
+- The email form shows on the local dev server (no providers set up), and with `/signin?method=email`, which nothing links to (typed by hand for testing on preview and production). Invite and purchase emails link to the plain `/signin`. Email sign-in errors keep it open.
 - At most 20 sign-in links an hour from one IP (checked first), and 5 an hour and 10 a day to one address.

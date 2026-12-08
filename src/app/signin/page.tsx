@@ -17,12 +17,14 @@ const errors: Record<string, string> = {
   claim: 'Sign in to the account that asked to add that email, then open the link again.',
 };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; reauth?: string }> }) {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; reauth?: string; method?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
   const reauth = sp.reauth === '1';
   if (!reauth && !sp.error && (await currentAccount())) redirect(next);
   const error = sp.error ? errors[sp.error] ?? sp.error : null;
+  // Invite and purchase emails link here with method=email; email errors keep the form open (#149)
+  const emailOpen = sp.method === 'email' || ['email', 'send', 'link', 'failed', 'unavailable'].includes(sp.error ?? '');
 
   return (
     <>
@@ -44,7 +46,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
                 {error}
               </div>
             )}
-            <SignInOptions next={next} />
+            <SignInOptions next={next} emailOpen={emailOpen} />
             <p className="mt-6 text-sm text-muted">
               Use the email you bought with, or any sign-in linked to it. New here? Signing in creates your account. By signing in you agree to our <Link href="/terms" className="underline">terms of service</Link> and <Link href="/privacy" className="underline">privacy policy</Link>.
             </p>

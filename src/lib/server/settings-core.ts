@@ -50,6 +50,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'sales_to', group: 'Email', label: 'Sales leads to', help: 'Where chat leads about services and call requests are sent.', kind: 'email', fallback: 'sales@emruz.com' },
   { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
   { key: 'kb_hold', group: 'Knowledge base', label: 'Hold the knowledge base at release', help: 'Serve this emruz-kb release to the chat and the apps instead of the newest, for example to back out a bad one. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
+  { key: 'email_daily_budget', group: 'Email', label: 'Daily email budget', help: "Once this many emails have gone out today (UTC day, as Resend counts), newsletter and waiting list confirmations, chat emails, notices and alerts wait until tomorrow. Sign-in links, receipts and licences still go. Resend's free plan stops at 100 a day.", kind: 'number', fallback: '80', min: 0, max: 9999 },
   { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
@@ -129,6 +130,8 @@ export interface SiteSettings {
   salesTo: string;
   /** Chat requests about Motiv and kits support (#96). */
   supportTo: string;
+  /** Low-priority email stops once today's sends reach this (#149). */
+  emailDailyBudget: number;
   /** Weekly chat review digest (#97). Empty means the security alert addresses, or admins. */
   chatDigestTo: string[];
   /** Knowledge base release to serve instead of the newest (#98). */
@@ -200,6 +203,7 @@ export function resolveSettings(
     salesTo: get('sales_to')!,
     supportTo: get('support_to')!,
     kbHold: get('kb_hold'),
+    emailDailyBudget: num('email_daily_budget'),
     chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };

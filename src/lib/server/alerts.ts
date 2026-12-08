@@ -54,7 +54,7 @@ export async function securityEvent(kind: SecurityEventKind, detail: Record<stri
     if ((await bump(`alert-sent:${kind}`, rule.cooldownSeconds)) > 1) return;
     const to = await alertRecipients();
     const text = `${rule.label}: ${count} in the last ${Math.round(rule.windowSeconds / 60)} minutes.\n\nLatest: ${JSON.stringify(detail)}\n\nSee the security_${kind} rows in the events table and the "log":"security" lines in the function logs. Further alerts for this kind are paused for ${Math.round(rule.cooldownSeconds / 60)} minutes.`;
-    await Promise.all(to.map((addr) => sendEmail(addr, `[Emruz security] ${rule.label}`, text)));
+    await Promise.all(to.map((addr) => sendEmail(addr, `[Emruz security] ${rule.label}`, text, { kind: 'alert' })));
   } catch (e) {
     console.error('security alert failed', e);
   }

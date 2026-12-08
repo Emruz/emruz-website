@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { joinWaitlistAction, type WaitlistState } from '@/app/waitlist/actions';
 import { AI_TOOLS, consentText } from '@/lib/launch-shared';
+import BotCheck from './BotCheck';
 
 const MESSAGES: Record<Exclude<WaitlistState['status'], 'idle'>, string> = {
   check: 'Check your inbox and confirm to join the list.',
@@ -34,11 +35,7 @@ export default function WaitlistForm({ product, productName, source, askTools = 
     <form action={action} className="mt-4" aria-describedby={`${id}-status`}>
       <input type="hidden" name="product" value={product} />
       <input type="hidden" name="source" value={source} />
-      <div className="hidden" aria-hidden="true">
-        <label>
-          Website <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      <BotCheck />
       <label htmlFor={`${id}-email`} className="block text-sm font-medium text-heading">
         {label ?? `Get on the ${productName} waiting list`}
       </label>

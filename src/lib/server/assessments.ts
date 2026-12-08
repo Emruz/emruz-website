@@ -154,9 +154,9 @@ export async function notifyAssessmentStarted(assessmentId: string) {
     ]
       .filter((l, i, arr) => l !== '' || arr[i - 1] !== '')
       .join('\n');
-    await sendEmail(await notifyTo(), `Self-assessment started: ${c.company}`, text, { replyTo: c.email });
+    await sendEmail(await notifyTo(), `Self-assessment started: ${c.company}`, text, { replyTo: c.email, kind: 'notice' });
     if (partner?.notify_email) {
-      await sendEmail(partner.notify_email, `Self-assessment started: ${c.company}`, text, { replyTo: c.email }).catch((e) =>
+      await sendEmail(partner.notify_email, `Self-assessment started: ${c.company}`, text, { replyTo: c.email, kind: 'notice' }).catch((e) =>
         console.error('partner started email failed', e),
       );
     }
@@ -229,7 +229,7 @@ export async function completeAssessment(a: AssessmentRow, account: { id: string
 
   let emailed = false;
   try {
-    await sendEmail(account.email, `Your security self-assessment: ${score}%`, lines.join('\n'));
+    await sendEmail(account.email, `Your security self-assessment: ${score}%`, lines.join('\n'), { kind: 'assessment' });
     emailed = true;
   } catch (e) {
     console.error('assessment report email failed', e);
@@ -253,10 +253,11 @@ export async function completeAssessment(a: AssessmentRow, account: { id: string
       ]
         .filter((l, i, arr) => l !== '' || arr[i - 1] !== '')
         .join('\n');
-    await sendEmail(await notifyTo(), `Self-assessment completed: ${reg.company} (${score}%)`, adminText, { replyTo: account.email });
+    await sendEmail(await notifyTo(), `Self-assessment completed: ${reg.company} (${score}%)`, adminText, { replyTo: account.email, kind: 'notice' });
     if (partner?.notify_email) {
       await sendEmail(partner.notify_email, `Self-assessment completed: ${reg.company} (${score}%)`, adminText, {
         replyTo: account.email,
+        kind: 'notice',
       }).catch((e) => console.error('partner completed email failed', e));
     }
   } catch (e) {

@@ -1,6 +1,7 @@
 import 'server-only';
 import { db, logEvent } from './db';
 import { sendEmail, sendEmailBatch } from './email';
+import { CONFIRM_RESEND_DAYS } from './email-core';
 import { consentText, type AiTools } from '@/lib/launch-shared';
 import { csvRow, isProductKey } from './launch/core';
 import { checkLink, signedLink } from './launch/links';
@@ -72,6 +73,7 @@ If you did not ask for this, ignore this email and you will not hear from us.
 To leave the list later: ${signedLink('waitlist-leave', row.id)}
 
 Emruz`,
+    { kind: 'waitlist-confirm', oncePerDays: CONFIRM_RESEND_DAYS },
   );
 }
 

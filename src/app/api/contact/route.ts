@@ -1,5 +1,6 @@
 import { clientIp, sameOrigin } from '@/lib/server/api';
 import { db, rateLimit } from '@/lib/server/db';
+import { passesBotCheck } from '@/lib/server/bot-check';
 import { sendEmail } from '@/lib/server/email';
 import { siteSettings } from '@/lib/server/settings';
 import { EMAIL_RE } from '@/lib/server/newsletter';
@@ -14,8 +15,8 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ ok: false }, { status: 400 });
   }
-  // Spam trap: pretend success so bots move on
-  if (field(body.website, 200)) return Response.json({ ok: true });
+  // Spam trap and bot check (#149): pretend success so bots move on
+  if (!(await passesBotCheck({ get: (k: string) => body[k] }))) return Response.json({ ok: true });
 
   const name = field(body.name, 120);
   const email = field(body.email, 254).toLowerCase();
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
       (await siteSettings()).contactTo,
       `Website message${topic ? `: ${topic}` : ''} from ${name}`,
       `Name: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nTopic: ${topic || '-'}\n\n${message}\n`,
-      { replyTo: email },
+      { replyTo: email, kind: 'contact' },
     );
     await db()`update contact_messages set emailed = true where id = ${row.id}`;
   } catch (e) {

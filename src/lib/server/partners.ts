@@ -148,7 +148,7 @@ export async function sendPartnerInvite(email: string, name: string | null, part
 
 ${by} has given you access to the Emruz partner workbench for ${partnerName}. You can run guided security self-assessments for your customers and see their results.
 
-Sign in with this email address: ${SITE_URL}/signin?next=/partner
+Sign in with this email address: ${SITE_URL}/signin?method=email&next=/partner
 
 Emruz`,
   ).catch((e) => console.error('partner invite failed', e));

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { monthYear, publishedInsights } from '@/lib/server/insights';
 import { subscribeAction } from '@/app/newsletter/actions';
+import BotCheck from '@/components/BotCheck';
 
 export const metadata = {
   title: 'Insights',
@@ -89,6 +90,7 @@ export default async function Insights({ searchParams }: { searchParams: Promise
           <div className="max-w-2xl mx-auto">
             <Card className="border-0 shadow-lg p-8">
               <form action={subscribeAction} className="space-y-4">
+                <BotCheck />
                 <div>
                   <label
                     htmlFor="email"

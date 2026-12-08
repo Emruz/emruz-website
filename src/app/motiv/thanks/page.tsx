@@ -32,7 +32,7 @@ export default async function ThanksPage() {
           </ol>
           <p className="mt-4 text-body">Or paste the subscription ID from the email into Motiv.</p>
           <Link
-            href={account ? '/motiv/account' : '/signin?next=/motiv/account'}
+            href={account ? '/motiv/account' : '/signin?method=email&next=/motiv/account'}
             className="mt-6 inline-block bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             Go to your account

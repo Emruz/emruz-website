@@ -41,7 +41,7 @@ const host: ChatHost = {
     const s = await siteSettings();
     return { salesTo: s.salesTo, supportTo: s.supportTo, contactTo: s.contactTo, kbHold: s.kbHold };
   },
-  sendEmail: (to, subject, text, opts) => sendEmail(to, subject, text, opts ?? {}).then(() => undefined),
+  sendEmail: (to, subject, text, opts) => sendEmail(to, subject, text, { ...opts, kind: 'chat' }).then(() => undefined),
   renderMarkdown,
   signInHref,
   sitePageUrls: () => sitemap().map((e) => e.url),

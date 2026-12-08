@@ -1,10 +1,15 @@
 import { Mail } from 'lucide-react';
+import BotCheck from '@/components/BotCheck';
 import { PROVIDERS, providerConfigured, providerLabel } from '@/lib/server/oauth';
 
-/** Google, Microsoft and Apple first, then the email link form (#116). Server component. */
+/**
+ * Google, Microsoft and Apple first (#116). The email link form is folded under "Other ways to sign in"
+ * unless emailOpen (an invite or purchase link with method=email, or an email error) or no provider is set up (#149).
+ * Server component.
+ */
 const ORDER = ['google', 'microsoft', 'apple'];
 
-export default function SignInOptions({ next }: { next: string }) {
+export default function SignInOptions({ next, emailOpen = false }: { next: string; emailOpen?: boolean }) {
   const providers = PROVIDERS.filter(providerConfigured).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   return (
     <div className="space-y-3">
@@ -19,35 +24,53 @@ export default function SignInOptions({ next }: { next: string }) {
         </a>
       ))}
 
-      {providers.length > 0 && (
-        <div className="flex items-center gap-3 py-2 text-xs uppercase tracking-wider text-muted">
-          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-        </div>
+      {providers.length === 0 || emailOpen ? (
+        <>
+          {providers.length > 0 && (
+            <div className="flex items-center gap-3 py-2 text-xs uppercase tracking-wider text-muted">
+              <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+            </div>
+          )}
+          <EmailForm next={next} />
+        </>
+      ) : (
+        // Each email link costs a send, so it sits behind a quiet link (#149)
+        <details className="pt-2">
+          <summary className="cursor-pointer text-xs text-muted hover:text-body w-fit">Other ways to sign in</summary>
+          <div className="pt-4">
+            <EmailForm next={next} />
+          </div>
+        </details>
       )}
-
-      <form action="/auth/email" method="post" className="space-y-3">
-        <input type="hidden" name="next" value={next} />
-        <input type="hidden" name="purpose" value="signin" />
-        <label htmlFor="email" className="block text-sm font-semibold text-heading">
-          Email address
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
-          placeholder="you@company.com"
-        />
-        <button
-          type="submit"
-          className="flex items-center justify-center gap-2 w-full bg-primary text-on-primary py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-        >
-          <Mail className="w-4 h-4" /> Email me a sign-in link
-        </button>
-      </form>
     </div>
+  );
+}
+
+function EmailForm({ next }: { next: string }) {
+  return (
+    <form action="/auth/email" method="post" className="space-y-3">
+      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="purpose" value="signin" />
+      <BotCheck />
+      <label htmlFor="email" className="block text-sm font-semibold text-heading">
+        Email address
+      </label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+        className="w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
+        placeholder="you@company.com"
+      />
+      <button
+        type="submit"
+        className="flex items-center justify-center gap-2 w-full bg-primary text-on-primary py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
+      >
+        <Mail className="w-4 h-4" /> Email me a sign-in link
+      </button>
+    </form>
   );
 }
 

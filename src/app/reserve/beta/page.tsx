@@ -57,7 +57,7 @@ export default async function BetaOfferPage({ searchParams }: { searchParams: Pr
                 <p className="text-body">{ERR.not_tester}</p>
               )
             ) : (
-              <Link href={`/signin?next=${encodeURIComponent(`/reserve/beta?product=${p.key}`)}`} className="text-primary font-semibold">
+              <Link href={`/signin?method=email&next=${encodeURIComponent(`/reserve/beta?product=${p.key}`)}`} className="text-primary font-semibold">
                 Sign in with your beta email →
               </Link>
             )

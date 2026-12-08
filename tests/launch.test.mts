@@ -15,6 +15,8 @@ const FAKES: Record<string, string> = {
   './db': `export const db = () => (strings, ...values) => { ${g}.queries.push({ q: strings.join('?'), values }); return Promise.resolve(${g}.rows.shift() ?? []); };
     export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };`,
   '@/lib/server/db': `export const rateLimit = async () => ${g}.allow;`,
+  // The bot check itself is tested in bot-check.test.mts (#149); here the website field still fails it
+  '@/lib/server/bot-check': `export const passesBotCheck = async (f) => !String(f.get('website') ?? '');`,
   './email': `export const sendEmail = async (to, subject, body) => { ${g}.emails.push({ to, subject, body }); };
     export const sendEmailBatch = async (mails) => { ${g}.batches.push(mails); return mails.length; };`,
   'next/headers': `export const headers = async () => new Map([['x-nf-client-connection-ip', '203.0.113.9']]);`,
@@ -231,7 +233,7 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   // A second product key works with no code change: its name comes from the database
   assert.equal(st.queries[1].values[0], 'other-app');
   assert.match(st.emails[0].subject, /Other app/);
-  // Spam trap and rate limit
+  // Spam trap (bot check, #149) and rate limit
   reset();
   assert.deepEqual(await joinWaitlistAction(idle, fd({ product: 'motiv-brain', email: 'a@b.co', consent: 'yes', website: 'x' })), { status: 'check' });
   assert.equal(st.queries.length + st.emails.length, 0);

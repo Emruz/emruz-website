@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { SITE_URL } from './config';
 import { db } from './db';
 import { sendEmail } from './email';
+import { CONFIRM_RESEND_DAYS } from './email-core';
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +25,8 @@ ${SITE_URL}/newsletter/confirm?token=${row.token}
 If you did not ask for this, ignore this email and you will not hear from us.
 
 Emruz`,
+    // One confirmation per address a week, however often the form is sent (#149)
+    { kind: 'newsletter-confirm', oncePerDays: CONFIRM_RESEND_DAYS },
   );
 }
 

@@ -4,6 +4,7 @@ import WaitlistForm from '@/components/WaitlistForm';
 import { brainFaq, brainPrivacy, brainTogether, brainWhat } from '@/content/brain';
 import { dollars, NOTICE_DAYS } from '@/lib/server/launch/core';
 import { offerView } from '@/lib/server/launch/offer';
+import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
 
@@ -20,6 +21,7 @@ const PRODUCT = 'motiv-brain';
 const RESERVE_ERRORS: Record<string, string> = {
   full: "All founder's places are taken. Join the waiting list below for launch news.",
   not_open: "The founder's offer isn't open. Join the waiting list below to hear about launch.",
+  closed: "The founder's offer has closed. Join the waiting list below for launch news.",
   already: "You've already reserved a place with this email, so there's no need to reserve again.",
   limited: 'Too many tries. Please wait an hour and try again.',
   no_price: 'Reservations are paused for a moment. Please try again later.',
@@ -38,9 +40,10 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
   const [view, posts] = await Promise.all([offerView(PRODUCT).catch(() => null), updates(PRODUCT, true).catch(() => [])]);
   const o = view?.offer;
   const showFounder = view && (view.phase === 'open' || view.phase === 'closing');
-  const regular = o && o.regular_monthly && o.regular_annual && o.regular_lifetime
-    ? `${dollars(o.regular_monthly)} a month, ${dollars(o.regular_annual)} a year or ${dollars(o.regular_lifetime)} lifetime`
-    : null;
+  // Every lifetime is a founder offer (#138): no regular lifetime, so the founder price is compared to the yearly plan
+  const regular = o && o.regular_monthly && o.regular_annual ? `${dollars(o.regular_monthly)} a month or ${dollars(o.regular_annual)} a year` : null;
+  const years = o && o.regular_annual ? yearsOfYearly(o.founder_cents, o.regular_annual) : '';
+  const expired = view ? view.expired : true;
 
   return (
     <>
@@ -49,7 +52,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         title="Motiv Brain"
         summary="Coming soon: a private memory for your AI tools, so you stop re-explaining who you are and what you're working on."
         primaryCta={{ label: 'Join the waiting list', href: '#join' }}
-        secondaryCta={showFounder && view.phase === 'open' ? { label: "See the founder's offer", href: '#founder' } : undefined}
+        secondaryCta={showFounder && view.phase === 'open' && !expired ? { label: "See the founder's offer", href: '#founder' } : undefined}
         sections={[
           { label: 'What it will do', href: '#what' },
           { label: 'Privacy', href: '#privacy' },
@@ -139,7 +142,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         <Container>
           <h2 className="text-2xl font-bold text-heading md:text-3xl">Pricing</h2>
           <p className="mt-2 text-body">
-            Motiv Brain is planned to launch as a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro.` : ''} Prices in USD; sales tax is added where it applies.
+            Motiv Brain is planned to launch as a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro. Lifetimes are founder offers only.` : ''} Prices in USD; sales tax is added where it applies.
           </p>
           {reserve && RESERVE_ERRORS[reserve] && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
           {showFounder && o && (
@@ -151,13 +154,16 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
               {view.phase === 'open' ? (
                 <>
                   <p className="mt-2 text-sm text-body">
-                    {view.left} of {o.founder_cap} places left. Limited because one person supports the first release.
+                    {years && `About ${years} years of the yearly plan. `}
+                    {expired
+                      ? 'The founder offer has closed.'
+                      : `${view.left} of ${view.terms.places} places left, until ${founderDay(view.terms.until)}. Limited because one person supports the first release.`}
                   </p>
                   <p className="mt-2 text-sm text-body">
                     Reserve with a card today and pay nothing until release. We email you when it&apos;s ready and charge your card {NOTICE_DAYS} days
                     later. The price is locked, and you can cancel at no cost any time before the charge.
                   </p>
-                  {view.left > 0 ? (
+                  {expired ? null : view.left > 0 ? (
                     <form action="/api/launch/reserve" method="post" className="mt-5">
                       <input type="hidden" name="product" value={PRODUCT} />
                       <button className="w-full rounded-lg bg-primary px-5 py-2.5 font-semibold text-on-primary hover:bg-primary-hover">Reserve my place</button>

@@ -11,7 +11,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of service"
       summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations and Emruz kits."
-      updated="5 December 2026"
+      updated="7 December 2026"
       path="/terms"
     >
       <p>
@@ -63,7 +63,7 @@ export default function TermsPage() {
         <tbody>
           <tr><td>Monthly</td><td>$9 per month</td><td>Renews automatically every month</td></tr>
           <tr><td>Annual</td><td>$99 per year</td><td>Renews automatically every year</td></tr>
-          <tr><td>Lifetime</td><td>$299 once</td><td>One payment, no renewal</td></tr>
+          <tr><td>Founder lifetime</td><td>$299 once</td><td>One payment, no renewal; limited places, sold until its closing date</td></tr>
         </tbody>
       </table>
       <p>
@@ -94,6 +94,12 @@ export default function TermsPage() {
       </p>
 
       <h3 id="lifetime">Lifetime plan</h3>
+      <p>
+        Every lifetime plan Emruz sells is a founder offer. Each one has a limited number of places and a closing date,
+        both shown where it is sold, and stops selling when its places run out or after its closing date, whichever
+        comes first. Emruz may add places or move the closing date; it won&apos;t sell a lifetime plan after the offer
+        has closed. A lifetime plan you already hold is not affected when the offer closes.
+      </p>
       <p>
         A lifetime plan is a perpetual licence. Pro does not expire and keeps working after Emruz ends support
         for Motiv, without a check-in. While Motiv is supported, Emruz releases updates for it without further payment.
@@ -152,7 +158,9 @@ export default function TermsPage() {
           release day. The price shown when you reserve is locked.
         </li>
         <li>
-          Places are limited. One reservation per email address; reserving again with the same email replaces the
+          The founder&apos;s licence is a founder offer, like every lifetime plan: places are limited, and reservations
+          close on the closing date shown on the Motiv Brain page or when the places run out, whichever comes first.
+          One reservation per email address; reserving again with the same email replaces the
           saved card.
         </li>
         <li>
@@ -213,10 +221,11 @@ export default function TermsPage() {
         of the period you paid for, then the kit stops working. Free skills keep working.
       </p>
 
-      <h3 id="kits-lifetime">Founding lifetime offer</h3>
+      <h3 id="kits-lifetime">Founder lifetime</h3>
       <p>
-        The founding lifetime offer is a single payment for All kits. It includes every release of every pack while
-        Emruz offers the kits, including packs added after you buy, with no further payments. It is limited to the first buyers and closes on the date shown on
+        The kits founder lifetime is a single payment for All kits. It includes every release of every pack while
+        Emruz offers the kits, including packs added after you buy, with no further payments. Like every lifetime plan
+        (see <a href="#lifetime">Lifetime plan</a>), it is a founder offer with limited places and closes on the date shown on
         the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that
         from your account.
       </p>

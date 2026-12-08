@@ -3,6 +3,8 @@ import { Check, Lock, Cpu, EyeOff, CalendarCheck } from 'lucide-react';
 import { DetailHeader, Container, WorksWith } from '@/components';
 import { MOTIV_DOWNLOAD_URL, motivFree, motivPlans, motivPremium, motivPrivacy } from '@/content/products';
 import { siteSettings } from '@/lib/server/settings';
+import { motivLifetimeOffer } from '@/lib/server/founder';
+import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 
 export const metadata = {
   title: 'Motiv: private AI meeting assistant',
@@ -14,8 +16,13 @@ const privacyIcons = [Lock, Cpu, EyeOff, CalendarCheck];
 
 const plans = motivPlans;
 
-export default async function MotivPage() {
+const annualUsd = motivPlans.find((p) => p.plan === 'annual')!.usd;
+
+export default async function MotivPage({ searchParams }: { searchParams: Promise<{ lifetime?: string }> }) {
+  const { lifetime: notice } = await searchParams;
   const { motivSalesOpen: salesOpen, motivLeaseDays: leaseDays } = await siteSettings();
+  // Founder lifetime (#138): places left and last day; closed when either runs out
+  const founder = await motivLifetimeOffer().catch(() => null);
   const privacy = motivPrivacy(leaseDays);
   return (
     <>
@@ -126,6 +133,7 @@ export default async function MotivPage() {
         <Container>
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Pro plans</h2>
           <p className="mt-2 text-body mb-8">Prices in USD. Sales tax or VAT is added at checkout where it applies.{!salesOpen && ' Available when Motiv launches.'}</p>
+          {notice === 'closed' && <p role="alert" className="-mt-4 mb-6 text-sm text-danger-strong">The founder lifetime has closed. Monthly and annual plans are still available.</p>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {plans.map((plan) => (
               <div key={plan.name} className={`flex flex-col rounded-xl p-6 ${'recommended' in plan ? 'border-2 border-primary' : 'border border-line'}`}>
@@ -138,7 +146,15 @@ export default async function MotivPage() {
                   <span className="text-muted">{plan.period}</span>
                 </p>
                 <p className="mt-2 text-sm text-body">{plan.note}</p>
-                {salesOpen && (
+                {plan.plan === 'lifetime' && (
+                  <p className="mt-2 text-xs text-muted">
+                    About {yearsOfYearly(plan.usd, annualUsd)} years of the annual plan.
+                    {founder && (founder.open
+                      ? ` Founder offer: ${founder.left} of ${founder.places} places left, until ${founderDay(founder.until)}.`
+                      : ' The founder offer has closed.')}
+                  </p>
+                )}
+                {salesOpen && (plan.plan !== 'lifetime' || founder?.open) && (
                   <form action="/api/motiv/checkout" method="post" className="mt-auto pt-5">
                     <input type="hidden" name="plan" value={plan.plan} />
                     <button

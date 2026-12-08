@@ -147,7 +147,7 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
                         <StatusPill tone={PHASE[view.phase].tone}>{PHASE[view.phase].text}</StatusPill>
                         <span className="text-body">
-                          {dollars(view.offer.founder_cents)} lifetime · {view.taken} of {view.offer.founder_cap} places taken · {view.left} left
+                          {dollars(view.offer.founder_cents)} lifetime · {view.taken} of {view.terms.places} places taken · {view.left} left · last day {view.terms.until} (places and last day on <a href="/admin/settings" className="underline">site settings</a>)
                         </span>
                       </div>
                       {view.offer.charge_at && (

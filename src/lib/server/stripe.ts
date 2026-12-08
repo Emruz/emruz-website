@@ -9,6 +9,8 @@ import { newSubscriptionId } from './lease';
 import { REVOKE_LABELS, type RevokeCategory } from './revocation';
 import { siteSettings } from './settings';
 import { motivLookupKey, priceProblem } from './motiv-prices';
+import { securityEvent } from './alerts';
+import { motivLifetimeOffer } from './founder';
 
 let client: Stripe | null = null;
 export function stripe(): Stripe {
@@ -105,6 +107,11 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     returning id`;
   if (!rows.length) return; // already handled
   await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
+  if (plan === 'lifetime') {
+    // Places are checked when checkout starts (#138); tell staff if concurrent checkouts went past them
+    const offer = await motivLifetimeOffer().catch(() => null);
+    if (offer && offer.sold > offer.places) void securityEvent('motiv_lifetime_over_cap', { sold: offer.sold, places: offer.places });
+  }
   await welcomeEmail(email, subscriptionId, plan);
 }
 

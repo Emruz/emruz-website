@@ -6,7 +6,7 @@ export interface KitOffer {
   name: string;
   summary: string;
   covers: string[];
-  /** USD, whole dollars. lifetime: the founding lifetime offer (all-kits bundle only). */
+  /** USD, whole dollars. lifetime: the founder lifetime (all-kits bundle only, #138). */
   prices: { once: number; upgrade: number; month: number; year: number; lifetime?: number };
 }
 

@@ -5,6 +5,7 @@ import { BUNDLE_PACK, buyLabel, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, 
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
 import { lifetimeOffer } from '@/lib/server/kits/sales';
+import { founderDay, founderLeft, yearsOfYearly } from '@/lib/server/founder-core';
 import { canBuy, holding, LIFETIME_PACK, type Holding, type KitPlan } from '@/lib/server/kits/sales-core';
 import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
@@ -23,7 +24,7 @@ const notices: Record<string, string> = {
   no_upgrade: 'Upgrade is for owners of an earlier release of that kit. Choose Buy or Subscribe instead.',
   unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
   unavailable: "That option isn't available right now. Please try again later.",
-  lifetime_closed: 'The founding lifetime offer has closed. You can still buy All kits once or subscribe below.',
+  lifetime_closed: 'The founder lifetime has closed. You can still buy All kits once or subscribe below.',
   impersonating: "You're viewing as another account. Switch back to your own account to buy.",
 };
 
@@ -47,13 +48,12 @@ async function loadState() {
     /* page still shows the offers */
   }
   const ents = account && latest ? await entitlementsFor(account.id) : [];
-  const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: null }));
+  const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: '' }));
   // An account that already has lifetime (or an open staff grant of the bundle) is not offered it
   const lifetimeForMe = life.open && (!latest || canBuy(LIFETIME_PACK, 'lifetime', ents, latest, [], true).ok);
   return { account, latest, counts, ents, life, lifetimeForMe };
 }
 
-const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** Pack logos, copied from emruz-kits assets/packs into public/kits (#81). */
 const logoFor = (pack: string) => `/kits/${pack}.svg`;
@@ -113,7 +113,9 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
         <p className="font-semibold text-heading">Lifetime</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
         <p className="mt-1 text-sm text-body">Every release of every pack, including packs added later, while Emruz offers the kits.</p>
-        <p className="mt-1 text-xs text-muted">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
+        <p className="mt-1 text-xs text-muted">
+          About {yearsOfYearly(lifetime.price, offer.prices.year)} years of the annual plan. Founder offer: {lifetime.left} of {lifetime.cap} places left, until {founderDay(lifetime.until)}.
+        </p>
         {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="lifetime" primary /></div>}
       </div>
       <div className={choice}>
@@ -138,7 +140,7 @@ function OfferCard({
   lead?: boolean;
   /** Full width with prices beside the description, like the lead card (the bundle, #81). */
   wide?: boolean;
-  /** All kits only, while the founding offer is open for this account. */
+  /** All kits only, while the founder lifetime is open for this account. */
   lifetime?: Lifetime | null;
   latest?: string | null;
 }) {
@@ -218,8 +220,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
   const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
   const leadCount = counts.get(LEAD_PACK);
   const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
-  // The founding lifetime offer sits in the all-kits card next to the one-time price (#115)
-  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: life.cap - life.sold, cap: life.cap, until: life.until } : null;
+  // The founder lifetime sits in the all-kits card next to the one-time price (#115)
+  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: founderLeft(life.cap, life.sold), cap: life.cap, until: life.until } : null;
   const card = (o: KitOffer, isLead = false, wide = false) => (
     <OfferCard
       key={o.pack}
@@ -396,12 +398,12 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-heading">What is the founding lifetime offer?</dt>
+              <dt className="font-semibold text-heading">What is the founder lifetime?</dt>
               <dd className="mt-1 text-body">
                 While it&apos;s open, you can buy All kits once and get every release of every pack, including packs added later, for as long as Emruz
                 offers the kits. If Emruz ever
-                stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s limited to the first
-                buyers and closes on the date shown. If you already subscribe, cancel your subscription from your account after you buy.
+                stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s a founder offer: limited places, and it
+                closes on the date shown or when the places run out, whichever comes first. If you already subscribe, cancel your subscription from your account after you buy.
               </dd>
             </div>
             <div>

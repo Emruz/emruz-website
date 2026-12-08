@@ -46,7 +46,7 @@ export const brainFaq = [
   },
   {
     q: 'What will it cost?',
-    a: 'After launch, the same as Motiv Pro. Founders can reserve a lifetime license at a lower price now and pay nothing until release.',
+    a: 'After launch, the same monthly and yearly prices as Motiv Pro. A lifetime license is a founder offer only: limited places, reserved now and paid at release, until the closing date shown on this page.',
   },
   {
     q: 'How does the founder’s reservation work?',

@@ -63,12 +63,17 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.equal(core.offerPhase(closed, charge.getTime()), 'launched', 'charge day');
   assert.equal(core.offerPhase({ ...closed, cancelled_at: new Date(T0) }, T0 + 30 * DAY), 'cancelled', 'cancelled wins');
 
-  assert.deepEqual(core.canReserve(open, 0, false, T0), { ok: true });
-  assert.deepEqual(core.canReserve(open, 198, false, T0), { ok: true }, 'the 199th place');
-  assert.deepEqual(core.canReserve(open, 199, false, T0), { ok: false, reason: 'full' }, 'the 200th is refused');
-  assert.deepEqual(core.canReserve(open, 10, true, T0), { ok: false, reason: 'already' });
-  assert.deepEqual(core.canReserve(base, 0, false, T0), { ok: false, reason: 'not_open' });
-  assert.deepEqual(core.canReserve(closed, 0, false, T0 + DAY), { ok: false, reason: 'not_open' }, 'no reservations after close');
+  // Places and the last day are site settings (#138)
+  const terms = { places: 152, until: '2027-12-21' };
+  assert.deepEqual(core.canReserve(open, 0, false, terms, T0), { ok: true });
+  assert.deepEqual(core.canReserve(open, 151, false, terms, T0), { ok: true }, 'the 152nd place');
+  assert.deepEqual(core.canReserve(open, 152, false, terms, T0), { ok: false, reason: 'full' }, 'the 153rd is refused');
+  assert.deepEqual(core.canReserve(open, 0, false, terms, Date.parse('2027-12-21T23:59:59Z')), { ok: true }, 'open through the last day');
+  assert.deepEqual(core.canReserve(open, 0, false, terms, Date.parse('2027-12-22T00:00:00Z')), { ok: false, reason: 'closed' }, 'closed after the last day');
+  assert.deepEqual(core.canReserve(open, 0, false, { places: 152, until: 'soon' }, T0), { ok: false, reason: 'closed' }, 'no valid day, no sale');
+  assert.deepEqual(core.canReserve(open, 10, true, terms, T0), { ok: false, reason: 'already' });
+  assert.deepEqual(core.canReserve(base, 0, false, terms, T0), { ok: false, reason: 'not_open' });
+  assert.deepEqual(core.canReserve(closed, 0, false, terms, T0 + DAY), { ok: false, reason: 'not_open' }, 'no reservations after close');
   assert.equal(core.placesLeft(199, 200), 0);
   assert.deepEqual([...core.HOLDS_PLACE], ['reserved', 'charging', 'payment_due', 'paid']);
 

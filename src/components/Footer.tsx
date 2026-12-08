@@ -46,6 +46,7 @@ export default function Footer() {
       { label: 'Privacy requests', href: '/privacy/request' },
       { label: 'Terms', href: '/terms' },
       { label: 'Motiv EULA', href: '/motiv/eula' },
+      { label: 'Motiv security', href: '/motiv/security' },
     ],
   };
 

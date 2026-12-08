@@ -6,7 +6,14 @@ import { join } from 'node:path';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 
-const PAGES = ['src/app/page.tsx', 'src/app/motiv/page.tsx', 'src/app/motiv/brain/page.tsx', 'src/app/kits/page.tsx'];
+const PAGES = [
+  'src/app/page.tsx',
+  'src/app/motiv/page.tsx',
+  'src/app/motiv/brain/page.tsx',
+  'src/app/kits/page.tsx',
+  'src/app/motiv/security/page.tsx',
+  'src/app/motiv/privacy/page.tsx',
+];
 const REVIEWED = [...PAGES, 'src/content/products.ts', 'src/content/kits.ts', 'src/content/brain.ts'];
 
 // Published framework text is quoted word for word (NIST CSF, NIST 800-171, SCF), so it is not site copy.
@@ -20,7 +27,7 @@ function files(dir: string): string[] {
   });
 }
 
-/** Banned everywhere in src/content and the four pages: owner bans, em dashes and UK spelling. */
+/** Banned everywhere in src/content and the pages above: owner bans, em dashes and UK spelling. */
 const BANNED: [RegExp, string][] = [
   [/—/, 'em dash'],
   [/licence/i, '"licence" (use "license")'],

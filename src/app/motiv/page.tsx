@@ -61,7 +61,10 @@ export default async function MotivPage() {
         <Container>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-8">
             <h2 className="text-2xl md:text-3xl font-bold text-heading">Private by default</h2>
-            <Link href="/motiv/privacy" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/motiv/privacy" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
+              <Link href="/motiv/security" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data sheet →</Link>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {motivPrivacy.map((item, i) => {

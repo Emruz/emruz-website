@@ -9,8 +9,8 @@ export const metadata = { title: 'Sign in', robots: { index: false } };
 const errors: Record<string, string> = {
   expired: 'That sign-in took too long or was interrupted. Please try again.',
   cancelled: 'Sign-in was cancelled. Choose a sign-in option below to try again.',
-  failed: 'Sign-in failed. Please try again or use an email link.',
-  unavailable: 'That sign-in option is not available yet. Use an email link instead.',
+  failed: 'Sign-in failed. Please try again.',
+  unavailable: 'That sign-in option is not available yet. Choose another one below.',
   email: 'Enter a valid email address.',
   send: 'We could not send the email. Please try again shortly.',
   link: 'That sign-in link has expired or was already used. Request a new one.',
@@ -23,8 +23,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const reauth = sp.reauth === '1';
   if (!reauth && !sp.error && (await currentAccount())) redirect(next);
   const error = sp.error ? errors[sp.error] ?? sp.error : null;
-  // Invite and purchase emails link here with method=email; email errors keep the form open (#149)
-  const emailOpen = sp.method === 'email' || ['email', 'send', 'link', 'failed', 'unavailable'].includes(sp.error ?? '');
+  // Email link only with method=email (unlisted, for testing) or after an email link error (#154)
+  const emailOpen = sp.method === 'email' || ['email', 'send', 'link'].includes(sp.error ?? '');
 
   return (
     <>

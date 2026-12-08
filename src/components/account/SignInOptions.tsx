@@ -3,8 +3,9 @@ import BotCheck from '@/components/BotCheck';
 import { PROVIDERS, providerConfigured, providerLabel } from '@/lib/server/oauth';
 
 /**
- * Google, Microsoft and Apple first (#116). The email link form is folded under "Other ways to sign in"
- * unless emailOpen (an invite or purchase link with method=email, or an email error) or no provider is set up (#149).
+ * Google, Microsoft and Apple (#116). No email link form (#154): each link costs an email, and bots used
+ * it to flood other people (#149). It shows only where no provider is set up (the local dev server), with
+ * ?method=email (unlisted, typed by hand for testing) or after an email link error.
  * Server component.
  */
 const ORDER = ['google', 'microsoft', 'apple'];
@@ -33,15 +34,7 @@ export default function SignInOptions({ next, emailOpen = false }: { next: strin
           )}
           <EmailForm next={next} />
         </>
-      ) : (
-        // Each email link costs a send, so it sits behind a quiet link (#149)
-        <details className="pt-2">
-          <summary className="cursor-pointer text-xs text-muted hover:text-body w-fit">Other ways to sign in</summary>
-          <div className="pt-4">
-            <EmailForm next={next} />
-          </div>
-        </details>
-      )}
+      ) : null}
     </div>
   );
 }

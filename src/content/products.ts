@@ -55,7 +55,7 @@ export const motivPremium: { title: string; description: string }[] = [
 
 export const motivPrivacy = [
   { title: 'Audio stays on your computer', description: 'Recording and transcription happen locally. Recordings and voiceprints never leave your computer.' },
-  { title: 'You choose the AI', description: 'With a local model, your meetings stay on your computer. With a cloud provider such as Anthropic or OpenAI, transcript text and your Assistant questions go only to the provider you pick.' },
+  { title: 'You choose the AI', description: 'With a local model, your meetings stay on your computer. With a cloud provider such as Anthropic or OpenAI, transcript text, participant names and your Assistant questions go only to the provider you pick.' },
   { title: 'No usage tracking', description: 'No analytics. Motiv Pro checks in with emruz.com once a day, sending only your subscription ID, a random device ID, the app version and your OS. It keeps working offline for up to 14 days.' },
   { title: 'Read-only access', description: 'Calendar access is read-only. Voiceprints are opt-in, stored on your computer and can be deleted.' },
 ];

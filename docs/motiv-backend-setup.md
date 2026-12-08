@@ -47,6 +47,9 @@ Create a fine-grained GitHub token (resource owner Emruz, repository Emruz/motiv
 - **Refunds:** a full refund or lost dispute on a lifetime purchase revokes it automatically. For monthly and annual, cancel in Stripe (or revoke in admin).
 - **Apple Hide My Email:** the account page lets a signed-in user prove a purchase email by link, which moves those purchases to their account.
 
+## Privacy and security pages
+- `/motiv/privacy` is the Motiv privacy policy; `/motiv/security` (#133) is the one-table sheet for security reviewers listing every outbound connection the app makes. Both were checked against Emruz/motiv main. When Motiv adds or changes a connection, update both pages and the host list in `tests/motiv-security.test.mts` in the same change.
+
 ## Not done yet
 - Downloads on the account page (waiting for public releases).
 - Privacy and Terms pages: the footer links to /privacy and /terms, which don't exist yet. Motiv's PRIVACY_POLICY.md and EULA.md should be published there before selling.

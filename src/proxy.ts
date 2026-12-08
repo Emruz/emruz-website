@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { buildCsp } from '@/lib/csp';
 
 /**
  * Per-request nonce-based Content Security Policy (security finding E2).
@@ -13,24 +14,7 @@ export function proxy(request: NextRequest) {
   const embed = request.nextUrl.pathname === EMBED_PATH;
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const isDev = process.env.NODE_ENV === 'development';
-  const csp = [
-    `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? ` 'unsafe-eval'` : ''}`,
-    `style-src 'self' 'nonce-${nonce}'`,
-    // React style={} props render as style attributes
-    `style-src-attr 'unsafe-inline'`,
-    `img-src 'self' blob: data:`,
-    `font-src 'self'`,
-    `connect-src 'self'${isDev ? ' ws:' : ''}`,
-    `frame-src 'none'`,
-    `object-src 'none'`,
-    `base-uri 'self'`,
-    // Checkout and the billing portal are form posts that redirect to Stripe.
-    // Sign-in with Microsoft, Google and Apple starts from plain links (GET), which form-action does not cover.
-    `form-action 'self' https://checkout.stripe.com https://billing.stripe.com`,
-    embed ? `frame-ancestors *` : `frame-ancestors 'none'`,
-    ...(isDev ? [] : ['upgrade-insecure-requests']),
-  ].join('; ');
+  const csp = buildCsp({ nonce, isDev, embed });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);

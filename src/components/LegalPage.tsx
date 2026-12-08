@@ -16,6 +16,7 @@ const related = [
   { label: 'Terms of service', href: '/terms' },
   { label: 'Motiv privacy policy', href: '/motiv/privacy' },
   { label: 'Motiv license agreement (EULA)', href: '/motiv/eula' },
+  { label: 'Motiv security and data sheet', href: '/motiv/security' },
   { label: 'Kits security and data statement', href: '/kits/security' },
 ];
 

@@ -41,7 +41,7 @@ To hold the site at one release (for example to back out a bad release), choose 
 | One-time | `kits_<pack>_once` | Held at the release current at checkout (`through_ref` = that tag) |
 | Upgrade | `kits_<pack>_upgrade` | Only for owners of an earlier release of that pack; adds a row held at the latest release |
 | Monthly, annual | `kits_<pack>_month`, `kits_<pack>_year` | Every release while the subscription lasts (`through_ref` empty) |
-| Founding lifetime | `kits_all_lifetime` | All kits only; every release, no end. Open for the first 152 buyers, until 31 December 2027 (or the day set on `/admin/settings`) |
+| Founder lifetime | `kits_all_lifetime` | All kits only; every release, no end. A founder offer (#138): 152 places, until 21 December 2027, whichever comes first. Both are **Founder lifetimes** settings on `/admin/settings` |
 
 `<pack>` is `release`, `founder`, `marketing`, `product` or `all`. Prices are found by lookup key, so there are no price environment variables; the amounts shown on `/kits` live in `src/content/kits.ts` and must match Stripe. Each product has tax code `txcd_10103001` (SaaS, business use). Promotion codes are allowed except on upgrades and lifetime.
 
@@ -58,16 +58,16 @@ Create the prices in a sandbox (or live) with the Stripe CLI, one product per pa
 | `SKILLS_REPO` | `Emruz/emruz-kits` |
 | `SKILLS_TOKEN` | Fine-grained token, that repo only, Contents read-only, with an expiry. Secret. Renew before it expires. |
 
-The release hold, the kits sales switch and the last day of the founding lifetime offer are site settings on `/admin/settings` (see `docs/site-settings.md`).
+The release hold, the kits sales switch and the places and last day of the founder lifetime are site settings on `/admin/settings` (see `docs/site-settings.md`).
 
 ## Launch conditions (#71)
 
 From the founder board review of the kits:
 
-- `/kits` leads with Start free (the testing kit, part of the Release Kit) and a connect guide per app (#115). Then the four kits two by two with the Release Kit first and highlighted, then the All kits card at full width, where the founding lifetime offer sits beside the one-time price while it is open. Button names say the kit and plan. The page name comes from `KITS_NAME` in `src/content/kits.ts`.
+- `/kits` leads with Start free (the testing kit, part of the Release Kit) and a connect guide per app (#115). Then the four kits two by two with the Release Kit first and highlighted, then the All kits card at full width, where the founder lifetime sits beside the one-time price while it is open, with places left, the last day and how many years of the annual plan it costs. Button names say the kit and plan. The page name comes from `KITS_NAME` in `src/content/kits.ts`.
 - `/kits/security` is the security and data statement for the MCP server, linked from `/kits`, the consent page and the privacy policy. Token lifetimes, the scope and rate limits on it are read from the code.
 - Stripe Checkout asks what made the buyer buy now, in a required dropdown custom field `purchasetrigger` (#86; before that the question was on `/kits` and sent as metadata `trigger`, which the webhook still reads). Answers: `launch`, `customer_request`, `pricing_fundraise`, `incident`, `technical_decision`, `other`; Stripe values are the same without underscores. Stored in `kit_entitlements.purchase_trigger` (migration 024). Checkouts started before #71 have none.
-- `/admin/kits` shows sales outside Emruz (emruz.com addresses, `ADMIN_EMAILS` and the emails under Left out are not counted; staff add and remove those on the page, stored in `kit_excluded_emails`, migration 025): paying accounts by kit and plan, free to paid (accounts that ever connected an MCP app vs those that pay), purchase triggers, founding lifetime sold, and the review against the kill lines: under 20 paying at 90 days after the launch date (set on `/admin/kits`, stored in `kit_settings`, migration 026), reprice or narrow; under 25 after two release cycles, stop new kit development. A release cycle is a calendar month after the launch month with a kits release (tags are `vYYYY.MM.N`).
+- `/admin/kits` shows sales outside Emruz (emruz.com addresses, `ADMIN_EMAILS` and the emails under Left out are not counted; staff add and remove those on the page, stored in `kit_excluded_emails`, migration 025): paying accounts by kit and plan, free to paid (accounts that ever connected an MCP app vs those that pay), purchase triggers, founder lifetime sold, and the review against the kill lines: under 20 paying at 90 days after the launch date (set on `/admin/kits`, stored in `kit_settings`, migration 026), reprice or narrow; under 25 after two release cycles, stop new kit development. A release cycle is a calendar month after the launch month with a kits release (tags are `vYYYY.MM.N`).
 - The results section on `/kits` stays hidden until `kitResults` in `src/content/kits.ts` has a published customer result, each with a link to where the customer published or approved it.
 
 ## Rate limits

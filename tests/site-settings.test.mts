@@ -20,7 +20,7 @@ const RETIRED = ['STRIPE_PRICE_MONTHLY', 'STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_LI
 
 // ---------- Registry ----------
 assert.deepEqual(SETTINGS.filter((s) => s.env).map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
-assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'sales_to', 'support_to', 'kb_hold', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116)');
+assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'motiv_lifetime_places', 'motiv_lifetime_until', 'brain_lifetime_places', 'brain_lifetime_until', 'brain_beta_lifetime_places', 'brain_beta_lifetime_until', 'kits_lifetime_places', 'sales_to', 'support_to', 'kb_hold', 'email_daily_budget', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116, #138, #149)');
 assert.equal(new Set(SETTINGS.map((s) => s.key)).size, SETTINGS.length, 'keys are unique');
 for (const s of [...SETTINGS.map((d) => d.key), KITS_LAUNCH_DATE]) assert.match(s, /^[a-z_]{1,40}$/, `${s} fits the migration 027 check`);
 for (const s of SETTINGS) {
@@ -34,10 +34,10 @@ assert.equal(settingDef('nope'), undefined);
 const d = resolveSettings({});
 assert.equal(d.kitsSalesOpen, false);
 assert.equal(d.motivSalesOpen, false);
-assert.equal(d.kitsLifetimeUntil, '2027-12-31');
+assert.deepEqual(d.founder, { motiv: { places: 152, until: '2027-12-21' }, brain: { places: 152, until: '2027-12-21' }, brain_beta: { places: 152, until: '2027-12-21' }, kits: { places: 152, until: '2027-12-21' } }, 'founder lifetimes (#138)');
 assert.equal(d.skillsRef, null);
 assert.equal(d.motivDefaultSeats, 2);
-assert.equal(d.motivLeaseDays, 14);
+assert.equal(d.motivLeaseDays, 30);
 assert.equal(d.motivPastDueGraceDays, 7);
 assert.ok(!('stripePrices' in d), 'Motiv prices are found by Stripe lookup key, not set here (#87)');
 assert.ok(!SETTINGS.some((x) => x.key.startsWith('stripe_price_')), 'no Motiv price settings (#87)');
@@ -73,9 +73,9 @@ assert.equal(s.skillsRef, 'v2026.11.5');
 assert.equal(s.kitsLaunchDate, '2026-12-01');
 // A stored value that no longer passes falls back to the default rather than breaking the site
 const bad = resolveSettings({ motiv_lease_days: '0', motiv_default_seats: 'lots', kits_lifetime_until: '2027-02-30', contact_to: 'nope', skills_ref: 'main', kits_launch_date: 'soon' });
-assert.equal(bad.motivLeaseDays, 14);
+assert.equal(bad.motivLeaseDays, 30);
 assert.equal(bad.motivDefaultSeats, 2);
-assert.equal(bad.kitsLifetimeUntil, '2027-12-31');
+assert.equal(bad.founder.kits.until, '2027-12-21');
 assert.equal(bad.contactTo, 'info@emruz.com');
 assert.equal(bad.skillsRef, null);
 assert.equal(bad.kitsLaunchDate, null);
@@ -182,10 +182,10 @@ console.log('site settings tests passed');
   const env = { SKILLS_REF: 'v2026.11.2', KITS_LIFETIME_UNTIL: '2026-12-01', STRIPE_AUTOMATIC_TAX: 'false', MOTIV_LEASE_DAYS: '999', KITS_SALES_OPEN: 'true' };
   const r = resolveSettings({}, env);
   assert.equal(r.skillsRef, 'v2026.11.2');
-  assert.equal(r.kitsLifetimeUntil, '2026-12-01');
+  assert.equal(r.founder.kits.until, '2026-12-01');
   assert.equal(r.stripeAutomaticTax, false);
   assert.equal(r.kitsSalesOpen, true);
-  assert.equal(r.motivLeaseDays, 14, 'out-of-range variable falls back to the default');
+  assert.equal(r.motivLeaseDays, 30, 'out-of-range variable falls back to the default');
   assert.equal(resolveSettings({ kits_sales_open: 'false' }, env).kitsSalesOpen, false, 'saved value wins');
   assert.equal(resolveSettings({}, {}).skillsRef, null);
 }

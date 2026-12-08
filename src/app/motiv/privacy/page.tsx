@@ -11,7 +11,7 @@ export default function MotivPrivacyPage() {
     <LegalPage
       title="Motiv privacy policy"
       summary="What the Motiv app keeps on your computer, and what leaves it only when you choose."
-      updated="17 November 2026"
+      updated="7 December 2026"
       path="/motiv/privacy"
       parent={{ label: 'Motiv', href: '/motiv' }}
     >
@@ -30,7 +30,7 @@ export default function MotivPrivacyPage() {
           <strong>Voiceprints:</strong> created only when you tick &quot;Recognise this voice&quot; for a speaker. A
           voiceprint is a numeric representation of a voice used to recognise that person in later meetings.
           Voiceprints are biometric data; they are stored only in Motiv&apos;s local database, never uploaded, and can
-          be deleted at any time in Settings &gt; Meetings. Ask people for consent before saving their voiceprint, as
+          be deleted at any time in Settings &gt; Contacts. Ask people for consent before saving their voiceprint, as
           the law where you or they live may require it.
         </li>
         <li>
@@ -42,11 +42,15 @@ export default function MotivPrivacyPage() {
           <strong>Settings</strong>, including Names &amp; terms, and <strong>calendar sign-ins</strong> (stored in the
           macOS Keychain, Windows Credential Manager or Linux Secret Service).
         </li>
+        <li>
+          <strong>API keys</strong> for a cloud AI provider you set up, in the local database. Motiv doesn&apos;t encrypt
+          the database or recordings itself; use your computer&apos;s disk encryption.
+        </li>
       </ul>
       <p>
         Transcription and speaker identification run entirely on your computer. Motiv downloads model files (for
         transcription, speaker identification and, if you choose it, the built-in summary engine) from public model
-        repositories; those downloads send no personal data.
+        repositories (Hugging Face and GitHub); those downloads send no personal data.
       </p>
 
       <h2>What leaves your computer, and only when you choose</h2>
@@ -54,9 +58,11 @@ export default function MotivPrivacyPage() {
         <li>
           <strong>Summary and chat providers.</strong> If you choose a cloud provider (for example Anthropic Claude,
           OpenAI, Groq, OpenRouter or a custom endpoint), the meeting&apos;s transcript text, your question and
-          participant names are sent to that provider to produce the answer, under that provider&apos;s terms and
-          privacy policy. Audio is never sent. Local providers (Ollama, the built-in engine) keep everything on your
-          computer.
+          participant names (with their title, company and role when Motiv knows them) are sent to that provider to
+          produce the answer, under that provider&apos;s terms and privacy policy. With Pro, your notes for the meeting,
+          the invitation text and, if you leave it on, summaries of earlier meetings with the same people are sent too.
+          Enrich sends a contact&apos;s details and the LinkedIn profile you picked. Audio is never sent. Local providers
+          (Ollama on your computer, the built-in engine) keep everything on your computer.
         </li>
         <li>
           <strong>Apple Calendar (macOS).</strong> If you allow it, Motiv reads events from the calendars on your Mac
@@ -64,8 +70,8 @@ export default function MotivPrivacyPage() {
         </li>
         <li>
           <strong>Microsoft 365 and Google calendars.</strong> If you connect them, Motiv reads your calendar events
-          (titles, times, organizer, attendees and their responses, meeting links) and, if you turn it on, Microsoft
-          Teams attendance reports and the Teams transcripts of meetings you organized, directly from Microsoft or
+          (titles, times, organizer, attendees and their responses, meeting links, location and description) and, if
+          you turn it on, Microsoft Teams attendance reports, directly from Microsoft or
           Google to your computer. Motiv only reads; it never creates, changes or deletes calendar or meeting data.
           This data is used only to name recordings, show who was in a meeting, name speakers, and help the summary
           use correct names.
@@ -78,6 +84,20 @@ export default function MotivPrivacyPage() {
           <strong>Browser tabs (macOS).</strong> To notice a Google Meet call, while a browser is using the microphone
           Motiv reads that browser&apos;s open tab addresses on your computer, with your permission. It looks only for
           Meet addresses and does not store or send them.
+        </li>
+        <li>
+          <strong>Update check.</strong> Motiv asks GitHub (api.github.com) for the latest Motiv release at launch,
+          every 24 hours while it runs, and when you click Check for Updates. The request carries no subscription,
+          device or user ID. Turn it off in About Motiv &gt; Check for updates automatically.
+        </li>
+        <li>
+          <strong>Gravatar.</strong> When you click Find details or Enrich for a contact with an email address and no
+          photo, Motiv asks gravatar.com for a picture, sending a SHA-256 hash of the email address.
+        </li>
+        <li>
+          <strong>LinkedIn.</strong> Find on LinkedIn opens LinkedIn in a Motiv window at a search for the
+          contact&apos;s name and company. You sign in to LinkedIn yourself; the profile you pick is stored on your
+          computer.
         </li>
         <li>
           <strong>Email.</strong> &quot;Send by email&quot; opens your own email app with the summary; nothing is sent
@@ -107,6 +127,7 @@ export default function MotivPrivacyPage() {
         hardware), the Motiv version and the operating system family (macOS, Windows or Linux), plus the computer&apos;s name
         only if you choose to share it. It never sends recordings, transcripts, summaries, meeting details or how you
         use Motiv. Without Pro, Motiv doesn&apos;t contact emruz.com, except to send a crash report, problem report or feature suggestion you chose to send.
+        The <Link href="/motiv/security">Motiv security and data sheet</Link> lists every connection in one table.
       </p>
 
       <h2>Google user data</h2>
@@ -123,7 +144,7 @@ export default function MotivPrivacyPage() {
       <ul>
         <li>Delete a meeting in Motiv to remove its transcript, summary, chat, speakers and calendar link.</li>
         <li>Settings &gt; Storage removes old recording audio automatically if you set a limit; you can also delete the recordings folder.</li>
-        <li>Settings &gt; Meetings deletes voiceprints, one or all.</li>
+        <li>Settings &gt; Contacts deletes voiceprints, one or all.</li>
         <li>
           Settings &gt; Calendars &gt; Disconnect removes calendar sign-ins. To revoke access completely, also remove Motiv
           at <a href="https://myaccount.microsoft.com">myaccount.microsoft.com</a> or{' '}

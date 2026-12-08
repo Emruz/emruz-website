@@ -5,6 +5,7 @@ import { BUNDLE_PACK, buyLabel, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, 
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
 import { lifetimeOffer } from '@/lib/server/kits/sales';
+import { founderDay, founderLeft, yearsOfYearly } from '@/lib/server/founder-core';
 import { canBuy, holding, LIFETIME_PACK, type Holding, type KitPlan } from '@/lib/server/kits/sales-core';
 import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
@@ -14,17 +15,17 @@ import { signInHref } from '@/lib/signin-next';
 export const metadata = {
   title: `${KITS_NAME}: Claude skills that check your work before it ships`,
   description:
-    'Claude skills that test, secure and check your work before it ships: the Release, Founder, Marketing and Product Kits. Start free and connect over MCP in a few minutes.',
+    'Claude skills that test your work and review its security before it ships: the Release, Founder, Marketing and Product Kits. Start free and connect over MCP in a few minutes.',
 };
 
 const notices: Record<string, string> = {
-  owned: 'You already have the latest release of that kit.',
+  owned: 'You already have the latest release of that kit. Find it in your account under Kits.',
   use_upgrade: 'You own an earlier release of that kit. Choose Upgrade to get the latest release at the lower price.',
-  no_upgrade: 'Upgrade is for owners of an earlier release of that kit.',
-  unknown_pack: 'That kit is not on sale. Choose one of the kits below.',
-  unavailable: 'That option is not available right now. Please try again later.',
-  lifetime_closed: 'The founding lifetime offer has closed. You can still buy all kits once or subscribe below.',
-  impersonating: 'You are viewing as another account. Switch back to your own account to buy.',
+  no_upgrade: 'Upgrade is for owners of an earlier release of that kit. Choose Buy or Subscribe instead.',
+  unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
+  unavailable: "That option isn't available right now. Please try again later.",
+  lifetime_closed: 'The founder lifetime has closed. You can still buy All kits once or subscribe below.',
+  impersonating: "You're viewing as another account. Switch back to your own account to buy.",
 };
 
 async function loadState() {
@@ -47,13 +48,12 @@ async function loadState() {
     /* page still shows the offers */
   }
   const ents = account && latest ? await entitlementsFor(account.id) : [];
-  const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: null }));
+  const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: '' }));
   // An account that already has lifetime (or an open staff grant of the bundle) is not offered it
   const lifetimeForMe = life.open && (!latest || canBuy(LIFETIME_PACK, 'lifetime', ents, latest, [], true).ok);
   return { account, latest, counts, ents, life, lifetimeForMe };
 }
 
-const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** Pack logos, copied from emruz-kits assets/packs into public/kits (#81). */
 const logoFor = (pack: string) => `/kits/${pack}.svg`;
@@ -112,8 +112,10 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
       <div className={`${choice} border-2 border-primary`}>
         <p className="font-semibold text-heading">Lifetime</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
-        <p className="mt-1 text-sm text-body">Every future release, with no more payments.</p>
-        <p className="mt-1 text-xs text-muted">Founding offer: {lifetime.left} of {lifetime.cap} left, until {fmtDay(lifetime.until)}.</p>
+        <p className="mt-1 text-sm text-body">Every release of every pack, including packs added later, while Emruz offers the kits.</p>
+        <p className="mt-1 text-xs text-muted">
+          About {yearsOfYearly(lifetime.price, offer.prices.year)} years of the annual plan. Founder offer: {lifetime.left} of {lifetime.cap} places left, until {founderDay(lifetime.until)}.
+        </p>
         {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="lifetime" primary /></div>}
       </div>
       <div className={choice}>
@@ -138,7 +140,7 @@ function OfferCard({
   lead?: boolean;
   /** Full width with prices beside the description, like the lead card (the bundle, #81). */
   wide?: boolean;
-  /** All kits only, while the founding offer is open for this account. */
+  /** All kits only, while the founder lifetime is open for this account. */
   lifetime?: Lifetime | null;
   latest?: string | null;
 }) {
@@ -186,15 +188,15 @@ function OfferCard({
             ) : lifetime ? (
               <BundleChoices offer={offer} lifetime={lifetime} latest={latest ?? null} open={open} />
             ) : (
-              <PriceRow price={p.once} period="one time">
+              <PriceRow price={p.once} period="once">
                 {open && <BuyButton offer={offer} plan="once" primary />}
               </PriceRow>
             )}
             {lifetime && !upgradable && <p className="text-sm font-semibold text-heading">Or subscribe and always get the latest release</p>}
-            <PriceRow price={p.month} period="per month">
+            <PriceRow price={p.month} period="a month">
               {open && <BuyButton offer={offer} plan="month" />}
             </PriceRow>
-            <PriceRow price={p.year} period="per year">
+            <PriceRow price={p.year} period="a year">
               {open && <BuyButton offer={offer} plan="year" />}
             </PriceRow>
             {have?.state === 'held' && (
@@ -218,8 +220,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
   const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
   const leadCount = counts.get(LEAD_PACK);
   const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
-  // The founding lifetime offer sits in the all-kits card next to the one-time price (#115)
-  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: life.cap - life.sold, cap: life.cap, until: life.until } : null;
+  // The founder lifetime sits in the all-kits card next to the one-time price (#115)
+  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: founderLeft(life.cap, life.sold), cap: life.cap, until: life.until } : null;
   const card = (o: KitOffer, isLead = false, wide = false) => (
     <OfferCard
       key={o.pack}
@@ -257,16 +259,16 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <p className="inline-block text-xs font-semibold uppercase tracking-widest bg-on-dark/15 rounded-full px-3 py-1 mb-4">
               {latest ? `Release ${latest} · ` : ''}Works with Claude over MCP
             </p>
-            <h2 className="text-3xl md:text-4xl font-bold leading-tight">Skills that make Claude check the work before it ships.</h2>
+            <h2 className="text-3xl md:text-4xl font-bold leading-tight">Skills that make Claude check the work before it ships</h2>
             <p className="mt-4 text-lg text-on-dark">
-              Four kits: Release for tests, security and launch checks, plus Founder, Marketing and Product. Start free with the testing
-              kit, then buy the kits you need or all of them.
+              Four kits: the Release Kit for tests, security and launch checks, plus the Founder, Marketing and Product Kits. Start with
+              the free skills, then buy the kits you need or All kits.
             </p>
           </div>
           <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20 lg:w-80">
             {lead && <PackLogo offer={lead} size={48} />}
             <h3 className="mt-3 text-lg font-bold">Start free</h3>
-            <p className="mt-1 text-sm text-on-dark">Start with the testing kit, free with any Emruz account. It&apos;s part of the Release Kit.</p>
+            <p className="mt-1 text-sm text-on-dark">Start with the free skills: testing, plus name, trademark and open-source license checks. They&apos;re part of the Release Kit.</p>
             <a href="#connect" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-page px-4 font-semibold text-primary hover:bg-surface-tint">
               Connect in a few minutes
             </a>
@@ -284,7 +286,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </div>
               <h3 className="font-semibold text-heading">Connect once</h3>
               <p className="mt-1 text-sm text-body">
-                Add the kits to Claude or another MCP app and sign in with your Emruz account. No files to copy.
+                Add the kits to Claude or another app that supports MCP, the standard AI tools use to connect to other apps. Sign in with your
+                Emruz account. No files to copy.
               </p>
             </div>
             <div>
@@ -294,8 +297,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               <h3 className="font-semibold text-heading">Free to start</h3>
               <p className="mt-1 text-sm text-body">
                 {leadCount?.free
-                  ? `${leadCount.free} of the ${leadCount.total} skills in the Release Kit are free to use with any Emruz account, including the testing kit.`
-                  : 'Some skills in the Release Kit are free to use with any Emruz account, including the testing kit.'}{' '}
+                  ? `${leadCount.free} of the ${leadCount.total} skills in the Release Kit are free to use with any Emruz account, including testing and name, trademark and license checks.`
+                  : 'Some skills in the Release Kit are free to use with any Emruz account, including testing and name, trademark and license checks.'}{' '}
                 The rest of the Release Kit and the other kits are paid.
               </p>
             </div>
@@ -331,7 +334,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         <Container>
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Prices</h2>
           <p className="mt-2 text-body mb-6">
-            Per person, in USD. Sales tax or VAT is added at checkout where it applies.
+            Per person, in USD. Subscriptions renew each month or year until you cancel. Sales tax or VAT is added at checkout where it applies.
             {latest ? ` Current release: ${latest}.` : ''}
             {!open && ' Available at launch.'}
           </p>
@@ -349,8 +352,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           </BuyForm>
           {open && (
             <p className="mt-4 text-sm text-muted">
-              {account ? '' : 'You will be asked to sign in first, so the kit is linked to the account you connect with. '}
-              By buying you agree to the <Link href="/terms" className="underline">terms of service</Link>.
+              {account ? '' : "You'll be asked to sign in first, so the kit is linked to the account you connect with. "}
+              By buying, you agree to the <Link href="/terms#kits" className="underline">kits terms</Link> in our terms of service.
             </p>
           )}
           <p className="mt-4 text-sm text-body">
@@ -389,16 +392,18 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">What does a one-time purchase include?</dt>
               <dd className="mt-1 text-body">
-                The kit as of the release you bought, for as long as Emruz offers the kits. When a newer release comes out you can upgrade
-                for less than the full price, or keep the one you have.
+                The kit as of the release you bought. When a newer release comes out, you can upgrade for less than the full price or keep
+                the one you have. If Emruz ever stops offering the kits, you get 12 months&apos; notice and a download of every release you
+                own.
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-heading">What is the founding lifetime offer?</dt>
+              <dt className="font-semibold text-heading">What is the founder lifetime?</dt>
               <dd className="mt-1 text-body">
-                While it is open, All kits can be bought once with every future release included for as long as Emruz offers the kits. It is
-                limited to the first buyers and closes on the date shown. If you already subscribe, cancel the subscription from your account
-                after buying.
+                While it&apos;s open, you can buy All kits once and get every release of every pack, including packs added later, for as long as Emruz
+                offers the kits. If Emruz ever
+                stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s a founder offer: limited places, and it
+                closes on the date shown or when the places run out, whichever comes first. If you already subscribe, cancel your subscription from your account after you buy.
               </dd>
             </div>
             <div>
@@ -409,7 +414,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               <dt className="font-semibold text-heading">Refunds</dt>
               <dd className="mt-1 text-body">
                 Full refund within 14 days of a first purchase. <Link href="/contact?topic=kits" className="underline">Contact us</Link> to ask
-                for one; access ends when it is refunded.
+                for one; access ends when it is refunded. The full <Link href="/terms#kits" className="underline">kits terms</Link> cover
+                purchases, subscriptions, the lifetime offer, refunds and end of service.
               </dd>
             </div>
             <div>
@@ -421,7 +427,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             </div>
             <div>
               <dt className="font-semibold text-heading">Can my team use one purchase?</dt>
-              <dd className="mt-1 text-body">Each purchase is for one person. Each team member buys their own for now.</dd>
+              <dd className="mt-1 text-body">Each purchase is for one person, so each team member buys their own.</dd>
             </div>
           </dl>
         </Container>

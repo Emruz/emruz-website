@@ -25,12 +25,6 @@ export const motiv = {
   manageUrl: `${SITE_URL}/motiv/account`,
 };
 
-/** Emruz kit pack sales (#68). The sales switch and the offer's last day are site settings (#74). */
-export const kits = {
-  /** Founding lifetime offer: most buyers. */
-  lifetimeCap: 152,
-};
-
 export const PLANS = ['monthly', 'annual', 'lifetime'] as const;
 export type Plan = (typeof PLANS)[number];
 

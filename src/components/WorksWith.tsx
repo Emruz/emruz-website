@@ -6,7 +6,7 @@ type Product = 'motiv' | 'brain' | 'kits';
 
 const products: { key: Product; name: string; href: string; text: string; soon?: boolean }[] = [
   { key: 'motiv', name: 'Motiv', href: '/motiv', text: 'Records your meetings and transcribes them on your own computer.' },
-  { key: 'brain', name: 'Motiv Brain', href: '/motiv/brain', text: 'A private memory that gives the kits and your other AI tools your project context.', soon: true },
+  { key: 'brain', name: 'Motiv Brain', href: '/motiv/brain', text: 'Coming soon: a private memory for your AI tools. Giving the kits your project context is planned.', soon: true },
   { key: 'kits', name: KITS_NAME, href: '/kits', text: 'Claude skills that test, secure and check your work before it ships.' },
 ];
 

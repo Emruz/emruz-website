@@ -1,6 +1,12 @@
 // Site settings (#74): the business settings staff change on /admin/settings, each with a
 // default when unset. Pure functions; tests load this file directly.
 import 'server-only';
+import type { FounderOffer, FounderTerms } from './founder-core';
+
+/** Founder lifetime defaults (#138), set by the owner on 2026-12-06. Same as FOUNDER_PLACES and FOUNDER_UNTIL in founder-core. */
+const FOUNDER_PLACES = 152;
+const FOUNDER_UNTIL = '2027-12-21';
+const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'brain_beta', 'kits'];
 
 export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 'release';
 
@@ -8,7 +14,7 @@ export interface SettingDef {
   key: string;
   /** The Netlify environment variable this replaced; none for settings added since (#96). */
   env?: string;
-  group: 'Emruz kits' | 'Motiv' | 'Stripe' | 'Email' | 'Knowledge base';
+  group: 'Emruz kits' | 'Motiv' | 'Founder lifetimes' | 'Stripe' | 'Email' | 'Knowledge base';
   label: string;
   help: string;
   kind: SettingKind;
@@ -21,13 +27,21 @@ export interface SettingDef {
 
 export const SETTINGS: readonly SettingDef[] = [
   { key: 'kits_sales_open', env: 'KITS_SALES_OPEN', group: 'Emruz kits', label: 'Kits sales open', help: 'Shows buy buttons on /kits.', kind: 'switch', fallback: 'false' },
-  { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Emruz kits', label: 'Founding lifetime offer ends', help: 'Last day of the offer. A past day ends it now.', kind: 'day', fallback: '2027-12-31' },
   { key: 'skills_ref', env: 'SKILLS_REF', group: 'Emruz kits', label: 'Hold kits at release', help: 'Serve this release instead of the newest, for example to back out a bad release. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
   { key: 'motiv_sales_open', env: 'MOTIV_SALES_OPEN', group: 'Motiv', label: 'Motiv sales open', help: 'Shows Get Pro buttons on /motiv.', kind: 'switch', fallback: 'false' },
   { key: 'motiv_windows_signed', group: 'Motiv', label: 'Windows installer signed', help: 'Off shows the SmartScreen note on /motiv/download. Turn on once the Windows build is code-signed.', kind: 'switch', fallback: 'false' },
   { key: 'motiv_default_seats', env: 'MOTIV_DEFAULT_SEATS', group: 'Motiv', label: 'Computers per new licence', help: 'Seats on each new Motiv Pro subscription.', kind: 'number', fallback: '2', min: 1, max: 50 },
-  { key: 'motiv_lease_days', env: 'MOTIV_LEASE_DAYS', group: 'Motiv', label: 'Lease length (days)', help: 'How long a monthly or annual lease lasts between check-ins.', kind: 'number', fallback: '14', min: 1, max: 60 },
+  { key: 'motiv_lease_days', env: 'MOTIV_LEASE_DAYS', group: 'Motiv', label: 'Lease length (days)', help: 'How long a monthly or annual lease lasts between check-ins, and how long Pro works offline.', kind: 'number', fallback: '30', min: 1, max: 60 },
   { key: 'motiv_past_due_grace_days', env: 'MOTIV_PAST_DUE_GRACE_DAYS', group: 'Motiv', label: 'Past-due grace (days)', help: 'Days Pro keeps working after a failed payment or the end of the paid period.', kind: 'number', fallback: '7', min: 0, max: 30 },
+  // Founder lifetimes (#138): places and last day per offer. Sales stop at whichever comes first.
+  { key: 'motiv_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Pro lifetime places', help: 'Most Motiv Pro lifetimes sold. Lifetimes bought before #138 count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'motiv_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Pro lifetime last day', help: 'Last day the Motiv Pro lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
+  { key: 'brain_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Brain founder places', help: 'Most Motiv Brain reservations held at once.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'brain_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Brain founder last day', help: 'Last day to reserve a Motiv Brain founder place (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
+  { key: 'brain_beta_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Brain beta tester lifetime places', help: 'Most beta tester lifetimes sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'brain_beta_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Brain beta tester lifetime last day', help: 'Last day a beta tester can buy the lifetime (UTC), even if the beta window runs longer. A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
+  { key: 'kits_lifetime_places', group: 'Founder lifetimes', label: 'Kits lifetime places', help: 'Most kits lifetimes (All kits) sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Founder lifetimes', label: 'Kits lifetime last day', help: 'Last day the kits lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'stripe_automatic_tax', env: 'STRIPE_AUTOMATIC_TAX', group: 'Stripe', label: 'Sales tax at checkout', help: 'Stripe Tax on Motiv and kits checkouts. Off only for a sandbox, where Stripe Tax cannot be turned on.', kind: 'switch', fallback: 'true' },
   { key: 'contact_to', env: 'CONTACT_TO', group: 'Email', label: 'Contact form to', help: 'Where contact form messages are sent.', kind: 'email', fallback: 'info@emruz.com' },
   { key: 'assessment_notify_to', env: 'ASSESSMENT_NOTIFY_TO', group: 'Email', label: 'Assessment notices to', help: 'Where new assessment notices are sent.', kind: 'email', fallback: 'sales@emruz.com' },
@@ -36,6 +50,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'sales_to', group: 'Email', label: 'Sales leads to', help: 'Where chat leads about services and call requests are sent.', kind: 'email', fallback: 'sales@emruz.com' },
   { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
   { key: 'kb_hold', group: 'Knowledge base', label: 'Hold the knowledge base at release', help: 'Serve this emruz-kb release to the chat and the apps instead of the newest, for example to back out a bad one. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
+  { key: 'email_daily_budget', group: 'Email', label: 'Daily email budget', help: "Once this many emails have gone out today (UTC day, as Resend counts), newsletter and waiting list confirmations and assessment notices are not sent for the rest of the day. Sign-in links, receipts, licences, chat emails and security alerts still go. Resend's free plan stops at 100 a day.", kind: 'number', fallback: '80', min: 0, max: 9999 },
   { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
@@ -96,7 +111,8 @@ export function checkSetting(def: SettingDef, raw: unknown): Checked {
 
 export interface SiteSettings {
   kitsSalesOpen: boolean;
-  kitsLifetimeUntil: string;
+  /** Places and last day of each founder lifetime (#138). */
+  founder: Record<FounderOffer, FounderTerms>;
   skillsRef: string | null;
   motivSalesOpen: boolean;
   /** Off: /motiv/download explains the SmartScreen warning (#116). */
@@ -114,6 +130,8 @@ export interface SiteSettings {
   salesTo: string;
   /** Chat requests about Motiv and kits support (#96). */
   supportTo: string;
+  /** Low-priority email stops once today's sends reach this (#149). */
+  emailDailyBudget: number;
   /** Weekly chat review digest (#97). Empty means the security alert addresses, or admins. */
   chatDigestTo: string[];
   /** Knowledge base release to serve instead of the newest (#98). */
@@ -170,7 +188,7 @@ export function resolveSettings(
   const launch = Object.hasOwn(stored, KITS_LAUNCH_DATE) ? stored[KITS_LAUNCH_DATE] : undefined;
   return {
     kitsSalesOpen: get('kits_sales_open') === 'true',
-    kitsLifetimeUntil: get('kits_lifetime_until')!,
+    founder: Object.fromEntries(FOUNDER_OFFERS.map((o) => [o, { places: num(`${o}_lifetime_places`), until: get(`${o}_lifetime_until`)! }])) as Record<FounderOffer, FounderTerms>,
     skillsRef: get('skills_ref'),
     motivSalesOpen: get('motiv_sales_open') === 'true',
     motivWindowsSigned: get('motiv_windows_signed') === 'true',
@@ -185,6 +203,7 @@ export function resolveSettings(
     salesTo: get('sales_to')!,
     supportTo: get('support_to')!,
     kbHold: get('kb_hold'),
+    emailDailyBudget: num('email_daily_budget'),
     chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };

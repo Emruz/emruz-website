@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       summary="What we collect on emruz.com, why, who helps us run it, and the choices you have."
-      updated="29 November 2026"
+      updated="8 December 2026"
       path="/privacy"
     >
       <p>
@@ -252,8 +252,8 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <ul>
         <li>Contact form messages: as long as needed to handle your request and any follow-up.</li>
-        <li>Newsletter subscriptions: until you unsubscribe or ask us to delete them; unconfirmed sign-ups are not used.</li>
-        <li>Waitlist sign-ups: until you leave the list or ask us to delete them; unconfirmed sign-ups are not used.</li>
+        <li>Newsletter subscriptions: until you unsubscribe or ask us to delete them; if you don&apos;t confirm, 7 days.</li>
+        <li>Waitlist sign-ups: until you leave the list or ask us to delete them; if you don&apos;t confirm, 7 days.</li>
         <li>Account and sign-in details: while your account is open.</li>
         <li>
           Purchase and billing records: for as long as tax and accounting law requires, usually up to seven years,
@@ -270,6 +270,7 @@ export default function PrivacyPage() {
         <li>Ask Emruz questions: 13 months.</li>
         <li>Details and call requests left in the chat: 13 months; if you don&apos;t confirm them, 7 days.</li>
         <li>Activity and security logs: 13 months.</li>
+        <li>Email log (the kind of email, when, and a one-way hash of the address, not the address itself): 13 months.</li>
         <li>
           Accounts you ask us to delete: until we approve the request, then permanently deleted. Purchase records are
           kept as described above.

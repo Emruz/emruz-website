@@ -18,7 +18,7 @@ const PLAN_TEXT: Record<string, string> = {
   monthly: 'Monthly',
   annual: 'Annual',
   subscription: 'Subscription',
-  lifetime: 'Founding lifetime',
+  lifetime: 'Founder lifetime',
 };
 
 const LINE: Record<LineState, { text: string; cls: string }> = {
@@ -55,7 +55,7 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
           <dd className="text-body">{m.mcpPaying} of {m.mcpAccounts} signed-in MCP accounts pay</dd>
         </div>
         <div className="rounded-lg border border-line p-4">
-          <dt className="text-body">Founding lifetime sold</dt>
+          <dt className="text-body">Founder lifetime sold</dt>
           <dd className="text-2xl font-bold text-heading">{lifetime.sold} of {lifetime.cap}</dd>
           <dd className="text-body">{lifetime.open ? 'Offer open' : 'Offer closed'}</dd>
         </div>

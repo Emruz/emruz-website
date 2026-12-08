@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { SITE_URL } from './config';
 import { db } from './db';
 import { sendEmail } from './email';
+import { CONFIRM_RESEND_DAYS } from './email-core';
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,7 +12,8 @@ export async function subscribe(email: string) {
   const token = randomBytes(24).toString('base64url');
   const [row] = await db()<{ token: string; confirmed_at: Date | null; unsubscribed_at: Date | null }[]>`
     insert into newsletter_subscribers (email, token) values (${email}, ${token})
-    on conflict (email) do update set email = excluded.email
+    on conflict (email) do update set email = excluded.email,
+      created_at = case when newsletter_subscribers.confirmed_at is null then now() else newsletter_subscribers.created_at end
     returning token, confirmed_at, unsubscribed_at`;
   if (row.confirmed_at && !row.unsubscribed_at) return; // already subscribed, nothing to do
   await sendEmail(
@@ -24,6 +26,8 @@ ${SITE_URL}/newsletter/confirm?token=${row.token}
 If you did not ask for this, ignore this email and you will not hear from us.
 
 Emruz`,
+    // One confirmation per address a week, however often the form is sent (#149)
+    { kind: 'newsletter-confirm', oncePerDays: CONFIRM_RESEND_DAYS },
   );
 }
 

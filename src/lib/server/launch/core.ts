@@ -1,6 +1,7 @@
 // Product launches (#114): waiting lists, the founder's offer, the command-line beta and its
 // licences. Pure functions; tests load this file directly.
 import crypto from 'node:crypto';
+import type { FounderTerms } from '../founder-core';
 
 
 export const DAY = 86_400_000;
@@ -39,9 +40,9 @@ export function cleanSource(v: unknown): string | null {
 export const HOLDS_PLACE = ['reserved', 'charging', 'payment_due', 'paid'] as const;
 export type ReservationStatus = 'reserved' | 'cancelled' | 'charging' | 'payment_due' | 'paid' | 'released' | 'project_cancelled';
 
+/** product_offers.founder_cap is no longer read: places and the last day are site settings (#138). */
 export interface OfferRow {
   is_open: boolean;
-  founder_cap: number;
   closed_at: Date | string | null;
   charge_at: Date | string | null;
   cancelled_at: Date | string | null;
@@ -64,12 +65,20 @@ export function offerPhase(o: OfferRow, now = Date.now()): OfferPhase {
 
 export const placesLeft = (cap: number, taken: number) => Math.max(0, cap - taken);
 
-export type ReserveCheck = { ok: true } | { ok: false; reason: 'not_open' | 'full' | 'already' };
+export type ReserveCheck = { ok: true } | { ok: false; reason: 'not_open' | 'closed' | 'full' | 'already' };
 
-export function canReserve(o: OfferRow, taken: number, alreadyHolds: boolean, now = Date.now()): ReserveCheck {
+/** The last day has passed (on sale through 23:59:59 UTC), as founderExpired in founder-core. */
+function pastLastDay(until: string, now: number): boolean {
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(until) ? Date.parse(`${until}T23:59:59.999Z`) : NaN;
+  return !Number.isFinite(end) || now > end;
+}
+
+/** Reservations stop at the founder places or after the last day (#138), whichever comes first. */
+export function canReserve(o: OfferRow, taken: number, alreadyHolds: boolean, terms: FounderTerms, now = Date.now()): ReserveCheck {
   if (offerPhase(o, now) !== 'open') return { ok: false, reason: 'not_open' };
+  if (pastLastDay(terms.until, now)) return { ok: false, reason: 'closed' };
   if (alreadyHolds) return { ok: false, reason: 'already' };
-  if (taken >= o.founder_cap) return { ok: false, reason: 'full' };
+  if (taken >= terms.places) return { ok: false, reason: 'full' };
   return { ok: true };
 }
 

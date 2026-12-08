@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container, DetailHeader, SaveBar } from '@/components';
 import { applicants, approvedCount } from '@/lib/server/launch/beta';
-import { AUDIENCE_LABEL, AUDIENCES, betaWindowEnd, dollars, isProductKey, NOTICE_DAYS, type OfferPhase } from '@/lib/server/launch/core';
+import { AUDIENCE_LABEL, AUDIENCES, dollars, isProductKey, NOTICE_DAYS, type OfferPhase } from '@/lib/server/launch/core';
 import { licenceList } from '@/lib/server/launch/licences';
-import { defaultAnnouncement, offerView, reservationList } from '@/lib/server/launch/offer';
+import { betaOfferStatus, defaultAnnouncement, offerView, reservationList } from '@/lib/server/launch/offer';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
@@ -62,6 +62,8 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
       ])
     : [null, null, null, [], [], 0, [], []];
   const announce = view ? defaultAnnouncement(view.name, view.offer.founder_cents) : null;
+  // Beta tester lifetime is a founder offer too (#138)
+  const beta = view?.offer.beta_cents ? await betaOfferStatus(view.offer).catch(() => null) : null;
 
   return (
     <>
@@ -147,13 +149,15 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
                         <StatusPill tone={PHASE[view.phase].tone}>{PHASE[view.phase].text}</StatusPill>
                         <span className="text-body">
-                          {dollars(view.offer.founder_cents)} lifetime · {view.taken} of {view.offer.founder_cap} places taken · {view.left} left
+                          {dollars(view.offer.founder_cents)} lifetime · {view.taken} of {view.terms.places} places taken · {view.left} left · last day {view.terms.until} (places and last day on <a href="/admin/settings" className="underline">site settings</a>)
                         </span>
                       </div>
                       {view.offer.charge_at && (
                         <p className="mb-4 text-sm text-body">
                           Closed {fmtDate(view.offer.closed_at as Date)} by {view.offer.closed_by}. Cards are charged on {fmtDate(view.offer.charge_at as Date)}.
-                          {view.offer.beta_cents ? ` Beta testers can buy at ${dollars(view.offer.beta_cents)} until ${fmtDate(betaWindowEnd(view.offer.charge_at, view.offer.beta_window_days))}.` : ''}
+                          {view.offer.beta_cents && beta?.ends
+                            ? ` Beta testers can buy at ${dollars(view.offer.beta_cents)} until ${fmtDate(beta.ends)}, ${beta.sold} of ${beta.places} places sold${beta.open ? '' : ' (closed)'}.`
+                            : ''}
                         </p>
                       )}
                       {(view.phase === 'off' || view.phase === 'open') && (

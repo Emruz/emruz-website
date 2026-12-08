@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { passesBotCheck } from '@/lib/server/bot-check';
 import { rateLimit } from '@/lib/server/db';
 import { isAiTools } from '@/lib/launch-shared';
 import { cleanSource } from '@/lib/server/launch/core';
@@ -11,8 +12,8 @@ export type WaitlistState = { status: 'idle' | 'check' | 'invalid' | 'limited' |
 
 /** Join a product waiting list (#113, #114). Returns a status for the form instead of redirecting, so the page stays static. */
 export async function joinWaitlistAction(_prev: WaitlistState, form: FormData): Promise<WaitlistState> {
-  // Spam trap: pretend success so bots move on
-  if (String(form.get('website') || '')) return { status: 'check' };
+  // Spam trap and bot check (#149): pretend success so bots move on
+  if (!(await passesBotCheck(form))) return { status: 'check' };
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) return { status: 'invalid' };
   if (form.get('consent') !== 'yes') return { status: 'invalid' };

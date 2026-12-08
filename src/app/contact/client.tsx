@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PageHeader, SectionIntro, Container, Card } from '@/components';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import BotCheck from '@/components/BotCheck';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -39,11 +40,13 @@ export default function ContactForm() {
     e.preventDefault();
     setStatus('sending');
     try {
-      const website = (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value || '';
+      const field = (n: string) => (e.currentTarget.elements.namedItem(n) as HTMLInputElement | null)?.value || '';
+      const website = field('website');
+      const bot_check = field('bot_check');
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, website }),
+        body: JSON.stringify({ ...formData, website, bot_check }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus('sent');
@@ -140,6 +143,7 @@ export default function ContactForm() {
                     <label htmlFor="website">Website</label>
                     <input id="website" name="website" tabIndex={-1} autoComplete="off" />
                   </div>
+                  <BotCheck honeypot={false} />
                   <div>
                     <label
                       htmlFor="name"

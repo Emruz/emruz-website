@@ -182,7 +182,7 @@ const data = await import('../src/lib/privacy/data.ts');
   for (const s of ['emruz_consent', 'Global Privacy Control', 'Chat logs: 13 months', 'Activity and security logs: 13 months', 'href="/privacy/request"', 'id="cookies"']) {
     assert.ok(policy.includes(s), `policy mentions ${s}`);
   }
-  const csp = read('src/proxy.ts');
+  const csp = read('src/lib/csp.ts');
   assert.match(csp, /`connect-src 'self'/, 'no new third-party connections');
 }
 

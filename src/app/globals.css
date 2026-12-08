@@ -181,6 +181,28 @@ summary:focus-visible,
 .legal th, .legal td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--color-line); }
 .legal th { color: var(--color-heading); font-weight: 600; }
 
+/* Print sheets (issue 133): a page with .print-sheet prints as the document only, on one or two pages. */
+@media print {
+  @page { margin: 12mm; }
+  body:has(.print-sheet) > :not(main),
+  body:has(.print-sheet) main aside,
+  body:has(.print-sheet) main nav { display: none !important; }
+  body:has(.print-sheet) main section { padding: 0 !important; border: 0 !important; }
+  body:has(.print-sheet) main,
+  body:has(.print-sheet) main * { background: none !important; color: var(--color-heading) !important; box-shadow: none !important; }
+  body:has(.print-sheet) main h1 { font-size: 1.25rem; margin: 0; }
+  body:has(.print-sheet) .legal { max-width: none; font-size: 8.5pt; line-height: 1.35; }
+  body:has(.print-sheet) .legal h2 { font-size: 10.5pt; margin: 0.6rem 0 0.25rem; }
+  body:has(.print-sheet) .legal p, body:has(.print-sheet) .legal ul { margin: 0.3rem 0; }
+  body:has(.print-sheet) .legal li { margin: 0.1rem 0; }
+  body:has(.print-sheet) .legal table { font-size: 8pt; margin: 0.3rem 0; }
+  body:has(.print-sheet) .legal th, body:has(.print-sheet) .legal td { padding: 0.2rem 0.4rem 0.2rem 0; }
+  body:has(.print-sheet) .legal tr { break-inside: avoid; }
+  body:has(.print-sheet) .legal td * { font-size: inherit !important; }
+  body:has(.print-sheet) main > section:first-child p { font-size: 9pt !important; margin-top: 0.25rem; }
+  body:has(.print-sheet) .overflow-x-auto { overflow: visible !important; }
+}
+
 /* Article body rendered from Markdown (Insights) */
 .prose-article { color: var(--color-body); line-height: 1.75; }
 .prose-article > * + * { margin-top: 1rem; }

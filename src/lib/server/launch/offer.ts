@@ -8,9 +8,10 @@ import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import {
-  betaReminderDue, betaWindowEnd, canReserve, chargeAtFor, dollars, HOLDS_PLACE, holdExpired, NOTICE_DAYS, offerPhase, PAYMENT_HOLD_DAYS,
+  betaOfferOpen, betaReminderDue, betaWindowEnd, canReserve, chargeAtFor, dollars, HOLDS_PLACE, holdExpired, NOTICE_DAYS, offerPhase, PAYMENT_HOLD_DAYS,
   placesLeft, type OfferPhase, type OfferRow, type ReserveCheck,
 } from './core';
+import { founderEnd, founderExpired, founderLeft, founderOpen, type FounderOffer, type FounderTerms } from '../founder-core';
 import { createLicence, licenceEmail } from './licences';
 import { checkLink, signedLink } from './links';
 
@@ -39,8 +40,31 @@ export interface OfferView {
   offer: Offer;
   name: string;
   phase: OfferPhase;
+  /** Founder places and last day, from site settings (#138). */
+  terms: FounderTerms;
+  /** The last day has passed. */
+  expired: boolean;
   taken: number;
   left: number;
+}
+
+/** Site settings key for a launch product's founder terms. Emruz Suite is added here once it exists. */
+const FOUNDER_KEY: Record<string, FounderOffer> = { 'motiv-brain': 'brain' };
+/** Settings key for a launch product's beta tester lifetime (#138). */
+const BETA_FOUNDER_KEY: Record<string, FounderOffer> = { 'motiv-brain': 'brain_beta' };
+
+/** Beta tester lifetime places and last day for a launch product (#138). */
+export async function betaFounderTerms(product: string): Promise<FounderTerms> {
+  const key = BETA_FOUNDER_KEY[product];
+  if (!key) throw new Error(`No beta founder settings for ${product}`);
+  return (await siteSettings()).founder[key];
+}
+
+/** Founder places and last day for a launch product (#138). */
+export async function founderTerms(product: string): Promise<FounderTerms> {
+  const key = FOUNDER_KEY[product];
+  if (!key) throw new Error(`No founder settings for ${product}`);
+  return (await siteSettings()).founder[key];
 }
 
 const HOLDING = [...HOLDS_PLACE] as string[];
@@ -55,11 +79,33 @@ export async function takenPlaces(product: string): Promise<number> {
   return r.n;
 }
 
+export interface BetaOfferStatus extends FounderTerms {
+  /** On sale now: released, inside the beta window, places left and before the last day. */
+  open: boolean;
+  sold: number;
+  left: number;
+  /** Last moment to buy: the end of the beta window or of the last day, whichever is first. */
+  ends: Date | null;
+}
+
+/**
+ * The beta tester lifetime is a founder offer too (#138). Sold counts every beta licence upgraded
+ * through Stripe, refunded or not, so refunds never reopen places.
+ */
+export async function betaOfferStatus(o: Offer, now = Date.now()): Promise<BetaOfferStatus> {
+  const terms = await betaFounderTerms(o.product);
+  const [r] = await db()<{ n: number }[]>`select count(*)::int as n from product_licences where product = ${o.product} and source = 'beta_offer'`;
+  const window = o.charge_at ? betaWindowEnd(o.charge_at, o.beta_window_days).getTime() : NaN;
+  const last = founderEnd(terms.until);
+  const ends = Number.isFinite(window) ? new Date(Number.isFinite(last) ? Math.min(window, last) : window) : null;
+  return { ...terms, open: betaOfferOpen(o, now) && founderOpen(terms, r.n, now), sold: r.n, left: founderLeft(terms.places, r.n), ends };
+}
+
 export async function offerView(product: string, now = Date.now()): Promise<OfferView | null> {
   const [offer, p] = await Promise.all([getOffer(product), waitlistProduct(product)]);
   if (!offer || !p) return null;
-  const taken = await takenPlaces(product);
-  return { offer, name: p.name, phase: offerPhase(offer, now), taken, left: placesLeft(offer.founder_cap, taken) };
+  const [taken, terms] = await Promise.all([takenPlaces(product), founderTerms(product)]);
+  return { offer, name: p.name, phase: offerPhase(offer, now), terms, expired: founderExpired(terms.until, now), taken, left: placesLeft(terms.places, taken) };
 }
 
 /** Stripe price by lookup key; null if missing or not a one-time USD price. */
@@ -81,7 +127,7 @@ export async function startReservation(product: string, account: { id: string; e
       and status = any(${HOLDING})`;
     holds = !!r;
   }
-  const check = canReserve(v.offer, v.taken, holds);
+  const check = canReserve(v.offer, v.taken, holds, v.terms);
   if (!check.ok) return check;
   if (!(await priceFor(v.offer.founder_key))) return { ok: false, reason: 'no_price' };
   const price = dollars(v.offer.founder_cents);
@@ -145,6 +191,7 @@ export async function onReservationCheckout(session: Stripe.Checkout.Session) {
   const p = await waitlistProduct(product);
   const name = p?.name ?? product;
 
+  const terms = await founderTerms(product);
   const outcome = await db().begin(async (tx) => {
     const [o] = await tx<Offer[]>`select * from product_offers where product = ${product} for update`;
     if (!o) return { kind: 'none' as const };
@@ -160,7 +207,8 @@ export async function onReservationCheckout(session: Stripe.Checkout.Session) {
       return { kind: 'card_updated' as const, oldPm: existing.stripe_payment_method_id, id: existing.id };
     }
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from reservations where product = ${product} and status = any(${HOLDING})`;
-    const ok = canReserve(o, n, false).ok;
+    // The last day is judged when checkout started, so a checkout begun on the last day still counts (#138)
+    const ok = canReserve(o, n, false, terms, session.created * 1000).ok;
     const [row] = await tx<{ id: string }[]>`insert into reservations (product, email, account_id, price_cents, status, checkout_session,
         stripe_customer_id, stripe_payment_method_id)
       values (${product}, ${email}, ${accountId}, ${o.founder_cents}, ${ok ? 'reserved' : 'released'}, ${session.id}, ${customer}, ${pm})
@@ -448,21 +496,35 @@ async function betaTesters(product: string) {
 
 async function betaLaunchEmails(o: Offer, now: number): Promise<number> {
   if (o.launch_sent_at || !o.beta_cents || !o.charge_at) return 0;
+  // The beta tester lifetime is a founder offer (#138): once its places or last day are gone, testers only hear when the beta ends.
+  // Read before the claim, so a failed read retries on the next tick instead of losing the email (#149 review)
+  const status = await betaOfferStatus(o, now);
   const [claimed] = await db()`update product_offers set launch_sent_at = now() where product = ${o.product} and launch_sent_at is null returning product`;
   if (!claimed) return 0;
   const name = (await waitlistProduct(o.product))?.name ?? o.product;
   const end = betaWindowEnd(o.charge_at, o.beta_window_days);
   const testers = await betaTesters(o.product);
-  void now;
+  const buyBy = status.ends;
+  if (!status.open || !buyBy) {
+    return sendEmailBatch(
+      testers.map((t) => ({
+        to: t.email,
+        subject: `${name} is released`,
+        text: `${name} is released, and thank you for testing it. The beta tester lifetime offer has closed, so your beta licence stops working on ${end.toISOString().slice(0, 10)}.
+
+Emruz`,
+      })),
+    );
+  }
   return sendEmailBatch(
     testers.map((t) => ({
       to: t.email,
       subject: `${name} is released: your beta tester price`,
-      text: `${name} is released, and thank you for testing it. As a beta tester you can keep it with a lifetime licence for ${dollars(o.beta_cents!)}, your key stays the same.
+      text: `${name} is released, and thank you for testing it. As a beta tester you can keep it with a lifetime licence for ${dollars(o.beta_cents!)}, your key stays the same. It's a founder offer: ${status.left} of ${status.places} places left.
 
-Buy before ${end.toISOString().slice(0, 10)}: ${SITE_URL}/reserve/beta?product=${o.product}
+Buy before ${buyBy.toISOString().slice(0, 10)}: ${SITE_URL}/reserve/beta?product=${o.product}
 
-After that day the beta licence stops working.
+The beta licence stops working on ${end.toISOString().slice(0, 10)}.
 
 Emruz`,
     })),
@@ -473,6 +535,8 @@ async function betaReminderEmails(o: Offer, now: number): Promise<number> {
   if (!o.beta_cents || !betaReminderDue(o.charge_at, o.beta_window_days, o.beta_reminded_at, now)) return 0;
   const [claimed] = await db()`update product_offers set beta_reminded_at = now() where product = ${o.product} and beta_reminded_at is null returning product`;
   if (!claimed) return 0;
+  // No reminder once the beta tester lifetime has closed (#138)
+  if (!(await betaOfferStatus(o, now)).open) return 0;
   const name = (await waitlistProduct(o.product))?.name ?? o.product;
   const end = betaWindowEnd(o.charge_at!, o.beta_window_days);
   return sendEmailBatch(

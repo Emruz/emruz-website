@@ -72,7 +72,7 @@ const gateRecord = (dir: string, head: string) => run('bash', [gate, 'record', h
 
 // --- Scripts run directly (CI and ship.sh call them by path) keep their execute bit ---
 {
-  const modes = run('git', ['ls-files', '-s', 'scripts/ship-gate.sh', 'scripts/ship.sh', 'scripts/install-hooks.sh', '.githooks/pre-commit', '.githooks/pre-push'], repoRoot).out;
+  const modes = run('git', ['ls-files', '-s', 'scripts/ship-gate.sh', 'scripts/ship.sh', 'scripts/release-name.sh', 'scripts/install-hooks.sh', '.githooks/pre-commit', '.githooks/pre-push'], repoRoot).out;
   for (const line of modes.trim().split('\n')) assert.match(line, /^100755 /, `not executable in git: ${line}`);
 }
 
@@ -282,9 +282,9 @@ const run_ = (name: string, status: string, conclusion = '') => ({ __typename: '
 {
   const [dir] = repo();
   mkdirSync(join(dir, 'scripts'));
-  for (const f of ['ship.sh', 'issue.sh', 'ship-gate.sh']) copyFileSync(join(repoRoot, 'scripts', f), join(dir, 'scripts', f));
-  write(dir, 'package.json', '{"version":"202611.1.0"}\n');
-  write(dir, 'CHANGELOG.md', '## v202611.1\n');
+  for (const f of ['ship.sh', 'issue.sh', 'ship-gate.sh', 'release-name.sh']) copyFileSync(join(repoRoot, 'scripts', f), join(dir, 'scripts', f));
+  write(dir, 'package.json', '{"version":"26.11.1"}\n');
+  write(dir, 'CHANGELOG.md', '## v26.11.1\n');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'setup');
   const gh = ghDir();

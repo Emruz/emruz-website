@@ -1,7 +1,7 @@
 /**
  * Daily: permanently delete self-assessments and engagements that were marked
  * for deletion more than 30 days ago, including engagement evidence files.
- * Privacy (#77): old activity logs, chat logs (#94) and old privacy requests. Account deletion is never
+ * Privacy (#77): old activity logs, chat logs (#94), email log and unconfirmed sign-ups (#149), and old privacy requests. Account deletion is never
  * automatic: an admin approves each request in /admin/privacy.
  * Standalone (no Next.js imports) because Netlify bundles functions separately.
  */
@@ -13,6 +13,9 @@ import { LOG_RETENTION_MONTHS, REQUEST_RETENTION_DAYS, UNCONFIRMED_DAYS } from '
 const LEAD_UNCONFIRMED_DAYS = 7;
 
 const RETENTION_DAYS = 30;
+
+/** Same as CONFIRM_RESEND_DAYS in src/lib/server/email-core.ts (#149), which can't be imported here (server-only). */
+const UNCONFIRMED_SIGNUP_DAYS = 7;
 
 const purgeDeleted = async () => {
   const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL;
@@ -43,10 +46,19 @@ const purgeDeleted = async () => {
     await sql`delete from chat_leads where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
     // Ask Emruz questions (#98) after 13 months
     await sql`delete from ask_emruz where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
+    // Newsletter and waiting list sign-ups never confirmed after 7 days (#149): mostly addresses bots typed in
+    const news = await sql`delete from newsletter_subscribers where confirmed_at is null
+      and created_at < now() - make_interval(days => ${UNCONFIRMED_SIGNUP_DAYS})`;
+    const wait = await sql`delete from waitlist where confirmed_at is null
+      and created_at < now() - make_interval(days => ${UNCONFIRMED_SIGNUP_DAYS})`;
+    // Rate-limit rows (#149): the bot check adds one per form sent. The longest window is a day.
+    await sql`delete from rate_limits where window_start < now() - interval '2 days'`;
+    // Email log (#149) after 13 months
+    await sql`delete from email_log where created_at < now() - make_interval(months => ${LOG_RETENTION_MONTHS})`;
     await sql`delete from privacy_requests where status = 'unconfirmed' and created_at < now() - make_interval(days => ${UNCONFIRMED_DAYS})`;
     await sql`delete from privacy_requests where status in ('completed', 'rejected')
       and completed_at < now() - make_interval(days => ${REQUEST_RETENTION_DAYS})`;
-    console.log(`purge-deleted: ${e.count} engagements (${keys.length} files), ${a.count} self-assessments, ${m.count} kit audit rows, ${logs.count} old log rows, ${chats.count} old chat logs`);
+    console.log(`purge-deleted: ${e.count} engagements (${keys.length} files), ${a.count} self-assessments, ${m.count} kit audit rows, ${logs.count} old log rows, ${chats.count} old chat logs, ${news.count + wait.count} unconfirmed sign-ups`);
     return new Response('ok');
   } finally {
     await sql.end();

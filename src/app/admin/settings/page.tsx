@@ -11,7 +11,7 @@ import { saveSettings } from './actions';
 
 export const metadata = { title: 'Site settings', robots: { index: false } };
 
-const GROUPS = ['Emruz kits', 'Motiv', 'Stripe', 'Email', 'Knowledge base'] as const;
+const GROUPS = ['Emruz kits', 'Motiv', 'Founder lifetimes', 'Stripe', 'Email', 'Knowledge base'] as const;
 
 function Field({ def, value, tags }: { def: SettingDef; value: string | null; tags: string[] }) {
   const id = `s-${def.key}`;

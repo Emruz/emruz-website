@@ -23,7 +23,7 @@ export type SubscriptionType = 'monthly' | 'annual';
 export const subscriptionType = (p: KitPlan): SubscriptionType | null => (p === 'month' ? 'monthly' : p === 'year' ? 'annual' : null);
 /** One-time purchases held at the release bought; lifetime and subscriptions follow new releases. */
 export const heldAtRelease = (p: KitPlan) => p === 'once' || p === 'upgrade';
-/** The founding lifetime offer is on the all-kits bundle only. */
+/** The founder lifetime is on the all-kits bundle only. */
 export const LIFETIME_PACK = 'all';
 
 /** Stripe price lookup key, for example kits_release_once. */
@@ -59,7 +59,7 @@ export function holding(pack: string, ents: OwnedEntitlement[], latest: string):
 
 export type BuyCheck = { ok: true } | { ok: false; reason: 'unknown_pack' | 'owned' | 'use_upgrade' | 'no_upgrade' | 'lifetime_closed' };
 
-/** The founding lifetime offer: open until the end of `until` (UTC) and while fewer than `cap` have bought. */
+/** The founder lifetime (#138): open through `until` (UTC) and while fewer than `cap` have bought. */
 export function lifetimeOpen(until: string | null, sold: number, cap: number, now: Date): boolean {
   if (!until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) return false;
   const end = Date.parse(`${until}T23:59:59.999Z`);
@@ -68,7 +68,7 @@ export function lifetimeOpen(until: string | null, sold: number, cap: number, no
 
 /**
  * Whether an account may start this checkout. `lifetimeOffer` says whether the
- * founding lifetime offer is open. A subscriber may move to lifetime.
+ * founder lifetime is open. A subscriber may move to lifetime.
  */
 export function canBuy(pack: string, plan: KitPlan, ents: OwnedEntitlement[], latest: string, manifestPacks: string[], lifetimeOffer = false): BuyCheck {
   if (!sellablePacks(manifestPacks).includes(pack)) return { ok: false, reason: 'unknown_pack' };

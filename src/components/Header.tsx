@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { mainNav } from '@/content/navigation';
-import { signInHref } from '@/lib/signin-next';
 import Logo from './Logo';
 import AccountMenu, { Avatar, SessionButtons, accountLinks, adminLinks, useMe } from './AccountMenu';
 
@@ -167,12 +166,6 @@ export default function Header() {
         </div>
 
         <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/assessments"
-            className="hidden xl:inline-block bg-primary text-on-primary px-5 py-2 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
-          >
-            Self-Assessment
-          </Link>
           <AccountMenu me={me} />
         </div>
 
@@ -252,8 +245,9 @@ export default function Header() {
               </li>
             )}
           </ul>
-          <div className="px-4 pb-3 border-t border-line pt-3">
-            {me?.account ? (
+          {/* Signed-out visitors get no Sign in here (#149) */}
+          {me?.account && (
+            <div className="px-4 pb-3 border-t border-line pt-3">
               <>
                 <div className="flex items-center gap-3 mb-2">
                   <Avatar me={me.account} />
@@ -272,20 +266,8 @@ export default function Header() {
                   <SessionButtons me={me} className="block text-left" />
                 </div>
               </>
-            ) : (
-              <Link href={signInHref(pathname)} className="block py-1 font-semibold text-heading">
-                Sign in or create an account
-              </Link>
-            )}
-          </div>
-          <div className="px-4 pb-4">
-            <Link
-              href="/assessments"
-              className="block text-center bg-primary text-on-primary px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-hover"
-            >
-              Self-Assessment
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </header>

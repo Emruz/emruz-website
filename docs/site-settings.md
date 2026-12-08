@@ -5,13 +5,20 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Setting | Replaces | Default | Checked |
 |---|---|---|---|
 | Kits sales open | `KITS_SALES_OPEN` | Off | On or off |
-| Founding lifetime offer ends | `KITS_LIFETIME_UNTIL` | 2027-12-31 | A real day; a past day ends the offer |
 | Hold kits at release | `SKILLS_REF` | Not held (newest release) | A tag that loads and passes its checksums |
 | Motiv sales open | `MOTIV_SALES_OPEN` | Off | On or off |
 | Windows installer signed | none (#116) | Off | On or off. Off shows the SmartScreen note on `/motiv/download`; turn it on once the Windows build is code-signed |
 | Computers per new licence | `MOTIV_DEFAULT_SEATS` | 2 | 1 to 50 |
-| Lease length (days) | `MOTIV_LEASE_DAYS` | 14 | 1 to 60 |
+| Lease length (days) | `MOTIV_LEASE_DAYS` | 30 | 1 to 60. `/motiv`, home and `/motiv/security` show this as the offline period |
 | Past-due grace (days) | `MOTIV_PAST_DUE_GRACE_DAYS` | 7 | 0 to 30 |
+| Motiv Pro lifetime places (#138) | None (new) | 152 | 1 to 9999. Counts every Motiv Pro lifetime bought through Stripe, refunded or not, including those bought before #138; staff grants don't count |
+| Motiv Pro lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day ends the offer |
+| Motiv Brain founder places (#138) | None (new) | 152 | 1 to 9999. Reservations that hold a place. Replaces `product_offers.founder_cap`, which is no longer read |
+| Motiv Brain founder last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day stops new reservations |
+| Motiv Brain beta tester lifetime places (#138) | None (new) | 152 | 1 to 9999. Beta licences upgraded to lifetime; refunded ones count |
+| Motiv Brain beta tester lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC). The offer ends at this day or the end of the beta window, whichever is first |
+| Kits lifetime places (#138) | None (new) | 152 | 1 to 9999. Was `kits.lifetimeCap` in `config.ts`; refunded ones count |
+| Kits lifetime last day | `KITS_LIFETIME_UNTIL` | 2027-12-21 (was 2027-12-31) | A real day (UTC); a past day ends the offer |
 | Sales tax at checkout | `STRIPE_AUTOMATIC_TAX` | On | On or off (off only in a sandbox) |
 | Contact form to | `CONTACT_TO` | info@emruz.com | One email address |
 | Assessment notices to | `ASSESSMENT_NOTIFY_TO` | sales@emruz.com | One email address |
@@ -19,8 +26,11 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Reply-to address | `EMAIL_REPLY_TO` | info@emruz.com | One email address |
 | Sales leads to (#96) | None (new) | sales@emruz.com | One email address |
 | Support requests to (#96) | None (new) | support@emruz.com | One email address |
+| Daily email budget (#149) | None (new) | 80 | 0 to 9999. Once today's sends (UTC day, as Resend counts) reach it, newsletter and waiting list confirmations, chat emails, notices and alerts wait; sign-in links, receipts and licences still go. See `/admin/email` |
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
+
+The eight founder lifetime settings (#138) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. Emruz Suite gets its own pair once it exists.
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

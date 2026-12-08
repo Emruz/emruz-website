@@ -71,7 +71,7 @@ assert.match(read('src/app/signin/page.tsx'), /cancelled: 'Sign-in was cancelled
   assert.match(page, /summary="One Emruz account for Motiv, Motiv Brain and the kits\."/);
   const opts = read('src/components/account/SignInOptions.tsx');
   assert.match(opts, /const ORDER = \['google', 'microsoft', 'apple'\];/, 'Google and Microsoft first');
-  assert.ok(opts.indexOf('providers.map') < opts.indexOf('action="/auth/email"'), 'providers above the email link');
+  assert.ok(opts.indexOf('providers.map') < opts.indexOf('<EmailForm'), 'providers above the email link');
 }
 
 // ---------- Sentence case on button labels ----------

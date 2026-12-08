@@ -2,12 +2,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { mainNav } from '../src/content/navigation.ts';
 import { MANAGED_SECURITY_CARD, POWERED_BY, addOnLines, capabilities } from '../src/content/packages.ts';
 
-// Changelog has a section for the current version (#52)
-const version = JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '');
-assert.match(readFileSync('CHANGELOG.md', 'utf8'), new RegExp(`^## v${version.replace(/\./g, '\\.')}\\s*$`, 'm'), `CHANGELOG.md needs ## v${version}`);
+// Changelog has a section for the current release (#52), named vYY.MM.# by scripts/release-name.sh (#129)
+const release = execFileSync('bash', ['scripts/release-name.sh'], { encoding: 'utf8' }).trim();
+const legacy = `v${JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '')}`;
+const changelog = readFileSync('CHANGELOG.md', 'utf8');
+// Escape every regex character, backslash included (CodeQL js/incomplete-sanitization)
+const hasSection = (name: string) => new RegExp(`^## ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm').test(changelog);
+// Until the first vYY.MM.# bump, package.json still holds the old YYYYMM.#.0 form
+assert.ok(hasSection(release) || (/^v\d{6}\./.test(legacy) && hasSection(legacy)), `CHANGELOG.md needs ## ${release}`);
 
 // Business menu (was Services, renamed For businesses in #113): links to /services and All services comes first (#54)
 const services = mainNav.find((g) => g.label === 'For businesses');

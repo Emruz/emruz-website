@@ -1,32 +1,27 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
 import { motivPrivacy, softwareProducts } from '@/content/products';
+import { siteSettings } from '@/lib/server/settings';
 
 // Home, software first (#113, panel product/ux/panel/home-layout, option A): what Emruz makes,
-// the three products, how they connect, privacy, then one row for businesses and a short FAQ.
+// how they connect (#141: right under the hero), the three products, privacy, then one row for businesses and a short FAQ.
 
 export const metadata = {
-  title: { absolute: 'Emruz | Private AI tools that work together' },
+  title: { absolute: 'Emruz | Private meeting notes and Claude skills' },
   description:
-    'Motiv records and transcribes meetings on your computer, Motiv Brain gives your AI tools a memory, and Emruz kits check every release.',
+    'Motiv records and transcribes meetings on your computer, and Emruz kits check every release. Motiv Brain, coming soon, will give your AI tools a memory.',
 };
 
-const anchor = (slug: string) => `#${slug}`;
-
-/** Hero product links: the product page, or the card on this page while there is no page yet. */
-const heroLinks = softwareProducts.map((p) => ({ name: p.name, href: p.href ?? anchor(p.slug) }));
+/** Hero (#141): one main action, Try Motiv free. The download page tells phone visitors to open it on a computer. */
+const motiv = softwareProducts.find((p) => p.slug === 'motiv')!;
 
 const together = [
-  { title: 'Motiv records the meeting', text: 'Your calls are recorded and transcribed on your own computer, with summaries and action items.' },
-  { title: 'Motiv Brain remembers it', text: 'Coming soon: meetings and project context become memory your AI tools can use, so you stop re-explaining.' },
-  { title: 'Emruz kits put it to work', text: 'Claude skills that check releases and make technical decisions, with your project context in hand.' },
+  { title: 'Motiv records the meeting', text: 'Motiv records and transcribes your calls on your computer, then writes summaries and action items with the AI you pick.' },
+  { title: 'Motiv Brain will remember it', comingSoon: true, text: 'Planned: send meetings from Motiv to Motiv Brain, so your AI tools can use them as memory.' },
+  { title: 'Emruz kits check the work', text: 'Claude skills that test releases and record technical decisions. Planned: they will read your project context from Motiv Brain.' },
 ];
-
-/** Approved Motiv privacy claims, word for word from the Motiv page. */
-const privacy = motivPrivacy.slice(0, 3);
 
 const business = [
   { label: 'Security, cloud and AI services', href: '/services' },
@@ -37,44 +32,63 @@ const business = [
 const faq = [
   {
     q: 'Do I need all three products?',
-    a: 'No. Each one works on its own. They are worth more together: meetings in Motiv feed Motiv Brain, and Motiv Brain gives the kits your project context.',
+    a: 'No. Motiv and the kits each work on their own, and Motiv Brain will too. Connecting Motiv meetings and the kits to Motiv Brain is planned.',
   },
-  { q: 'Where does my meeting audio go?', a: motivPrivacy[0].description },
   {
     q: 'Can I start for free?',
-    a: 'Yes. Motiv has a free version, and the Release Kit includes free skills, such as the testing kit, that work with any Emruz account.',
+    a: "Yes. Motiv has a free version, and the Release Kit's free skills (testing, plus name, trademark and open-source license checks) work with any Emruz account.",
   },
-  { q: 'When is Motiv Brain available?', a: 'It is not available yet. Join the waiting list on the Motiv Brain page and we will email you when it is.' },
+  { q: 'When is Motiv Brain available?', a: "It isn't available yet. Join the waiting list on the Motiv Brain page and we'll email you when it is." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { motivLeaseDays } = await siteSettings();
+  /** Approved Motiv privacy claims, word for word from the Motiv page. */
+  const privacy = motivPrivacy(motivLeaseDays).slice(0, 3);
+  const questions = [faq[0], { q: 'Where does my meeting audio go?', a: privacy[0].description }, ...faq.slice(1)];
   return (
     <>
-      {/* Hero: what Emruz makes and the three products, named on the first screen at 375px */}
-      <section className="border-b border-line bg-surface-tint py-12 md:py-16">
+      {/* Hero: one filled button, Try Motiv free, with the price under it (#141) */}
+      <section aria-labelledby="hero-heading" className="border-b border-line bg-surface-tint py-12 md:py-16">
         <Container>
           <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight text-heading">Private AI tools that work together</h1>
+            <h1 id="hero-heading" className="text-4xl md:text-5xl font-bold leading-tight text-heading">Private AI tools that work together</h1>
             <p className="mt-4 text-lg md:text-xl leading-relaxed text-body">
-              Record your meetings, give your AI tools a memory and check every release before it ships.
+              Start with Motiv: it records your meetings on your own computer and turns them into summaries and action items, using a local model or a cloud provider you choose.
             </p>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2" aria-label="Products">
-              {heroLinks.map((p) => (
-                <li key={p.name}>
-                  <Link href={p.href} className="font-semibold text-primary underline underline-offset-4 hover:text-primary-hover">
-                    {p.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
             <Link
-              href="#products"
+              href="/motiv/download"
               className="mt-7 inline-flex items-center rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary hover:bg-primary-hover"
             >
-              Compare the products
-              <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+              Try Motiv free
             </Link>
+            <p className="mt-3 text-sm text-body">{motiv.price}</p>
           </div>
+        </Container>
+      </section>
+
+      {/* Better together: right under the hero (#141), an ordered list, not only a diagram */}
+      <section aria-labelledby="together-heading" className="bg-surface py-12 md:py-16">
+        <Container>
+          <h2 id="together-heading" className="text-2xl md:text-3xl font-bold text-heading">How they will work together</h2>
+          <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {together.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-heading">{step.title}</h3>
+                    {step.comingSoon && (
+                      <span className="rounded-full bg-page px-2.5 py-0.5 text-xs font-semibold text-primary">Coming soon</span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-body">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 
@@ -98,6 +112,9 @@ export default function Home() {
                 )}
                 <div className="flex items-center gap-3">
                   <h3 className="text-xl font-bold text-heading">{p.name}</h3>
+                  {p.slug === 'motiv' && (
+                    <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-on-primary">Start here</span>
+                  )}
                   {(p.comingSoon || !p.href) && (
                     <span className="rounded-full bg-surface-tint px-2.5 py-0.5 text-xs font-semibold text-primary">Coming soon</span>
                   )}
@@ -118,26 +135,6 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </Container>
-      </section>
-
-      {/* Better together: an ordered list, not only a diagram */}
-      <section aria-labelledby="together-heading" className="bg-surface py-12 md:py-16">
-        <Container>
-          <h2 id="together-heading" className="text-2xl md:text-3xl font-bold text-heading">Better together</h2>
-          <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {together.map((step, i) => (
-              <li key={step.title} className="flex gap-4">
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-semibold text-heading">{step.title}</h3>
-                  <p className="mt-1 text-body">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </Container>
       </section>
 
@@ -165,7 +162,7 @@ export default function Home() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="business-heading" className="text-2xl font-bold text-heading">For businesses</h2>
-              <p className="mt-1 text-body">Security, cloud and AI consulting, assessments and managed security.</p>
+              <p className="mt-1 text-body">Consulting on security, cloud and AI, plus assessments and managed security.</p>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {business.map((b) => (
@@ -185,7 +182,7 @@ export default function Home() {
         <Container size="sm">
           <h2 id="faq-heading" className="text-2xl md:text-3xl font-bold text-heading">Questions</h2>
           <div className="mt-6 divide-y divide-line rounded-xl border border-line">
-            {faq.map((item) => (
+            {questions.map((item) => (
               <details key={item.q} className="group px-5 py-4">
                 <summary className="cursor-pointer font-semibold text-heading">{item.q}</summary>
                 <p className="mt-2 text-body">{item.a}</p>

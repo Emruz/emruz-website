@@ -26,8 +26,9 @@ assert.equal(signInHref(null), '/signin');
 assert.equal(signInHref('//evil.com'), '/signin');
 
 // ---------- Wiring ----------
-assert.match(readFileSync('src/components/AccountMenu.tsx', 'utf8'), /href=\{signInHref\(pathname\)\}/, 'desktop Sign in passes the current page');
-assert.match(readFileSync('src/components/Header.tsx', 'utf8'), /<Link href=\{signInHref\(pathname\)\}[^>]*>\s*Sign in or create an account/, 'mobile Sign in passes the current page');
+// No Sign in in the header for signed-out visitors (#149); pages that need an account redirect with next
+assert.doesNotMatch(readFileSync('src/components/AccountMenu.tsx', 'utf8'), /> Sign in</, 'no desktop Sign in (#149)');
+assert.doesNotMatch(readFileSync('src/components/Header.tsx', 'utf8'), /Sign in or create an account/, 'no mobile Sign in (#149)');
 assert.match(readFileSync('src/lib/server/session.ts', 'utf8'), /export \{ safeNext \} from '@\/lib\/signin-next'/, 'one safeNext for server and client');
 // Every sign-in path returns to next: email link, OAuth and the sign-in page
 assert.match(readFileSync('src/app/auth/email/route.ts', 'utf8'), /return_to[\s\S]*\$\{next\}/, 'email link stores next');

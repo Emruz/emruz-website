@@ -19,6 +19,7 @@ export interface NavGroup {
 }
 
 // Software first, then the business offer (#113). The business menu keeps every /services URL.
+// Self-Assessment is a plain link in the business menu, not a filled header button (#141).
 export const mainNav: NavGroup[] = [
   { label: 'Motiv', href: '/motiv' },
   { label: 'Kits', href: '/kits' },
@@ -39,6 +40,7 @@ export const mainNav: NavGroup[] = [
         divider: true,
       },
       { label: 'Assessments', href: '/assessments', description: 'Security, cloud and AI diagnostics with a clear roadmap' },
+      { label: 'Self-Assessment', href: '/assessments/self', indent: true },
     ],
     overview: { label: 'All services', href: '/services' },
   },
@@ -52,6 +54,7 @@ export function sitePages(): NavLink[] {
   const extra: NavLink[] = [
     { label: 'Download Motiv', href: '/motiv/download' },
     { label: 'Motiv Brain', href: '/motiv/brain' },
+    { label: 'Motiv security and data', href: '/motiv/security' },
     { label: 'Kits security and data', href: '/kits/security' },
     { label: 'Your account', href: '/motiv/account' },
     { label: 'Sign in', href: '/signin' },

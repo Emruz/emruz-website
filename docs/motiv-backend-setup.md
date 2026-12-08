@@ -17,7 +17,7 @@ Check signing still matches the app: `npm run test:lease` (uses the test vectors
 
 ## 3. Stripe
 1. Turn on Stripe Tax and add your tax registrations.
-2. Create the Motiv Pro prices: $9/month recurring, $99/year recurring, $299 one-time, as one product with three prices or as three products. Set each price's tax behavior. Give each price a lookup key: `motiv_monthly`, `motiv_annual`, `motiv_lifetime` (for example `stripe prices update price_… --lookup-key motiv_monthly`, adding `--live` in live mode). The site finds the prices by these keys in whichever Stripe account its secret key belongs to, so nothing is entered on the site (#87). `/admin/motiv` health lists a missing key or a price that doesn't fit its plan (active, USD, monthly, yearly or one time).
+2. Create the Motiv Pro prices: $9/month recurring, $99/year recurring, $299 one-time, as one product with three prices or as three products. Set each price's tax behavior. Give each price a lookup key: `motiv_monthly`, `motiv_annual`, `motiv_lifetime` (for example `stripe prices update price_… --lookup-key motiv_monthly`, adding `--live` in live mode). The site finds the prices by these keys in whichever Stripe account its secret key belongs to, so nothing is entered on the site (#87). `/admin/motiv` health lists a missing key or a price that doesn't fit its plan (active, USD, monthly, yearly or one time). The lifetime is a founder offer (#138): checkout refuses it once the **Motiv Pro lifetime places** are sold or after its **last day** (both on `/admin/settings`, 152 and 2027-12-21 by default). Lifetimes already sold keep working.
 3. Add a webhook endpoint `https://emruz.com/api/stripe/webhook` for: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`, `charge.dispute.closed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 4. Configure the Customer Portal (Settings > Billing > Customer portal): allow cancel, update payment method and invoice history.
 5. Set `STRIPE_SECRET_KEY`. Use test-mode keys first; `stripe listen --forward-to localhost:8888/api/stripe/webhook` works with `netlify dev`.
@@ -42,10 +42,13 @@ Create a fine-grained GitHub token (resource owner Emruz, repository Emruz/motiv
 ## How it fits together
 - **Purchase:** /motiv Buy > Stripe Checkout > webhook creates the subscription, attaches it to the account with that email (creating one if needed) and emails the subscription ID.
 - **Register a computer:** Motiv calls `/api/motiv/v1/pair/start` and shows a code > the customer signs in at `/activate`, picks a subscription and approves > Motiv's next poll receives the lease.
-- **Check-in:** Motiv calls `/api/motiv/v1/checkin` daily and gets a fresh 14-day lease, or an error (revoked, canceled, expired, past due) that turns Pro off.
+- **Check-in:** Motiv calls `/api/motiv/v1/checkin` daily and gets a fresh lease (Lease length setting, 30 days by default; lifetime leases are perpetual), or an error (revoked, canceled, expired, past due) that turns Pro off.
 - **Crash reports:** when the user chooses Send, Motiv posts to `/api/motiv/v1/crash-reports`. The server checks and scrubs it, then comments on the open issue with the same `crash-signature` in Emruz/motiv (private) or opens a new one. Rate limited per IP (5/min, 20/hour) and overall (200/hour).
 - **Refunds:** a full refund or lost dispute on a lifetime purchase revokes it automatically. For monthly and annual, cancel in Stripe (or revoke in admin).
 - **Apple Hide My Email:** the account page lets a signed-in user prove a purchase email by link, which moves those purchases to their account.
+
+## Privacy and security pages
+- `/motiv/privacy` is the Motiv privacy policy; `/motiv/security` (#133) is the one-table sheet for security reviewers listing every outbound connection the app makes. Both were checked against Emruz/motiv main. When Motiv adds or changes a connection, update both pages and the host list in `tests/motiv-security.test.mts` in the same change.
 
 ## Not done yet
 - Downloads on the account page (waiting for public releases).

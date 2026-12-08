@@ -65,5 +65,5 @@ ${introHtml}
 
 export async function sendMotivProEmail(to: string, subscriptionId: string, intro?: string) {
   const m = motivProEmail(subscriptionId, intro);
-  await sendEmail(to, m.subject, m.text, { html: m.html });
+  await sendEmail(to, m.subject, m.text, { html: m.html, kind: 'licence' });
 }

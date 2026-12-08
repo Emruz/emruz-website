@@ -6,7 +6,7 @@ export interface KitOffer {
   name: string;
   summary: string;
   covers: string[];
-  /** USD, whole dollars. lifetime: the founding lifetime offer (all-kits bundle only). */
+  /** USD, whole dollars. lifetime: the founder lifetime (all-kits bundle only, #138). */
   prices: { once: number; upgrade: number; month: number; year: number; lifetime?: number };
 }
 
@@ -15,7 +15,7 @@ export const kitOffers: KitOffer[] = [
     pack: 'release',
     name: 'Release Kit',
     summary: 'Check every release before it ships: tests, security, compliance and launch steps.',
-    covers: ['Testing for web and desktop apps', 'Security reviews against industry frameworks', 'Legal, privacy and AI disclosure checks', 'Repo protections and launch readiness'],
+    covers: ['Testing for web and desktop apps', 'Security reviews against OWASP Top 10, ASVS 5.0 and the OWASP API and Desktop App Security Top 10s', 'Legal, privacy and AI disclosure checks', 'Repo protections and launch readiness'],
     prices: { once: 79, upgrade: 29, month: 10, year: 99 },
   },
   {
@@ -35,8 +35,8 @@ export const kitOffers: KitOffer[] = [
   {
     pack: 'product',
     name: 'Product Kit',
-    summary: 'Make big technical decisions on evidence: sourced research, an independent architecture panel and a launch-readiness check.',
-    covers: ['Sourced evidence packs on technical options', 'Architecture panel with recorded dissent and steelmen', 'Decisions recorded as ADRs', 'Launch-readiness scorecard before you ship'],
+    summary: 'Make big technical decisions on evidence: sourced research, an AI architecture review panel and a launch-readiness check.',
+    covers: ['Sourced evidence packs on technical options', 'AI architecture panel that records dissent and the best case for each option', 'Decisions recorded as architecture decision records (ADRs)', 'Launch-readiness scorecard before you ship'],
     prices: { once: 49, upgrade: 19, month: 6, year: 59 },
   },
   {
@@ -53,7 +53,7 @@ export const kitOffers: KitOffer[] = [
  * read it from here instead of typing it.
  */
 export const KITS_NAME = 'Emruz kits';
-export const KITS_SUMMARY = 'Claude skills that test, secure and check your work before it ships. Start free with the testing kit.';
+export const KITS_SUMMARY = 'Claude skills that test your work, review its security and check it before it ships. Start free: testing, plus name, trademark and open-source license checks.';
 
 /** Name of the MCP server in the apps people connect (Claude Code, others). */
 export const MCP_SERVER_NAME = 'emruz-kits';
@@ -68,13 +68,13 @@ export type KitPlanName = 'once' | 'upgrade' | 'month' | 'year' | 'lifetime';
 
 /** Visible name of a buy or subscribe button, unique for every kit and plan (#115). */
 export function buyLabel(offer: Pick<KitOffer, 'pack' | 'name'>, plan: KitPlanName): string {
-  const n = offer.pack === BUNDLE_PACK ? 'all kits' : offer.name;
+  const n = offer.pack === BUNDLE_PACK ? 'All kits' : offer.name;
   switch (plan) {
     case 'once': return `Buy ${n}`;
     case 'upgrade': return `Upgrade ${n}`;
     case 'month': return `Subscribe to ${n} monthly`;
     case 'year': return `Subscribe to ${n} yearly`;
-    case 'lifetime': return `Buy ${n} for life`;
+    case 'lifetime': return `Buy ${n} with lifetime updates`;
   }
 }
 

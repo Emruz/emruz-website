@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, LogIn } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { initials } from '@/lib/initials';
-import { signInHref } from '@/lib/signin-next';
 
 export { initials };
 
@@ -101,6 +100,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Launches', href: '/admin/launch', description: "Waiting lists, founder's offers, beta testers and updates" },
     { label: 'Insights', href: '/admin/insights', description: 'Write and publish articles' },
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
+    { label: 'Email', href: '/admin/email', description: 'Emails sent per day by kind, and the daily budget' },
     { label: 'Knowledge base', href: '/admin/faq', description: 'What the chat and the apps answer, and what people asked' },
     { label: 'Chat leads', href: '/admin/leads', description: 'Details and call requests from the Questions chat' },
     { label: 'Chat customers', href: '/admin/chat', description: 'Organizations that run the chat, their usage, and suspend' },
@@ -127,7 +127,7 @@ export function SessionButtons({ me, className = '' }: { me: Me; className?: str
   );
 }
 
-/** Desktop: "Sign in" when signed out, an avatar with a menu when signed in. */
+/** Desktop: an avatar with a menu when signed in; nothing when signed out (#149). */
 export default function AccountMenu({ me }: { me: Me | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -151,17 +151,9 @@ export default function AccountMenu({ me }: { me: Me | null }) {
     };
   }, []);
 
-  if (!me) return <span className="w-8 h-8" aria-hidden />; // reserve space while loading
-  if (!me.account) {
-    return (
-      <Link
-        href={signInHref(pathname)}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-body hover:text-primary"
-      >
-        <LogIn className="w-4 h-4" /> Sign in
-      </Link>
-    );
-  }
+  if (!me) return null;
+  // No Sign in for signed-out visitors (#149): pages that need an account send people to sign in
+  if (!me.account) return null;
 
   const { links } = accountLinks(me);
   const item = 'block w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-surface';

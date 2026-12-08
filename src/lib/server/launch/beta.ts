@@ -6,9 +6,9 @@ import { db, logEvent } from '../db';
 import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
-import { betaOfferOpen, betaWindowEnd } from './core';
+import { betaWindowEnd } from './core';
 import { createLicence, licenceEmail, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
-import { getOffer } from './offer';
+import { betaOfferStatus, getOffer } from './offer';
 
 /**
  * The command-line beta (#114): people tick "beta test" on the waiting-list form, the owner
@@ -83,7 +83,8 @@ export type BetaBuy = { ok: true; url: string } | { ok: false; reason: 'not_test
 /** A beta tester keeps the product: Checkout for the beta lifetime price, open from release for beta_window_days. */
 export async function startBetaPurchase(product: string, account: { id: string; email: string }, now = Date.now()): Promise<BetaBuy> {
   const o = await getOffer(product);
-  if (!o?.beta_key || !betaOfferOpen(o, now)) return { ok: false, reason: 'not_open' };
+  // Founder offer (#138): also stops at its places or after its last day
+  if (!o?.beta_key || !(await betaOfferStatus(o, now)).open) return { ok: false, reason: 'not_open' };
   const [l] = await db()<{ id: string }[]>`
     select l.id from product_licences l where l.product = ${product} and l.kind = 'beta' and l.status = 'active'
       and (l.account_id = ${account.id} or lower(l.email) = ${account.email.toLowerCase()})`;

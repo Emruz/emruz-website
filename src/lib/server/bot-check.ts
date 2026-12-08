@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import { IS_PROD } from './config';
-import { rateLimit } from './db';
+import { db } from './db';
 import { makeChallenge, parseSolution, verifySolution, type Challenge } from './bot-check-core';
 
 /** Derived from LINK_SIGNING_SECRET so no new environment variable is needed (#149). */
@@ -25,6 +25,9 @@ export async function passesBotCheck(form: { get(name: string): unknown }): Prom
   if (String(form.get('website') ?? '')) return false;
   const verdict = verifySolution(secret(), parseSolution(form.get('bot_check')));
   if (!verdict.ok) return false;
-  // One use per challenge, so a solved one can't be replayed
-  return rateLimit(`bot-check:${verdict.challenge}`, 1, 3600);
+  // One use per challenge, so a solved one can't be replayed. A plain insert, not rateLimit, so a
+  // double click doesn't raise a rate-limit alert (#149 review). Rows go with the rate_limits purge.
+  const rows = await db()`insert into rate_limits (key, window_start, count) values (${`bot-check:${verdict.challenge}`}, now(), 1)
+    on conflict (key) do nothing returning key`;
+  return rows.length === 1;
 }

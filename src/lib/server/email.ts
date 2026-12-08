@@ -18,12 +18,18 @@ export interface SendOptions {
   kind?: EmailKind;
   /** Skip when this kind was sent to this address within this many days. */
   oncePerDays?: number;
+  /** Narrows oncePerDays, for example to one waiting list, so another list still gets its confirmation. */
+  scope?: string;
 }
 
 /** Key for the address hash in email_log, derived from LINK_SIGNING_SECRET (#149). */
 function logKey(): string {
   const s = process.env.LINK_SIGNING_SECRET;
-  return s ? createHmac('sha256', s).update('email-log-key').digest('hex') : 'dev-only-email-log-key';
+  if (!s || s.length < 32) {
+    if (IS_PROD) throw new Error('LINK_SIGNING_SECRET is not set (32 characters or more)');
+    return 'dev-only-email-log-key';
+  }
+  return createHmac('sha256', s).update('email-log-key').digest('hex');
 }
 
 async function logEmail(kind: EmailKind, toHash: string, status: 'sent' | 'failed' | 'held' | 'duplicate') {
@@ -54,7 +60,7 @@ async function usage(kind: EmailKind, toHash: string, oncePerDays: number | unde
 
 export async function sendEmail(to: string, subject: string, text: string, opts: SendOptions = {}): Promise<EmailDecision> {
   const kind = opts.kind ?? 'other';
-  const toHash = recipientHash(to, logKey());
+  const toHash = recipientHash(opts.scope ? `${opts.scope}:${to}` : to, logKey());
   const settings = await siteSettings();
   const { today, recent } = await usage(kind, toHash, opts.oncePerDays);
   const decision = decide(kind, today, settings.emailDailyBudget, recent);
@@ -103,8 +109,13 @@ export interface BatchEmail {
 export async function sendEmailBatch(mails: BatchEmail[]): Promise<number> {
   if (!mails.length) return 0;
   const key = process.env.RESEND_API_KEY;
+  const hashKey = logKey();
+  // One insert per chunk, not per recipient (#149 review)
   const logAll = async (chunk: BatchEmail[], status: 'sent' | 'failed') => {
-    for (const m of chunk) await logEmail('batch', recipientHash(m.to, logKey()), status);
+    const hashes = chunk.map((m) => recipientHash(m.to, hashKey));
+    await db()`insert into email_log (kind, to_hash, status) select 'batch', h, ${status} from unnest(${hashes}::text[]) as h`.catch((e) =>
+      console.error('email log failed', e),
+    );
   };
   if (!key) {
     if (IS_PROD) throw new Error('RESEND_API_KEY is not set');

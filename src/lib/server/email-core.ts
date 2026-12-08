@@ -20,10 +20,11 @@ export type EmailKind =
   | 'other';
 
 /**
- * Held once the day's sends reach the budget, so sign-in links, receipts and licences still go out.
- * Alerts are here too: during a bot flood they would only add to it.
+ * Not sent once the day's sends reach the budget (logged as held, not retried), so sign-in links,
+ * receipts and licences still go out. Only mail a visitor can ask for again, or a copy of something
+ * also shown in the admin pages. Chat mail (lead notices, invites) and security alerts always go.
  */
-export const LOW_PRIORITY: ReadonlySet<EmailKind> = new Set(['newsletter-confirm', 'waitlist-confirm', 'chat', 'alert', 'notice']);
+export const LOW_PRIORITY: ReadonlySet<EmailKind> = new Set(['newsletter-confirm', 'waitlist-confirm', 'notice']);
 
 /** Days a newsletter or waiting list confirmation isn't sent again to the same address. */
 export const CONFIRM_RESEND_DAYS = 7;

@@ -57,7 +57,9 @@ export async function joinWaitlist(product: WaitlistProduct, email: string, opts
       source = coalesce(waitlist.source, excluded.source),
       ai_tools = coalesce(excluded.ai_tools, waitlist.ai_tools),
       beta_use = coalesce(excluded.beta_use, waitlist.beta_use),
-      beta_status = coalesce(waitlist.beta_status, excluded.beta_status)
+      beta_status = coalesce(waitlist.beta_status, excluded.beta_status),
+      -- Unconfirmed sign-ups are purged 7 days after the latest request (#149)
+      created_at = case when waitlist.confirmed_at is null then now() else waitlist.created_at end
     returning id, confirmed_at, left_at`;
   if (row.confirmed_at && !row.left_at) return; // already on the list
   await sendEmail(
@@ -73,7 +75,7 @@ If you did not ask for this, ignore this email and you will not hear from us.
 To leave the list later: ${signedLink('waitlist-leave', row.id)}
 
 Emruz`,
-    { kind: 'waitlist-confirm', oncePerDays: CONFIRM_RESEND_DAYS },
+    { kind: 'waitlist-confirm', oncePerDays: CONFIRM_RESEND_DAYS, scope: product.key },
   );
 }
 

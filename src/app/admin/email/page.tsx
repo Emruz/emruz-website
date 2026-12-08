@@ -49,14 +49,14 @@ export default async function EmailPage() {
               <span className="font-semibold">{settings.emailDailyBudget}</span>.
             </p>
             <p className="text-sm text-body mt-2">
-              At the budget, these wait until tomorrow: {[...LOW_PRIORITY].join(', ')}. Everything else still goes. Change the budget on{' '}
+              At the budget, these are not sent for the rest of the UTC day: {[...LOW_PRIORITY].join(', ')}. Everything else still goes. Change the budget on{' '}
               <Link href="/admin/settings" className="text-primary underline">
                 Site settings
               </Link>
               .
             </p>
             <p className="text-sm text-muted mt-2">
-              Held: over the budget. Duplicate: the same confirmation went to that address in the last 7 days.
+              Held: over the budget, not sent. Duplicate: the same confirmation went to that address in the last 7 days.
             </p>
           </div>
           {days.length === 0 && <p className="text-body">Nothing sent in the last {DAYS} days.</p>}

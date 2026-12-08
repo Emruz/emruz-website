@@ -23,13 +23,15 @@ export async function POST(req: Request) {
   const account = purpose === 'claim' ? await currentAccount() : null;
   if (purpose === 'claim' && !account) return to('/signin?next=/motiv/account');
 
-  // Sign-in links (#149): a bot check, and at most 5 links a day to one address. A signed-in claim
-  // is already tied to an account, so it skips the bot check.
+  // Sign-in links (#149): a bot check, then per IP, then at most 5 links an hour and 10 a day to one
+  // address. The IP limit comes first so one source can't use up someone else's links. A signed-in
+  // claim is already tied to an account, so it skips the bot check.
   const human = purpose === 'claim' || (await passesBotCheck(form));
   const allowed =
     human &&
-    (await rateLimit(`email:${email}`, 5, 86_400)) &&
-    (await rateLimit(`email-ip:${clientIp(req)}`, 20, 3600));
+    (await rateLimit(`email-ip:${clientIp(req)}`, 20, 3600)) &&
+    (await rateLimit(`email:${email}`, 5, 3600)) &&
+    (await rateLimit(`email-day:${email}`, 10, 86_400));
   if (allowed) {
     const token = randomToken(32);
     await db()`

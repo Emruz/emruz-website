@@ -28,7 +28,9 @@ export async function POST(req: Request) {
     automatic_tax: { enabled: settings.stripeAutomaticTax },
     billing_address_collection: 'auto',
     allow_promotion_codes: true,
-    ...(lifetime ? { customer_creation: 'always' as const } : {}),
+    // A lifetime checkout is open 31 minutes (Stripe's minimum is 30), not 24 hours, so sessions begun
+    // before the places or last day ran out can't be paid long after (#149 review)
+    ...(lifetime ? { customer_creation: 'always' as const, expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
     ...(account ? { client_reference_id: account.id, customer_email: account.email } : {}),
     metadata: { product: 'motiv', plan },
     ...(lifetime ? {} : { subscription_data: { metadata: { product: 'motiv', plan } } }),

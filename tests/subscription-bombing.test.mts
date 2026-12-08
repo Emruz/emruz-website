@@ -48,7 +48,7 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   registerHooks({
     resolve(spec, ctx, next) {
       if (ctx.parentURL?.includes('/src/lib/server/bot-check.ts')) {
-        if (spec === './db') return fake(`export const rateLimit = async (k) => { const u = globalThis.__bc; if (u.has(k)) return false; u.add(k); return true; };`);
+        if (spec === './db') return fake(`export const db = () => async (strings, ...values) => { const u = globalThis.__bc; const k = values[0]; if (u.has(k)) return []; u.add(k); return [{ key: k }]; };`);
         if (spec === './config') return fake(`export const IS_PROD = false;`);
         if (spec === './bot-check-core') return next('./bot-check-core.ts', ctx);
       }
@@ -78,7 +78,8 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.equal(decide('newsletter-confirm', 80, 80, false), 'held', 'low priority waits at the budget');
   assert.equal(decide('signin', 500, 80, false), 'send', 'sign-in links still go');
   for (const k of ['purchase', 'licence', 'account', 'contact', 'other'] as const) assert.equal(decide(k, 999, 80, false), 'send', k);
-  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'chat', 'alert', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
+  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
+  for (const k of ['chat', 'alert', 'signin', 'purchase', 'licence'] as const) assert.ok(!LOW_PRIORITY.has(k), `${k} always goes (review)`);
   assert.equal(decide('newsletter-confirm', 0, 80, true), 'duplicate', 'repeat confirmation skipped');
   assert.equal(decide('signin', 0, 0, false), 'send', 'a budget of 0 holds only low priority');
   assert.equal(CONFIRM_RESEND_DAYS, 7);
@@ -109,28 +110,41 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.match(read('src/app/contact/client.tsx'), /bot_check \}\)/, 'contact posts the answer');
   const signin = read('src/app/auth/email/route.ts');
   assert.match(signin, /purpose === 'claim' \|\| \(await passesBotCheck\(form\)\)/, 'signed-in claims skip it');
-  assert.match(signin, /rateLimit\(`email:\$\{email\}`, 5, 86_400\)/, '5 sign-in links a day per address');
+  assert.ok(signin.indexOf('email-ip:') < signin.indexOf('`email:${email}`'), 'IP limit before the address limit (review)');
+  assert.match(signin, /rateLimit\(`email:\$\{email\}`, 5, 3600\)/, '5 sign-in links an hour per address');
+  assert.match(signin, /rateLimit\(`email-day:\$\{email\}`, 10, 86_400\)/, '10 a day per address');
   const bot = read('src/lib/server/bot-check.ts');
-  assert.match(bot, /rateLimit\(`bot-check:\$\{verdict\.challenge\}`, 1, 3600\)/, 'a solved challenge works once');
+  assert.match(bot, /on conflict \(key\) do nothing returning key/, 'a solved challenge works once, without a rate-limit alert');
   assert.match(bot, /LINK_SIGNING_SECRET/, 'no new environment variable');
   assert.ok(existsSync('src/app/api/bot-check/route.ts'));
   assert.match(read('src/app/api/bot-check/route.ts'), /'cache-control': 'no-store'/);
   const widget = read('src/components/BotCheck.tsx');
   assert.match(widget, /fetch\('\/api\/bot-check'/, 'challenge from this site only');
   assert.doesNotMatch(widget, /https?:\/\//, 'nothing from other domains');
+  assert.doesNotMatch(widget, /\?t=/, 'timing from the browser clock, not the server time (review)');
+  assert.match(widget, /performance\.now\(\)/);
+  assert.match(widget, /if \(waiting\) return;/, 'a second click while waiting is ignored');
+  assert.match(widget, /setFailed\(true\)/, 'a failed check shows an error instead of submitting');
+  assert.doesNotMatch(widget, /submit anyway/);
   assert.doesNotMatch(read('package.json'), /altcha/, 'no new dependency');
 }
 
 // ---------- Confirmations once a week, logged, budgeted ----------
 {
   assert.match(read('src/lib/server/newsletter.ts'), /kind: 'newsletter-confirm', oncePerDays: CONFIRM_RESEND_DAYS/);
-  assert.match(read('src/lib/server/waitlist.ts'), /kind: 'waitlist-confirm', oncePerDays: CONFIRM_RESEND_DAYS/);
+  assert.match(read('src/lib/server/waitlist.ts'), /kind: 'waitlist-confirm', oncePerDays: CONFIRM_RESEND_DAYS, scope: product\.key/, 'per list (review)');
+  assert.match(read('src/lib/server/waitlist.ts'), /created_at = case when waitlist\.confirmed_at is null then now\(\)/, 'purge counts from the latest request');
+  assert.match(read('src/lib/server/newsletter.ts'), /created_at = case when newsletter_subscribers\.confirmed_at is null then now\(\)/);
   assert.match(read('src/lib/server/alerts.ts'), /kind: 'alert'/);
   assert.match(read('src/lib/server/chat-host.ts'), /kind: 'chat'/);
   const email = read('src/lib/server/email.ts');
   assert.match(email, /insert into email_log/);
   assert.match(email, /decide\(kind, today, settings\.emailDailyBudget, recent\)/);
   assert.match(email, /logAll\(chunk, 'sent'\)/, 'batches are logged too');
+  assert.match(email, /from unnest\(\$\{hashes\}::text\[\]\)/, 'one insert per batch chunk (review)');
+  assert.match(email, /opts\.scope \? `\$\{opts\.scope\}:\$\{to\}` : to/);
+  assert.match(email, /if \(IS_PROD\) throw new Error\('LINK_SIGNING_SECRET is not set/, 'no public log key in production');
+  assert.match(read('src/app/api/motiv/checkout/route.ts'), /expires_at: Math\.floor\(Date\.now\(\) \/ 1000\) \+ 31 \* 60/, 'lifetime checkout closes after 31 minutes');
   const mig = read('netlify/database/migrations/045_email_log.sql');
   assert.match(mig, /create table if not exists email_log/);
   assert.doesNotMatch(mig, /alter table|drop /i, 'new table only, so a rollback works');

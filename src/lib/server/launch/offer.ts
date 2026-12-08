@@ -496,13 +496,14 @@ async function betaTesters(product: string) {
 
 async function betaLaunchEmails(o: Offer, now: number): Promise<number> {
   if (o.launch_sent_at || !o.beta_cents || !o.charge_at) return 0;
+  // The beta tester lifetime is a founder offer (#138): once its places or last day are gone, testers only hear when the beta ends.
+  // Read before the claim, so a failed read retries on the next tick instead of losing the email (#149 review)
+  const status = await betaOfferStatus(o, now);
   const [claimed] = await db()`update product_offers set launch_sent_at = now() where product = ${o.product} and launch_sent_at is null returning product`;
   if (!claimed) return 0;
   const name = (await waitlistProduct(o.product))?.name ?? o.product;
   const end = betaWindowEnd(o.charge_at, o.beta_window_days);
   const testers = await betaTesters(o.product);
-  // The beta tester lifetime is a founder offer (#138): once its places or last day are gone, testers only hear when the beta ends
-  const status = await betaOfferStatus(o, now);
   const buyBy = status.ends;
   if (!status.open || !buyBy) {
     return sendEmailBatch(

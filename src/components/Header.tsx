@@ -7,7 +7,7 @@ import { signInHref } from '@/lib/signin-next';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { mainNav } from '@/content/navigation';
 import Logo from './Logo';
-import AccountMenu, { Avatar, SessionButtons, accountLinks, adminLinks, useMe } from './AccountMenu';
+import AccountMenu, { Avatar, SessionButtons, accountLinks, adminLinks, menuScroll, useMe } from './AccountMenu';
 
 export default function Header() {
   const pathname = usePathname();
@@ -94,7 +94,7 @@ export default function Header() {
                 </div>
                 {openMenu === group.label && (
                   <div className="absolute left-0 top-full pt-2">
-                    <div className="w-[26rem] bg-page rounded-xl border border-line shadow-xl p-2">
+                    <div className={`w-[26rem] bg-page rounded-xl border border-line shadow-xl p-2 ${menuScroll}`}>
                       {group.overview && (
                         <Link
                           href={group.overview.href}
@@ -150,7 +150,7 @@ export default function Header() {
               </button>
               {openMenu === 'Admin' && (
                 <div className="absolute right-0 top-full pt-2">
-                  <ul className="w-72 bg-page rounded-xl border border-line shadow-xl p-2">
+                  <ul className={`w-72 bg-page rounded-xl border border-line shadow-xl p-2 ${menuScroll}`}>
                     {admin.map((item) => (
                       <li key={item.href} className={item.divider ? 'mt-1 pt-1 border-t border-line' : ''}>
                         <Link href={item.href} className={`block rounded-lg px-3 py-2 hover:bg-surface ${isActive(item.href) ? 'bg-surface-tint' : ''}`}>

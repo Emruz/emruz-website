@@ -6,15 +6,9 @@ import { usePathname } from 'next/navigation';
 import { signInHref } from '@/lib/signin-next';
 import { ChevronDown, LogIn } from 'lucide-react';
 import { initials } from '@/lib/initials';
+import MenuPanel from './MenuPanel';
 
 export { initials };
-
-/**
- * Desktop dropdown panels: never taller than the window below the sticky header
- * (8rem covers the header, the gap and the "Viewing as" banner), scroll inside,
- * and don't hand the scroll on to the page behind.
- */
-export const menuScroll = 'max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain';
 
 export interface Me {
   account: { email: string; name: string | null; avatar?: string | null } | null;
@@ -186,7 +180,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
         <ChevronDown className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className={`absolute right-0 top-full mt-2 w-72 bg-page rounded-xl border border-line shadow-xl p-2 z-50 ${menuScroll}`}>
+        <MenuPanel className="absolute right-0 top-full mt-2 w-72 bg-page rounded-xl border border-line shadow-xl p-2 z-50">
           <div className="flex items-center gap-3 px-3 py-2 border-b border-line mb-1">
             <Avatar me={me.account} size="lg" />
             <div className="min-w-0">
@@ -207,7 +201,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
           <div className="border-t border-line mt-1 pt-1">
             <SessionButtons me={me} className={item} />
           </div>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );

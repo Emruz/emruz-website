@@ -2,7 +2,7 @@ import Link from 'next/link';
 import LiveSearch from '@/components/LiveSearch';
 import { DetailHeader, Container } from '@/components';
 import { purgeDate, purgeDeleted, requireStaff, seesAll, staffList } from '@/lib/server/workbench';
-import { categories, inScope, maturity, recommend, targetTier, tierInfo, tierOf } from '@/content/self-assessment';
+import { categories, inScope, maturity, recommend, selfContinueHref, targetTier, tierInfo, tierOf } from '@/content/self-assessment';
 import { addOnLabel, displayCode } from '@/content/packages';
 import { obligationInfo, obligationsOf } from '@/content/obligation-keys';
 import { WorkbenchNav, btn, card, fmtDate } from '../ui';
@@ -150,6 +150,8 @@ export default async function SelfAssessments({ searchParams }: { searchParams: 
                               <button className="text-xs font-semibold px-3 py-1 rounded-full bg-primary text-on-primary hover:bg-primary-hover">Mark followed up</button>
                             )}
                           </form>
+                        ) : selfContinueHref(r, account.id, role) ? (
+                          <Link href={selfContinueHref(r, account.id, role)!} className="text-xs font-semibold px-3 py-1 rounded-full bg-primary text-on-primary hover:bg-primary-hover">Continue</Link>
                         ) : (
                           <span className="text-xs text-muted">–</span>
                         )}

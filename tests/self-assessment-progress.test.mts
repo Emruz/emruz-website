@@ -98,6 +98,12 @@ const flat = (s: string) => s.replace(/\s+/g, ' ');
   assert.doesNotMatch(progress, /Score|overallScore/, 'no score while unfinished');
 }
 
+// Workbench list: Continue on each unfinished row the viewer can continue
+{
+  const list = flat(read('src/app/workbench/self/page.tsx'));
+  assert.match(list, /\) : selfContinueHref\(r, account\.id, role\) \? \( <Link href=\{selfContinueHref\(r, account\.id, role\)!\}[^>]*>Continue<\/Link>/);
+}
+
 // Access unchanged: admins and leads see all, others only assigned or guided, partners their tenant
 {
   const data = flat(read('src/app/workbench/self/data.ts'));

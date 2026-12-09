@@ -10,7 +10,7 @@ import { siteSettings } from '@/lib/server/settings';
 import { btn, danger, input, Notice, ReauthBanner } from '../motiv/ui';
 import { excludeEmail, grantKit, includeEmail, revokeKit, setLaunchDate } from './actions';
 
-export const metadata = { title: 'Emruz kits admin', robots: { index: false } };
+export const metadata = { title: { absolute: 'Emruz kits admin' }, robots: { index: false } };
 
 const PLAN_TEXT: Record<string, string> = {
   once: 'One time',

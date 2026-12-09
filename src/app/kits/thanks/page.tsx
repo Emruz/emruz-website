@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { DetailHeader, Container, ConnectGuide } from '@/components';
 import { SITE_URL } from '@/lib/server/config';
 
-export const metadata = { title: 'Thanks for buying Emruz kits', robots: { index: false } };
+export const metadata = { title: { absolute: 'Thanks for buying Emruz kits' }, robots: { index: false } };
 
 export default function KitsThanksPage() {
   return (

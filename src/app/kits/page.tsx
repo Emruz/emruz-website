@@ -11,12 +11,14 @@ import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
 import { signInHref } from '@/lib/signin-next';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: `${KITS_NAME}: Claude skills that check your work before it ships`,
   description:
     'Claude skills that test your work and review its security before it ships: the Release, Founder, Marketing and Product Kits. Start free and connect over MCP in a few minutes.',
-};
+  absolute: true,
+});
 
 const notices: Record<string, string> = {
   owned: 'You already have the latest release of that kit. Find it in your account under Kits.',

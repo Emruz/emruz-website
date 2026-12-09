@@ -7,12 +7,13 @@ import { offerView } from '@/lib/server/launch/offer';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Motiv Brain: private memory for your AI tools (coming soon)',
   description:
     'Coming soon: Motiv Brain will give your AI tools a private, local memory of your projects, decisions and people, so you stop re-explaining your context.',
-};
+});
 
 export const dynamic = 'force-dynamic';
 

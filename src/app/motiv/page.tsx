@@ -5,12 +5,13 @@ import { MOTIV_DOWNLOAD_URL, motivFree, motivPlans, motivPremium, motivPrivacy }
 import { siteSettings } from '@/lib/server/settings';
 import { motivLifetimeOffer } from '@/lib/server/founder';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Motiv: private AI meeting assistant',
   description:
     'Motiv records your meetings, transcribes them on your own computer and turns them into summaries, action items and answers. For macOS, Windows and Linux.',
-};
+});
 
 const privacyIcons = [Lock, Cpu, EyeOff, CalendarCheck];
 

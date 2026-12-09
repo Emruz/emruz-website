@@ -6,11 +6,12 @@ import { MOTIV_RELEASES_URL } from '@/content/products';
 import { detectPlatform, formatSize, MAC_ARCH_LABEL, PLATFORM_LABEL, type Platform } from '@/lib/motiv-downloads';
 import { latestMotivRelease } from '@/lib/server/releases';
 import { siteSettings } from '@/lib/server/settings';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Download Motiv',
   description: 'Download Motiv for Mac, Windows or Linux and unlock Motiv Pro.',
-};
+});
 
 const PLATFORMS: Platform[] = ['mac', 'windows', 'linux'];
 

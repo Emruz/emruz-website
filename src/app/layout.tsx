@@ -34,26 +34,15 @@ export const metadata: Metadata = {
     "compliance",
   ],
   metadataBase: new URL(SITE_URL),
+  // Link previews (#130): each page's own title and description fill og:title and twitter:title (Next.js copies them
+  // when these leave them out), and the opengraph-image routes supply the image
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: SITE_URL,
     siteName: SITE_NAME,
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: `${SITE_URL}/og-image.jpg`,
-        width: 1200,
-        height: 630,
-        alt: SITE_NAME,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,

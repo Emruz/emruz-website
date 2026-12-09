@@ -94,6 +94,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
   if (!me?.account || !me.isAdmin) return [];
   return [
     { label: 'Workbench', href: '/workbench', description: 'Assessments, engagements and reports' },
+    { label: 'Self-assessments', href: '/workbench/self', description: 'Finished and in progress, with answers so far' },
     { label: 'Clients', href: '/workbench/clients', description: 'Client organizations and portal contacts' },
     { label: 'Staff', href: '/workbench/staff', description: 'Who can use the Workbench and who is an admin' },
     { label: 'Partners', href: '/workbench/partners', description: 'Partner organizations and their teams' },

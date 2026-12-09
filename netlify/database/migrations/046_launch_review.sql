@@ -35,3 +35,16 @@ alter table waitlist add column if not exists pending_ai_tools text check (pendi
 alter table waitlist add column if not exists pending_beta_use text check (pending_beta_use is null or length(pending_beta_use) <= 500);
 alter table waitlist add column if not exists pending_beta boolean;
 alter table waitlist add column if not exists pending_at timestamptz;
+
+-- Lifetime checkout holds (#125, sens-4): starting a founder lifetime checkout holds a place for 9 minutes,
+-- so parallel checkouts can't pass the places. An ended checkout is closed only when a new one needs its place.
+create table if not exists lifetime_holds (
+  id               uuid primary key default gen_random_uuid(),
+  offer            text not null check (offer in ('motiv', 'kits', 'brain_beta')),
+  checkout_session text unique,
+  expires_at       timestamptz not null,
+  completed_at     timestamptz,
+  released_at      timestamptz,
+  created_at       timestamptz not null default now()
+);
+create index if not exists lifetime_holds_open_idx on lifetime_holds (offer, expires_at) where completed_at is null and released_at is null;

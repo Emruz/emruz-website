@@ -9,7 +9,8 @@ import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import { betaWindowEnd } from './core';
 import { createLicence, deliverLicence, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
-import { betaOfferStatus, getOffer } from './offer';
+import { betaFounderTerms, betaOfferStatus, getOffer } from './offer';
+import { attachHold, completeHold, dropHold, holdPlace, holdText, refundIfOverPlaces, type Query } from '../lifetime-holds';
 
 /**
  * The command-line beta (#114): people tick "beta test" on the waiting-list form, the owner
@@ -82,7 +83,13 @@ export async function declineApplicant(product: string, waitlistId: string, acto
   return null;
 }
 
-export type BetaBuy = { ok: true; url: string } | { ok: false; reason: 'not_tester' | 'not_open' | 'no_price' };
+export type BetaBuy = { ok: true; url: string } | { ok: false; reason: 'not_tester' | 'not_open' | 'no_price' | 'held' };
+
+/** Beta tester lifetimes sold, with the given query function (also used under the checkout hold lock, #125). */
+export async function betaLifetimesSold(sql: Query, product: string): Promise<number> {
+  const [r] = await sql<{ n: number }[]>`select count(*)::int as n from product_licences where product = ${product} and source = 'beta_offer'`;
+  return r.n;
+}
 
 /** A beta tester keeps the product: Checkout for the beta lifetime price, open from release for beta_window_days. */
 export async function startBetaPurchase(product: string, account: { id: string; email: string }, now = Date.now()): Promise<BetaBuy> {
@@ -96,6 +103,9 @@ export async function startBetaPurchase(product: string, account: { id: string; 
   const list = await stripe().prices.list({ lookup_keys: [o.beta_key], active: true, limit: 1 });
   const price = list.data[0];
   if (!price || price.type !== 'one_time') return { ok: false, reason: 'no_price' };
+  // A place is held for 9 minutes while the tester pays (#125, sens-4)
+  const hold = await holdPlace('brain_beta', (await betaFounderTerms(product)).places, (sql) => betaLifetimesSold(sql, product));
+  if (!hold) return { ok: false, reason: 'held' };
   const session = await stripe().checkout.sessions.create({
     mode: 'payment',
     // Cards only (#125, logic-3): a delayed method would confirm after checkout, outside the beta window
@@ -110,7 +120,14 @@ export async function startBetaPurchase(product: string, account: { id: string; 
     payment_intent_data: { metadata: { product, kind: 'beta_offer', licence: l.id } },
     success_url: `${SITE_URL}/reserve/thanks?product=${product}&beta=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/reserve/beta?product=${product}`,
+    // Stripe keeps a session at least 30 minutes; the hold job closes it when the 9-minute hold ends
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+    custom_text: { submit: { message: holdText(hold.until) } },
+  }).catch(async (e) => {
+    await dropHold(hold.id).catch(() => {});
+    throw e;
   });
+  await attachHold(hold.id, session.id);
   return { ok: true, url: session.url! };
 }
 
@@ -129,6 +146,12 @@ export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   if (!l || l.checkout_session === session.id) return;
   const name = (await waitlistProduct(product))?.name ?? product;
   const paymentIntent = sid(session.payment_intent);
+  // A place was held while checkout was open (#125); a late payment past the places is refunded, not applied
+  const hold = await completeHold(session.id);
+  if (hold === 'late') {
+    const sold = await betaLifetimesSold(db(), product);
+    if (await refundIfOverPlaces(session, hold, sold + 1, (await betaFounderTerms(product)).places, `${name} beta tester lifetime`)) return;
+  }
   if (l.kind === 'lifetime' || !(await upgradeBetaLicence(id, paymentIntent, session.id, 'stripe'))) {
     if (paymentIntent) await stripe().refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `beta-offer-repeat-${session.id}` });
     await logEvent('beta_offer_repeat_refunded', { product, licence: id }, { actor: 'stripe' });

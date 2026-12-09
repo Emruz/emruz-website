@@ -18,6 +18,12 @@ const FAKES: Record<string, string> = {
   '../accounts': `export const accountForEmail = async () => 'acct-new';`,
   '../settings': `export const siteSettings = async () => ({ stripeAutomaticTax: false, founder: { brain: { places: 199, until: '2099-12-31' }, brain_beta: { places: 50, until: '2099-12-31' } } });`,
   '../stripe': `export const stripe = () => ${g}.stripe;`,
+  '../lifetime-holds': `export const completeHold = async () => ${g}.hold ?? 'held';
+    export const refundIfOverPlaces = async (s, hold, sold, places) => { ${g}.overCalls.push({ hold, sold, places }); return hold === 'late' && sold > places; };
+    export const holdPlace = async () => ${g}.holdResult === undefined ? { id: 'h1', until: new Date('2027-01-01T10:09:00Z') } : ${g}.holdResult;
+    export const attachHold = async (id, s) => { ${g}.attached.push([id, s]); };
+    export const dropHold = async () => {};
+    export const holdText = (u) => 'held until ' + u.toISOString();`,
   '../waitlist': `export const waitlistProduct = async (key) => (key === 'motiv-brain' ? { key, name: 'Motiv Brain', active: true, beta_places: 50 } : null);
     export const leaveLink = (id) => 'https://emruz.test/waitlist/leave?id=' + id + '&sig=signed';`,
 };
@@ -38,6 +44,7 @@ type St = {
   queries: { q: string; values: unknown[] }[]; rows: unknown[]; events: { kind: string; detail: Record<string, unknown> }[];
   emails: { to: string; subject: string; body: string; opts?: { kind?: string } }[]; batches: { to: string; subject: string; text: string }[][];
   batchSends: number[]; emailFails: boolean; stripe: unknown; calls: Call[];
+  hold?: string; holdResult?: unknown; overCalls: { hold: string; sold: number; places: number }[]; attached: string[][];
 };
 const st = {} as St;
 (globalThis as unknown as { __lr: St }).__lr = st;
@@ -69,7 +76,7 @@ function stripeFake(answers: Record<string, unknown>) {
   };
 }
 const reset = (answers: Record<string, unknown> = {}) =>
-  Object.assign(st, { queries: [], rows: [], events: [], emails: [], batches: [], batchSends: [], emailFails: false, calls: [], stripe: stripeFake(answers) });
+  Object.assign(st, { queries: [], rows: [], events: [], emails: [], batches: [], batchSends: [], emailFails: false, calls: [], stripe: stripeFake(answers), hold: undefined, holdResult: undefined, overCalls: [], attached: [] });
 reset();
 
 const core = await import('../src/lib/server/launch/core.ts');
@@ -355,6 +362,19 @@ const chargeRow = (o: Record<string, unknown> = {}) => ({
   assert.ok(st.queries[1].values.includes('in_9'));
   reset();
   assert.equal(await offer.revokeLicencesForPayment(null, 'refund'), 0);
+
+  // A late beta payment past the places is refunded, not applied (#125, sens-4)
+  reset();
+  st.hold = 'late';
+  st.rows.push([{ email: 'a@b.co', key_last4: 'ABCD', kind: 'beta', checkout_session: null }], [{ n: 50 }]);
+  await beta.onBetaCheckout(betaSession('cs_5', 'pi_5') as never);
+  assert.deepEqual(st.overCalls, [{ hold: 'late', sold: 51, places: 50 }], 'counted with this payment');
+  assert.ok(!q(/update product_licences set kind = 'lifetime'/), 'not upgraded');
+  // Inside its hold: applied as usual
+  reset();
+  st.rows.push([{ email: 'a@b.co', key_last4: 'ABCD', kind: 'beta', checkout_session: null }], [{ id: 'l1' }]);
+  await beta.onBetaCheckout(betaSession('cs_6', 'pi_6') as never);
+  assert.ok(q(/update product_licences set kind = 'lifetime'/));
 
   // Approving a tester whose licence email fails says so
   reset();

@@ -25,6 +25,7 @@ const notices: Record<string, string> = {
   unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
   unavailable: "That option isn't available right now. Please try again later.",
   lifetime_closed: 'The founder lifetime has closed. You can still buy All kits once or subscribe below.',
+  lifetime_held: 'Every founder lifetime place left is held by someone checking out. Places free up within 9 minutes if they don\'t pay, so try again shortly.',
   impersonating: "You're viewing as another account. Switch back to your own account to buy.",
 };
 

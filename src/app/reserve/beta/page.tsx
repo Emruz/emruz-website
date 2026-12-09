@@ -12,6 +12,7 @@ const ERR: Record<string, string> = {
   not_tester: "We couldn't find a beta licence for the email you're signed in with. Sign in with the email the licence was sent to.",
   not_open: 'The beta tester offer is not open.',
   no_price: 'Checkout is not available right now. Please try again later.',
+  held: "Every place left is held by someone checking out. Places free up within 9 minutes if they don't pay, so try again shortly.",
   error: 'Something went wrong. Try again in a minute, or use the contact page if it keeps happening.',
 };
 

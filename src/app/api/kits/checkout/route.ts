@@ -5,7 +5,8 @@ import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
 import { canBuy, isKitPlan, isSubscriptionPlan, type KitPlan } from '@/lib/server/kits/sales-core';
 import { parseOffer, triggerField } from '@/lib/server/kits/launch-core';
-import { kitPriceId, lifetimeOffer } from '@/lib/server/kits/sales';
+import { kitLifetimesSold, kitPriceId, lifetimeOffer } from '@/lib/server/kits/sales';
+import { attachHold, dropHold, holdPlace, holdText, type Hold } from '@/lib/server/lifetime-holds';
 import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
@@ -49,6 +50,12 @@ async function startCheckout(account: { id: string; email: string }, pack: strin
   const subscription = isSubscriptionPlan(plan);
   // The release is fixed here, so the buyer gets the release shown when they paid
   const metadata = { product: 'kits', pack, plan, ref: bundle.ref };
+  // A lifetime place is held for 9 minutes while the buyer pays (#125, sens-4)
+  let hold: Hold | null = null;
+  if (plan === 'lifetime') {
+    hold = await holdPlace('kits', (await siteSettings()).founder.kits.places, kitLifetimesSold);
+    if (!hold) return back('?notice=lifetime_held');
+  }
   const session = await stripe().checkout.sessions.create({
     mode: subscription ? 'subscription' : 'payment',
     line_items: [{ price, quantity: 1 }],
@@ -61,12 +68,19 @@ async function startCheckout(account: { id: string; email: string }, pack: strin
     ...(subscription ? { subscription_data: { metadata } } : { customer_creation: 'always' as const }),
     // Eligibility and the lifetime cap are checked when checkout starts; a short session keeps
     // late completions few. Stripe needs at least 30 minutes, measured when it receives the request
+    // late completions few. Stripe needs at least 30 minutes, measured when it receives the request;
+    // a lifetime's hold job closes it after 9 minutes
     expires_at: Math.floor(Date.now() / 1000) + (plan === 'lifetime' ? 35 : 60) * 60,
+    ...(hold ? { custom_text: { submit: { message: holdText(hold.until) } } } : {}),
     client_reference_id: account.id,
     customer_email: account.email,
     metadata,
     success_url: `${SITE_URL}/kits/thanks?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/kits#pricing`,
+  }).catch(async (e) => {
+    if (hold) await dropHold(hold.id).catch(() => {});
+    throw e;
   });
+  if (hold) await attachHold(hold.id, session.id);
   return NextResponse.redirect(session.url!, 303);
 }

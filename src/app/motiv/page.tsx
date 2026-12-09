@@ -134,6 +134,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Pro plans</h2>
           <p className="mt-2 text-body mb-8">Prices in USD. Sales tax or VAT is added at checkout where it applies.{!salesOpen && ' Available when Motiv launches.'}</p>
           {notice === 'closed' && <p role="alert" className="-mt-4 mb-6 text-sm text-danger-strong">The founder lifetime has closed. Monthly and annual plans are still available.</p>}
+          {notice === 'held' && <p role="alert" className="-mt-4 mb-6 text-sm text-danger-strong">Every founder lifetime place left is held by someone checking out. Places free up within 9 minutes if they don&apos;t pay, so try again shortly.</p>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {plans.map((plan) => (
               <div key={plan.name} className={`flex flex-col rounded-xl p-6 ${'recommended' in plan ? 'border-2 border-primary' : 'border border-line'}`}>

@@ -15,6 +15,7 @@ Releases are numbered vYY.MM.#: the two-digit year and month, then the release n
   - Small: `?reserve=` and `?err=` values like `__proto__` no longer show the error page; admin launch actions check the admin before reading the product.
   - Migration 046: new columns only (per-person marks, charge attempts and error, the stored announcement, pending waiting list changes, lifetime checkout holds) and the unique index; announcements and notices already sent are marked as sent.
 - Privacy request form bot check (#150): `/privacy/request` has the same bot check as the other public forms; a failed check shows the usual "check your inbox" and sends nothing. Its confirmation email is low priority (held past the daily email budget) and goes to an address at most once a week per request kind; when it isn't sent the request isn't stored, and the earlier link still works. Deletion requests from the account page always send.
+- Header menus scroll (#148): the Admin menu, the For businesses and other header menus and the account menu are never taller than the window. When items are hidden below, a **More below** bar sits on the menu's bottom edge (click it to scroll down) and goes away at the end. Scrolling inside a menu doesn't scroll the page behind it, and menus that fit look the same as before. `tests/menu-scroll.test.mts` checks it.
 
 ## v26.12.3
 

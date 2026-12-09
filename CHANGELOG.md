@@ -14,6 +14,7 @@ Releases are numbered vYY.MM.#: the two-digit year and month, then the release n
   - Lifetime checkout holds (sens-4 from the v26.12.2 review): starting a Motiv Pro, kits or Brain beta tester lifetime checkout holds a place for 9 minutes, so parallel checkouts can't pass the places. Stripe's page shows the deadline. An ended hold frees its place at once; a late buyer can still pay while there's room, and an ended checkout is closed only when a new order needs its place (no scheduled job). A late payment past the places is refunded automatically. When every place left is held, the pages say to try again shortly.
   - Small: `?reserve=` and `?err=` values like `__proto__` no longer show the error page; admin launch actions check the admin before reading the product.
   - Migration 046: new columns only (per-person marks, charge attempts and error, the stored announcement, pending waiting list changes, lifetime checkout holds) and the unique index; announcements and notices already sent are marked as sent.
+- Privacy request form bot check (#150): `/privacy/request` has the same bot check as the other public forms; a failed check shows the usual "check your inbox" and sends nothing. Its confirmation email is low priority (held past the daily email budget) and goes to an address at most once a week per request kind; when it isn't sent the request isn't stored, and the earlier link still works. Deletion requests from the account page always send.
 
 ## v26.12.3
 

@@ -3,14 +3,15 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ipFromHeaders } from '@/lib/server/api';
+import { passesBotCheck } from '@/lib/server/bot-check';
 import { confirmRequest, fileRequest } from '@/lib/server/privacy';
 import { parseRequest } from '@/lib/privacy/core';
 
 export async function submitPrivacyRequest(form: FormData) {
-  // Spam trap: pretend success so bots move on
-  if (String(form.get('website') || '')) redirect('/privacy/request?sent=1');
   const r = parseRequest(Object.fromEntries(form));
   if (typeof r === 'string') redirect(`/privacy/request?error=${encodeURIComponent(r)}`);
+  // Honeypot and proof of work (#150): a failure gets the same answer as a real request and sends nothing
+  if (!(await passesBotCheck(form))) redirect('/privacy/request?sent=1');
   let out: 'sent' | 'limit';
   try {
     out = await fileRequest(r, ipFromHeaders(await headers()));

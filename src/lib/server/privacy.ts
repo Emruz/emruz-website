@@ -19,6 +19,7 @@ import { deleteAvatar } from './avatars';
 import { IS_PROD, SITE_URL, adminEmails } from './config';
 import { db, logEvent, rateLimit } from './db';
 import { sendEmail } from './email';
+import { CONFIRM_RESEND_DAYS } from './email-core';
 import { randomToken, sha256 } from './lease';
 import { siteSettings } from './settings';
 
@@ -57,20 +58,25 @@ const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'America/
  * Store an unconfirmed request and email the requester a link to confirm it.
  * From the account page (accountId set) the request is tied to that account.
  * Nothing is changed until an admin approves the request in /admin/privacy.
+ * From the public form (#150) the confirmation is low priority and goes to an address at most once
+ * a week per kind; when it isn't sent the row is removed and the caller still gets 'sent', so the
+ * answer doesn't show whether the address was mailed. The earlier link stays valid for 7 days.
  */
 export async function fileRequest(r: RequestInput, ip: string, accountId: string | null = null): Promise<'sent' | 'limit'> {
   if (!(await rateLimit(`privacy-req:${ip}`, 5, 3600)) || !(await rateLimit(`privacy-req:${r.email}`, 3, 86_400))) return 'limit';
   const token = randomToken(32);
-  await db()`insert into privacy_requests (kind, source, email, name, details, california, confirm_token_hash, account_id, ip)
+  const [row] = await db()<{ id: string }[]>`insert into privacy_requests (kind, source, email, name, details, california, confirm_token_hash, account_id, ip)
     values (${r.kind}, ${accountId ? 'account' : 'form'}, ${r.email}, ${r.name}, ${r.details}, ${r.california},
-      ${sha256(token)}, ${accountId}, ${ip})`;
-  await sendEmail(
+      ${sha256(token)}, ${accountId}, ${ip}) returning id`;
+  const sent = await sendEmail(
     r.email,
     'Confirm your privacy request to Emruz',
     `We received a request to: ${REQUEST_KIND_LABELS[r.kind].toLowerCase()}.\n\n` +
       `Open this link within ${UNCONFIRMED_DAYS} days to confirm it's you:\n${SITE_URL}/privacy/request/confirm?token=${token}\n\n` +
       `If you didn't ask for this, ignore this email and nothing will happen.`,
+    accountId ? { kind: 'account' } : { kind: 'privacy-confirm', oncePerDays: CONFIRM_RESEND_DAYS, scope: r.kind },
   );
+  if (sent !== 'send') await db()`delete from privacy_requests where id = ${row.id} and status = 'unconfirmed'`;
   return 'sent';
 }
 

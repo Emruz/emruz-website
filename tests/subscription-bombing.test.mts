@@ -1,4 +1,4 @@
-// Stop subscription bombing (#149): bot check on public forms, one confirmation per address a week,
+// Stop subscription bombing (#149, #150): bot check on public forms, one confirmation per address a week,
 // email log and daily budget, quieter sign-in. Run: npm test
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -78,7 +78,8 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.equal(decide('newsletter-confirm', 80, 80, false), 'held', 'low priority waits at the budget');
   assert.equal(decide('signin', 500, 80, false), 'send', 'sign-in links still go');
   for (const k of ['purchase', 'licence', 'account', 'contact', 'other'] as const) assert.equal(decide(k, 999, 80, false), 'send', k);
-  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
+  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'privacy-confirm', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
+  assert.ok(!LOW_PRIORITY.has('account'), 'account page requests always go');
   for (const k of ['chat', 'alert', 'signin', 'purchase', 'licence'] as const) assert.ok(!LOW_PRIORITY.has(k), `${k} always goes (review)`);
   assert.equal(decide('newsletter-confirm', 0, 80, true), 'duplicate', 'repeat confirmation skipped');
   assert.equal(decide('signin', 0, 0, false), 'send', 'a budget of 0 holds only low priority');
@@ -101,10 +102,10 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
 
 // ---------- Forms use the bot check ----------
 {
-  for (const f of ['src/app/auth/email/route.ts', 'src/app/newsletter/actions.ts', 'src/app/waitlist/actions.ts', 'src/app/api/contact/route.ts']) {
+  for (const f of ['src/app/auth/email/route.ts', 'src/app/newsletter/actions.ts', 'src/app/waitlist/actions.ts', 'src/app/api/contact/route.ts', 'src/app/privacy/request/actions.ts']) {
     assert.match(read(f), /passesBotCheck\(/, `${f} checks for bots`);
   }
-  for (const f of ['src/components/account/SignInOptions.tsx', 'src/app/insights/page.tsx', 'src/components/WaitlistForm.tsx', 'src/app/contact/client.tsx']) {
+  for (const f of ['src/components/account/SignInOptions.tsx', 'src/app/insights/page.tsx', 'src/components/WaitlistForm.tsx', 'src/app/contact/client.tsx', 'src/app/privacy/request/page.tsx']) {
     assert.match(read(f), /<BotCheck\b/, `${f} has the bot check field`);
   }
   assert.match(read('src/app/contact/client.tsx'), /bot_check \}\)/, 'contact posts the answer');
@@ -155,6 +156,20 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.match(purge, /delete from rate_limits where window_start < now\(\) - interval '2 days'/, 'used bot-check answers are cleared');
   assert.match(read('src/app/admin/email/page.tsx'), /from email_log/);
   assert.match(read('src/components/AccountMenu.tsx'), /href: '\/admin\/email'/);
+}
+
+// ---------- Privacy request form (#150) ----------
+{
+  const action = read('src/app/privacy/request/actions.ts');
+  assert.match(action, /if \(!\(await passesBotCheck\(form\)\)\) redirect\('\/privacy\/request\?sent=1'\);/, 'a failed check looks like success');
+  assert.ok(action.indexOf('passesBotCheck(form)') < action.indexOf('fileRequest('), 'checked before anything is stored or sent');
+  const page = read('src/app/privacy/request/page.tsx');
+  assert.doesNotMatch(page, /name="website"/, 'BotCheck adds the honeypot, so no second one');
+  const priv = read('src/lib/server/privacy.ts');
+  assert.match(priv, /\{ kind: 'privacy-confirm', oncePerDays: CONFIRM_RESEND_DAYS, scope: r\.kind \}/, 'low priority, once a week per kind');
+  assert.match(priv, /accountId \? \{ kind: 'account' \}/, 'signed-in requests to your own address always go');
+  assert.match(priv, /if \(sent !== 'send'\) await db\(\)`delete from privacy_requests where id = \$\{row\.id\} and status = 'unconfirmed'`/, 'no request left without an email');
+  assert.match(priv, /return 'sent';\n\}/, 'same answer whether or not the address was mailed');
 }
 
 // ---------- Quieter sign-in ----------

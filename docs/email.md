@@ -6,17 +6,17 @@ All email goes through Resend from `src/lib/server/email.ts`. The free plan allo
 
 - Every send is logged in `email_log` (migration 045): kind, a keyed hash of the address (HMAC-SHA-256 with a key derived from `LINK_SIGNING_SECRET`), status and time. No addresses are stored. Rows are deleted after 13 months by `purge-deleted`.
 - `/admin/email` shows the last 14 days per UTC day and kind, and today's sends against the budget.
-- **Daily email budget** on `/admin/settings` (default 80). Once today's sends reach it, low-priority kinds are held: not sent and not retried, logged as `held`. Low priority is `newsletter-confirm`, `waitlist-confirm` and `notice` (assessment notices, also on the admin pages). Sign-in links, account, purchase and licence emails, chat emails and security alerts always go.
+- **Daily email budget** on `/admin/settings` (default 80). Once today's sends reach it, low-priority kinds are held: not sent and not retried, logged as `held`. Low priority is `newsletter-confirm`, `waitlist-confirm`, `privacy-confirm` (the `/privacy/request` form) and `notice` (assessment notices, also on the admin pages). Sign-in links, account, purchase and licence emails, chat emails and security alerts always go.
 - Batches started by an admin (`sendEmailBatch`) are logged as `batch` and not held.
 - Pass `kind` to `sendEmail` for new email. Without it the kind is `other`, which is never held.
 
 ## One confirmation a week
 
-Newsletter and waiting list confirmations pass `oncePerDays: 7`. If that kind already went to that address in the last 7 days, nothing is sent (logged as `duplicate`). Waiting lists also pass `scope` (the product), so joining a second list still sends its confirmation. Sign-ups never confirmed are deleted 7 days after the latest request.
+Newsletter and waiting list confirmations pass `oncePerDays: 7`. If that kind already went to that address in the last 7 days, nothing is sent (logged as `duplicate`). Waiting lists also pass `scope` (the product), so joining a second list still sends its confirmation. The `/privacy/request` form does the same per request kind (#150); when its confirmation isn't sent the unconfirmed request is removed, the visitor sees the usual "check your inbox" and the earlier link still works. A deletion request from the account page uses kind `account` and always goes. Sign-ups never confirmed are deleted 7 days after the latest request.
 
 ## Bot check on public forms
 
-The newsletter (`/insights`), waiting list, contact and email sign-in forms include `<BotCheck />` and the server calls `passesBotCheck(form)`:
+The newsletter (`/insights`), waiting list, contact, privacy request (`/privacy/request`) and email sign-in forms include `<BotCheck />` and the server calls `passesBotCheck(form)`:
 
 1. A hidden `website` field that people never see. Filled in means a bot.
 2. A proof of work: on the first focus in the form, the browser fetches a challenge from `/api/bot-check` and finds the number that hashes to it (about 25,000 SHA-256 hashes, a second or two on a phone). Same scheme as ALTCHA, written in the site so nothing loads from another domain.

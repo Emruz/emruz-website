@@ -50,7 +50,7 @@ Waiting lists, founder's offers, the Motiv Brain beta and updates: see `docs/lau
 
 ## Email and bot checks
 
-Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, email sign-in) have a bot check with no outside service. `/signin` offers Google and Microsoft only; the email link form shows on the local dev server or with `/signin?method=email` (#154). See `docs/email.md`.
+Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, privacy requests, email sign-in) have a bot check with no outside service. `/signin` offers Google and Microsoft only; the email link form shows on the local dev server or with `/signin?method=email` (#154). See `docs/email.md`.
 
 ## Site settings
 

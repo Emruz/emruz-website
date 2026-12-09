@@ -13,6 +13,7 @@ export type EmailKind =
   | 'invite'
   | 'newsletter-confirm'
   | 'waitlist-confirm'
+  | 'privacy-confirm'
   | 'chat'
   | 'alert'
   | 'notice'
@@ -24,9 +25,9 @@ export type EmailKind =
  * receipts and licences still go out. Only mail a visitor can ask for again, or a copy of something
  * also shown in the admin pages. Chat mail (lead notices, invites) and security alerts always go.
  */
-export const LOW_PRIORITY: ReadonlySet<EmailKind> = new Set(['newsletter-confirm', 'waitlist-confirm', 'notice']);
+export const LOW_PRIORITY: ReadonlySet<EmailKind> = new Set(['newsletter-confirm', 'waitlist-confirm', 'privacy-confirm', 'notice']);
 
-/** Days a newsletter or waiting list confirmation isn't sent again to the same address. */
+/** Days a newsletter, waiting list or privacy request confirmation isn't sent again to the same address. */
 export const CONFIRM_RESEND_DAYS = 7;
 
 /** Keyed hash of an address (HMAC-SHA-256), so the log can't be matched against a list of addresses without the key. */

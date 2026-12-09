@@ -144,7 +144,7 @@ export default async function SelfAssessmentDetail({ params, searchParams }: { p
                   </p>
                 </div>
                 {continueHref ? (
-                  <Link href={continueHref} className={btn}>{continueHref === '/assessments/self' ? 'Continue' : 'Continue guided assessment'}</Link>
+                  <Link href={continueHref} className={btn}>Continue</Link>
                 ) : (
                   <Link href={`mailto:${r.email}`} className={btnGhost}>Email {first}</Link>
                 )}

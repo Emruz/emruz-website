@@ -3,9 +3,9 @@ import { progressOf } from '@/content/self-assessment';
 
 function Answer({ value }: { value: string | null }) {
   return value ? (
-    <span className="shrink-0 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-heading">{value}</span>
+    <span className="shrink-0 self-start rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-heading">{value}</span>
   ) : (
-    <span className="shrink-0 text-xs italic text-muted">Not answered yet</span>
+    <span className="shrink-0 self-start text-xs italic text-muted">Not answered yet</span>
   );
 }
 

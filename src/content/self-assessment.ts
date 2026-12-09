@@ -473,9 +473,10 @@ export function progressOf(answers: Answers, profile: Profile, tier: Tier) {
 
 /**
  * Where Continue goes on an unfinished self-assessment in the Workbench (#156),
- * or null when the viewer can't continue it. The customer resumes their own at
- * /assessments/self; the guide (and admins, leads, the assigned analyst) resume
- * a guided one at its take page. Both open at the saved step.
+ * or null when it can't be continued. The customer resumes their own at
+ * /assessments/self; staff who can open it (admins, leads, the guide, the
+ * assigned analyst) resume it at its take page. Both open at the saved step.
+ * Partners continue theirs from the Partner workbench.
  */
 export function selfContinueHref(
   r: { id: string; account_id: string; performed_by: string | null; assigned_to: string | null; status: string; deleted_at: Date | null },
@@ -484,7 +485,7 @@ export function selfContinueHref(
 ): string | null {
   if (r.status !== 'in_progress' || r.deleted_at) return null;
   if (r.account_id === viewerId) return '/assessments/self';
-  if (r.performed_by && (r.performed_by === viewerId || r.assigned_to === viewerId || role === 'admin' || role === 'lead')) return `/workbench/self/${r.id}/take`;
+  if (role && (r.performed_by === viewerId || r.assigned_to === viewerId || role === 'admin' || role === 'lead')) return `/workbench/self/${r.id}/take`;
   return null;
 }
 

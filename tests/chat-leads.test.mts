@@ -113,7 +113,7 @@ const base = { name: ' Ann Lee ', email: ' Ann@Example.com ', company: 'Acme', t
 {
   const route = flat(read('src/modules/chat/handlers/chat.ts'));
   assert.match(route, /sameOrigin\(req\)/);
-  assert.match(route, /if \(typeof body\.website === 'string' && body\.website\.trim\(\)\) return Response\.json\(\{ ok: true \}/, 'honeypot pretends success');
+  assert.match(route, /if \(!\(await passesBotCheck\(\{ get: \(k: string\) => body\[k\] \}\)\)\) return Response\.json\(\{ ok: true \}/, 'honeypot and bot check pretend success (#160)');
   assert.match(route, /parseLead\(body\)/);
   assert.doesNotMatch(route, /captcha|recaptcha|hcaptcha|turnstile/i, 'no third-party CAPTCHA');
 
@@ -135,7 +135,9 @@ const base = { name: ' Ann Lee ', email: ' Ann@Example.com ', company: 'Acme', t
 
   const form = flat(read('src/modules/chat/ui/ChatLeadForm.tsx'));
   assert.match(form, /<SaveBar label=/, 'several fields: SaveBar at the top');
-  assert.match(form, /name="website" tabIndex=\{-1\}/, 'honeypot field');
+  assert.match(form, /<BotCheck \/>/, 'honeypot field and bot check (#160)');
+  assert.match(form, /bot_check: f\.get\('bot_check'\)/, 'the answer is posted');
+  assert.match(read('src/modules/chat/ui/BotCheck.tsx'), /name="website" tabIndex=\{-1\}/, 'honeypot field');
   for (const [v] of Object.entries(LEAD_TOPICS)) assert.ok(form.includes(`['${v}',`), `form offers topic ${v}`);
   for (const [v, l] of Object.entries(CALL_WINDOWS)) assert.ok(form.includes(`['${v}', '${l}']`), `form offers window ${v}`);
   assert.match(form, /Intl\.supportedValuesOf\('timeZone'\)/);

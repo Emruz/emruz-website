@@ -30,7 +30,7 @@ export interface Solution {
 export const BOT_FAIL_REASONS = ['missing', 'signature', 'answer', 'too-fast', 'expired', 'replay', 'honeypot'] as const;
 export type BotFailReason = (typeof BOT_FAIL_REASONS)[number];
 /** The public forms that use the check, recorded with each failure so a broken form shows up. */
-export type BotCheckForm = 'signin' | 'newsletter' | 'waitlist' | 'contact' | 'privacy';
+export type BotCheckForm = 'signin' | 'newsletter' | 'waitlist' | 'contact' | 'privacy' | 'chat-lead';
 /** Failures logged per reason per hour. Past this one more is logged with capped: true, then none until the hour is up. */
 export const BOT_FAIL_LOG_PER_HOUR = 20;
 

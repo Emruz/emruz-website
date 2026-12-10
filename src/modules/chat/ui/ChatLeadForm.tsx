@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
+import BotCheck from './BotCheck';
 import SaveBar from './SaveBar';
 import { chatHeaders, useEmbed } from './embed';
 
@@ -83,6 +84,7 @@ export default function ChatLeadForm({
       topic: f.get('topic'),
       note: f.get('note'),
       website: f.get('website'),
+      bot_check: f.get('bot_check'),
       ...(kind === 'call' ? { timeZone, slots: slots.filter((s) => s.day) } : {}),
     };
     setBusy(true);
@@ -169,11 +171,8 @@ export default function ChatLeadForm({
         <label htmlFor={`${id}-note`} className={label}>Note <span className="font-normal text-muted">(optional)</span></label>
         <textarea id={`${id}-note`} name="note" rows={2} maxLength={1000} className={field} />
       </div>
-      {/* Spam trap: hidden from people, filled in by bots */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor={`${id}-website`}>Website</label>
-        <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
-      </div>
+      {/* Spam trap and bot check (#160): the host checks both */}
+      <BotCheck />
       <button type="button" onClick={onCancel} className="text-sm text-body underline">Cancel</button>
     </form>
   );

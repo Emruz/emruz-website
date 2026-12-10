@@ -134,7 +134,7 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.equal(decide('newsletter-confirm', 80, 80, false), 'held', 'low priority waits at the budget');
   assert.equal(decide('signin', 500, 80, false), 'send', 'sign-in links still go');
   for (const k of ['purchase', 'licence', 'account', 'contact', 'other'] as const) assert.equal(decide(k, 999, 80, false), 'send', k);
-  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'privacy-confirm', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
+  for (const k of ['newsletter-confirm', 'waitlist-confirm', 'privacy-confirm', 'chat-confirm', 'notice'] as const) assert.ok(LOW_PRIORITY.has(k), k);
   assert.ok(!LOW_PRIORITY.has('account'), 'account page requests always go');
   for (const k of ['chat', 'alert', 'signin', 'purchase', 'licence'] as const) assert.ok(!LOW_PRIORITY.has(k), `${k} always goes (review)`);
   assert.equal(decide('newsletter-confirm', 0, 80, true), 'duplicate', 'repeat confirmation skipped');
@@ -199,7 +199,7 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.match(read('src/lib/server/waitlist.ts'), /created_at = case when waitlist\.confirmed_at is null then now\(\)/, 'purge counts from the latest request');
   assert.match(read('src/lib/server/newsletter.ts'), /created_at = case when newsletter_subscribers\.confirmed_at is null then now\(\)/);
   assert.match(read('src/lib/server/alerts.ts'), /kind: 'alert'/);
-  assert.match(read('src/lib/server/chat-host.ts'), /kind: 'chat'/);
+  assert.match(read('src/lib/server/chat-host.ts'), /kind: opts\?\.lowPriority \? 'chat-confirm' : 'chat'/, 'team mail is chat, the visitor confirmation chat-confirm (#160)');
   const email = read('src/lib/server/email.ts');
   assert.match(email, /insert into email_log/);
   assert.match(email, /decide\(kind, today, settings\.emailDailyBudget, recent\)/);

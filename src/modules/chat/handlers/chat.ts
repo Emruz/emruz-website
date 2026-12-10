@@ -1,6 +1,6 @@
 import 'server-only';
 import { after } from 'next/server';
-import { clientIp, isProd, rateLimit, rateLimitCheck, sameOrigin } from '../host';
+import { clientIp, isProd, passesBotCheck, rateLimit, rateLimitCheck, sameOrigin } from '../host';
 import { MAX_QUERY, parseChatEvent, parseLead } from '../core';
 import { askBot, botFeatured } from '../bot-answers';
 import { botFor, botView, type Bot } from '../bots';
@@ -139,8 +139,8 @@ export async function chatLeadPost(req: Request) {
   if (!sameOrigin(req)) return forbidden();
   const body = await jsonBody(req);
   if (!body) return Response.json({ ok: false, error: 'Something went wrong. Try again.' }, { status: 400, headers: NO_STORE });
-  // Spam trap: pretend success so bots move on
-  if (typeof body.website === 'string' && body.website.trim()) return Response.json({ ok: true }, { headers: NO_STORE });
+  // Spam trap and the host's bot check (#160): pretend success so bots move on
+  if (!(await passesBotCheck({ get: (k: string) => body[k] }))) return Response.json({ ok: true }, { headers: NO_STORE });
   const r = parseLead(body);
   if (!r.ok) return Response.json({ ok: false, error: r.error }, { status: 400, headers: NO_STORE });
   try {
@@ -151,6 +151,7 @@ export async function chatLeadPost(req: Request) {
     if (out === 'limit') {
       return Response.json({ ok: false, error: 'Too many requests. Try again later, or use the contact page.' }, { status: 429, headers: NO_STORE });
     }
+    // 'repeat' (#160) gets the same answer as 'sent', so the form doesn't tell who asked before
     return Response.json({ ok: true }, { headers: NO_STORE });
   } catch (e) {
     console.error('chat lead failed', e);

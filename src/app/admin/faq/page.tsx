@@ -41,6 +41,11 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
               KB_TOKEN is not set here, so entries can be read but not changed or published. See docs/kb-api.md.
             </p>
           )}
+          {(s.aheadBy ?? 0) > 0 && (s.behindBy ?? 0) > 0 && (
+            <p role="alert" className="rounded-lg border border-warning-line bg-warning-surface p-3 text-sm text-warning-strong">
+              The draft is behind main and has its own changes. Publish or merge them first.
+            </p>
+          )}
           {s.error && <p role="alert" className="rounded-lg border border-danger-line bg-danger-surface p-3 text-sm text-danger-strong">GitHub: {s.error}</p>}
 
           <div className="rounded-xl border border-line p-5">

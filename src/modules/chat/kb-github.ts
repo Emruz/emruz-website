@@ -22,11 +22,10 @@ export const kbRepo = () => {
 export const kbConfigured = () => !!process.env.KB_TOKEN;
 
 export class GitHubError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
+  status: number;
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -121,22 +120,39 @@ export async function compare(base: string, head: string): Promise<Compare> {
 }
 
 /**
- * Make sure the drafts branch exists, and when it has nothing waiting, bring it up to main so a
- * change made straight on main is not undone by the next publish.
+ * Where drafts stands against main (#163). 'even': same commit. 'forwarded': drafts had nothing of
+ * its own and was moved up to main. 'ahead': drafts has edits waiting and main has nothing new.
+ * 'diverged': drafts has its own edits and main moved on, so it is left alone.
  */
-export async function ensureDrafts(): Promise<void> {
+export type DraftsState = 'created' | 'even' | 'forwarded' | 'ahead' | 'diverged';
+
+/**
+ * Make sure the drafts branch exists, and when it has nothing of its own, fast-forward it to main
+ * (never forced) so a change made straight on main, such as a release made in GitHub, is not
+ * shown as removed in the draft or undone by the next publish.
+ */
+export async function syncDrafts(): Promise<{ state: DraftsState; sha: string }> {
   const main = await branchSha(MAIN);
   if (!main) throw new GitHubError(409, `${kbRepo()} has no ${MAIN} branch yet. Push the first commit to it.`);
   const drafts = await branchSha(DRAFTS);
   if (!drafts) {
     await json('/git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${DRAFTS}`, sha: main }) });
-    return;
+    return { state: 'created', sha: main };
   }
-  if (drafts === main) return;
+  if (drafts === main) return { state: 'even', sha: main };
   const c = await compare(MAIN, DRAFTS);
-  if (c.ahead_by === 0 && c.behind_by > 0) {
-    await json(`/git/refs/heads/${DRAFTS}`, { method: 'PATCH', body: JSON.stringify({ sha: main, force: false }) });
-  }
+  if (c.ahead_by > 0) return { state: c.behind_by > 0 ? 'diverged' : 'ahead', sha: drafts };
+  if (c.behind_by === 0) return { state: 'even', sha: drafts };
+  // A ref update without force only succeeds as a fast-forward; 422 means drafts moved meanwhile
+  const res = await gh(`/git/refs/heads/${DRAFTS}`, { method: 'PATCH', body: JSON.stringify({ sha: main, force: false }) });
+  if (res.status === 422) return { state: 'diverged', sha: drafts };
+  if (!res.ok) throw new GitHubError(res.status, `GitHub PATCH /git/refs/heads/${DRAFTS}: ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  return { state: 'forwarded', sha: main };
+}
+
+/** Make sure drafts exists and is caught up with main before an edit or a publish. */
+export async function ensureDrafts(): Promise<void> {
+  await syncDrafts();
 }
 
 /** Merge drafts into main. Returns the new main commit, or null when there was nothing to merge. */

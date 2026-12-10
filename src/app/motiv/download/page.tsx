@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { Download as DownloadIcon } from 'lucide-react';
 import { DetailHeader, Container } from '@/components';
 import { MOTIV_RELEASES_URL } from '@/content/products';
+import { MOTIV_BELOW_MINIMUM, MOTIV_REQUIREMENTS, MOTIV_SYSTEMS } from '@/content/motiv-requirements';
 import { detectPlatform, formatSize, MAC_ARCH_LABEL, PLATFORM_LABEL, type Platform } from '@/lib/motiv-downloads';
 import { latestMotivRelease } from '@/lib/server/releases';
 import { siteSettings } from '@/lib/server/settings';
@@ -134,6 +135,10 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                   ))}
                 </p>
               )}
+              <p className="mt-3 text-sm text-body">
+                Needs 8 GB of memory or more.{' '}
+                <a href="#requirements" className="text-primary font-semibold">See system requirements</a>
+              </p>
             </div>
 
             {platform && (
@@ -171,6 +176,38 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
                 No subscription yet? <Link href="/motiv#plans" className="text-primary font-semibold">See plans</Link>. Stuck?{' '}
                 <Link href="/contact?topic=motiv" className="text-primary font-semibold">Contact us</Link>.
               </p>
+            </div>
+
+            <div id="requirements" className="scroll-mt-24">
+              <h2 className="text-xl font-bold text-heading mb-4">System requirements</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead>
+                    <tr className="border-b border-line text-heading">
+                      <th scope="col" className="py-2 pr-3 font-semibold"><span className="sr-only">Requirement</span></th>
+                      <th scope="col" className="py-2 pr-3 font-semibold">Minimum</th>
+                      <th scope="col" className="py-2 font-semibold">Recommended</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-body">
+                    {MOTIV_REQUIREMENTS.map((r) => (
+                      <tr key={r.label} className="border-b border-line">
+                        <th scope="row" className="py-2 pr-3 font-semibold text-heading">{r.label}</th>
+                        <td className="py-2 pr-3">{r.minimum}</td>
+                        <td className="py-2">{r.recommended}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="mt-4 space-y-1 text-sm text-body">
+                {MOTIV_SYSTEMS.map((o) => (
+                  <li key={o.name}>
+                    <strong className="text-heading">{o.name}:</strong> {o.versions}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-body">{MOTIV_BELOW_MINIMUM}</p>
             </div>
 
             {release && release.all.length > 0 && (

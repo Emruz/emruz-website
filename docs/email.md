@@ -33,7 +33,7 @@ Each failure is logged as an `events` row of kind `bot_check_failed` with `detai
 
 Logging is capped at 20 per reason per hour with a counter in `rate_limits` (key `bot-fail:<reason>`, no rate-limit alert). The 21st is logged with `capped: true`; after that nothing until the hour is up, so a flood can't fill the log. Each server instance also stops touching the database for that reason once it has seen 21 in the hour. If logging fails the form still gets its normal answer and the function log shows `bot check: could not log a failure`.
 
-**Admin → Email** (`/admin/email`) shows the last 14 days per UTC day and reason, with the forms they came from; a `+` means the cap was hit. A rise in `missing` or `expired` on one form only usually means that form is broken. Rows are deleted with other events after the log retention period. Live after the batch ships.
+**Admin → Email** (`/admin/email`) shows the last 14 days per UTC day and reason, with the forms they came from; a `+` means the cap was hit. A rise in `missing` or `expired` on one form only usually means that form is broken. Rows are deleted with other events after the log retention period. The query uses the `events_kind_at_idx` index on kind and time (migration 048, #167). Live after the batch ships.
 
 ## Sign-in
 

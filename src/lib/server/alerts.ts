@@ -13,7 +13,7 @@ import { siteSettings } from './settings';
  * inside its window, an alert email goes to the alert_emails site setting (or ADMIN_EMAILS), at most
  * once per kind per cooldown.
  */
-export type SecurityEventKind = 'webhook_failure' | 'webhook_bad_signature' | 'signin_failure' | 'rate_limited' | 'admin_changed' | 'kits_release_invalid' | 'kits_refresh_reuse' | 'kits_lifetime_over_cap' | 'motiv_lifetime_over_cap';
+export type SecurityEventKind = 'webhook_failure' | 'webhook_bad_signature' | 'signin_failure' | 'rate_limited' | 'admin_changed' | 'kits_release_invalid' | 'kits_refresh_reuse' | 'kits_lifetime_over_cap' | 'motiv_lifetime_over_cap' | 'email_change_refused';
 
 const RULES: Record<SecurityEventKind, { threshold: number; windowSeconds: number; cooldownSeconds: number; label: string }> = {
   webhook_failure: { threshold: 1, windowSeconds: 3600, cooldownSeconds: 3600, label: 'Stripe webhook handler failed' },
@@ -25,6 +25,7 @@ const RULES: Record<SecurityEventKind, { threshold: number; windowSeconds: numbe
   kits_refresh_reuse: { threshold: 3, windowSeconds: 3600, cooldownSeconds: 3600, label: 'MCP refresh token reuse (grants revoked)' },
   kits_lifetime_over_cap: { threshold: 1, windowSeconds: 3600, cooldownSeconds: 3600, label: 'Kits founder lifetime sold past its places' },
   motiv_lifetime_over_cap: { threshold: 1, windowSeconds: 3600, cooldownSeconds: 3600, label: 'Motiv Pro founder lifetime sold past its places' },
+  email_change_refused: { threshold: 3, windowSeconds: 3600, cooldownSeconds: 3600, label: 'Email changes refused from the current address ("Not you?")' },
 };
 
 async function alertRecipients(): Promise<string[]> {

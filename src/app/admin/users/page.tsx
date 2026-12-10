@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LiveSearch from '@/components/LiveSearch';
 import { DetailHeader, Container } from '@/components';
@@ -6,7 +7,7 @@ import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, requireAccount } from '@/lib/server/session';
 import { viewAs } from './actions';
 
-export const metadata = { title: 'Switch user', robots: { index: false } };
+export const metadata = { title: 'Accounts', robots: { index: false } };
 
 interface Row {
   id: string;
@@ -34,9 +35,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Admin', href: '/admin/motiv' }, { label: 'Switch user' }]}
-        title="Switch user"
-        summary="See the site as one of your customers, to check their account or help them. Switching back returns you to your own account."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Admin', href: '/admin/motiv' }, { label: 'Accounts' }]}
+        title="Accounts"
+        summary="Help a customer with their account: email addresses and changes, sign-in methods and security events. View as shows the site as they see it; switching back returns you to your own account."
       />
       <section className="py-8">
         <Container>
@@ -55,6 +56,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {r.providers && ` · signs in with ${r.providers}`}
                   </p>
                 </div>
+                <span className="flex items-center gap-2">
+                  <Link href={`/admin/users/${r.id}`} className="px-3 py-1.5 rounded-lg text-sm font-semibold border border-input hover:bg-surface">
+                    Support
+                  </Link>
                 {r.id === account.id ? (
                   <span className="text-xs text-muted">You</span>
                 ) : (
@@ -65,6 +70,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     </button>
                   </form>
                 )}
+                </span>
               </li>
             ))}
           </ul>

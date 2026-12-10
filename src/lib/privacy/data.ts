@@ -230,6 +230,8 @@ export async function eraseSubject(sql: Sql, s: Subject): Promise<EraseResult> {
   await sql.begin(async (tx) => {
     for (const sec of sections()) removed[sec.key] = await sec.erase(tx, s);
     await tx`delete from email_tokens where lower(email) = any(${emailsOf(s)})${s.accountId ? tx` or account_id = ${s.accountId}` : tx``}`;
+    // Email changes (#157) hold addresses; an account kept as a shell keeps none of them
+    await tx`delete from email_changes where lower(email) = any(${emailsOf(s)})${s.accountId ? tx` or account_id = ${s.accountId}` : tx``}`;
     if (!s.accountId) return;
     const id = s.accountId;
     for (const t of ['sessions', 'pairings', 'staff', 'partner_staff', 'client_contacts'] as const) {

@@ -110,7 +110,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Ask Emruz', href: '/admin/ask', description: 'Support questions sent from the apps' },
     { label: 'Privacy', href: '/admin/privacy', description: 'Data requests and deletions' },
     { label: 'Site settings', href: '/admin/settings', description: 'Sales switches, leases and email addresses' },
-    { label: 'Switch user', href: '/admin/users', description: 'View the site as another user' },
+    { label: 'Accounts', href: '/admin/users', description: 'Account support: email changes, sign-in methods, switch user' },
   ];
 }
 

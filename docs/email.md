@@ -32,3 +32,16 @@ The challenge is signed with a key derived from `LINK_SIGNING_SECRET`, so no new
 - The header shows Sign in (#154). `/signin` shows Google and Microsoft only; there is no visible email link, because each link costs a send.
 - The email form shows on the local dev server (no providers set up), and with `/signin?method=email`, which nothing links to (typed by hand for testing on preview and production). Invite and purchase emails link to the plain `/signin`. Email sign-in errors keep it open.
 - At most 20 sign-in links an hour from one IP (checked first), and 5 an hour and 10 a day to one address.
+
+## Account email changes (#157)
+
+Goes live after `npm run ship` merges the batch with #157.
+
+- Adding an address, making one the default or removing one starts from the profile page and needs a sign-in within the last hour. Rate limit: 5 an hour per account.
+- The first email goes to the current default address: **Approve this change** and **Not you?**. Nothing changes until it's approved. A removal applies on approval. An add or default change then sends a confirmation link to the new address, opened while signed in to the same account; the change applies then.
+- Links are single use, stored as SHA-256 hashes in `email_changes` (migration 047), last 20 minutes each and are bound to the account, the address and the default at the time of the request. If the default changes in between, the change is void. Starting a new change cancels the pending one.
+- The links open `/auth/email-change`, which posts to `/auth/email-change/confirm`, so link scanners can't use them. 30 posts an hour per IP.
+- **Not you?** works for 24 hours: it cancels a pending change, or, if it already went through, says to contact us. Either way it signs the account out everywhere and logs `email_change_refused` and a security event; 3 in an hour send an alert.
+- Lost access to the default address: no self-service path. The profile page says to contact us. Support opens **Admin → Accounts → Support** for the account, checks identity outside the site, and uses **Change the default email (lost mailbox)** with a note on how identity was checked (sign-in within the last hour). The confirmation link goes to the new address and opens without a session; the old address is told. Support can also cancel a pending change there. Both are logged with the admin's email.
+- Old `add_email` and `change_email` links still in an inbox are refused.
+- All these emails use kind `account`, so they're never held by the daily budget.

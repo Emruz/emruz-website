@@ -33,9 +33,21 @@ function connections(leaseDays: number): Connection[] {
       off: "Choose Don't send. Nothing is sent on its own.",
     },
     {
-      to: 'api.github.com',
-      when: 'Update check: at launch, every 24 hours while running, and when you click Check for Updates.',
-      sends: 'A request for the latest Motiv release. No subscription, device or user ID. Motiv doesn’t download or install updates itself.',
+      to: 'emruz.com (update check)',
+      when: 'At launch, every 24 hours while running, and when you click Check for Updates.',
+      sends: 'The Motiv version, OS family (macOS, Windows or Linux) and processor type, in the request address. No subscription, device or user ID. emruz.com keeps only a daily count per version and platform, and no IP address.',
+      off: 'About Motiv > Check for updates automatically.',
+    },
+    {
+      to: 'emruz.com (upgrade result)',
+      when: 'After Motiv installs an update, or the update fails.',
+      sends: 'The previous and new Motiv version, OS family, processor type, success or failure, and Free or Pro. No subscription, device or user ID. Kept only as daily totals.',
+      off: "Don't install updates in Motiv.",
+    },
+    {
+      to: 'github.com, api.github.com',
+      when: 'When you install an update, and for the update check only if emruz.com can’t be reached.',
+      sends: 'A download request for the update from the Emruz/motiv-releases release; Motiv checks its signature before installing. The fallback check asks for the latest release. No subscription, device or user ID.',
       off: 'About Motiv > Check for updates automatically.',
     },
     {
@@ -84,7 +96,7 @@ export default async function MotivSecurityPage() {
     <LegalPage
       title="Motiv security and data sheet"
       summary="Every connection the Motiv app makes, what it stores and how to turn each one off. For security and procurement reviews."
-      updated="7 December 2026"
+      updated="10 December 2026"
       path="/motiv/security"
       parent={{ label: 'Motiv', href: '/motiv' }}
     >
@@ -95,7 +107,7 @@ export default async function MotivSecurityPage() {
           <li>No analytics or usage tracking. Emruz doesn&apos;t receive recordings, transcripts or meeting data.</li>
           <li>
             A local-only setup (built-in or Ollama summaries, no calendars connected) sends two things: the Pro check-in to emruz.com,
-            if you have Pro, and the update check to GitHub, which you can turn off.
+            if you have Pro, and the update check to emruz.com (GitHub only if emruz.com can&apos;t be reached), which you can turn off.
           </li>
           <li>Motiv doesn&apos;t encrypt its own files. Use full-disk encryption (FileVault, BitLocker or LUKS).</li>
         </ul>

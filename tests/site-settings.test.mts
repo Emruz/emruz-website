@@ -20,7 +20,7 @@ const RETIRED = ['STRIPE_PRICE_MONTHLY', 'STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_LI
 
 // ---------- Registry ----------
 assert.deepEqual(SETTINGS.filter((s) => s.env).map((s) => s.env).sort(), [...MOVED].sort(), 'every moved variable has a setting');
-assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'motiv_lifetime_places', 'motiv_lifetime_until', 'brain_lifetime_places', 'brain_lifetime_until', 'brain_beta_lifetime_places', 'brain_beta_lifetime_until', 'kits_lifetime_places', 'sales_to', 'support_to', 'kb_hold', 'email_daily_budget', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116, #138, #149)');
+assert.deepEqual(SETTINGS.filter((s) => !s.env).map((s) => s.key), ['motiv_windows_signed', 'motiv_min_version', 'motiv_lifetime_places', 'motiv_lifetime_until', 'brain_lifetime_places', 'brain_lifetime_until', 'brain_beta_lifetime_places', 'brain_beta_lifetime_until', 'kits_lifetime_places', 'sales_to', 'support_to', 'kb_hold', 'email_daily_budget', 'chat_digest_to'], 'settings added since #74 have no variable (#96, #97, #98, #116, #138, #149, #166)');
 assert.equal(new Set(SETTINGS.map((s) => s.key)).size, SETTINGS.length, 'keys are unique');
 for (const s of [...SETTINGS.map((d) => d.key), KITS_LAUNCH_DATE]) assert.match(s, /^[a-z_]{1,40}$/, `${s} fits the migration 027 check`);
 for (const s of SETTINGS) {

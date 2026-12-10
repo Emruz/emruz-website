@@ -11,7 +11,7 @@ export default function MotivPrivacyPage() {
     <LegalPage
       title="Motiv privacy policy"
       summary="What the Motiv app keeps on your computer, and what leaves it only when you choose."
-      updated="7 December 2026"
+      updated="10 December 2026"
       path="/motiv/privacy"
       parent={{ label: 'Motiv', href: '/motiv' }}
     >
@@ -86,9 +86,14 @@ export default function MotivPrivacyPage() {
           Meet addresses and does not store or send them.
         </li>
         <li>
-          <strong>Update check.</strong> Motiv asks GitHub (api.github.com) for the latest Motiv release at launch,
-          every 24 hours while it runs, and when you click Check for Updates. The request carries no subscription,
-          device or user ID. Turn it off in About Motiv &gt; Check for updates automatically.
+          <strong>Updates.</strong> Motiv asks emruz.com for a newer version at launch, every 24 hours while it runs,
+          and when you click Check for Updates. The request carries the Motiv version, operating system family and
+          processor type, and no subscription, device or user ID. emruz.com keeps only a daily count per version and
+          platform, and doesn&apos;t store your IP address. Only if emruz.com can&apos;t be reached, Motiv asks GitHub
+          (api.github.com) instead. Updates are downloaded from GitHub (github.com) and their signature is checked
+          before they are installed. After an update, Motiv tells emruz.com the previous and new version, the platform,
+          whether it worked, and whether you have Free or Pro; this is also kept only as daily totals. Turn update
+          checks off in About Motiv &gt; Check for updates automatically.
         </li>
         <li>
           <strong>Gravatar.</strong> When you click Find details or Enrich for a contact with an email address and no
@@ -126,7 +131,7 @@ export default function MotivPrivacyPage() {
         Pro on. It sends only your subscription ID, a random ID created for the computer (not derived from its
         hardware), the Motiv version and the operating system family (macOS, Windows or Linux), plus the computer&apos;s name
         only if you choose to share it. It never sends recordings, transcripts, summaries, meeting details or how you
-        use Motiv. Without Pro, Motiv doesn&apos;t contact emruz.com, except to send a crash report, problem report or feature suggestion you chose to send.
+        use Motiv. Without Pro, Motiv contacts emruz.com only for updates (described above) and to send a crash report, problem report or feature suggestion you chose to send.
         The <Link href="/motiv/security">Motiv security and data sheet</Link> lists every connection in one table.
       </p>
 

@@ -36,7 +36,9 @@ for (const host of [
 for (const [re, what] of [
   [/No audio is sent anywhere/, 'no audio leaves the computer'],
   [/No analytics/, 'no analytics'],
-  [/Pro check-in to emruz\.com[\s\S]*update check to GitHub/, 'what a local-only setup sends'],
+  [/Pro check-in to emruz\.com[\s\S]*update check to emruz\.com \(GitHub only if/, 'what a local-only setup sends (#166)'],
+  [/emruz\.com \(update check\)[\s\S]*no IP address/, 'update checks go to emruz.com and keep no IP (#166)'],
+  [/emruz\.com \(upgrade result\)/, 'upgrade results (#166)'],
   [/doesn&apos;t encrypt its own files/, 'encryption at rest stated plainly'],
   [/API keys[\s\S]*not in the system keychain/, 'where API keys are stored'],
   [/SHA-256 hash of the email address/, 'Gravatar sends only a hash'],
@@ -46,7 +48,8 @@ for (const [re, what] of [
   assert.match(sheet, re, `the sheet covers ${what}`);
 }
 for (const [re, what] of [
-  [/api\.github\.com/, 'update check'],
+  [/asks emruz\.com for a newer version[\s\S]*api\.github\.com/, 'update check to emruz.com, GitHub as fallback (#166)'],
+  [/doesn&apos;t store your IP address/, 'no IP stored for update checks (#166)'],
   [/Check for updates automatically/, 'how to turn off the update check'],
   [/gravatar\.com[\s\S]*SHA-256 hash of the email address/, 'Gravatar'],
   [/Find on LinkedIn/, 'LinkedIn'],

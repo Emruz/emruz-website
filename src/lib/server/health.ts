@@ -64,6 +64,7 @@ export async function systemChecks(): Promise<Check[]> {
   }
   checks.push({ name: 'Stripe', ok: missing.length === 0, detail: missing.length ? `Missing: ${missing.join(', ')}` : `Configured${process.env.STRIPE_SECRET_KEY?.startsWith('sk_test') ? ' (test mode)' : ''}` });
   checks.push({ name: 'Sales tax at checkout', ok: true, detail: settings.stripeAutomaticTax ? 'On (Stripe Tax)' : 'Off (turn on in /admin/settings before selling)' });
+  checks.push({ name: 'Update feed token', ok: true, detail: has('MOTIV_RELEASES_GITHUB_TOKEN') ? 'Set' : 'MOTIV_RELEASES_GITHUB_TOKEN not set (feed reads GitHub anonymously)' });
   checks.push({ name: 'Sales', ok: true, detail: settings.motivSalesOpen ? 'Buy buttons shown' : 'Closed (open on /admin/settings)' });
   for (const p of PROVIDERS) {
     checks.push({ name: `${providerLabel[p]} sign-in`, ok: providerConfigured(p), detail: providerConfigured(p) ? 'Configured' : 'Not configured (button hidden)' });

@@ -5,6 +5,9 @@ export const TARGETS = ['darwin', 'windows', 'linux'] as const;
 export const ARCHES = ['aarch64', 'x86_64'] as const;
 export const RESULTS = ['success', 'failure'] as const;
 export const TIERS = ['free', 'pro'] as const;
+/** Installer types the app sends as ?bundle= (tauri-plugin-updater 2.10 looks for {os}-{arch}-{installer} first). */
+export const BUNDLES = ['app', 'nsis', 'msi', 'appimage', 'deb'] as const;
+export type Bundle = (typeof BUNDLES)[number];
 export type Target = (typeof TARGETS)[number];
 export type Arch = (typeof ARCHES)[number];
 
@@ -128,26 +131,40 @@ export function parseLatest(raw: unknown): LatestRelease | string {
 /** The Tauri platform key, {target}-{arch}. */
 export const platformKey = (target: Target, arch: Arch) => `${target}-${arch}`;
 
+/** The ?bundle= value when it's a known installer type; anything else (unknown, missing, junk) is ignored. */
+export function parseBundle(v: unknown): Bundle | null {
+  return oneOf(BUNDLES, v) ? v : null;
+}
+
+/** The Tauri platform keys to try, most specific first: {target}-{arch}-{bundle}, then {target}-{arch}. */
+export function platformKeys(target: Target, arch: Arch, bundle: Bundle | null): string[] {
+  const base = platformKey(target, arch);
+  return bundle ? [`${base}-${bundle}`, base] : [base];
+}
+
+/** Tauri updater dynamic response, plus min_version at the top level (the app reads it from the raw response). */
 export interface FeedBody {
   version: string;
   notes: string;
   pub_date: string;
   min_version: string;
-  platforms: Record<string, PlatformRelease>;
+  url: string;
+  signature: string;
 }
 
 /**
- * What the feed answers: the updater JSON when the latest release is newer than the app and has this platform,
- * or null (204). The admin minimum version, when set, overrides the file's min_version.
+ * What the feed answers: the updater JSON when the latest release is newer than the app and has a platform entry
+ * for {target}-{arch}-{bundle} or {target}-{arch}, or null (204). The admin minimum version, when set, overrides
+ * the file's min_version.
  */
-export function feedFor(latest: LatestRelease | null, check: CheckParams, adminMin: string | null): FeedBody | null {
+export function feedFor(latest: LatestRelease | null, check: CheckParams, adminMin: string | null, bundle: Bundle | null = null): FeedBody | null {
   if (!latest) return null;
   if (compareVersions(latest.version, check.version) <= 0) return null;
-  const key = platformKey(check.target, check.arch);
+  const key = platformKeys(check.target, check.arch, bundle).find((k) => Object.hasOwn(latest.platforms, k));
+  if (!key) return null;
   const p = latest.platforms[key];
-  if (!p) return null;
   const min = cleanVersion(adminMin) ?? latest.min_version ?? '0.0.0';
-  return { version: latest.version, notes: latest.notes, pub_date: latest.pub_date, min_version: min, platforms: { [key]: p } };
+  return { version: latest.version, notes: latest.notes, pub_date: latest.pub_date, min_version: min, url: p.url, signature: p.signature };
 }
 
 export interface UpgradeReport {

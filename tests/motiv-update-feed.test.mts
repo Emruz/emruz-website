@@ -18,7 +18,7 @@ registerHooks({
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const core = await import('../src/lib/server/motiv-updates-core.ts');
-const { cleanVersion, compareVersions, feedFor, parseCheck, parseLatest, parseReport, safeUrl, successRate } = core;
+const { cleanVersion, compareVersions, feedFor, parseBundle, parseCheck, parseLatest, parseReport, safeUrl, successRate } = core;
 const fixture = JSON.parse(read('tests/fixtures/motiv-latest.json'));
 
 // ---------- Versions ----------
@@ -76,8 +76,9 @@ for (const [target, arch] of [['darwin', 'aarch64'], ['darwin', 'x86_64'], ['win
     notes: 'Test notes',
     pub_date: '2026-12-15T00:00:00Z',
     min_version: '0.0.0',
-    platforms: { [key]: { url: fixture.platforms[key].url, signature: 'TEST' } },
-  }, `${key} gets its own url and signature from the file`);
+    url: fixture.platforms[key].url,
+    signature: 'TEST',
+  }, `${key} gets its own url and signature from the file, flat, with min_version at the top level`);
 }
 const check = (t: string, a: string, v: string) => parseCheck(t, a, v) as never;
 assert.equal(feedFor(latest, check('windows', 'aarch64', '0.37.4'), null), null, 'a platform not in the file: 204');
@@ -90,6 +91,41 @@ assert.equal(feedFor(null, check('darwin', 'aarch64', '0.37.4'), null), null, 'n
 assert.equal(feedFor(latest, check('darwin', 'aarch64', '0.37.4'), '0.36.0')!.min_version, '0.36.0');
 assert.equal(feedFor({ ...latest, min_version: null }, check('darwin', 'aarch64', '0.37.4'), null)!.min_version, '0.0.0');
 assert.equal(feedFor({ ...latest, min_version: '0.30.0' }, check('darwin', 'aarch64', '0.37.4'), null)!.min_version, '0.30.0');
+
+
+// ---------- Installer type (?bundle=, Motiv #103) ----------
+assert.equal(parseBundle('deb'), 'deb');
+for (const b of ['app', 'nsis', 'msi', 'appimage']) assert.equal(parseBundle(b), b);
+for (const b of ['unknown', '', null, 'DEB', 'rpm', '__proto__', 'deb ']) assert.equal(parseBundle(b), null, `${String(b)} is ignored`);
+const dl = (f: string) => `https://github.com/Emruz/motiv-releases/releases/download/v0.39.0/${f}`;
+const full = parseLatest({
+  ...fixture,
+  platforms: {
+    ...fixture.platforms,
+    'darwin-aarch64-app': { signature: 'APP', url: dl('Motiv_aarch64.app.tar.gz') },
+    'darwin-x86_64-app': { signature: 'APP', url: dl('Motiv_x64.app.tar.gz') },
+    'windows-x86_64-nsis': { signature: 'NSIS', url: dl('Motiv_0.39.0_x64-setup.exe') },
+    'windows-x86_64-msi': { signature: 'MSI', url: dl('Motiv_0.39.0_x64_en-US.msi') },
+    'linux-x86_64-appimage': { signature: 'APPIMAGE', url: dl('Motiv_0.39.0_amd64.AppImage') },
+    'linux-x86_64-deb': { signature: 'DEB', url: dl('Motiv_0.39.0_amd64.deb') },
+  },
+}) as Exclude<ReturnType<typeof parseLatest>, string>;
+const sig = (t: string, a: string, b: string | null) => feedFor(full, check(t, a, '0.37.4'), null, parseBundle(b))?.signature;
+assert.equal(sig('linux', 'x86_64', 'deb'), 'DEB', 'a .deb install gets the .deb, not the AppImage');
+assert.equal(sig('linux', 'x86_64', 'appimage'), 'APPIMAGE');
+assert.equal(sig('windows', 'x86_64', 'msi'), 'MSI', 'an .msi install gets the .msi, not NSIS');
+assert.equal(sig('windows', 'x86_64', 'nsis'), 'NSIS');
+assert.equal(sig('darwin', 'aarch64', 'app'), 'APP');
+assert.equal(sig('linux', 'x86_64', null), 'TEST', 'no bundle: the plain key');
+assert.equal(sig('linux', 'x86_64', 'unknown'), 'TEST', 'unknown bundle: ignored, plain key');
+assert.equal(sig('darwin', 'aarch64', 'deb'), 'TEST', 'no {target}-{arch}-{bundle} entry: falls back to the plain key');
+assert.equal(sig('windows', 'x86_64', 'msi'), 'MSI');
+assert.equal(feedFor(latest, check('darwin', 'aarch64', '0.37.4'), null, 'app')!.signature, 'TEST', 'the four-key file still works with a bundle');
+const onlyBundled = parseLatest({ ...fixture, platforms: { 'linux-x86_64-deb': { signature: 'DEB', url: dl('Motiv_0.39.0_amd64.deb') } } }) as typeof full;
+assert.equal(feedFor(onlyBundled, check('linux', 'x86_64', '0.37.4'), null, 'appimage'), null, 'neither key exists: 204');
+assert.equal(feedFor(onlyBundled, check('linux', 'x86_64', '0.37.4'), null, 'deb')!.signature, 'DEB');
+assert.deepEqual(Object.keys(feedFor(full, check('linux', 'x86_64', '0.37.4'), '0.36.0', 'deb')!).sort(), ['min_version', 'notes', 'pub_date', 'signature', 'url', 'version']);
+assert.match(read('src/app/api/motiv/v1/update/[target]/[arch]/[version]/route.ts'), /parseBundle\(new URL\(req\.url\)\.searchParams\.get\('bundle'\)\)/);
 
 // ---------- Lookup from GitHub ----------
 const { latestUpdate } = await import('../src/lib/server/motiv-updates.ts');

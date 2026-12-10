@@ -5,7 +5,7 @@ All email goes through Resend from `src/lib/server/email.ts`. The free plan allo
 ## Log and budget
 
 - Every send is logged in `email_log` (migration 045): kind, a keyed hash of the address (HMAC-SHA-256 with a key derived from `LINK_SIGNING_SECRET`), status and time. No addresses are stored. Rows are deleted after 13 months by `purge-deleted`.
-- `/admin/email` shows the last 14 days per UTC day and kind, and today's sends against the budget.
+- `/admin/email` shows the last 14 days per UTC day and kind, today's sends against the budget, and bot check failures per day by reason (#158).
 - **Daily email budget** on `/admin/settings` (default 80). Once today's sends reach it, low-priority kinds are held: not sent and not retried, logged as `held`. Low priority is `newsletter-confirm`, `waitlist-confirm`, `privacy-confirm` (the `/privacy/request` form) and `notice` (assessment notices, also on the admin pages). Sign-in links, account, purchase and licence emails, chat emails and security alerts always go.
 - Batches started by an admin (`sendEmailBatch`) are logged as `batch` and not held.
 - Pass `kind` to `sendEmail` for new email. Without it the kind is `other`, which is never held.
@@ -16,7 +16,7 @@ Newsletter and waiting list confirmations pass `oncePerDays: 7`. If that kind al
 
 ## Bot check on public forms
 
-The newsletter (`/insights`), waiting list, contact, privacy request (`/privacy/request`) and email sign-in forms include `<BotCheck />` and the server calls `passesBotCheck(form)`:
+The newsletter (`/insights`), waiting list, contact, privacy request (`/privacy/request`) and email sign-in forms include `<BotCheck />` and the server calls `passesBotCheck(form, name)`, where `name` is the form (`signin`, `newsletter`, `waitlist`, `contact`, `privacy`):
 
 1. A hidden `website` field that people never see. Filled in means a bot.
 2. A proof of work: on the first focus in the form, the browser fetches a challenge from `/api/bot-check` and finds the number that hashes to it (about 25,000 SHA-256 hashes, a second or two on a phone). Same scheme as ALTCHA, written in the site so nothing loads from another domain.
@@ -26,6 +26,14 @@ The newsletter (`/insights`), waiting list, contact, privacy request (`/privacy/
 Timing in the browser uses its own clock from when the challenge arrived, so a wrong clock can't loop or hang the form. If the challenge can't be fetched or solved, the form shows an error and doesn't submit. `/api/bot-check` allows 300 challenges an hour per IP.
 
 The challenge is signed with a key derived from `LINK_SIGNING_SECRET`, so no new environment variable is needed. A form that fails gets the normal "check your email" answer and nothing is sent.
+
+### Failed checks (#158)
+
+Each failure is logged as an `events` row of kind `bot_check_failed` with `detail` holding the reason and the form only, never the address or the answer. Reasons: `missing` (no answer, or one that isn't valid JSON: usually the browser didn't solve it), `signature` (not signed by this server), `answer` (wrong number), `too-fast` (posted under 2 seconds after the challenge), `expired` (challenge older than 30 minutes), `replay` (answer already used) and `honeypot` (hidden field filled in).
+
+Logging is capped at 20 per reason per hour with a counter in `rate_limits` (key `bot-fail:<reason>`, no rate-limit alert). The 21st is logged with `capped: true`; after that nothing until the hour is up, so a flood can't fill the log. Each server instance also stops touching the database for that reason once it has seen 21 in the hour. If logging fails the form still gets its normal answer and the function log shows `bot check: could not log a failure`.
+
+**Admin → Email** (`/admin/email`) shows the last 14 days per UTC day and reason, with the forms they came from; a `+` means the cap was hit. A rise in `missing` or `expired` on one form only usually means that form is broken. Rows are deleted with other events after the log retention period. Live after the batch ships.
 
 ## Sign-in
 

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
   // Spam trap and bot check (#149): pretend success so bots move on
-  if (!(await passesBotCheck({ get: (k: string) => body[k] }))) return Response.json({ ok: true });
+  if (!(await passesBotCheck({ get: (k: string) => body[k] }, 'contact'))) return Response.json({ ok: true });
 
   const name = field(body.name, 120);
   const email = field(body.email, 254).toLowerCase();

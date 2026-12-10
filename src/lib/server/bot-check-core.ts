@@ -26,7 +26,15 @@ export interface Solution {
   signature: string;
 }
 
-export type BotVerdict = { ok: true; challenge: string } | { ok: false; reason: 'missing' | 'signature' | 'answer' | 'too-fast' | 'expired' };
+/** Why a check failed (#158). The first five come from verifySolution; replay and honeypot from passesBotCheck. */
+export const BOT_FAIL_REASONS = ['missing', 'signature', 'answer', 'too-fast', 'expired', 'replay', 'honeypot'] as const;
+export type BotFailReason = (typeof BOT_FAIL_REASONS)[number];
+/** The public forms that use the check, recorded with each failure so a broken form shows up. */
+export type BotCheckForm = 'signin' | 'newsletter' | 'waitlist' | 'contact' | 'privacy';
+/** Failures logged per reason per hour. Past this one more is logged with capped: true, then none until the hour is up. */
+export const BOT_FAIL_LOG_PER_HOUR = 20;
+
+export type BotVerdict = { ok: true; challenge: string } | { ok: false; reason: Exclude<BotFailReason, 'replay' | 'honeypot'> };
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 const sign = (secret: string, challenge: string) => createHmac('sha256', secret).update(`bot-check:${challenge}`).digest('hex');

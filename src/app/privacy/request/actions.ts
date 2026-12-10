@@ -11,7 +11,7 @@ export async function submitPrivacyRequest(form: FormData) {
   const r = parseRequest(Object.fromEntries(form));
   if (typeof r === 'string') redirect(`/privacy/request?error=${encodeURIComponent(r)}`);
   // Honeypot and proof of work (#150): a failure gets the same answer as a real request and sends nothing
-  if (!(await passesBotCheck(form))) redirect('/privacy/request?sent=1');
+  if (!(await passesBotCheck(form, 'privacy'))) redirect('/privacy/request?sent=1');
   let out: 'sent' | 'limit';
   try {
     out = await fileRequest(r, ipFromHeaders(await headers()));

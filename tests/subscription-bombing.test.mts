@@ -1,10 +1,10 @@
-// Stop subscription bombing (#149, #150): bot check on public forms, one confirmation per address a week,
+// Stop subscription bombing (#149, #150, #158): bot check on public forms, one confirmation per address a week,
 // email log and daily budget, quieter sign-in. Run: npm test
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { MAX_AGE_MS, MAX_NUMBER, MIN_FILL_MS, makeChallenge, parseSolution, verifySolution } from '../src/lib/server/bot-check-core.ts';
+import { BOT_FAIL_LOG_PER_HOUR, BOT_FAIL_REASONS, MAX_AGE_MS, MAX_NUMBER, MIN_FILL_MS, makeChallenge, parseSolution, verifySolution } from '../src/lib/server/bot-check-core.ts';
 import { CONFIRM_RESEND_DAYS, LOW_PRIORITY, decide, recipientHash } from '../src/lib/server/email-core.ts';
 import { SETTINGS, resolveSettings, checkSetting, settingDef } from '../src/lib/server/settings-core.ts';
 
@@ -40,15 +40,28 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.ok(MAX_NUMBER <= 100_000, 'a phone solves it in a second or two');
 }
 
-// ---------- passesBotCheck: honeypot, answer, one use ----------
+// ---------- passesBotCheck: honeypot, answer, one use, failure reasons logged (#158) ----------
 {
+  const g = globalThis as Record<string, unknown>;
   const used = new Set<string>();
-  (globalThis as Record<string, unknown>).__bc = used;
+  const counts = new Map<string, number>();
+  const events: { kind: string; detail: Record<string, unknown> }[] = [];
+  Object.assign(g, { __bc: used, __bcCounts: counts, __bcEvents: events, __bcDbDown: false });
   const fake = (code: string) => ({ url: `data:text/javascript,${encodeURIComponent(code)}`, shortCircuit: true });
   registerHooks({
     resolve(spec, ctx, next) {
       if (ctx.parentURL?.includes('/src/lib/server/bot-check.ts')) {
-        if (spec === './db') return fake(`export const db = () => async (strings, ...values) => { const u = globalThis.__bc; const k = values[0]; if (u.has(k)) return []; u.add(k); return [{ key: k }]; };`);
+        if (spec === './db')
+          return fake(`
+            export const db = () => async (strings, ...values) => {
+              const k = values[0];
+              if (k.startsWith('bot-fail:')) {
+                if (globalThis.__bcDbDown) throw new Error('db down');
+                const c = globalThis.__bcCounts; c.set(k, (c.get(k) ?? 0) + 1); return [{ count: c.get(k) }];
+              }
+              const u = globalThis.__bc; if (u.has(k)) return []; u.add(k); return [{ key: k }];
+            };
+            export async function logEvent(kind, detail) { globalThis.__bcEvents.push({ kind, detail }); }`);
         if (spec === './config') return fake(`export const IS_PROD = false;`);
         if (spec === './bot-check-core') return next('./bot-check-core.ts', ctx);
       }
@@ -58,18 +71,61 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   const LINK = 'test-link-signing-secret-0123456789abcdef';
   process.env.LINK_SIGNING_SECRET = LINK;
   const { passesBotCheck, newChallenge } = await import('../src/lib/server/bot-check.ts');
-  const c = newChallenge();
-  const s = solve(c);
-  // Pretend it was issued 5 seconds ago: rebuild with the same derived key at an earlier time
   const key = (await import('node:crypto')).createHmac('sha256', LINK).update('bot-check-key').digest('hex');
-  const old = solve(makeChallenge(key, Date.now() - 5_000));
+  const fresh = () => solve(makeChallenge(key, Date.now() - 5_000));
   const form = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
-  assert.equal(await passesBotCheck(form({ bot_check: JSON.stringify(old) })), true, 'a solved, fresh challenge passes');
-  assert.equal(await passesBotCheck(form({ bot_check: JSON.stringify(old) })), false, 'the same answer twice fails');
-  assert.equal(await passesBotCheck(form({ bot_check: JSON.stringify(s) })), false, 'too fast fails');
-  const other = solve(makeChallenge(key, Date.now() - 5_000));
-  assert.equal(await passesBotCheck(form({ bot_check: JSON.stringify(other), website: 'spam.example' })), false, 'honeypot fails');
-  assert.equal(await passesBotCheck(form({})), false, 'no answer fails');
+  const last = () => events.at(-1);
+
+  const old = fresh();
+  assert.equal(await passesBotCheck(form({ bot_check: JSON.stringify(old) }), 'newsletter'), true, 'a solved, fresh challenge passes');
+  assert.equal(events.length, 0, 'a pass logs nothing');
+
+  // One case per reason, each logged with the form and nothing else
+  const s = solve(newChallenge());
+  const expiredC = solve(makeChallenge(key, Date.now() - MAX_AGE_MS - 60_000));
+  const cases: [string, Record<string, string>][] = [
+    ['replay', { bot_check: JSON.stringify(old) }],
+    ['too-fast', { bot_check: JSON.stringify(s) }],
+    ['honeypot', { bot_check: JSON.stringify(fresh()), website: 'spam.example' }],
+    ['missing', {}],
+    ['missing', { bot_check: 'not json' }],
+    ['signature', { bot_check: JSON.stringify({ ...fresh(), signature: 'f'.repeat(64) }) }],
+    ['answer', { bot_check: JSON.stringify({ ...fresh(), number: MAX_NUMBER + 1 }) }],
+    ['expired', { bot_check: JSON.stringify(expiredC) }],
+  ];
+  for (const [reason, fields] of cases) {
+    const before = events.length;
+    assert.equal(await passesBotCheck(form({ email: 'ann@example.com', ...fields }), 'signin'), false, `${reason} fails`);
+    assert.equal(events.length, before + 1, `${reason} is logged once`);
+    assert.deepEqual(last(), { kind: 'bot_check_failed', detail: { reason, form: 'signin' } }, `${reason}: reason and form only`);
+  }
+  assert.deepEqual(new Set(cases.map(([r]) => r)), new Set(BOT_FAIL_REASONS), 'every reason is covered');
+  assert.doesNotMatch(JSON.stringify(events), /ann@example\.com|spam\.example/, 'no address or field values in the log');
+
+  // A flood: capped per reason per hour, one capped marker, then nothing; other reasons still log
+  events.length = 0;
+  for (let i = 0; i < BOT_FAIL_LOG_PER_HOUR + 50; i++) await passesBotCheck(form({ website: 'x' }), 'contact');
+  const honey = events.filter((e) => e.detail.reason === 'honeypot');
+  assert.equal(honey.length, BOT_FAIL_LOG_PER_HOUR, 'logging stops at the cap (one honeypot already counted this hour)');
+  assert.equal(honey.at(-1)?.detail.capped, true, 'the last logged one says more were dropped');
+  assert.equal(honey.filter((e) => e.detail.capped).length, 1);
+  assert.equal(counts.get('bot-fail:honeypot'), BOT_FAIL_LOG_PER_HOUR + 1, 'past the cap, no database writes from this instance');
+  await passesBotCheck(form({}), 'waitlist');
+  assert.deepEqual(last()?.detail, { reason: 'missing', form: 'waitlist' }, 'a flood of one reason does not hide another');
+
+  // Logging errors never change the answer
+  g.__bcDbDown = true;
+  const warn = console.warn;
+  let warned = '';
+  console.warn = (...a: unknown[]) => void (warned = a.map(String).join(' '));
+  try {
+    assert.equal(await passesBotCheck(form({ email: 'x@example.com' }), 'privacy'), false, 'still fails, does not throw');
+  } finally {
+    console.warn = warn;
+    g.__bcDbDown = false;
+  }
+  assert.match(warned, /could not log a failure/);
+  assert.doesNotMatch(warned, /x@|website/);
 }
 
 // ---------- Email decisions ----------
@@ -102,15 +158,21 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
 
 // ---------- Forms use the bot check ----------
 {
-  for (const f of ['src/app/auth/email/route.ts', 'src/app/newsletter/actions.ts', 'src/app/waitlist/actions.ts', 'src/app/api/contact/route.ts', 'src/app/privacy/request/actions.ts']) {
-    assert.match(read(f), /passesBotCheck\(/, `${f} checks for bots`);
+  for (const [f, name] of [
+    ['src/app/auth/email/route.ts', 'signin'],
+    ['src/app/newsletter/actions.ts', 'newsletter'],
+    ['src/app/waitlist/actions.ts', 'waitlist'],
+    ['src/app/api/contact/route.ts', 'contact'],
+    ['src/app/privacy/request/actions.ts', 'privacy'],
+  ]) {
+    assert.match(read(f), new RegExp(`passesBotCheck\\([^;]*'${name}'\\)`), `${f} checks for bots and names the form (#158)`);
   }
   for (const f of ['src/components/account/SignInOptions.tsx', 'src/app/insights/page.tsx', 'src/components/WaitlistForm.tsx', 'src/app/contact/client.tsx', 'src/app/privacy/request/page.tsx']) {
     assert.match(read(f), /<BotCheck\b/, `${f} has the bot check field`);
   }
   assert.match(read('src/app/contact/client.tsx'), /bot_check \}\)/, 'contact posts the answer');
   const signin = read('src/app/auth/email/route.ts');
-  assert.match(signin, /purpose === 'claim' \|\| \(await passesBotCheck\(form\)\)/, 'signed-in claims skip it');
+  assert.match(signin, /purpose === 'claim' \|\| \(await passesBotCheck\(form, 'signin'\)\)/, 'signed-in claims skip it');
   assert.ok(signin.indexOf('email-ip:') < signin.indexOf('`email:${email}`'), 'IP limit before the address limit (review)');
   assert.match(signin, /rateLimit\(`email:\$\{email\}`, 5, 3600\)/, '5 sign-in links an hour per address');
   assert.match(signin, /rateLimit\(`email-day:\$\{email\}`, 10, 86_400\)/, '10 a day per address');
@@ -154,15 +216,22 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
   assert.match(purge, /delete from waitlist where confirmed_at is null/);
   assert.match(purge, /delete from email_log where created_at < now\(\) - make_interval\(months => \$\{LOG_RETENTION_MONTHS\}\)/);
   assert.match(purge, /delete from rate_limits where window_start < now\(\) - interval '2 days'/, 'used bot-check answers are cleared');
-  assert.match(read('src/app/admin/email/page.tsx'), /from email_log/);
+  const adminEmail = read('src/app/admin/email/page.tsx');
+  assert.match(adminEmail, /from email_log/);
+  assert.match(adminEmail, /from events where kind = 'bot_check_failed'/, 'bot check failures per day by reason (#158)');
+  assert.match(adminEmail, /BOT_FAIL_REASONS\.map/);
+  const bc = read('src/lib/server/bot-check.ts');
+  assert.match(bc, /logEvent\('bot_check_failed'/);
+  assert.doesNotMatch(bc, /rateLimit(Check)?\(/, 'the log cap does not raise rate-limit alerts');
+  assert.match(read('docs/email.md'), /bot_check_failed/, 'docs say where failures are logged');
   assert.match(read('src/components/AccountMenu.tsx'), /href: '\/admin\/email'/);
 }
 
 // ---------- Privacy request form (#150) ----------
 {
   const action = read('src/app/privacy/request/actions.ts');
-  assert.match(action, /if \(!\(await passesBotCheck\(form\)\)\) redirect\('\/privacy\/request\?sent=1'\);/, 'a failed check looks like success');
-  assert.ok(action.indexOf('passesBotCheck(form)') < action.indexOf('fileRequest('), 'checked before anything is stored or sent');
+  assert.match(action, /if \(!\(await passesBotCheck\(form, 'privacy'\)\)\) redirect\('\/privacy\/request\?sent=1'\);/, 'a failed check looks like success');
+  assert.ok(action.indexOf('passesBotCheck(form') < action.indexOf('fileRequest('), 'checked before anything is stored or sent');
   const page = read('src/app/privacy/request/page.tsx');
   assert.doesNotMatch(page, /name="website"/, 'BotCheck adds the honeypot, so no second one');
   const priv = read('src/lib/server/privacy.ts');

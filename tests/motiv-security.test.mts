@@ -36,7 +36,7 @@ for (const host of [
 for (const [re, what] of [
   [/No audio is sent anywhere/, 'no audio leaves the computer'],
   [/No analytics/, 'no analytics'],
-  [/Pro check-in to emruz\.com[\s\S]*update check to emruz\.com \(GitHub only if/, 'what a local-only setup sends (#166)'],
+  [/Pro check-in to emruz\.com[\s\S]*update check to emruz\.com \(GitHub only if[\s\S]*upgrade result after an update installs/, 'what a local-only setup sends (#166)'],
   [/emruz\.com \(update check\)[\s\S]*no IP address/, 'update checks go to emruz.com and keep no IP (#166)'],
   [/emruz\.com \(upgrade result\)/, 'upgrade results (#166)'],
   [/doesn&apos;t encrypt its own files/, 'encryption at rest stated plainly'],

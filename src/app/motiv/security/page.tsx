@@ -106,8 +106,9 @@ export default async function MotivSecurityPage() {
           <li>Recording, transcription and speaker identification run on the computer. No audio is sent anywhere.</li>
           <li>No analytics or usage tracking. Emruz doesn&apos;t receive recordings, transcripts or meeting data.</li>
           <li>
-            A local-only setup (built-in or Ollama summaries, no calendars connected) sends two things: the Pro check-in to emruz.com,
-            if you have Pro, and the update check to emruz.com (GitHub only if emruz.com can&apos;t be reached), which you can turn off.
+            A local-only setup (built-in or Ollama summaries, no calendars connected) sends only the Pro check-in to emruz.com, if
+            you have Pro, and the update check to emruz.com (GitHub only if emruz.com can&apos;t be reached), which you can turn off,
+            plus the upgrade result after an update installs.
           </li>
           <li>Motiv doesn&apos;t encrypt its own files. Use full-disk encryption (FileVault, BitLocker or LUKS).</li>
         </ul>

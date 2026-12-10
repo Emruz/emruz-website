@@ -18,12 +18,12 @@ Access tokens are EdDSA JWTs, 10 minutes, audience `/api/mcp`. Refresh tokens ar
 
 ## Tools
 
-`list_skills`, `search_skills`, `get_skill`, `get_skill_file`, plus `resources/list` and `resources/read` for SKILL.md. Every call reads the account's entitlements, so a grant or revocation takes effect on the next call.
+`list_skills` (filters: `pack`, and `access` of `free` or `pro`, with `full` accepted as `pro`), `search_skills`, `get_skill`, `get_skill_file`, plus `resources/list` and `resources/read` for SKILL.md. Every call reads the account's entitlements, so a grant or revocation takes effect on the next call.
 
 ## Access
 
 - Free skills (`access: free` in the manifest): any signed-in account.
-- Paid skills: an entitlement in `kit_entitlements` for the skill's pack, or `all`. `through_ref` empty follows new releases; a tag holds the account at that release.
+- Pro (paid) skills (`access: pro`; releases before emruz-kits #93 say `full`, which the site reads as `pro`): an entitlement in `kit_entitlements` for the skill's pack, or `all`. `through_ref` empty follows new releases; a tag holds the account at that release.
 - Staff grant and revoke on `/admin/kits`. Accounts see their kits and disconnect apps on `/motiv/account#kits`.
 
 ## Content and releases

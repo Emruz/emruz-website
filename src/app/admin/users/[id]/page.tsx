@@ -127,7 +127,7 @@ export default async function AccountSupport({ params, searchParams }: { params:
               <p className="mt-1 text-sm text-body">
                 For a customer who can&apos;t open their default address. Check who they are first (for example a call to a number on file,
                 or a payment detail only they would know). We send a confirmation link to the new address and tell the old one.
-                Recorded with your name and the note.
+                Recorded with your admin email and the note.
               </p>
               <form action={supportChangeEmail} className="mt-4 space-y-3">
                 <input type="hidden" name="account" value={id} />

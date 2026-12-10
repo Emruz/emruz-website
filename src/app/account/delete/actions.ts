@@ -16,7 +16,7 @@ export async function requestAccountDeletion(form: FormData) {
   if (a.impersonatedBy) throw new Error('Switch back to your own account to delete it');
   if (needsStepUp(a)) redirect('/signin?reauth=1&next=/account/delete');
   if (form.get('confirm') !== 'yes') redirect('/account/delete?error=confirm');
-  let out: 'sent' | 'limit';
+  let out: 'sent' | 'limit' | 'busy';
   try {
     out = await fileRequest(
       {
@@ -33,5 +33,5 @@ export async function requestAccountDeletion(form: FormData) {
     console.error('account delete request failed', e);
     redirect('/account/delete?error=failed');
   }
-  redirect(out === 'sent' ? '/account/delete?sent=1' : '/account/delete?error=limit');
+  redirect(out === 'sent' ? '/account/delete?sent=1' : out === 'busy' ? '/account/delete?error=failed' : '/account/delete?error=limit');
 }

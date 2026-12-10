@@ -12,7 +12,7 @@ All email goes through Resend from `src/lib/server/email.ts`. The free plan allo
 
 ## One confirmation a week
 
-Newsletter and waiting list confirmations pass `oncePerDays: 7`. If that kind already went to that address in the last 7 days, nothing is sent (logged as `duplicate`). Waiting lists also pass `scope` (the product), so joining a second list still sends its confirmation. The `/privacy/request` form does the same per request kind (#150); when its confirmation isn't sent the unconfirmed request is removed, the visitor sees the usual "check your inbox" and the earlier link still works. A deletion request from the account page uses kind `account` and always goes. Sign-ups never confirmed are deleted 7 days after the latest request.
+Newsletter and waiting list confirmations pass `oncePerDays: 7`. If that kind already went to that address in the last 7 days, nothing is sent (logged as `duplicate`). Waiting lists also pass `scope` (the product), so joining a second list still sends its confirmation. The `/privacy/request` form doesn't use `oncePerDays` (#162): while an unconfirmed request for that address and kind is waiting, a repeat stores and sends nothing, the visitor sees the usual "check your inbox" and the earlier link still works. Once that request is confirmed, closed or 7 days old, a new one is filed and confirmed. A request is kept only once its email went: held at the budget it is removed and the visitor is asked to try again tomorrow; a send error removes it and shows the retry message. Live after `npm run ship` merges the batch. A deletion request from the account page uses kind `account` and always goes. Sign-ups never confirmed are deleted 7 days after the latest request.
 
 ## Bot check on public forms
 

@@ -12,6 +12,7 @@ export const metadata = {
 const errors: Record<string, string> = {
   limit: 'Too many requests. Try again later.',
   failed: 'We could not send the confirmation email. Please try again shortly.',
+  busy: "We can't send the confirmation email right now. Please try again tomorrow.",
 };
 
 const input = 'w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft';

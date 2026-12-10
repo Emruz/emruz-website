@@ -230,15 +230,16 @@ function solve(c: { salt: string; challenge: string; max: number; signature: str
 // ---------- Privacy request form (#150) ----------
 {
   const action = read('src/app/privacy/request/actions.ts');
-  assert.match(action, /if \(!\(await passesBotCheck\(form, 'privacy'\)\)\) redirect\('\/privacy\/request\?sent=1'\);/, 'a failed check looks like success');
+  assert.match(action, /human = await passesBotCheck\(form, 'privacy'\);/);
+  assert.match(action, /if \(!human\) redirect\('\/privacy\/request\?sent=1'\);/, 'a failed check looks like success');
   assert.ok(action.indexOf('passesBotCheck(form') < action.indexOf('fileRequest('), 'checked before anything is stored or sent');
   const page = read('src/app/privacy/request/page.tsx');
   assert.doesNotMatch(page, /name="website"/, 'BotCheck adds the honeypot, so no second one');
   const priv = read('src/lib/server/privacy.ts');
-  assert.match(priv, /\{ kind: 'privacy-confirm', oncePerDays: CONFIRM_RESEND_DAYS, scope: r\.kind \}/, 'low priority, once a week per kind');
+  assert.match(priv, /: \{ kind: 'privacy-confirm' \}/, 'low priority; repeats stopped by the waiting request (#162)');
   assert.match(priv, /accountId \? \{ kind: 'account' \}/, 'signed-in requests to your own address always go');
-  assert.match(priv, /if \(sent !== 'send'\) await db\(\)`delete from privacy_requests where id = \$\{row\.id\} and status = 'unconfirmed'`/, 'no request left without an email');
-  assert.match(priv, /return 'sent';\n\}/, 'same answer whether or not the address was mailed');
+  assert.match(priv, /delete from privacy_requests where id = \$\{row\.id\} and status = 'unconfirmed'/, 'no request left without an email');
+  assert.match(priv, /return sent === 'held' \? 'busy' : 'sent';\n\}/, 'held says retry; otherwise the same answer whether or not the address was mailed');
 }
 
 // ---------- Quieter sign-in ----------

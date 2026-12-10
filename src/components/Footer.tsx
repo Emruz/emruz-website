@@ -181,7 +181,7 @@ export default function Footer() {
             &copy; {currentYear} Emruz. All rights reserved.
           </div>
 
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2">
             {sections.legal.map((item) => (
               <Link
                 key={item.href}

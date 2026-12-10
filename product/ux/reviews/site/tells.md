@@ -4,7 +4,7 @@ Checked against ux-tells-check/tells.md and the Deliberate choices in DESIGN.md.
 
 | Tell | Status | Evidence | Note |
 |---|---|---|---|
-| T-TYPE-1 one sans everywhere | pass | Outfit headings, Geist body | Deliberate choice |
+| T-TYPE-1 one sans everywhere | pass | Outfit headings, Source Sans 3 body (#161) | Deliberate choice |
 | T-TYPE-5 Title Case buttons | flagged | "Schedule an Assessment" (11), "Get in Touch" (18), "Explore All Assessments", "Send Message"; others use sentence case | Pick one; sentence case unless the voice guide says otherwise (routed to marketing-kit) |
 | T-COLOR-1 purple/indigo-to-blue gradient brand | flagged | 32 `bg-gradient-to-br`, home hero blue-to-purple, `to-purple-50/500` | DESIGN.md left this open; see review finding 6 |
 | T-COLOR-2 gradient text | flagged | 1 use of `bg-clip-text` | Solid color |

@@ -21,7 +21,7 @@
 ### Deliverables
 - [ ] Next.js project initialized (App Router, TypeScript)
 - [ ] Tailwind configured with all design tokens
-- [ ] Fonts imported (Outfit, Geist)
+- [ ] Fonts imported (Outfit, Source Sans 3)
 - [ ] CSS variables defined and working
 - [ ] Basic page layout structure (header, footer, wrapper)
 - [ ] Build script passes without errors

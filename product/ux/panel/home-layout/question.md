@@ -28,7 +28,7 @@ Need: see in seconds what Emruz offers and go to the product that fits. Primary 
   2. Each card leads to its own landing page (/software and /business) with the full story; home itself stays short below the fold (products strip, services strip, contact).
 
 ## Constraints
-WCAG 2.1 AA; mobile first; approved style guide (one brand blue, Outfit/Geist, no generic AI art, real product screenshots); one maintainer with AI tools; Netlify charges per deploy.
+WCAG 2.1 AA; mobile first; approved style guide (one brand blue, Outfit/Source Sans 3, no generic AI art, real product screenshots); one maintainer with AI tools; Netlify charges per deploy.
 
 ## Findings that apply
 Review: home first screen has no product (blocker); eight filled buttons with five identical "Learn More"; no ecosystem story anywhere; blue-to-purple gradient hero is a common template tell.

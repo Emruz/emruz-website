@@ -117,7 +117,7 @@ Every interactive component shows a 2px `--color-focus` ring with 2px offset on 
 |---|---|---|---|---|
 | One brand blue (#155DFC) for all products | Replaces indigo on /motiv and /kits | The three products read as one ecosystem; products are told apart by logo and name | Owner | 2026-11-28 |
 | Tailwind blue/gray palette as the base | Keeps Tailwind defaults (tell: default framework palette) | Fast to build, accessible ratios, consistent; brand comes from type, logo and content | Owner (style guide) | 2026-11-28 |
-| Outfit headings, Source Sans 3 body | Replaces Geist body (tell: v0 and Next.js template default) | Open source, self-hosted; one body font shared with the Motiv app brand (approved 2026-12-09) | Owner | 2026-12-10 |
+| Outfit headings, Source Sans 3 body | Replaces the earlier body font, a v0 and Next.js template default (tell: template default font) | Open source, self-hosted; one body font shared with the Motiv app brand (approved 2026-12-09) | Owner | 2026-12-10 |
 | Lucide icons | Keeps a common default icon set | Consistent stroke, open source, already in use | Owner (style guide) | 2026-11-28 |
 | No gradient bands or decorative blobs | Replaces blue-to-purple and dark-purple gradient bands, pale purple section backgrounds and blurred or pulsing circles (tell: generic AI template) | Flat role tokens read as deliberate: bands use `bg-dark`, `bg-surface` or `bg-surface-tint`, with one brand blue. `tests/design-tokens.test.mts` fails on a gradient with an accent stop and on `blur-3xl` or `animate-pulse` decorations | Owner | 2026-12-04 |
 | Light mode only | No dark mode | Small team; one theme done well first | Proposal | |

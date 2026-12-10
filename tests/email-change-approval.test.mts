@@ -57,7 +57,7 @@ const change = (o: Record<string, unknown> = {}) => ({
   assert.match(flat(cancelQ.q), /update email_changes set cancelled_at = now\(\), cancel_reason = \? where account_id = \? and confirmed_at is null and cancelled_at is null/, 'a new change replaces the pending one');
   assert.equal(cancelQ.values[0], 'replaced');
   assert.match(flat(insertQ.q), /make_interval\(mins => \?\)/);
-  assert.ok(insertQ.values.includes(ec.LINK_MINUTES) && ec.LINK_MINUTES === 20, '20 minute links');
+  assert.ok(insertQ.values.includes(ec.LINK_MINUTES) && ec.LINK_MINUTES === 15, '15 minute links');
   assert.ok(insertQ.values.includes('new@x.com') && insertQ.values.includes('old@x.com'), 'bound to the address and the current default');
   assert.equal(st.emails.length, 1);
   const [mail] = st.emails;

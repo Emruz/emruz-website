@@ -20,7 +20,7 @@ export const RESULTS: Record<string, [string, string]> = {
   stale: ['This change no longer applies', 'The account changed since it was requested. Start again from your profile page.'],
   taken: ['That address is in use', 'Another Emruz account already uses that address, so nothing was changed.'],
   failed: ['We could not send the email', 'Please try again shortly from your profile page.'],
-  invalid: ['This link has expired or was already used', 'Links work once, for 20 minutes. Start again from your profile page.'],
+  invalid: ['This link has expired or was already used', 'Links work once, for 15 minutes. Start again from your profile page.'],
   limit: ['Too many attempts', 'Try again in an hour.'],
 };
 

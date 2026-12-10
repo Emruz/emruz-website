@@ -12,7 +12,7 @@ import RefreshMe from './RefreshMe';
 export const metadata = { title: 'Your profile', robots: { index: false } };
 
 const emailMessages: Record<string, [string, boolean]> = {
-  approve: ['We emailed your default address to approve this change. Open that link within 20 minutes.', true],
+  approve: ['We emailed your default address to approve this change. Open that link within 15 minutes.', true],
   sent: ['Check that inbox for a confirmation link. The address is added when you open it.', true],
   added: ['Email address added.', true],
   done: ['Email address added.', true],

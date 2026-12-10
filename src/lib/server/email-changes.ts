@@ -15,7 +15,7 @@ import { randomToken, sha256 } from './lease';
  */
 
 export type ChangeAction = 'add' | 'default' | 'remove';
-export const LINK_MINUTES = 20;
+export const LINK_MINUTES = 15;
 /** How long the "Not you?" link keeps working, so a late click still reaches support. */
 export const CANCEL_HOURS = 24;
 

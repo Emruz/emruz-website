@@ -13,6 +13,7 @@ const PAGES = [
   'src/app/kits/page.tsx',
   'src/app/motiv/security/page.tsx',
   'src/app/motiv/privacy/page.tsx',
+  'src/app/motiv/brain/restore/page.tsx',
 ];
 const REVIEWED = [...PAGES, 'src/content/products.ts', 'src/content/kits.ts', 'src/content/brain.ts'];
 

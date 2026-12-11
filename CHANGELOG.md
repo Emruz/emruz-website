@@ -4,6 +4,22 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYY.MM.#: the two-digit year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YY.M.# because npm versions can't have leading zeros). Before `npm run ship`, add a `## vYY.MM.#` section here for that number; ship stops if it is missing.
 
+## v26.12.8
+
+- Emruz Suite (#140): `/suite` sells Motiv Pro, Motiv Brain and Kit Pass in one purchase, per person: $29 a month or $279 a year from Motiv Brain's release (behind **Emruz Suite monthly and yearly on sale** on `/admin/settings`, off by default), and the $799 founder lifetime now as a reservation charged at release (product Emruz Suite on `/admin/launch`, places and last day in **Founder lifetimes**). A suite is a Motiv subscription with edition suite: one subscription ID and one `MOTIV2` lease whose features add `brain` (current Motiv builds still validate it), and every kit pack while it grants a lease, so cancelling, a refund or a lost dispute ends all three together. Checkout needs sign-in and refuses an account that already has a suite; a Customer Portal switch to a Motiv Pro price ends Brain and the kits. A paid founder reservation becomes a lifetime suite subscription with the kits lifetime's connected-app limit. Terms section 6 covers the suite. Migration 050 adds `subscriptions.edition` and `reservation_id`, and the closed Emruz Suite waiting list and founder offer. Motiv Brain unlocks from the lease once Emruz/motiv-brain#54 ships. See `docs/suite.md`; `tests/suite.test.mts` checks it.
+
+## v26.12.7
+
+- Kit prices (#164): every kit is $79 once, $10 a month or $99 a year; Kit Pass $199 once, $25 a month or $249 a year; founder lifetime $699, Kit Pass only. The upgrade plan is gone: subscribers switch kits or move to the Kit Pass in the Customer Portal (prorated), and one-time owners pay the full Kit Pass price. 14-day money-back guarantee on `/kits`, in the terms and beside Stripe's pay button; lifetime terms shown before payment. One person per lifetime: at most **Kits lifetime connected apps** (default 3) connected at once, enforced on the consent page and the token endpoint. Kit descriptions updated.
+
+## v26.12.6
+
+- Kit prerequisites (#152): the release manifest's `requires` list reaches `list_skills`, `search_skills` and `get_skill`. A bad list is dropped and logged instead of rejecting the release. A locked skill's upgrade message names a paid prerequisite and its kit, and a readable skill with a locked prerequisite ends with a note naming it.
+
+## v26.12.5
+
+- Kit Pass and Free Kit (#139): All kits is now the Emruz Kit Pass on `/kits`, home, checkout buttons, terms, admin, account, emails and docs. `/kits` has one Free Kit card and each kit lists its free skills from the release manifest. A paid skill on an account without its kit returns an upgrade message naming the kit and the Kit Pass, not an error. `/admin/kits` shows free-to-paid conversion per free skill. Email support is for paying customers.
+
 ## v26.12.4
 
 - Motiv Brain launch review fixes (#125), from the v202612.1 review (14 Medium, 7 Low, all in the #114 launch code):

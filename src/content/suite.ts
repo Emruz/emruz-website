@@ -33,7 +33,7 @@ export const suiteIncludes = [
 export const suiteFaq = [
   {
     q: 'What do I get today?',
-    a: 'Motiv Brain is not released yet, so the suite is not sold yet either. You can reserve a founder lifetime now: nothing is charged until Motiv Brain is released, and on that day you get Motiv Pro, Motiv Brain and Kit Pass together.',
+    a: 'Nothing yet: Motiv Brain is not released, so the suite is not sold yet. While the founder offer is open you can reserve a founder lifetime; nothing is charged until Motiv Brain is released, and on that day you get Motiv Pro, Motiv Brain and Kit Pass together.',
   },
   {
     q: 'How do I use it?',

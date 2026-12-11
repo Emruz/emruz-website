@@ -27,11 +27,14 @@ export default function MotivPrivacyPage() {
         <li><strong>Transcripts, summaries, chat conversations, action items</strong> and meeting details, in a local database.</li>
         <li><strong>Speaker information:</strong> speaker labels and names for each meeting.</li>
         <li>
-          <strong>Voiceprints:</strong> created only when you tick &quot;Recognise this voice&quot; for a speaker. A
-          voiceprint is a numeric representation of a voice used to recognise that person in later meetings.
-          Voiceprints are biometric data; they are stored only in Motiv&apos;s local database, never uploaded, and can
-          be deleted at any time in Settings &gt; Contacts. Ask people for consent before saving their voiceprint, as
-          the law where you or they live may require it.
+          <strong>Voiceprints:</strong> created only when you tick &quot;Recognize this voice&quot; for a speaker. A
+          voiceprint is a numeric representation of a voice used to recognize that person in later meetings. Each
+          sample of a voiceprint also keeps a short voice clip (at most 12 seconds of that sample, never the whole
+          recording) so you can still listen to it after the recording is cleaned up. Voiceprints and their clips are
+          biometric data; they are stored only in Motiv&apos;s local database and never uploaded. A voiceprint is never
+          deleted automatically; it keeps its 24 newest samples, so when a new one is saved the oldest beyond that is
+          removed with its clip. You can delete them at any time in Settings &gt; Contacts. Ask people for consent
+          before saving their voiceprint, as the law where you or they live may require it.
         </li>
         <li>
           <strong>Your subscription</strong>, if you have Pro: the subscription ID and a signed lease, in the macOS
@@ -149,7 +152,10 @@ export default function MotivPrivacyPage() {
       <ul>
         <li>Delete a meeting in Motiv to remove its transcript, summary, chat, speakers and calendar link.</li>
         <li>Settings &gt; Storage removes old recording audio automatically if you set a limit; you can also delete the recordings folder.</li>
-        <li>Settings &gt; Contacts deletes voiceprints, one or all.</li>
+        <li>
+          Settings &gt; Contacts deletes a voiceprint sample, a voiceprint, or a contact with its voiceprint, and their
+          voice clips with them.
+        </li>
         <li>
           Settings &gt; Calendars &gt; Disconnect removes calendar sign-ins. To revoke access completely, also remove Motiv
           at <a href="https://myaccount.microsoft.com">myaccount.microsoft.com</a> or{' '}

@@ -62,6 +62,13 @@ for (const [re, what] of [
 // Motiv reads Teams attendance reports, not Teams transcripts; voiceprints are in Settings > Contacts.
 assert.doesNotMatch(privacy, /Teams transcripts/, 'no claim that Motiv reads Teams transcripts');
 assert.doesNotMatch(privacy, /Settings &gt; Meetings/, 'voiceprints are deleted in Settings > Contacts');
+// Motiv 0.38.0 (#159): each voiceprint sample keeps a short local clip; 24 newest samples; no delete all.
+const flat = privacy.replace(/\s+/g, ' ');
+assert.match(flat, /keeps a short voice clip \(at most 12 seconds of that sample, never the whole recording\)/, 'voiceprint samples keep short clips');
+assert.match(flat, /Voiceprints and their clips are biometric data; they are stored only in Motiv&apos;s local database and never uploaded/, 'clips stay local');
+assert.match(flat, /keeps its 24 newest samples/, 'a voiceprint keeps its 24 newest samples');
+assert.match(flat, /deletes a voiceprint sample, a voiceprint, or a contact with its voiceprint, and their voice clips with them/, 'deleting removes clips');
+assert.doesNotMatch(flat, /one or all/, 'no delete all voiceprints');
 
 // The lease length comes from the setting that issues leases, not typed copy
 assert.match(sheet, /motivLeaseDays/, 'offline days come from the lease setting');

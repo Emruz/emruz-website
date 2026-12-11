@@ -139,3 +139,16 @@ assert.match(lifetimeTerms(3).join(' '), /best-effort/);
 assert.match(lifetimeTerms(3).join(' '), /support ends\. No refund/);
 
 console.log('kits-sales ok');
+
+// ---------- Pack copy: cloud group in Product, legal group in Release (#178) ----------
+{
+  const release = kitOffers.find((o) => o.pack === 'release')!;
+  const product = kitOffers.find((o) => o.pack === 'product')!;
+  assert.match(product.summary, /cloud hosting assessment/i, 'Product summary names the cloud group');
+  assert.ok(product.covers.some((c) => /^Cloud hosting assessment/.test(c)), 'Product covers the cloud group');
+  assert.ok(release.covers.some((c) => /^Terms review/.test(c) && /auto-renewal/.test(c) && /lifetime plans/.test(c)), 'Release covers terms review');
+  assert.ok(release.covers.some((c) => /legal questions/.test(c) && /lawyer/.test(c)), 'Release covers legal answers');
+  for (const o of kitOffers) {
+    for (const t of [o.summary, ...o.covers]) assert.doesNotMatch(t, /legal advice/i, `${o.pack}: never called legal advice`);
+  }
+}

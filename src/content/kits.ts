@@ -15,7 +15,7 @@ export const kitOffers: KitOffer[] = [
     pack: 'release',
     name: 'Release Kit',
     summary: 'Check every release before it ships: tests, security, compliance and launch steps.',
-    covers: ['Testing for web and desktop apps', 'Security reviews against OWASP Top 10, ASVS 5.0 and the OWASP API and Desktop App Security Top 10s', 'Legal, privacy and AI disclosure checks', 'Repo protections and launch readiness'],
+    covers: ['Testing for web and desktop apps', 'Security reviews against OWASP Top 10, ASVS 5.0 and the OWASP API and Desktop App Security Top 10s', 'Legal, privacy and AI disclosure checks', 'Terms review for subscriptions, auto-renewal, refunds, reservations, lifetime plans and bundles', 'Answers to legal questions from public sources, with grey areas left for a lawyer', 'Repo protections and launch readiness'],
     prices: { once: 79, month: 10, year: 99 },
   },
   {
@@ -35,8 +35,8 @@ export const kitOffers: KitOffer[] = [
   {
     pack: 'product',
     name: 'Product Kit',
-    summary: 'Plan, design and decide on evidence: product requirements and roadmaps, UX reviews, sourced technical research and an AI architecture panel.',
-    covers: ['Personas, requirements, priorities and roadmaps', 'UX intent, reviews, forms, states and design system', 'Sourced research on technical options and vendors', 'AI architecture panel with decisions recorded as ADRs'],
+    summary: 'Plan, design and decide on evidence: product requirements and roadmaps, UX reviews, sourced technical research, cloud hosting assessments and an AI architecture panel.',
+    covers: ['Personas, requirements, priorities and roadmaps', 'UX intent, reviews, forms, states and design system', 'Sourced research on technical options and vendors', 'Cloud hosting assessment: environment discovery, performance baseline, cost model and panel', 'AI architecture panel with decisions recorded as ADRs'],
     prices: { once: 79, month: 10, year: 99 },
   },
   {

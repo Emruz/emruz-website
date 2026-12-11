@@ -4,6 +4,10 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYY.MM.#: the two-digit year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YY.M.# because npm versions can't have leading zeros). Before `npm run ship`, add a `## vYY.MM.#` section here for that number; ship stops if it is missing.
 
+## v26.12.10
+
+- Kits pack copy (#178): `/kits` names the new skill groups from emruz-kits v2026.12.7 and v2026.12.8. The Product Kit adds cloud hosting assessment (environment discovery, performance baseline, cost model and panel). The Release Kit adds terms review for subscriptions, auto-renewal, refunds, reservations, lifetime plans and bundles, and answers to legal questions from public sources with grey areas left for a lawyer; it is not legal advice (terms section 5 unchanged). No manifest or checkout change. `tests/kits-sales.test.mts` checks it.
+
 ## v26.12.9
 
 - Session timers and idle sign-out (#177): admin, workbench and partner pages no longer ask `/api/me` every minute. They ask on page load, before a form is submitted and when the tab comes back into focus (at most once a minute). `/api/me` now also returns when the session ends (`expiresAt`), when step-up lapses (`stepUpAt`) and the idle period (`idleMinutes`); existing fields are unchanged and Motiv doesn't call it. A timer shows the "sign in again" banner at the earlier of the two. Input within 15 minutes of the server's idle limit sends one `POST /api/session/touch` (one read, at most one update) to keep a working admin signed in past the 2-hour server limit, about one request per 105 minutes of work instead of one a minute; an idle tab sends none. After **Idle sign-out (minutes)** with no typing, clicking or scrolling in any open tab (new **Sign-in** group on `/admin/settings`, default 30, 5 to 480, no migration), the tab saves its unsaved changes, ends the session on the server and goes to sign-in, then returns to the page. Partner pages now keep drafts and check the sign-in before submitting too. `tests/session-idle.test.mts` checks it.

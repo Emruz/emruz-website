@@ -49,3 +49,10 @@ Tick items off as they are done. Grouped by when they're needed.
 - [x] Email sign-in links via Resend
 - [x] Motiv activation tested end to end
 - [x] Stripe sandbox products, prices and webhook
+
+## Emruz Suite (#140)
+
+- [ ] **Stripe live product and prices:** `emruz_suite` (tax code `txcd_10202003`) with `suite_monthly` $29, `suite_annual` $279 and `suite_founder_lifetime` $799, same lookup keys as the sandbox.
+- [ ] **Motiv Brain unlocks from the suite lease:** Emruz/motiv-brain#54.
+- [ ] **Suite terms** (section 6 of /terms) checked with counsel with the reservation terms, before the founder offer is opened.
+- [ ] **At Brain's release:** turn on **Emruz Suite monthly and yearly on sale** and close the suite founder offer with Brain's.

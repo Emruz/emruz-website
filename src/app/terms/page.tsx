@@ -3,20 +3,20 @@ import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT
 
 export const metadata = {
   title: 'Terms of service',
-  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions, Motiv Brain reservations and Emruz kits.',
+  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions, Motiv Brain reservations, Emruz kits and Emruz Suite.',
 };
 
 export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations and Emruz kits."
+      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations, Emruz kits and Emruz Suite."
       updated="10 December 2026"
       path="/terms"
     >
       <p>
         These terms are an agreement between you and {LEGAL_PARTY} (&quot;Emruz&quot;, &quot;we&quot;,
-        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits. If you
+        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits or Emruz Suite. If you
         use them for an organization, you agree on its behalf and confirm you have authority to do so. Use of the
         Motiv app itself is also governed by the <Link href="/motiv/eula">Motiv license agreement (EULA)</Link>, and
         our <Link href="/privacy">privacy policy</Link> explains how we handle personal information.
@@ -50,7 +50,7 @@ export default function TermsPage() {
         it; that access is logged.
       </p>
 
-      <h2>3. Motiv subscriptions</h2>
+      <h2 id="motiv">3. Motiv subscriptions</h2>
       <h3>Plans</h3>
       <table>
         <thead>
@@ -288,7 +288,63 @@ export default function TermsPage() {
         checking it and for how you use it.
       </p>
 
-      <h2>6. Copyright and trademarks</h2>
+      <h2 id="suite">6. Emruz Suite</h2>
+      <p>
+        Emruz Suite is Motiv Pro, Motiv Brain and Kit Pass (every Emruz kit, including packs added later) in one
+        purchase, for one person. You get one subscription ID for Motiv Pro and Motiv Brain, and the kits on the Emruz
+        account you buy with. Motiv Brain is not released yet: the suite is sold from its release, and before that only
+        as a founder&apos;s reservation.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Plan</th>
+            <th>Price</th>
+            <th>Billing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Monthly</td><td>$29 per month</td><td>Renews automatically every month</td></tr>
+          <tr><td>Yearly</td><td>$279 per year</td><td>Renews automatically every year</td></tr>
+          <tr><td>Founder lifetime</td><td>$799 once</td><td>Reserved now, charged at Motiv Brain&apos;s release; limited places, reserved until its closing date</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>
+          <strong>Renewals and cancelling.</strong> Monthly and yearly plans renew and cancel as in{' '}
+          <Link href="#motiv">Motiv subscriptions</Link>. Cancelling ends Motiv Pro, Motiv Brain and the kits together at
+          the end of the period you paid for.
+        </li>
+        <li>
+          <strong>Refunds.</strong> You can ask for a full refund within 14 days of your first purchase, or of the founder
+          charge, by writing to <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>. Renewals aren&apos;t
+          refunded. A refund or chargeback ends all three products. Nothing here limits a refund right you have under
+          the law where you live.
+        </li>
+        <li>
+          <strong>Founder lifetime.</strong> It is a founder offer like every lifetime plan, reserved on the same terms as
+          a <a href="#brain">Motiv Brain founder&apos;s reservation</a>: nothing is charged until Motiv Brain is released,
+          you can cancel at no cost before the charge, and the price is locked. Once paid, Motiv Pro and Motiv Brain
+          follow the <a href="#lifetime">lifetime plan</a> terms and the kits follow the{' '}
+          <a href="#kits-lifetime">kits founder lifetime</a> terms, including its limit on connected apps.
+        </li>
+        <li>
+          <strong>Computers and accounts.</strong> The subscription ID works on the same number of computers as a Motiv
+          Pro subscription. The kits belong to the Emruz account that bought the suite and must not be shared.
+        </li>
+        <li>
+          <strong>End of service.</strong> Each product keeps its own end-of-service terms:{' '}
+          <a href="#lifetime">Motiv</a> and Motiv Brain as in section 3, and <a href="#kits-end">the kits</a> as in
+          section 5. If Emruz stops offering one product in the suite, we&apos;ll give subscribers at least 60 days&apos;
+          notice and refund the unused part of any prepaid monthly or yearly period for the whole suite.
+        </li>
+        <li>
+          <strong>Suspension.</strong> The suspension and revocation terms of each product apply. Ending the suite for
+          misuse ends all three products.
+        </li>
+      </ul>
+
+      <h2>7. Copyright and trademarks</h2>
       <p>
         © {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved. The content, design and code of emruz.com, and the Motiv
         software, are protected by copyright. You may view the site and print or save pages for your own reference;
@@ -311,7 +367,7 @@ export default function TermsPage() {
         details.
       </p>
 
-      <h2>7. Disclaimers</h2>
+      <h2>8. Disclaimers</h2>
       <p>
         The site, Motiv and the kits are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
         we disclaim all implied warranties, including merchantability, fitness for a particular purpose and
@@ -319,7 +375,7 @@ export default function TermsPage() {
         important.
       </p>
 
-      <h2>8. Limitation of liability</h2>
+      <h2>9. Limitation of liability</h2>
       <p>
         To the extent the law allows, Emruz isn&apos;t liable for indirect, incidental, special, consequential or
         punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site, Motiv or
@@ -327,14 +383,14 @@ export default function TermsPage() {
         allow these limits, so they may not all apply to you.
       </p>
 
-      <h2>9. Ending these terms</h2>
+      <h2>10. Ending these terms</h2>
       <p>
         You can stop using the site and close your account at any time by emailing us. We may suspend or close
         accounts that break these terms. Sections that by their nature should survive (such as payment owed,
         disclaimers and limits of liability) continue after these terms end.
       </p>
 
-      <h2>10. Law and disputes</h2>
+      <h2>11. Law and disputes</h2>
       <p>
         These terms are governed by the laws of the State of California, USA, without regard to conflict-of-law rules.
         Disputes will be resolved in the state or federal courts located in Santa Clara County, California, and you and
@@ -342,14 +398,14 @@ export default function TermsPage() {
         gives you.
       </p>
 
-      <h2>11. Changes to these terms</h2>
+      <h2>12. Changes to these terms</h2>
       <p>
         We may update these terms. We&apos;ll post the new version here and update the date above, and we&apos;ll email
         account holders about material changes before they take effect. Continuing to use the site or your
         subscription after that means you accept the new terms.
       </p>
 
-      <h2>12. Contact</h2>
+      <h2>13. Contact</h2>
       <p>
         {LEGAL_PARTY}, Santa Clara, California, USA. <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>

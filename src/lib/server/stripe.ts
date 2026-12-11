@@ -12,6 +12,7 @@ import { motivLookupKey, priceProblem } from './motiv-prices';
 import { securityEvent } from './alerts';
 import { motivLifetimeOffer } from './founder';
 import { completeHold, refundIfOverPlaces } from './lifetime-holds';
+import { editionForPrice, editionName, SUITE_INCLUDES, type Edition } from './suite-core';
 
 let client: Stripe | null = null;
 export function stripe(): Stripe {
@@ -72,9 +73,12 @@ function mapStatus(s: Stripe.Subscription.Status): 'active' | 'past_due' | 'canc
 
 const id = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
-async function welcomeEmail(email: string, subscriptionId: string, plan: Plan) {
+async function welcomeEmail(email: string, subscriptionId: string, plan: Plan, edition: Edition = 'pro') {
+  const intro = edition === 'suite'
+    ? `Thanks for buying Emruz Suite (${plan}): ${SUITE_INCLUDES}. This subscription ID activates Motiv Pro now and Motiv Brain once its app supports it; every kit pack is on your account at emruz.com/kits.`
+    : `Thanks for buying Motiv Pro (${plan}).`;
   try {
-    await sendMotivProEmail(email, subscriptionId, `Thanks for buying Motiv Pro (${plan}).`);
+    await sendMotivProEmail(email, subscriptionId, intro);
   } catch (e) {
     console.error('welcome email failed', e);
   }
@@ -83,8 +87,15 @@ async function welcomeEmail(email: string, subscriptionId: string, plan: Plan) {
 // --- webhook handlers ---------------------------------------------------------
 
 export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
-  if (session.metadata?.product !== 'motiv') return;
-  const plan = session.metadata.plan as Plan;
+  const product = session.metadata?.product;
+  if (product !== 'motiv' && product !== 'suite') return;
+  // Emruz Suite (#140) is a Motiv subscription with edition 'suite'; it is sold monthly or yearly only
+  const edition: Edition = product === 'suite' ? 'suite' : 'pro';
+  const plan = session.metadata!.plan as Plan;
+  if (edition === 'suite' && plan === 'lifetime') {
+    await logEvent('suite_checkout_refused', { checkout: session.id, reason: 'lifetime is a reservation' }, { actor: 'stripe' });
+    return;
+  }
   const email = session.customer_details?.email || session.customer_email;
   if (!email) throw new Error(`Checkout ${session.id} has no email`);
 
@@ -101,15 +112,15 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   const subscriptionId = newSubscriptionId();
   const rows = await db()<{ id: string }[]>`
     insert into subscriptions (subscription_id, account_id, customer_email, plan, status, period_end, seats,
-      stripe_customer_id, stripe_subscription_id, stripe_payment_intent_id, stripe_checkout_session)
+      stripe_customer_id, stripe_subscription_id, stripe_payment_intent_id, stripe_checkout_session, edition)
     values (${subscriptionId}, ${accountId}, ${email.toLowerCase()}, ${plan}, ${status}, ${end}, ${(await siteSettings()).motivDefaultSeats},
-      ${id(session.customer)}, ${stripeSub}, ${stripeSub ? null : id(session.payment_intent)}, ${session.id})
+      ${id(session.customer)}, ${stripeSub}, ${stripeSub ? null : id(session.payment_intent)}, ${session.id}, ${edition})
     on conflict (stripe_checkout_session) do nothing
     returning id`;
   // A retried lifetime webhook (the first attempt failed after the insert) still runs the hold and refund step;
   // completeHold and the refund are idempotent (Ship A review, logic-A1)
   if (!rows.length && plan !== 'lifetime') return; // already handled
-  if (rows.length) await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
+  if (rows.length) await logEvent('purchased', { plan, edition, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
   if (plan === 'lifetime') {
     // A place was held while checkout was open (#125); a late payment past the places is refunded
     const hold = await completeHold(session.id);
@@ -117,13 +128,17 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     if (offer && (await refundIfOverPlaces(session, hold, offer.sold, offer.places, 'Motiv Pro lifetime'))) return;
     if (offer && offer.sold > offer.places) void securityEvent('motiv_lifetime_over_cap', { sold: offer.sold, places: offer.places });
   }
-  await welcomeEmail(email, subscriptionId, plan);
+  await welcomeEmail(email, subscriptionId, plan, edition);
 }
 
 export async function onSubscriptionChanged(sub: Stripe.Subscription) {
   const status = mapStatus(sub.status);
+  // A plan switch in the Customer Portal between a Motiv Pro and an Emruz Suite price moves the edition with it (#140),
+  // so a suite switched to a Motiv Pro price stops granting Brain and the kits
+  const edition = editionForPrice(sub.items.data[0]?.price?.lookup_key);
   await db()`
     update subscriptions set
+      edition = coalesce(${edition}, edition),
       status = case when status = 'revoked' then status else ${status} end,
       period_end = ${periodEnd(sub)},
       cancel_at_period_end = ${sub.cancel_at_period_end},
@@ -152,6 +167,8 @@ export interface RevocableRow {
   customer_email: string;
   plan: Plan;
   stripe_subscription_id: string | null;
+  /** Missing on older callers; treated as Motiv Pro. */
+  edition?: Edition;
 }
 
 /** Stop billing for a subscription. Throws if Stripe refuses, so the caller leaves the licence unchanged. */
@@ -161,17 +178,19 @@ async function cancelStripeSubscription(stripeSubId: string) {
   await stripe().subscriptions.cancel(stripeSubId);
 }
 
-const REVOKED_TEXT: Record<RevokeCategory, string> = {
-  refund: 'Your Motiv Pro has ended because your payment was refunded.',
-  chargeback: 'Your Motiv Pro has ended because your payment was reversed.',
-  eula_misuse: 'Your Motiv Pro has been ended for breach of the Motiv licence agreement (EULA). No refund is due.',
-  admin_error: 'Your Motiv Pro has been ended. If you think this is a mistake, reply to this email.',
+const REVOKED_TEXT: Record<RevokeCategory, (name: string) => string> = {
+  refund: (n) => `Your ${n} has ended because your payment was refunded.`,
+  chargeback: (n) => `Your ${n} has ended because your payment was reversed.`,
+  eula_misuse: (n) => `Your ${n} has been ended for breach of the Motiv licence agreement (EULA). No refund is due.`,
+  admin_error: (n) => `Your ${n} has been ended. If you think this is a mistake, reply to this email.`,
 };
 
 async function revokedEmail(row: RevocableRow, category: RevokeCategory) {
   const billing = row.plan === 'lifetime' ? '' : '\n\nYour subscription has been cancelled, so you will not be charged again.';
+  const name = editionName(row.edition ?? 'pro');
+  const also = row.edition === 'suite' ? `\n\nThis ends Motiv Pro, Motiv Brain and the kits included with it.` : '';
   try {
-    await sendEmail(row.customer_email, 'Your Motiv Pro has ended', `${REVOKED_TEXT[category]}${billing}\n\nEmruz`);
+    await sendEmail(row.customer_email, `Your ${name} has ended`, `${REVOKED_TEXT[category](name)}${also}${billing}\n\nEmruz`);
   } catch (e) {
     // The licence is already revoked; record the failed notice so it is not missed
     console.error('revoke email failed', e);
@@ -209,7 +228,7 @@ export async function revokeForCharge(
   if (paymentIntent) {
     // Lifetime purchases store the payment intent on the subscription row
     rows = await db()<RevocableRow[]>`
-      select id, customer_email, plan, stripe_subscription_id from subscriptions
+      select id, customer_email, plan, stripe_subscription_id, edition from subscriptions
       where stripe_payment_intent_id = ${paymentIntent} and status <> 'revoked'`;
     if (!rows.length) {
       // Subscription charges: the payment belongs to an invoice, and the invoice names the subscription
@@ -220,7 +239,7 @@ export async function revokeForCharge(
         subId = id(invoice.parent?.subscription_details?.subscription);
         if (subId) {
           rows = await db()<RevocableRow[]>`
-            select id, customer_email, plan, stripe_subscription_id from subscriptions
+            select id, customer_email, plan, stripe_subscription_id, edition from subscriptions
             where stripe_subscription_id = ${subId} and status <> 'revoked'`;
         }
       }

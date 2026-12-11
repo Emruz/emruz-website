@@ -6,7 +6,7 @@ import type { FounderOffer, FounderTerms } from './founder-core';
 /** Founder lifetime defaults (#138), set by the owner on 2026-12-06. Same as FOUNDER_PLACES and FOUNDER_UNTIL in founder-core. */
 const FOUNDER_PLACES = 152;
 const FOUNDER_UNTIL = '2027-12-21';
-const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'brain_beta', 'kits'];
+const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'brain_beta', 'kits', 'suite'];
 
 export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 'release' | 'version';
 
@@ -14,7 +14,7 @@ export interface SettingDef {
   key: string;
   /** The Netlify environment variable this replaced; none for settings added since (#96). */
   env?: string;
-  group: 'Emruz kits' | 'Motiv' | 'Founder lifetimes' | 'Stripe' | 'Email' | 'Knowledge base';
+  group: 'Emruz kits' | 'Motiv' | 'Emruz Suite' | 'Founder lifetimes' | 'Stripe' | 'Email' | 'Knowledge base';
   label: string;
   help: string;
   kind: SettingKind;
@@ -34,6 +34,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'motiv_lease_days', env: 'MOTIV_LEASE_DAYS', group: 'Motiv', label: 'Lease length (days)', help: 'How long a monthly or annual lease lasts between check-ins, and how long Pro works offline.', kind: 'number', fallback: '30', min: 1, max: 60 },
   { key: 'motiv_past_due_grace_days', env: 'MOTIV_PAST_DUE_GRACE_DAYS', group: 'Motiv', label: 'Past-due grace (days)', help: 'Days Pro keeps working after a failed payment or the end of the paid period.', kind: 'number', fallback: '7', min: 0, max: 30 },
   { key: 'motiv_min_version', group: 'Motiv', label: 'Minimum Motiv version', help: 'Sent with each update as min_version. Overrides the min_version in the release\'s latest.json. Empty uses the file\'s value.', kind: 'version', fallback: null, unsetText: 'Not set (latest.json value)' },
+  { key: 'suite_sales_open', group: 'Emruz Suite', label: 'Emruz Suite monthly and yearly on sale', help: 'Shows the monthly and yearly Subscribe buttons on /suite. Turn on at Motiv Brain\'s release. The founder lifetime is opened on /admin/launch.', kind: 'switch', fallback: 'false' },
   // Founder lifetimes (#138): places and last day per offer. Sales stop at whichever comes first.
   { key: 'motiv_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Pro lifetime places', help: 'Most Motiv Pro lifetimes sold. Lifetimes bought before #138 count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'motiv_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Pro lifetime last day', help: 'Last day the Motiv Pro lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
@@ -44,6 +45,8 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'kits_lifetime_places', group: 'Founder lifetimes', label: 'Kits lifetime places', help: 'Most kits lifetimes (Kit Pass) sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Founder lifetimes', label: 'Kits lifetime last day', help: 'Last day the kits lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'kits_lifetime_apps', group: 'Founder lifetimes', label: 'Kits lifetime connected apps', help: 'Most apps a kits lifetime holder can have connected at once (one person per lifetime). A new connection past this is refused until one is disconnected.', kind: 'number', fallback: '3', min: 1, max: 20 },
+  { key: 'suite_lifetime_places', group: 'Founder lifetimes', label: 'Emruz Suite founder places', help: 'Most Emruz Suite founder reservations held at once.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
+  { key: 'suite_lifetime_until', group: 'Founder lifetimes', label: 'Emruz Suite founder last day', help: 'Last day to reserve an Emruz Suite founder place (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'stripe_automatic_tax', env: 'STRIPE_AUTOMATIC_TAX', group: 'Stripe', label: 'Sales tax at checkout', help: 'Stripe Tax on Motiv and kits checkouts. Off only for a sandbox, where Stripe Tax cannot be turned on.', kind: 'switch', fallback: 'true' },
   { key: 'contact_to', env: 'CONTACT_TO', group: 'Email', label: 'Contact form to', help: 'Where contact form messages are sent.', kind: 'email', fallback: 'info@emruz.com' },
   { key: 'assessment_notify_to', env: 'ASSESSMENT_NOTIFY_TO', group: 'Email', label: 'Assessment notices to', help: 'Where new assessment notices are sent.', kind: 'email', fallback: 'sales@emruz.com' },
@@ -124,6 +127,8 @@ export interface SiteSettings {
   kitsLifetimeApps: number;
   skillsRef: string | null;
   motivSalesOpen: boolean;
+  /** Emruz Suite monthly and yearly checkouts (#140); off until Motiv Brain is released. */
+  suiteSalesOpen: boolean;
   /** Off: /motiv/download explains the SmartScreen warning (#116). */
   motivWindowsSigned: boolean;
   motivDefaultSeats: number;
@@ -203,6 +208,7 @@ export function resolveSettings(
     kitsLifetimeApps: num('kits_lifetime_apps'),
     skillsRef: get('skills_ref'),
     motivSalesOpen: get('motiv_sales_open') === 'true',
+    suiteSalesOpen: get('suite_sales_open') === 'true',
     motivWindowsSigned: get('motiv_windows_signed') === 'true',
     motivDefaultSeats: num('motiv_default_seats'),
     motivLeaseDays: num('motiv_lease_days'),

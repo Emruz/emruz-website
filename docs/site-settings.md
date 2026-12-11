@@ -30,7 +30,9 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 
-The eight founder lifetime settings (#138) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. Emruz Suite gets its own pair once it exists. The group also holds **Kits lifetime connected apps** (#164, default 3): the most apps an account holding the kits lifetime can have connected at once.
+The ten founder lifetime settings (#138, #140) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. **Emruz Suite founder places** and **last day** (#140, 152 and 2027-12-21) limit the suite founder reservations.
+
+**Emruz Suite monthly and yearly on sale** (#140, group **Emruz Suite**, default off) shows the Subscribe buttons on `/suite`. Turn it on at Motiv Brain's release. See `docs/suite.md`. The group also holds **Kits lifetime connected apps** (#164, default 3): the most apps an account holding the kits lifetime can have connected at once.
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

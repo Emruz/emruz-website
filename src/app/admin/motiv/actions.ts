@@ -54,7 +54,7 @@ export async function revoke(form: FormData) {
   if (category === 'eula_misuse' && !note) fail(to, 'Write the evidence of the misuse in the note.');
 
   const [row] = await db()<(RevocableRow & { status: string })[]>`
-    select id, customer_email, plan, stripe_subscription_id, status from subscriptions where id = ${id}`;
+    select id, customer_email, plan, stripe_subscription_id, status, edition from subscriptions where id = ${id}`;
   if (!row) fail('/admin/motiv', 'Licence not found.');
   if (row.status === 'revoked') fail(to, 'Already revoked.');
 

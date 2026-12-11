@@ -37,6 +37,7 @@ export default function Footer() {
     resources: [
       { label: 'Motiv', href: '/motiv' },
       { label: 'Kits', href: '/kits' },
+      { label: 'Emruz Suite', href: '/suite' },
       { label: 'Assessments', href: '/assessments' },
       { label: 'Insights', href: '/insights' },
     ],

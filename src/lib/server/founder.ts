@@ -24,6 +24,6 @@ export async function motivLifetimeOffer(now = Date.now()): Promise<FounderStatu
 export async function motivLifetimesSold(sql: Query): Promise<number> {
   const [r] = await sql<{ n: number }[]>`
     select count(*)::int as n from subscriptions
-    where plan = 'lifetime' and not complimentary and stripe_checkout_session is not null`;
+    where plan = 'lifetime' and edition = 'pro' and not complimentary and stripe_checkout_session is not null`;
   return r.n;
 }

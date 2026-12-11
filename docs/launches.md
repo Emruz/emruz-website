@@ -11,6 +11,7 @@ Waiting lists for any product, a founder's offer reserved with a saved card and 
 3. **`LAUNCH_TICK_SECRET`** in Netlify (secret) and locally: any long random string. `netlify/functions/launch-tick.mts` calls `/api/launch/tick` with it every 15 minutes.
 4. **`LINK_SIGNING_SECRET`** in Netlify (secret) and locally: 32+ random characters. It signs confirm, leave and cancel links, so no link token is stored. Changing it breaks links already emailed.
 5. **Terms:** section 4 of `/terms` covers reservations and the beta.
+6. **Emruz Suite (#140):** a second launch product, `emruz-suite` (migration 050), with founder price `suite_founder_lifetime` ($799) on Stripe product `emruz_suite`. Its places and last day are the **Emruz Suite founder** settings. A paid suite reservation creates a lifetime suite subscription (Motiv subscription ID, lease with `brain`, every kit pack) instead of a licence key; see `docs/suite.md`.
 
 ## How it works
 

@@ -26,6 +26,9 @@ const FAKES: Record<string, string> = {
     export const attachHold = async (id, s) => { ${g}.attached.push([id, s]); };
     export const dropHold = async () => {};
     export const holdText = (u) => 'held until ' + u.toISOString();`,
+  // Emruz Suite (#140): the founder lifetime and its refunds, recorded here
+  '../suite': `export const grantSuiteLifetime = async (r, invoice, pi) => { ${g}.events.push({ kind: 'suite_granted', detail: { id: r.id, invoice, pi } }); };
+    export const revokeSuiteForInvoice = async (invoice) => { ${g}.events.push({ kind: 'suite_revoke_check', detail: { invoice } }); return 0; };`,
   '../waitlist': `export const waitlistProduct = async (key) => (key === 'motiv-brain' ? { key, name: 'Motiv Brain', active: true, beta_places: 50 } : null);
     export const leaveLink = (id) => 'https://emruz.test/waitlist/leave?id=' + id + '&sig=signed';`,
 };

@@ -60,7 +60,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-bold text-heading">
-                        Motiv Pro · {planLabel[s.plan]}
+                        {s.edition === 'suite' ? 'Emruz Suite (Motiv Pro and Motiv Brain)' : 'Motiv Pro'} · {planLabel[s.plan]}
                         {s.complimentary && <span className="ml-2 text-xs font-semibold text-primary bg-surface-tint px-2 py-0.5 rounded-full">Complimentary</span>}
                       </h3>
                       <p className={`text-sm mt-1 ${s.usable ? 'text-body' : 'text-danger-strong'}`}>{statusLabel(s)}</p>

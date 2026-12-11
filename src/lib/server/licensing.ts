@@ -5,6 +5,7 @@ import { db, logEvent } from './db';
 import { motiv } from './config';
 import { siteSettings } from './settings';
 import { PERPETUAL_LEASE_EXPIRES } from './revocation';
+import { leaseFeatures } from './suite-core';
 import {
   iso,
   newUserCode,
@@ -76,6 +77,8 @@ export interface SubscriptionRow {
   cancel_at_period_end: boolean;
   past_due_since: Date | null;
   seats: number;
+  /** pro, or suite: the lease adds "brain" and the account gets every kit pack (#140). */
+  edition: 'pro' | 'suite';
 }
 
 /** Lease length and grace, from the site settings (#74). */
@@ -116,7 +119,7 @@ export function issueLease(s: SubscriptionRow, deviceId: string, terms: LeaseTer
     device: deviceId,
     plan: s.plan,
     status: s.status === 'past_due' ? 'past_due' : 'active',
-    features: motiv.features,
+    features: leaseFeatures(s.edition ?? 'pro', motiv.features),
     issued_at: iso(now),
     lease_expires: iso(end),
     period_end: s.period_end ? iso(s.period_end) : null,

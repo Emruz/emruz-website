@@ -54,6 +54,7 @@ export function sitePages(): NavLink[] {
   const extra: NavLink[] = [
     { label: 'Download Motiv', href: '/motiv/download' },
     { label: 'Motiv Brain', href: '/motiv/brain' },
+    { label: 'Emruz Suite', href: '/suite' },
     { label: 'Motiv security and data', href: '/motiv/security' },
     { label: 'Kits security and data', href: '/kits/security' },
     { label: 'Your account', href: '/motiv/account' },

@@ -54,7 +54,7 @@ export default async function CustomerPage({
                   <tr key={s.id} className="border-t border-line hover:bg-surface">
                     <td className="px-4 py-3">
                       <Link href={`/admin/motiv/licences/${s.id}`} className="font-semibold text-primary hover:underline">
-                        {planLabel[s.plan]}
+                        {s.edition === 'suite' ? 'Emruz Suite · ' : ''}{planLabel[s.plan]}
                       </Link>
                       {s.complimentary && <span className="ml-2 text-xs text-muted">complimentary</span>}
                     </td>

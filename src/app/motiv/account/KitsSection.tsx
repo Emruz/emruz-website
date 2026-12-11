@@ -40,7 +40,7 @@ export default async function KitsSection({ accountId, readOnly, revoked }: { ac
                   {packTitle(k.pack)}
                   <span className="text-muted">
                     {' · '}
-                    {k.kind === 'subscription' ? 'subscription, includes new releases' : k.kind === 'lifetime' ? 'lifetime, includes new releases' : k.throughRef ? `up to release ${k.throughRef}` : 'includes new releases'}
+                    {k.suite ? 'included with Emruz Suite, includes new releases' : k.kind === 'subscription' ? 'subscription, includes new releases' : k.kind === 'lifetime' ? 'lifetime, includes new releases' : k.throughRef ? `up to release ${k.throughRef}` : 'includes new releases'}
                   </span>
                 </span>
                 {k.billing && !readOnly && (

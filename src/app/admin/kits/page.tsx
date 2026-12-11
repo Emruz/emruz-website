@@ -108,7 +108,7 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
               </thead>
               <tbody className="divide-y divide-line">
                 {m.byKit.map((k) => (
-                  <tr key={`${k.pack}-${k.plan}`}><td className="py-1.5">{k.pack === 'all' ? 'All kits' : packTitle(k.pack)}</td><td className="py-1.5">{PLAN_TEXT[k.plan] ?? k.plan}</td><td className="py-1.5 text-right">{k.accounts}</td></tr>
+                  <tr key={`${k.pack}-${k.plan}`}><td className="py-1.5">{packTitle(k.pack)}</td><td className="py-1.5">{PLAN_TEXT[k.plan] ?? k.plan}</td><td className="py-1.5 text-right">{k.accounts}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -127,6 +127,46 @@ async function LaunchConditions({ tags }: { tags: string[] }) {
           )}
           <p className="mt-2 text-muted">Every purchase, including refunded and ended ones.</p>
         </div>
+      </div>
+
+      <div className="mt-8 text-sm">
+        <h3 className="font-semibold text-heading">Free Kit to paid, by skill</h3>
+        <p className="mb-3 text-body">
+          Accounts whose first call of a free skill came before any purchase, and how many bought a kit later. Same kit: bought that
+          skill&apos;s kit or the Kit Pass. From the MCP log, which keeps a year.
+        </p>
+        {report.freeConversion === null ? (
+          <p className="text-body">No release loaded.</p>
+        ) : report.freeConversion.length === 0 ? (
+          <p className="text-body">This release has no free skills.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="text-left text-body">
+                  <th scope="col" className="py-1 font-normal">Skill</th>
+                  <th scope="col" className="py-1 font-normal">Kit</th>
+                  <th scope="col" className="py-1 text-right font-normal">Started free</th>
+                  <th scope="col" className="py-1 text-right font-normal">Bought later</th>
+                  <th scope="col" className="py-1 text-right font-normal">Same kit</th>
+                  <th scope="col" className="py-1 text-right font-normal">Rate</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {report.freeConversion.map((c) => (
+                  <tr key={c.skill}>
+                    <td className="py-1.5 break-all">{c.skill}</td>
+                    <td className="py-1.5">{packTitle(c.pack)}</td>
+                    <td className="py-1.5 text-right">{c.started}</td>
+                    <td className="py-1.5 text-right">{c.paid}</td>
+                    <td className="py-1.5 text-right">{c.samePack}</td>
+                    <td className="py-1.5 text-right">{c.rate === null ? 'n/a' : `${c.rate}%`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <div className="mt-8 text-sm">
@@ -222,7 +262,7 @@ export default async function KitsAdmin({ searchParams }: { searchParams: Promis
               <span className="font-semibold text-heading">Kit</span>
               <select name="pack" required className={`${input} mt-2 w-full`}>
                 {(release?.packs ?? []).map((p) => <option key={p} value={p}>{packTitle(p)}</option>)}
-                <option value="all">All kits</option>
+                <option value="all">Kit Pass</option>
               </select>
             </label>
             <label className="block text-sm">

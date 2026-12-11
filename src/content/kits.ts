@@ -41,9 +41,9 @@ export const kitOffers: KitOffer[] = [
   },
   {
     pack: 'all',
-    name: 'All kits',
-    summary: 'Every Emruz kit in one purchase.',
-    covers: ['Release, Founder, Marketing and Product Kits', 'Less than buying each kit on its own'],
+    name: 'Kit Pass',
+    summary: 'Every kit, including packs added later.',
+    covers: ['Release, Founder, Marketing and Product Kits', 'Packs added later, at no extra cost', 'Less than buying each kit on its own'],
     prices: { once: 149, upgrade: 59, month: 19, year: 189, lifetime: 549 },
   },
 ];
@@ -53,7 +53,30 @@ export const kitOffers: KitOffer[] = [
  * read it from here instead of typing it.
  */
 export const KITS_NAME = 'Emruz kits';
-export const KITS_SUMMARY = 'Claude skills that test your work, review its security and check it before it ships. Start free: testing, plus name, trademark and open-source license checks.';
+export const KITS_SUMMARY = 'Claude skills that test your work, review its security and check it before it ships. Start with the Free Kit: 2 to 3 skills from every kit.';
+
+/**
+ * The bundle of every kit (#139). The first mention on a page and at checkout uses the full
+ * name; later mentions can say Kit Pass.
+ */
+export const KIT_PASS_NAME = 'Emruz Kit Pass';
+export const KIT_PASS_TAGLINE = 'Every kit, including packs added later.';
+/** Under buy-once and lifetime prices of the Kit Pass. */
+export const KIT_PASS_ONCE_NOTE = 'Buy once, keeps working.';
+
+/**
+ * The free skills of every pack, with an account (#139). Always capitalized. Which skills are
+ * free comes from emruz-kits access.yml through the release manifest, never from this file.
+ */
+export const FREE_KIT_NAME = 'Free Kit';
+export const FREE_KIT_SUMMARY = '2 to 3 skills from every kit, free with an account.';
+
+/**
+ * Kit Pass price rule (#139): about 60% of the sum of the pack prices for the same plan.
+ * Re-check when a pack is added or a price changes; tests/kits-pass.test.mts checks it.
+ */
+export const KIT_PASS_SHARE = 0.6;
+export const KIT_PASS_TOLERANCE = 0.05;
 
 /** Name of the MCP server in the apps people connect (Claude Code, others). */
 export const MCP_SERVER_NAME = 'emruz-kits';
@@ -68,7 +91,7 @@ export type KitPlanName = 'once' | 'upgrade' | 'month' | 'year' | 'lifetime';
 
 /** Visible name of a buy or subscribe button, unique for every kit and plan (#115). */
 export function buyLabel(offer: Pick<KitOffer, 'pack' | 'name'>, plan: KitPlanName): string {
-  const n = offer.pack === BUNDLE_PACK ? 'All kits' : offer.name;
+  const n = offer.pack === BUNDLE_PACK ? KIT_PASS_NAME : offer.name;
   switch (plan) {
     case 'once': return `Buy ${n}`;
     case 'upgrade': return `Upgrade ${n}`;

@@ -213,6 +213,11 @@ export default function TermsPage() {
         your Emruz account. Prices are shown on the <Link href="/kits">kits page</Link> and at checkout, in US dollars,
         with sales tax, VAT or GST added where it applies. Payments are processed by Stripe.
       </p>
+      <p>
+        The Free Kit is a set of 2 to 3 skills from every kit, free to use with an Emruz account. The Emruz Kit Pass
+        is every kit in one purchase, including packs added after you buy. Free Kit users get help through the
+        documentation and self-serve pages; email support is for paying customers.
+      </p>
 
       <h3>One-time purchase</h3>
       <p>
@@ -230,7 +235,7 @@ export default function TermsPage() {
 
       <h3 id="kits-lifetime">Founder lifetime</h3>
       <p>
-        The kits founder lifetime is a single payment for All kits. It includes every release of every pack while
+        The kits founder lifetime is a single payment for the Emruz Kit Pass. It includes every release of every pack while
         Emruz offers the kits, including packs added after you buy, with no further payments. Like every lifetime plan
         (see <a href="#lifetime">Lifetime plan</a>), it is a founder offer with limited places and closes on the date shown on
         the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that

@@ -36,7 +36,7 @@ const faq = [
   },
   {
     q: 'Can I start for free?',
-    a: "Yes. Motiv has a free version, and the Release Kit's free skills (testing, plus name, trademark and open-source license checks) work with any Emruz account.",
+    a: 'Yes. Motiv has a free version, and the Free Kit, 2 to 3 skills from every Emruz kit, works with any Emruz account.',
   },
   { q: 'When is Motiv Brain available?', a: "It isn't available yet. Join the waiting list on the Motiv Brain page and we'll email you when it is." },
 ];

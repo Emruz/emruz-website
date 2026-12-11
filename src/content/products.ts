@@ -120,7 +120,7 @@ export const softwareProducts: SoftwareProduct[] = [
     name: 'Emruz kits',
     href: '/kits',
     value: 'Claude skills that check releases, validate a business, build decks and help you make technical decisions on evidence.',
-    price: `Free to start. Kits from $${kitsFromUsd}.`,
+    price: `Free Kit to start. Kits from $${kitsFromUsd}, or the Kit Pass for all of them.`,
     linkLabel: 'See the kits',
     screenshot: {
       src: '/home/kits.png',

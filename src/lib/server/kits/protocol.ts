@@ -94,11 +94,30 @@ function summary(item: ManifestItem, d: Decision) {
   return { name: item.name, pack: item.pack, group: item.group, access: item.access, available: d.allowed, description: item.description };
 }
 
+/**
+ * What a free account sees when it asks for a paid skill (#139): the pack that has it and the
+ * Kit Pass, each with a link. Not marked as an error, so the app shows it as a next step.
+ */
+export function upgradeMessage(item: Pick<ManifestItem, 'name' | 'pack'>, deps: Pick<McpDeps, 'storeUrl' | 'packTitle'>) {
+  const kit = deps.packTitle(item.pack);
+  const kitUrl = `${deps.storeUrl}#kit-${item.pack}`;
+  const kitPass = deps.packTitle('all');
+  const kitPassUrl = `${deps.storeUrl}#bundle`;
+  const t =
+    `${item.name} is a paid skill in the ${kit}. To use it, get the ${kit} at ${kitUrl}, ` +
+    `or the ${kitPass} for every kit, including packs added later, at ${kitPassUrl}. ` +
+    'Your Free Kit skills keep working: list them with list_skills and access "free".';
+  return {
+    content: [{ type: 'text', text: t }],
+    structuredContent: { upgrade: { skill: item.name, pack: item.pack, kit, kitUrl, kitPass, kitPassUrl } },
+  };
+}
+
 async function callTool(deps: McpDeps, name: string, args: Record<string, unknown>) {
   const { latest, items } = await deps.catalog();
   const find = (n: unknown) => (typeof n === 'string' ? items.find((i) => i.name === n) : undefined);
-  const locked = (item: ManifestItem) =>
-    text(`${item.name} is part of the ${deps.packTitle(item.pack)}. This account does not have that kit. See ${deps.storeUrl} to get it.`, true);
+  // A paid skill on an account without its kit gets a next step, not an error (#139)
+  const locked = (item: ManifestItem) => upgradeMessage(item, deps);
 
   if (name === 'list_skills' || name === 'search_skills') {
     let list = items;
@@ -198,7 +217,9 @@ export async function handleMessage(msg: unknown, deps: McpDeps): Promise<RpcRes
       case 'resources/read': {
         const uri = typeof params.uri === 'string' ? params.uri : '';
         const r = uri.startsWith(URI_PREFIX) ? await callTool(deps, 'get_skill', { name: uri.slice(URI_PREFIX.length) }) : null;
-        if (!r || 'isError' in r) return fail(id, -32002, r && 'content' in r ? (r.content[0] as { text: string }).text : 'Resource not found');
+        // A paid skill is not a readable resource; the upgrade text goes in the error message (#139)
+        const upgrade = !!r && 'structuredContent' in r && !!(r.structuredContent as { upgrade?: unknown }).upgrade;
+        if (!r || 'isError' in r || upgrade) return fail(id, -32002, r && 'content' in r ? (r.content[0] as { text: string }).text : 'Resource not found');
         return ok(id, { contents: [{ uri, mimeType: 'text/markdown', text: (r.content[0] as { text: string }).text }] });
       }
       default:

@@ -145,7 +145,7 @@ assert.match(sections0[1], /step\.comingSoon &&[\s\S]*?Coming soon/, 'the Brain 
 
 // ---------- Motiv card: Start here; kits wording unchanged (#141) ----------
 assert.match(sections0[2], /p\.slug === 'motiv' &&[\s\S]*?>Start here</);
-assert.equal(kits.price, `Free to start. Kits from $${kitsFromUsd}.`);
+assert.equal(kits.price, `Free Kit to start. Kits from $${kitsFromUsd}, or the Kit Pass for all of them.`, 'Free Kit and Kit Pass named on home (#139)');
 
 // ---------- Nav: Self-Assessment is a text link under For businesses, not a filled button (#141) ----------
 const header = read('src/components/Header.tsx');

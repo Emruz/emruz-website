@@ -34,20 +34,30 @@ To hold the site at one release (for example to back out a bad release), choose 
 
 ## Sales (#68)
 
-`/kits` sells the Release, Founder, Marketing and Product Kits and an all-kits bundle (Product Kit added in #81). Checkout needs a signed-in account, because the kit is used through that account's MCP sign-in.
+`/kits` sells the Release, Founder, Marketing and Product Kits and the Emruz Kit Pass, every kit including packs added later (Product Kit added in #81, Kit Pass named in #139; the pack id stays `all`). Checkout needs a signed-in account, because the kit is used through that account's MCP sign-in.
 
 | Plan | Stripe lookup key | Access |
 |---|---|---|
 | One-time | `kits_<pack>_once` | Held at the release current at checkout (`through_ref` = that tag) |
 | Upgrade | `kits_<pack>_upgrade` | Only for owners of an earlier release of that pack; adds a row held at the latest release |
 | Monthly, annual | `kits_<pack>_month`, `kits_<pack>_year` | Every release while the subscription lasts (`through_ref` empty) |
-| Founder lifetime | `kits_all_lifetime` | All kits only; every release, no end. A founder offer (#138): 152 places, until 21 December 2027, whichever comes first. Both are **Founder lifetimes** settings on `/admin/settings` |
+| Founder lifetime | `kits_all_lifetime` | Kit Pass only; every release, no end. A founder offer (#138): 152 places, until 21 December 2027, whichever comes first. Both are **Founder lifetimes** settings on `/admin/settings` |
 
 `<pack>` is `release`, `founder`, `marketing`, `product` or `all`. Prices are found by lookup key, so there are no price environment variables; the amounts shown on `/kits` live in `src/content/kits.ts` and must match Stripe. Each product has tax code `txcd_10103001` (SaaS, business use). Promotion codes are allowed except on upgrades and lifetime.
 
 The Stripe webhook adds a `kit_entitlements` row (source `purchase`, with its kind and Stripe IDs) on `checkout.session.completed`, or on `checkout.session.async_payment_succeeded` for a delayed payment method. Add that event to the webhook destination (sandbox and live) next to the Motiv events. A subscription that Stripe ends (canceled, unpaid, incomplete_expired) revokes its row; past due keeps access while Stripe retries, and an unpaid subscription that is paid again gets its access back. Revoking a purchased subscription on `/admin/kits` cancels it in Stripe first. Kit entitlements can't be deleted with their account: merging accounts moves them (migration 023 makes the foreign key `on delete restrict`). A refund or lost dispute revokes the row it paid for and cancels its subscription. Subscribers open the Customer Portal from `/motiv/account#kits`.
 
-Create the prices in a sandbox (or live) with the Stripe CLI, one product per pack with metadata `product=kits`, `pack=<pack>`, and the lookup keys above.
+Create the prices in a sandbox (or live) with the Stripe CLI, one product per pack with metadata `product=kits`, `pack=<pack>`, and the lookup keys above. The Stripe product name is what Checkout and Stripe receipts show: the `all` product is named `Emruz Kit Pass` (#139), the others `Emruz <Pack> Kit`.
+
+### Kit Pass price rule (#139)
+
+The Kit Pass costs about 60% of the sum of the four pack prices for the same plan (`KIT_PASS_SHARE` in `src/content/kits.ts`, within 5 points). `tests/kits-pass.test.mts` fails when a price drifts outside that, so re-check the Kit Pass prices (in `src/content/kits.ts` and Stripe) whenever a pack is added or a pack price changes. The founder lifetime is outside the rule.
+
+## Free Kit (#139)
+
+The Free Kit is the free skills of every pack: 2 to 3 per pack, free with an Emruz account. Which skills are free comes only from `access.yml` in emruz-kits, through each release's manifest (`access: free`); the site never lists them by hand. `/kits` shows one Free Kit card and lists each pack's free skills on its card. Free Kit users get help from the docs and self-serve pages; email support is for paying customers (stated on `/kits` and in the terms).
+
+When an account calls a paid skill it does not have (`get_skill`, `get_skill_file`), the server answers with an upgrade message, not an error: it names the skill's kit and the Kit Pass, links each (`/kits#kit-<pack>`, `/kits#bundle`), and says the Free Kit skills keep working. The reply carries `structuredContent.upgrade` with the same fields, and the call is logged as `content_denied`. `resources/read` of a paid skill still fails with -32002, with the same text.
 
 ## Environment
 
@@ -64,10 +74,10 @@ The release hold, the kits sales switch and the places and last day of the found
 
 From the founder board review of the kits:
 
-- `/kits` leads with Start free (the testing kit, part of the Release Kit) and a connect guide per app (#115). Then the four kits two by two with the Release Kit first and highlighted, then the All kits card at full width, where the founder lifetime sits beside the one-time price while it is open, with places left, the last day and how many years of the annual plan it costs. Button names say the kit and plan. The page name comes from `KITS_NAME` in `src/content/kits.ts`.
+- `/kits` leads with the Free Kit card (#139) and a connect guide per app (#115). Then the four kits two by two with the Release Kit first and highlighted, each listing its free skills, then the Kit Pass card at full width, where the founder lifetime sits beside the one-time price while it is open, with places left, the last day and how many years of the annual plan it costs. Button names say the kit and plan. The page name comes from `KITS_NAME` in `src/content/kits.ts`.
 - `/kits/security` is the security and data statement for the MCP server, linked from `/kits`, the consent page and the privacy policy. Token lifetimes, the scope and rate limits on it are read from the code.
 - Stripe Checkout asks what made the buyer buy now, in a required dropdown custom field `purchasetrigger` (#86; before that the question was on `/kits` and sent as metadata `trigger`, which the webhook still reads). Answers: `launch`, `customer_request`, `pricing_fundraise`, `incident`, `technical_decision`, `other`; Stripe values are the same without underscores. Stored in `kit_entitlements.purchase_trigger` (migration 024). Checkouts started before #71 have none.
-- `/admin/kits` shows sales outside Emruz (emruz.com addresses, `ADMIN_EMAILS` and the emails under Left out are not counted; staff add and remove those on the page, stored in `kit_excluded_emails`, migration 025): paying accounts by kit and plan, free to paid (accounts that ever connected an MCP app vs those that pay), purchase triggers, founder lifetime sold, and the review against the kill lines: under 20 paying at 90 days after the launch date (set on `/admin/kits`, stored in `kit_settings`, migration 026), reprice or narrow; under 25 after two release cycles, stop new kit development. A release cycle is a calendar month after the launch month with a kits release (tags are `vYYYY.MM.N`).
+- `/admin/kits` shows sales outside Emruz (emruz.com addresses, `ADMIN_EMAILS` and the emails under Left out are not counted; staff add and remove those on the page, stored in `kit_excluded_emails`, migration 025): paying accounts by kit and plan, free to paid (accounts that ever connected an MCP app vs those that pay), purchase triggers, founder lifetime sold, free-to-paid per free skill (#139: accounts whose first call of that skill came before any purchase, how many bought a kit later and how many bought that skill's kit or the Kit Pass; read from `mcp_audit` `content_read` entries and `kit_entitlements`, so it covers the year the audit log keeps), and the review against the kill lines: under 20 paying at 90 days after the launch date (set on `/admin/kits`, stored in `kit_settings`, migration 026), reprice or narrow; under 25 after two release cycles, stop new kit development. A release cycle is a calendar month after the launch month with a kits release (tags are `vYYYY.MM.N`).
 - The results section on `/kits` stays hidden until `kitResults` in `src/content/kits.ts` has a published customer result, each with a link to where the customer published or approved it.
 
 ## Rate limits

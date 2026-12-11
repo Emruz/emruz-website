@@ -187,3 +187,51 @@ export function launchReview(launch: string | null, paying: number, cycles: numb
     cycleLine: state(cycles >= KILL_LINES.releaseCycles, KILL_LINES.cycles),
   };
 }
+
+/** First read of a skill by an account over MCP (from mcp_audit content_read). */
+export interface FirstCall { accountId: string; email: string; skill: string; at: Date }
+/** A purchased kit (kit_entitlements, source purchase), refunded and ended ones included. */
+export interface PurchaseAt { accountId: string; pack: string; at: Date }
+
+export interface FreeSkillConversion {
+  skill: string;
+  pack: string;
+  /** Accounts whose first call of this skill came before any purchase. */
+  started: number;
+  /** Of those, accounts that bought any kit after that first call. */
+  paid: number;
+  /** Of those, accounts that bought this skill's kit or the Kit Pass. */
+  samePack: number;
+  /** Whole percent paid of started, or null when none started. */
+  rate: number | null;
+}
+
+/**
+ * Free-to-paid conversion per free skill (#139), outside Emruz only. An account counts for a
+ * skill when its first call of that skill came before any purchase; it converted when it
+ * bought a kit later. Free skills with no calls are listed with zeros.
+ */
+export function freeSkillConversion(
+  free: { name: string; pack: string }[],
+  calls: FirstCall[],
+  purchases: PurchaseAt[],
+  internal: (email: string) => boolean,
+): FreeSkillConversion[] {
+  const bought = new Map<string, PurchaseAt[]>();
+  for (const p of purchases) (bought.get(p.accountId) ?? bought.set(p.accountId, []).get(p.accountId)!).push(p);
+  const packOf = new Map(free.map((f) => [f.name, f.pack]));
+  const rows = new Map(free.map((f) => [f.name, { skill: f.name, pack: f.pack, started: 0, paid: 0, samePack: 0, rate: null as number | null }]));
+  for (const c of calls) {
+    const row = rows.get(c.skill);
+    if (!row || internal(c.email)) continue;
+    const mine = bought.get(c.accountId) ?? [];
+    if (mine.some((p) => p.at <= c.at)) continue;
+    row.started++;
+    const after = mine.filter((p) => p.at > c.at);
+    if (after.length) row.paid++;
+    if (after.some((p) => p.pack === packOf.get(c.skill) || p.pack === 'all')) row.samePack++;
+  }
+  return [...rows.values()]
+    .map((r) => ({ ...r, rate: r.started ? Math.round((r.paid / r.started) * 100) : null }))
+    .sort((a, b) => b.started - a.started || a.pack.localeCompare(b.pack) || a.skill.localeCompare(b.skill));
+}

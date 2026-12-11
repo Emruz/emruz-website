@@ -1,8 +1,10 @@
 import 'server-only';
 import { db } from '../db';
 import { adminEmails } from '../config';
-import { releaseTags } from './content';
-import { isInternalEmail, launchReview, releaseCyclesSince, salesMetrics, type LaunchReview, type SalesMetrics } from './launch-core';
+import { currentBundle, releaseTags } from './content';
+import {
+  freeSkillConversion, isInternalEmail, launchReview, releaseCyclesSince, salesMetrics, type FreeSkillConversion, type LaunchReview, type SalesMetrics,
+} from './launch-core';
 import { lifetimeOffer } from './sales';
 import { siteSettings } from '../settings';
 
@@ -13,6 +15,8 @@ export async function launchReport(now = new Date(), tags?: string[]): Promise<{
   review: LaunchReview | null;
   launchDate: string | null;
   lifetime: { sold: number; cap: number; open: boolean };
+  /** Per free skill in the release being served; null when no release loads. */
+  freeConversion: FreeSkillConversion[] | null;
   excluded: { email: string; note: string | null; added_by: string; added_at: Date }[];
 }> {
   // Left out of the metrics on /admin/kits: staff, family, test accounts
@@ -44,11 +48,35 @@ export async function launchReport(now = new Date(), tags?: string[]): Promise<{
   const launchDate = (await siteSettings()).kitsLaunchDate;
   const cycles = launchDate ? releaseCyclesSince(launchDate, tags ?? (await releaseTags())) : 0;
   const offer = await lifetimeOffer(now);
+
+  // Free-to-paid per free skill (#139): first content_read of each skill per account, then purchases.
+  // mcp_audit keeps 365 days (purge-deleted), so this covers the last year.
+  let freeConversion: FreeSkillConversion[] | null = null;
+  const free = await currentBundle()
+    .then((b) => b.manifest.items.filter((i) => i.type === 'skill' && i.access === 'free').map((i) => ({ name: i.name, pack: i.pack })))
+    .catch(() => null);
+  if (free) {
+    const names = free.map((f) => f.name);
+    const calls = names.length ? await db()<{ account_id: string; email: string; skill: string; first_at: Date }[]>`
+      select m.account_id, a.email, m.detail->>'skill' as skill, min(m.at) as first_at
+      from mcp_audit m join accounts a on a.id = m.account_id
+      where m.kind = 'content_read' and m.detail->>'skill' = any(${names}::text[])
+      group by m.account_id, a.email, m.detail->>'skill'` : [];
+    const bought = await db()<{ account_id: string; pack: string; granted_at: Date }[]>`
+      select account_id, pack, granted_at from kit_entitlements where source = 'purchase'`;
+    freeConversion = freeSkillConversion(
+      free,
+      calls.map((c) => ({ accountId: c.account_id, email: c.email, skill: c.skill, at: new Date(c.first_at) })),
+      bought.map((p) => ({ accountId: p.account_id, pack: p.pack, at: new Date(p.granted_at) })),
+      (email) => isInternalEmail(email, leftOut),
+    );
+  }
   return {
     metrics,
     review: launchReview(launchDate, metrics.payingAccounts, cycles, now),
     launchDate,
     lifetime: { sold: offer.sold, cap: offer.cap, open: offer.open },
+    freeConversion,
     excluded,
   };
 }

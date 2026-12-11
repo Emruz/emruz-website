@@ -155,20 +155,25 @@ assert.deepEqual((await tool('search_skills', { query: 'founder' })).structuredC
 let got = await tool('get_skill', { name: 'testing-kit' });
 assert.match(got.content[0].text, /^# testing-kit/);
 assert.match(got.content[0].text, /lanes\/one\.md/, 'lists supporting files');
+// A paid skill on a free account: a next step naming the pack and the Kit Pass, not an error (#139)
+const upgrade = (r: { isError?: boolean; structuredContent?: { upgrade?: { pack: string } } }) => !r.isError && !!r.structuredContent?.upgrade;
 got = await tool('get_skill', { name: 'marketing-kit' });
-assert.equal(got.isError, true);
-assert.match(got.content[0].text, /Emruz marketing kit.*emruz\.test\/kits/s);
+assert.equal(got.isError, undefined, 'the upgrade message is not an error');
+assert.match(got.content[0].text, /paid skill in the Emruz marketing kit.*emruz\.test\/kits#kit-marketing/s);
+assert.match(got.content[0].text, /Emruz all kit.*emruz\.test\/kits#bundle/s, 'names the Kit Pass with a link');
+assert.equal(got.structuredContent.upgrade.pack, 'marketing');
+assert.ok(!/^# marketing-kit/.test(got.content[0].text), 'no skill text in the upgrade message');
 assert.ok(audits.includes('content_denied'));
-assert.equal((await tool('get_skill_file', { name: 'marketing-kit', path: 'SKILL.md' })).isError, true, 'files are checked too');
+assert.ok(upgrade(await tool('get_skill_file', { name: 'marketing-kit', path: 'SKILL.md' })), 'files are checked too');
 assert.equal((await tool('get_skill_file', { name: 'testing-kit', path: '../security/web-app-security/SKILL.md' })).isError, true, 'no path traversal');
 assert.equal((await tool('get_skill_file', { name: 'testing-kit', path: 'lanes/one.md' })).content[0].text, 'lane one');
 
 // Entitlement is checked on every call, not at sign-in: grant, then revoke
 ents = [{ pack: 'marketing', throughRef: null }];
 assert.match((await tool('get_skill', { name: 'marketing-kit' })).content[0].text, /^# marketing-kit/);
-assert.equal((await tool('get_skill', { name: 'web-app-security' })).isError, true, 'marketing only: no release kit');
+assert.ok(upgrade(await tool('get_skill', { name: 'web-app-security' })), 'marketing only: no release kit');
 ents = [];
-assert.equal((await tool('get_skill', { name: 'marketing-kit' })).isError, true, 'revoked takes effect on the next call');
+assert.ok(upgrade(await tool('get_skill', { name: 'marketing-kit' })), 'revoked takes effect on the next call');
 
 // Resources follow the same rule
 ents = [{ pack: 'founder', throughRef: null }];
@@ -179,10 +184,10 @@ assert.equal((await call('resources/read', { uri: 'emruz-kits://skill/marketing-
 
 // Product Kit (#81): its own entitlement or the bundle serves it
 ents = [];
-assert.equal((await tool('get_skill', { name: 'architecture-panel' })).isError, true, 'paid without an entitlement');
+assert.ok(upgrade(await tool('get_skill', { name: 'architecture-panel' })), 'paid without an entitlement');
 ents = [{ pack: 'product', throughRef: null }];
 assert.match((await tool('get_skill', { name: 'architecture-panel' })).content[0].text, /^# architecture-panel/);
-assert.equal((await tool('get_skill', { name: 'marketing-kit' })).isError, true, 'product only: no marketing kit');
+assert.ok(upgrade(await tool('get_skill', { name: 'marketing-kit' })), 'product only: no marketing kit');
 ents = [{ pack: 'all', throughRef: null }];
 assert.match((await tool('get_skill', { name: 'architecture-panel' })).content[0].text, /^# architecture-panel/, 'bundle covers product');
 

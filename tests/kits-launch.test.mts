@@ -145,7 +145,7 @@ assert.match(page, /primaryCta=\{\{ label: 'Start free', href: '#connect' \}\}/)
 assert.doesNotMatch(page, /primaryCta=\{[^}]*See prices/, 'See prices is not the primary');
 assert.match(page, /id="overview"[\s\S]*Start free[\s\S]*id="how"/, 'start free in the banner');
 assert.doesNotMatch(page.slice(page.indexOf('id="overview"'), page.indexOf('id="how"')), /BuyButton|lifetime/, 'no second all-kits offer in the banner');
-assert.match(page, /Start with the free skills: testing, plus name, trademark and open-source license checks/);
+assert.match(page, /\{FREE_KIT_SUMMARY\} Each kit below lists its free skills\./, 'the banner card is the Free Kit (#139)');
 // One all-kits card: lifetime and this release side by side, each with its difference
 assert.match(page, /lifetime=\{o\.pack === BUNDLE_PACK \? lifetime : null\}/, 'lifetime only on the all-kits card');
 assert.match(page, /Every release of every pack, including packs added later, while Emruz offers the kits\./);
@@ -193,7 +193,7 @@ assert.doesNotMatch(page, /name="trigger"/, 'no question on /kits: Stripe Checko
 assert.match(page, /name="offer"/);
 assert.match(page, /href="\/kits\/security"/);
 assert.match(page, /id="overview"/, 'overview band like the Motiv page');
-assert.match(page, /skills in the Release Kit are free to use/, 'Free to start says which skills are free');
+assert.match(page, /The \{FREE_KIT_NAME\} is 2 to 3 skills from every kit/, 'Free to start says which skills are free (#139)');
 assert.match(page, /kitResults\.length > 0 &&/, 'results hidden until there are published results');
 
 // Results: no placeholder claims. Each one links to where the customer published it.

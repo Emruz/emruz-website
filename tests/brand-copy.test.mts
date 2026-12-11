@@ -90,8 +90,8 @@ assert.match(kitsPage, /owned: '[^']*\. Find it in your account/, 'the owned not
 assert.match(kitsPage, /no_upgrade: '[^']*\. Choose Buy or Subscribe/, 'the no_upgrade notice gives a next step');
 
 const { buyLabel } = await import('../src/content/kits.ts');
-assert.equal(buyLabel({ pack: 'all', name: 'All kits' }, 'once'), 'Buy All kits', 'the bundle is named All kits');
-assert.equal(buyLabel({ pack: 'all', name: 'All kits' }, 'lifetime'), 'Buy All kits with lifetime updates', 'lifetime label matches the FAQ limit');
+assert.equal(buyLabel({ pack: 'all', name: 'Kit Pass' }, 'once'), 'Buy Emruz Kit Pass', 'the bundle is the Emruz Kit Pass (#139)');
+assert.equal(buyLabel({ pack: 'all', name: 'Kit Pass' }, 'lifetime'), 'Buy Emruz Kit Pass with lifetime updates', 'lifetime label matches the FAQ limit');
 
 for (const f of REVIEWED) assert.doesNotMatch(read(f), /testing kit/i, `${f}: the free Release Kit skills are called free skills`);
 

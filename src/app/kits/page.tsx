@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { Check, Plug, RefreshCw, ShieldCheck } from 'lucide-react';
 import { DetailHeader, Container, ConnectGuide, WorksWith } from '@/components';
-import { BUNDLE_PACK, buyLabel, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, LEAD_PACK, type KitOffer } from '@/content/kits';
+import {
+  BUNDLE_PACK, buyLabel, FREE_KIT_NAME, FREE_KIT_SUMMARY, KIT_PASS_NAME, KIT_PASS_ONCE_NOTE, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, LEAD_PACK, type KitOffer,
+} from '@/content/kits';
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
 import { lifetimeOffer } from '@/lib/server/kits/sales';
@@ -26,7 +28,7 @@ const notices: Record<string, string> = {
   no_upgrade: 'Upgrade is for owners of an earlier release of that kit. Choose Buy or Subscribe instead.',
   unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
   unavailable: "That option isn't available right now. Please try again later.",
-  lifetime_closed: 'The founder lifetime has closed. You can still buy All kits once or subscribe below.',
+  lifetime_closed: 'The founder lifetime has closed. You can still buy the Kit Pass once or subscribe below.',
   lifetime_held: 'Every founder lifetime place left is held by someone checking out. Places free up within 9 minutes if they don\'t pay, so try again shortly.',
   impersonating: "You're viewing as another account. Switch back to your own account to buy.",
 };
@@ -35,6 +37,8 @@ async function loadState() {
   const account = await currentAccount();
   let latest: string | null = null;
   const counts = new Map<string, { total: number; free: number }>();
+  // Free skills per pack, from access.yml in the release manifest (#139)
+  const freeSkills = new Map<string, string[]>();
   try {
     const b = await currentBundle();
     latest = b.ref;
@@ -46,6 +50,7 @@ async function loadState() {
         if (i.access === 'free') c.free++;
         counts.set(key, c);
       }
+      if (i.access === 'free') freeSkills.set(i.pack, [...(freeSkills.get(i.pack) ?? []), i.name]);
     }
   } catch {
     /* page still shows the offers */
@@ -54,7 +59,7 @@ async function loadState() {
   const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: '' }));
   // An account that already has lifetime (or an open staff grant of the bundle) is not offered it
   const lifetimeForMe = life.open && (!latest || canBuy(LIFETIME_PACK, 'lifetime', ents, latest, [], true).ok);
-  return { account, latest, counts, ents, life, lifetimeForMe };
+  return { account, latest, counts, freeSkills, ents, life, lifetimeForMe };
 }
 
 
@@ -107,7 +112,7 @@ function PriceRow({ price, period, children }: { price: number; period: string; 
 
 interface Lifetime { price: number; left: number; cap: number; until: string }
 
-/** The two ways to buy all kits outright, side by side with the difference in one line each (#115). */
+/** The two ways to buy the Kit Pass outright, side by side with the difference in one line each (#115). */
 function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lifetime: Lifetime; latest: string | null; open: boolean }) {
   const choice = 'flex flex-col rounded-lg border border-line p-4';
   return (
@@ -115,7 +120,7 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
       <div className={`${choice} border-2 border-primary`}>
         <p className="font-semibold text-heading">Lifetime</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
-        <p className="mt-1 text-sm text-body">Every release of every pack, including packs added later, while Emruz offers the kits.</p>
+        <p className="mt-1 text-sm text-body">{KIT_PASS_ONCE_NOTE} Every release of every pack, including packs added later, while Emruz offers the kits.</p>
         <p className="mt-1 text-xs text-muted">
           About {yearsOfYearly(lifetime.price, offer.prices.year)} years of the annual plan. Founder offer: {lifetime.left} of {lifetime.cap} places left, until {founderDay(lifetime.until)}.
         </p>
@@ -125,7 +130,7 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
         <p className="font-semibold text-heading">This release</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${offer.prices.once}</span> <span className="text-sm text-muted">once</span></p>
         <p className="mt-1 text-sm text-body">
-          Keeps {latest ? `release ${latest}` : 'the current release'}; upgrade to a later one for ${offer.prices.upgrade}.
+          {KIT_PASS_ONCE_NOTE} Keeps {latest ? `release ${latest}` : 'the current release'}; upgrade to a later one for ${offer.prices.upgrade}.
         </p>
         {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="once" /></div>}
       </div>
@@ -134,16 +139,18 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
 }
 
 function OfferCard({
-  offer, count, have, open, lead, wide, lifetime, latest,
+  offer, count, free, have, open, lead, wide, lifetime, latest,
 }: {
   offer: KitOffer;
   count?: { total: number; free: number };
+  /** Names of this pack's free skills, part of the Free Kit (#139). */
+  free?: string[];
   have: Holding | null;
   open: boolean;
   lead?: boolean;
   /** Full width with prices beside the description, like the lead card (the bundle, #81). */
   wide?: boolean;
-  /** All kits only, while the founder lifetime is open for this account. */
+  /** Kit Pass only, while the founder lifetime is open for this account. */
   lifetime?: Lifetime | null;
   latest?: string | null;
 }) {
@@ -153,7 +160,7 @@ function OfferCard({
   const owned = have?.state === 'latest';
   const upgradable = have?.state === 'held' && have.upgradable;
   return (
-    <div className={`flex flex-col rounded-xl border bg-page p-6 ${lead ? 'border-2 border-primary' : 'border-line'} ${split ? 'md:grid md:grid-cols-2 md:gap-10 md:p-8' : ''}`}>
+    <div id={`kit-${offer.pack}`} className={`scroll-mt-20 flex flex-col rounded-xl border bg-page p-6 ${lead ? 'border-2 border-primary' : 'border-line'} ${split ? 'md:grid md:grid-cols-2 md:gap-10 md:p-8' : ''}`}>
       <div>
         <div className="flex items-center gap-4">
           <PackLogo offer={offer} size={split ? 72 : 56} />
@@ -168,6 +175,11 @@ function OfferCard({
           </div>
         </div>
         <p className="mt-3 text-body">{offer.summary}</p>
+        {free && free.length > 0 && (
+          <p className="mt-3 text-sm text-body">
+            <span className="font-semibold text-heading">In the {FREE_KIT_NAME}:</span> {free.join(', ')}
+          </p>
+        )}
         <ul className="mt-4 space-y-1.5 text-sm text-body">
           {offer.covers.map((c) => (
             <li key={c} className="flex gap-2">
@@ -191,9 +203,12 @@ function OfferCard({
             ) : lifetime ? (
               <BundleChoices offer={offer} lifetime={lifetime} latest={latest ?? null} open={open} />
             ) : (
-              <PriceRow price={p.once} period="once">
-                {open && <BuyButton offer={offer} plan="once" primary />}
-              </PriceRow>
+              <>
+                <PriceRow price={p.once} period="once">
+                  {open && <BuyButton offer={offer} plan="once" primary />}
+                </PriceRow>
+                {offer.pack === BUNDLE_PACK && <p className="-mt-2 text-sm text-body">{KIT_PASS_ONCE_NOTE}</p>}
+              </>
             )}
             {lifetime && !upgradable && <p className="text-sm font-semibold text-heading">Or subscribe and always get the latest release</p>}
             <PriceRow price={p.month} period="a month">
@@ -216,12 +231,11 @@ function OfferCard({
 
 export default async function KitsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { notice } = await searchParams;
-  const { account, latest, counts, ents, life, lifetimeForMe } = await loadState();
+  const { account, latest, counts, freeSkills, ents, life, lifetimeForMe } = await loadState();
   const open = (await siteSettings()).kitsSalesOpen;
   const lead = kitOffers.find((o) => o.pack === LEAD_PACK);
   const bundle = kitOffers.find((o) => o.pack === BUNDLE_PACK);
   const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
-  const leadCount = counts.get(LEAD_PACK);
   const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
   // The founder lifetime sits in the all-kits card next to the one-time price (#115)
   const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: founderLeft(life.cap, life.sold), cap: life.cap, until: life.until } : null;
@@ -232,6 +246,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
       lead={isLead}
       wide={wide}
       count={counts.get(o.pack)}
+      free={o.pack === BUNDLE_PACK ? undefined : freeSkills.get(o.pack)}
       have={account && latest ? holding(o.pack, ents, latest) : null}
       open={open}
       lifetime={o.pack === BUNDLE_PACK ? lifetime : null}
@@ -265,13 +280,13 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <h2 className="text-3xl md:text-4xl font-bold leading-tight">Skills that make Claude check the work before it ships</h2>
             <p className="mt-4 text-lg text-on-dark">
               Four kits: the Release Kit for tests, security and launch checks, plus the Founder, Marketing and Product Kits. Start with
-              the free skills, then buy the kits you need or All kits.
+              the {FREE_KIT_NAME}, then buy the kits you need or the {KIT_PASS_NAME}: every kit, including packs added later.
             </p>
           </div>
           <div className="flex flex-col rounded-xl bg-on-dark/10 p-5 ring-1 ring-on-dark/20 lg:w-80">
-            {lead && <PackLogo offer={lead} size={48} />}
-            <h3 className="mt-3 text-lg font-bold">Start free</h3>
-            <p className="mt-1 text-sm text-on-dark">Start with the free skills: testing, plus name, trademark and open-source license checks. They&apos;re part of the Release Kit.</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-on-dark">Start free</p>
+            <h3 className="mt-1 text-lg font-bold">{FREE_KIT_NAME}</h3>
+            <p className="mt-1 text-sm text-on-dark">{FREE_KIT_SUMMARY} Each kit below lists its free skills.</p>
             <a href="#connect" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-page px-4 font-semibold text-primary hover:bg-surface-tint">
               Connect in a few minutes
             </a>
@@ -299,10 +314,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </div>
               <h3 className="font-semibold text-heading">Free to start</h3>
               <p className="mt-1 text-sm text-body">
-                {leadCount?.free
-                  ? `${leadCount.free} of the ${leadCount.total} skills in the Release Kit are free to use with any Emruz account, including testing and name, trademark and license checks.`
-                  : 'Some skills in the Release Kit are free to use with any Emruz account, including testing and name, trademark and license checks.'}{' '}
-                The rest of the Release Kit and the other kits are paid.
+                The {FREE_KIT_NAME} is 2 to 3 skills from every kit, free with any Emruz account. The rest of each kit is paid. If a
+                free account asks for a paid skill, the app says which kit has it.
               </p>
             </div>
             <div>
@@ -348,7 +361,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{kits.map((o) => card(o, o === lead))}</div>
             {bundle && (
               <div id="bundle" className="scroll-mt-20">
-                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">All kits</h3>
+                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">Kit Pass</h3>
                 {card(bundle, false, true)}
               </div>
             )}
@@ -403,7 +416,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">What is the founder lifetime?</dt>
               <dd className="mt-1 text-body">
-                While it&apos;s open, you can buy All kits once and get every release of every pack, including packs added later, for as long as Emruz
+                While it&apos;s open, you can buy the Kit Pass once and get every release of every pack, including packs added later, for as long as Emruz
                 offers the kits. If Emruz ever
                 stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s a founder offer: limited places, and it
                 closes on the date shown or when the places run out, whichever comes first. If you already subscribe, cancel your subscription from your account after you buy.
@@ -426,6 +439,14 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               <dd className="mt-1 text-body">
                 Yes. The <Link href="/kits/security" className="underline">security and data statement</Link> covers sign-in, what apps can
                 do, token lifetimes, what is stored, the audit log, rate limits and hosting.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">What support comes with the {FREE_KIT_NAME}?</dt>
+              <dd className="mt-1 text-body">
+                {FREE_KIT_NAME} users get help from the connect steps on this page, the{' '}
+                <Link href="/kits/security" className="underline">security and data statement</Link> and the skill instructions themselves. Email
+                support is for paying customers.
               </dd>
             </div>
             <div>

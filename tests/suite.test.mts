@@ -158,3 +158,14 @@ for (const t of ['$29 per month', '$279 per year', '$799 once', 'Renewals and ca
 assert.match(read('src/components/Footer.tsx'), /href: '\/suite'/);
 
 console.log('suite tests passed');
+
+// ---------- One suite per account at the webhook (Ship B security review) ----------
+{
+  const s = flat(read('src/lib/server/stripe.ts'));
+  assert.match(s, /edition === 'suite' && stripeSub && accountId && !\(await checkoutRecorded\(session\.id\)\)/, 'duplicate check skips a retried webhook');
+  assert.match(s, /if \(await hasLiveSuite\(accountId\)\) \{ await refundDuplicateSuite\(session, stripeSub, email, accountId\); return; \}/, 'second suite is not recorded');
+  assert.ok(s.indexOf('refundDuplicateSuite(session') < s.indexOf('insert into subscriptions (subscription_id, account_id, customer_email, plan, status, period_end, seats, stripe_customer_id'), 'checked before the insert');
+  assert.match(s, /subscriptions\.cancel\(stripeSub\)/);
+  assert.match(s, /idempotencyKey: `suite-duplicate-\$\{session\.id\}`/, 'refund is idempotent');
+  assert.match(s, /logEvent\('suite_duplicate_refunded'/);
+}

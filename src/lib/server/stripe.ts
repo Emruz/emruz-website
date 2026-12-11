@@ -111,6 +111,16 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     end = periodEnd(sub);
   }
 
+  // One suite per account: a second one paid from another tab passed the checkout check, so it is
+  // cancelled and refunded in full (Ship B security review). A retried webhook finds its own row and skips this.
+  if (edition === 'suite' && stripeSub && accountId && !(await checkoutRecorded(session.id))) {
+    const { hasLiveSuite } = await import('./suite');
+    if (await hasLiveSuite(accountId)) {
+      await refundDuplicateSuite(session, stripeSub, email, accountId);
+      return;
+    }
+  }
+
   const subscriptionId = newSubscriptionId();
   const rows = await db()<{ id: string }[]>`
     insert into subscriptions (subscription_id, account_id, customer_email, plan, status, period_end, seats,
@@ -131,6 +141,31 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     if (offer && offer.sold > offer.places) void securityEvent('motiv_lifetime_over_cap', { sold: offer.sold, places: offer.places });
   }
   await welcomeEmail(email, subscriptionId, plan, edition);
+}
+
+async function checkoutRecorded(checkoutSession: string): Promise<boolean> {
+  return (await db()`select 1 from subscriptions where stripe_checkout_session = ${checkoutSession} limit 1`).length > 0;
+}
+
+/** Cancel a second Emruz Suite subscription and refund its first payment (Ship B security review). */
+async function refundDuplicateSuite(session: Stripe.Checkout.Session, stripeSub: string, email: string, accountId: string) {
+  await stripe().subscriptions.cancel(stripeSub).catch((e: { code?: string }) => {
+    // Already cancelled by an earlier attempt of this webhook
+    if (e?.code !== 'resource_missing' && !/canceled/i.test(String((e as Error)?.message))) throw e;
+  });
+  const invoice = id(session.invoice);
+  const payments = invoice ? await stripe().invoicePayments.list({ invoice, limit: 1 }) : null;
+  const paymentIntent = id(payments?.data[0]?.payment?.payment_intent);
+  if (paymentIntent) await stripe().refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `suite-duplicate-${session.id}` });
+  await logEvent('suite_duplicate_refunded', { checkout: session.id, subscription: stripeSub, refunded: !!paymentIntent }, { accountId, actor: 'stripe' });
+  // No payment found (a 100% promotion code, or the lookup failed): nothing to refund automatically
+  if (!paymentIntent) console.error(`suite duplicate ${session.id}: no payment to refund; check it in Stripe`);
+  await sendEmail(
+    email,
+    'Your second Emruz Suite payment is refunded',
+    'Your account already has Emruz Suite, so we cancelled the second subscription and refunded its payment in full. Nothing changes on the one you have.\n\nEmruz',
+    { kind: 'purchase' },
+  ).catch((e) => console.error('suite duplicate refund email failed', e));
 }
 
 export async function onSubscriptionChanged(sub: Stripe.Subscription) {

@@ -48,3 +48,12 @@ Stay on Free. The repo is public, so the plan already gives the Full tier.
 4. Local: `scripts/install-hooks.sh` in your checkout (needs `brew install gitleaks`). Revoke any classic `repo` token; set up a mirror backup.
 
 Rollback is now a revert on a branch plus a PR. The hook blocks direct pushes to main.
+
+## Release update, 2026-12-10 (Ship A)
+
+Repo Emruz/emruz-website, public, organization, Free plan. Enforcement tier unchanged (Full).
+- Ruleset "main protection" active: deletion and force push blocked, PR required, required checks: npm audit and lint, Secret scan, tests, security-scan, dependency-review, codeql (javascript-typescript), codeql (actions), pr-review-record. Pass, no drift since 2026-11-21.
+- Secret scanning and push protection on; Dependabot security updates on. Non-provider patterns and validity checks off (owner choice).
+- Dependabot alerts open: 3, all cross-spawn (dev). Fixed on this branch; they close when the batch merges.
+- CI: actions/setup-node 7.2.0 pinned by SHA in checks.yml and security.yml (#165 folded in).
+- Not checked from this session: code scanning alert count (API not reachable here). Owner: open Security > Code scanning after the PR checks.

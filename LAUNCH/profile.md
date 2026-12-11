@@ -6,12 +6,12 @@ Saved by /launch-kit. Answers come from the owner's survey and a repo scan on th
 
 | Question | Answer |
 |---|---|
-| Stage | Release update since last audit (2026-11-21; first audit 2026-11-14) |
+| Stage | Release update since last audit (2026-12-10, Ship A only; 2026-11-21; first audit 2026-11-14). Full re-audit due (#172) |
 | Type | Web app (accounts, client workbench, billing) plus Motiv desktop app (separate repo, distributed separately) |
 | Markets | US-California, other US, EU, UK |
-| Data collected | Accounts, contact forms, newsletter, payments. Also evidence file uploads and security event logs (found in scan). |
+| Data collected | Accounts, contact forms, newsletter, payments, waiting lists, customer chat and leads, Motiv crash reports, Motiv update checks and upgrade results (daily totals). Also evidence file uploads and security event logs. |
 | Money | Subscription plus one-time (Motiv monthly, annual, lifetime) |
-| AI | None in this repo. Motiv's on-device AI is a separate product (see Scan notes). |
+| AI | Server-side model for the customer chat (@huggingface/transformers, src/modules/chat); not reviewed yet (#172). Motiv's on-device AI is a separate product. |
 | How it ships | Hosted (Netlify) plus desktop installers (Motiv, Mac and Windows) |
 | Name | Not checked (Emruz, Motiv) |
 | Security review | Recent review, fixes done. No findings file on disk; commits Security E1 to E10 are the fixes. |
@@ -29,7 +29,7 @@ Saved by /launch-kit. Answers come from the owner's survey and a repo scan on th
 
 ## Scan notes
 
-- **Stack:** Next.js 16.4.6, React 19.3.1, TypeScript 6, Tailwind 4. Postgres via Netlify Database (migrations 001 to 014). Netlify Functions (`netlify/functions/purge-deleted.mts`) and Netlify Blobs for avatars.
+- **Stack (2026-12-10):** Next.js 16.5.0, migrations to 049. **Earlier:** Next.js 16.4.6, React 19.3.1, TypeScript 6, Tailwind 4. Postgres via Netlify Database (migrations 001 to 014). Netlify Functions (`netlify/functions/purge-deleted.mts`) and Netlify Blobs for avatars.
 - **Hosting:** Netlify, production URL https://emruz.com (`netlify.toml`).
 - **Auth:** Email sign-in links via Resend. OAuth for Google, Microsoft, and Apple (Apple not yet configured per open-items). Custom OAuth client on jose and Node crypto (commit 4353b05).
 - **Payments:** Stripe (checkout, customer portal, webhook at `src/app/api/stripe/webhook/route.ts`). Sandbox keys still in use; live cutover is a go-live item in `docs/open-items.md`.

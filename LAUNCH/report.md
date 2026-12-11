@@ -4,6 +4,28 @@ Run by /launch-kit on branch `launch-audit`, 2026-11-14. Base commit `4353b05`; 
 
 Changelog: [`LAUNCH/changelog.md`](changelog.md)
 
+## Release update, Ship A v26.12.4 (2026-12-10)
+
+Run by /launch-kit on `feature/161-source-sans-3`, fix and draft mode, **scoped to Ship A** (`main...HEAD`, 16 issues). A full re-audit is due for everything shipped since 2026-11-23 (new product type: chat for other organizations, server-side AI model, MCP OAuth server) and is tracked in #172.
+
+| Kit | Result |
+|---|---|
+| compliance-drift-check | 9 change groups: 7 pass, 2 fixed (export, waiting list confirm); ROPA open (#172). LAUNCH/drift-2026-12-10.md |
+| repo-kit | Full tier, no drift. 3 Dependabot alerts (cross-spawn, dev) fixed on the branch. LAUNCH/repo-report.md |
+| ip-kit (attribution-check) | Commits clean (35, identity checked). 3 images carry provenance stamps, shipped before Ship A: public/home/kits.png and public/home/motiv.png (C2PA caBX), src/app/apple-icon.png (tIME). Open |
+| testing-kit (release) | 54 of 54 test files, type check and lint pass; build and security scan not run here (owner's Mac). LAUNCH/test-report.md |
+| web-app-security (Ship A) | 0 Critical, 0 High, 0 Medium; 2 Low fixed, 2 Info (1 fixed, 1 accepted). LAUNCH/security-findings.md (local only) |
+| app-prelaunch-check | 12 rows updated: 7 pass, 3 fixed, 1 open, 1 not re-checked. LAUNCH/prelaunch-checklist.md |
+
+Top risks, highest first:
+1. Nine releases since 2026-11-23 had no security or compliance review (#172).
+2. ROPA and the privacy-law checklist don't cover anything since 2026-11-23 (#172).
+3. Three images on the site carry provenance stamps.
+4. Security scan (semgrep, gitleaks) last written 2026-11-22; run it before ship.
+5. Lawyer question 19: whether the new terms wording on the founder hold and automatic refund is enough.
+
+Owner to-dos: run `scripts/security-scan.sh --report LAUNCH/security-scan.md` before ship; regenerate the three images from their sources without metadata; check Security > Code scanning after the PR checks.
+
 ## Release update (2026-11-21)
 
 Run by /launch-kit on branch `launch-audit`: release update, fix mode. Kits run: compliance-drift-check, repo-kit. Others skipped (no full re-audit due).

@@ -108,6 +108,8 @@ assert.match(read('src/app/kits/page.tsx'), /places left, until/);
 const terms = flat(read('src/app/terms/page.tsx'));
 assert.match(terms, /Every lifetime plan Emruz sells is a founder offer/, 'terms section 3');
 assert.match(terms, /stops selling when its places run out or after its closing date, whichever comes first/);
+assert.match(terms, /a place is held for you for 9 minutes/, 'terms describe the checkout hold (#125)');
+assert.match(terms, /we refund your payment in full\s+automatically/, 'terms describe the refund past the places');
 assert.match(terms, /reservations close on the closing date shown on the Motiv Brain page or when the places run out/, 'terms Brain reservation');
 assert.match(terms, /beta tester&apos;s lifetime licence is a founder offer/, 'terms beta tester lifetime');
 

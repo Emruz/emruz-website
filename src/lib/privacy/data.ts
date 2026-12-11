@@ -193,6 +193,15 @@ const core: PrivacySection[] = [
       (await tx`delete from ask_emruz where account_id = ${s.accountId}`).count,
   },
   {
+    key: 'email_changes',
+    // Email address changes (#157); removed by eraseSubject below, with the sign-in tokens
+    export: async (sql, s) =>
+      sql`select action, email, from_email, requested_by, created_at, approved_at, confirmed_at, cancelled_at, cancel_reason, refused_at
+          from email_changes where lower(email) = any(${emailsOf(s)})${s.accountId ? sql` or account_id = ${s.accountId}` : sql``}
+          order by created_at`,
+    erase: async () => 0,
+  },
+  {
     key: 'privacy_requests',
     // Kept two years as a record of how each request was handled
     export: async (sql, s) =>

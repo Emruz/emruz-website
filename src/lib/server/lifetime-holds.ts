@@ -2,7 +2,7 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { db, logEvent } from './db';
 import { sendEmail } from './email';
-import { closeNeeded, holdText, HOLD_MINUTES, type HoldOffer } from './lifetime-holds-core';
+import { closeNeeded, HOLD_MINUTES, type HoldOffer } from './lifetime-holds-core';
 import { stripe } from './stripe';
 
 export { holdText, HOLD_MINUTES, type HoldOffer } from './lifetime-holds-core';

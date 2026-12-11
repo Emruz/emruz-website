@@ -328,6 +328,11 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.deepEqual(await w.confirmWaitlistUpdate(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, tu), tu), { ok: false, reason: 'invalid' }, 'a join link does not apply changes');
   assert.equal(st.queries.length, 0);
   assert.match(read('src/app/waitlist/update/page.tsx'), /robots: \{ index: false \}/);
+  // Opening the emailed link applies nothing: the page only posts the button (scanners open links)
+  const upd = read('src/app/waitlist/update/page.tsx');
+  assert.doesNotMatch(upd, /confirmWaitlistUpdate\(/, 'the page does not apply the change on GET');
+  assert.match(upd, /<form action=\{confirmWaitlistUpdateAction\}>/);
+  assert.match(read('src/app/waitlist/actions.ts'), /export async function confirmWaitlistUpdateAction[\s\S]*confirmWaitlistUpdate\(/);
 
   // Notify the list: once, to confirmed members who haven't left, logged
   reset();

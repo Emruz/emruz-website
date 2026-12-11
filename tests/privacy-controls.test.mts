@@ -90,7 +90,7 @@ const data = await import('../src/lib/privacy/data.ts');
   const subject = { accountId: '00000000-0000-4000-8000-000000000001', emails: ['a@b.co'] };
 
   const out = await data.exportSubject(sql, subject);
-  for (const key of ['account', 'sign_in_methods', 'addresses', 'self_assessments', 'messages', 'newsletter', 'waitlists', 'purchases', 'connected_apps', 'activity', 'privacy_requests']) {
+  for (const key of ['account', 'sign_in_methods', 'addresses', 'self_assessments', 'messages', 'newsletter', 'waitlists', 'purchases', 'connected_apps', 'activity', 'email_changes', 'privacy_requests']) {
     assert.ok(key in out, `export has ${key}`);
   }
 

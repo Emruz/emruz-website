@@ -7,7 +7,7 @@ import { rateLimit } from '@/lib/server/db';
 import { isAiTools } from '@/lib/launch-shared';
 import { cleanSource } from '@/lib/server/launch/core';
 import { EMAIL_RE } from '@/lib/server/newsletter';
-import { joinWaitlist, leaveWaitlist, waitlistProduct } from '@/lib/server/waitlist';
+import { confirmWaitlistUpdate, joinWaitlist, leaveWaitlist, waitlistProduct } from '@/lib/server/waitlist';
 
 export type WaitlistState = { status: 'idle' | 'check' | 'invalid' | 'limited' | 'error' };
 
@@ -47,4 +47,10 @@ export async function leaveWaitlistAction(form: FormData): Promise<void> {
   const sig = String(form.get('sig') || '');
   await leaveWaitlist(id, sig);
   redirect(`/waitlist/leave?id=${encodeURIComponent(id)}&sig=${encodeURIComponent(sig)}`);
+}
+
+/** Apply a member's confirmed changes (#125): only from the page's button (a POST), so a mail scanner opening the link changes nothing. */
+export async function confirmWaitlistUpdateAction(form: FormData): Promise<void> {
+  const r = await confirmWaitlistUpdate(String(form.get('id') || ''), String(form.get('sig') || ''), String(form.get('t') || ''));
+  redirect(`/waitlist/update?result=${r.ok ? 'saved' : r.reason}`);
 }

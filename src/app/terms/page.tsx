@@ -11,7 +11,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of service"
       summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations and Emruz kits."
-      updated="7 December 2026"
+      updated="10 December 2026"
       path="/terms"
     >
       <p>
@@ -99,6 +99,11 @@ export default function TermsPage() {
         both shown where it is sold, and stops selling when its places run out or after its closing date, whichever
         comes first. Emruz may add places or move the closing date; it won&apos;t sell a lifetime plan after the offer
         has closed. A lifetime plan you already hold is not affected when the offer closes.
+      </p>
+      <p>
+        When you start a lifetime checkout, a place is held for you for 9 minutes; the payment page shows when the
+        hold ends. If you pay after that and the last places sold in the meantime, we refund your payment in full
+        automatically and tell you by email. No licence is issued for a refunded payment.
       </p>
       <p>
         A lifetime plan is a perpetual licence. Pro does not expire and keeps working after Emruz ends support

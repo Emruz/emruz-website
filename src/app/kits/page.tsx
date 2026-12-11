@@ -360,8 +360,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           <BuyForm open={open}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{kits.map((o) => card(o, o === lead))}</div>
             {bundle && (
-              <div id="bundle" className="scroll-mt-20">
-                <h3 className="mt-10 mb-4 text-xl font-bold text-heading">Kit Pass</h3>
+              <div id="bundle" className="mt-10 scroll-mt-20">
                 {card(bundle, false, true)}
               </div>
             )}

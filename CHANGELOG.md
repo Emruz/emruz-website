@@ -7,6 +7,7 @@ Releases are numbered vYY.MM.#: the two-digit year and month, then the release n
 ## v26.12.9
 
 - Session timers and idle sign-out (#177): admin, workbench and partner pages no longer ask `/api/me` every minute. They ask on page load, before a form is submitted and when the tab comes back into focus (at most once a minute). `/api/me` now also returns when the session ends (`expiresAt`), when step-up lapses (`stepUpAt`) and the idle period (`idleMinutes`); existing fields are unchanged and Motiv doesn't call it. A timer shows the "sign in again" banner at the earlier of the two. Input within 15 minutes of the server's idle limit sends one `POST /api/session/touch` (one read, at most one update) to keep a working admin signed in past the 2-hour server limit, about one request per 105 minutes of work instead of one a minute; an idle tab sends none. After **Idle sign-out (minutes)** with no typing, clicking or scrolling in any open tab (new **Sign-in** group on `/admin/settings`, default 30, 5 to 480, no migration), the tab saves its unsaved changes, ends the session on the server and goes to sign-in, then returns to the page. Partner pages now keep drafts and check the sign-in before submitting too. `tests/session-idle.test.mts` checks it.
+- Dependencies (Dependabot #153): next and eslint-config-next 16.5.1.
 
 ## v26.12.8
 

@@ -273,6 +273,8 @@ export interface Mail { to: string; subject: string; text: string }
 export async function sendInChunks<Row extends { id: string }>(opts: {
   claim: (n: number) => Promise<Row[]>;
   unclaim: (ids: string[]) => Promise<unknown>;
+  /** Marks rows as sent once their batch went, when claim only reserves them. */
+  confirm?: (ids: string[]) => Promise<unknown>;
   mail: (row: Row) => Mail;
   send: (mails: Mail[]) => Promise<number>;
   more?: () => boolean;
@@ -294,6 +296,7 @@ export async function sendInChunks<Row extends { id: string }>(opts: {
       failed += rows.length;
       break;
     }
+    if (opts.confirm) await opts.confirm(rows.map((r) => r.id));
     sent += n;
     if (rows.length < CHUNK) break;
   }

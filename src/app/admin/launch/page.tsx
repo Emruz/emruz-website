@@ -249,7 +249,7 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                               <td className="py-2 pr-4">{fmtDate(r.charged_at)}</td>
                               <td className="max-w-xs py-2 text-danger-strong">
                                 {r.charge_error ? `Charge failed ${r.charge_attempts}×: ${r.charge_error}` : ''}
-                                {view.offer.closed_at && r.status === 'reserved' && !r.notice_sent_at ? 'No announcement yet' : ''}
+                                {view.offer.closed_at && r.status === 'reserved' && (!r.notice_sent_at || !Number.isFinite(new Date(r.notice_sent_at).getTime())) ? 'No announcement yet' : ''}
                               </td>
                             </tr>
                           ))}

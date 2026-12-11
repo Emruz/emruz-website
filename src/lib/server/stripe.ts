@@ -106,8 +106,10 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       ${id(session.customer)}, ${stripeSub}, ${stripeSub ? null : id(session.payment_intent)}, ${session.id})
     on conflict (stripe_checkout_session) do nothing
     returning id`;
-  if (!rows.length) return; // already handled
-  await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
+  // A retried lifetime webhook (the first attempt failed after the insert) still runs the hold and refund step;
+  // completeHold and the refund are idempotent (Ship A review, logic-A1)
+  if (!rows.length && plan !== 'lifetime') return; // already handled
+  if (rows.length) await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
   if (plan === 'lifetime') {
     // A place was held while checkout was open (#125); a late payment past the places is refunded
     const hold = await completeHold(session.id);

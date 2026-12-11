@@ -65,7 +65,7 @@ const lower = (e: string) => e.trim().toLowerCase();
 const link = (op: 'approve' | 'confirm' | 'cancel', token: string) => `${SITE_URL}/auth/email-change?op=${op}&token=${token}`;
 
 /** Cancel whatever is still pending on the account (a new change replaces it). */
-async function cancelPending(accountId: string, reason: 'replaced' | 'admin') {
+async function cancelPending(accountId: string, reason: 'replaced' | 'admin' | 'refused') {
   await db()`
     update email_changes set cancelled_at = now(), cancel_reason = ${reason}
     where account_id = ${accountId} and confirmed_at is null and cancelled_at is null`;
@@ -202,6 +202,13 @@ export async function confirmEmailChange(token: string, signedInAccountId: strin
     await db()`update email_changes set confirmed_at = null, cancelled_at = now(), cancel_reason = 'taken' where id = ${c.id}`;
     return 'taken';
   }
+  // Support changed it because the old mailbox is lost: that address stops signing in, and every session ends,
+  // so whoever holds the old mailbox or a session is out (Ship A review, sens-A2)
+  if (c.requested_by !== 'self' && makeDefault && c.from_email !== c.email) {
+    await db()`delete from identities where account_id = ${c.account_id} and provider = 'email' and lower(email) = ${c.from_email}`;
+    await db()`delete from sessions where account_id = ${c.account_id}`;
+    await logEvent('email_change_old_address_removed', { change: c.id }, { accountId: c.account_id });
+  }
   if (makeDefault && c.from_email !== c.email) {
     await sendEmail(
       c.from_email,
@@ -225,6 +232,8 @@ export async function refuseEmailChange(token: string, ip: string | null = null)
     returning *`;
   if (!c) return 'invalid';
   const applied = !!c.confirmed_at;
+  // Whoever started it may have asked again since: a newer pending change stops too (Ship A review, edge-B2)
+  await cancelPending(c.account_id, 'refused');
   // Whoever started it may hold a session on the account: sign every session out
   await db()`delete from sessions where account_id = ${c.account_id}`;
   await logEvent('email_change_refused', { action: c.action, applied }, { accountId: c.account_id });
@@ -254,7 +263,7 @@ export async function adminStartEmailChange(adminEmail: string, accountId: strin
     insert into email_changes (account_id, action, email, from_email, requested_by, note, approved_at)
     values (${accountId}, 'default', ${email}, ${lower(a.email)}, ${`admin:${adminEmail}`}, ${note.slice(0, 500)}, now())
     returning *`;
-  await logEvent('email_change_by_support', { email, note: c.note }, { accountId, actor: `admin:${adminEmail}` });
+  await logEvent('email_change_by_support', { email, change: c.id }, { accountId, actor: `admin:${adminEmail}` });
   const sent = await sendConfirm(c);
   if (sent === 'confirm_sent') {
     await sendEmail(

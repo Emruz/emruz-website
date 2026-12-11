@@ -176,6 +176,16 @@ const change = (o: Record<string, unknown> = {}) => ({
   const c = change({ action: 'default', requested_by: 'admin:boss@emruz.com' });
   reset([c], [c], [{ email: 'old@x.com' }]);
   assert.equal(await ec.confirmEmailChange('tok', null), 'default');
+  // Ship A review, sens-A2: the lost mailbox stops signing in and every session ends
+  const qs = st.queries.map((q) => flat(q.q));
+  assert.ok(qs.some((q) => /delete from identities where account_id = \? and provider = 'email' and lower\(email\) = \?/.test(q)), 'old email sign-in removed');
+  assert.ok(qs.some((q) => /delete from sessions where account_id = \?/.test(q)), 'sessions end');
+}
+{
+  // A change the owner made keeps the old address's sign-in (it is still theirs)
+  reset([change({ action: 'default' })], [change({ action: 'default' })], [{ email: 'old@x.com' }]);
+  assert.equal(await ec.confirmEmailChange('tok', ACC), 'default');
+  assert.ok(!st.queries.some((q) => /delete from (identities|sessions)/.test(q.q)));
 }
 
 // "Not you?": cancels, logs and alerts
@@ -185,8 +195,11 @@ const change = (o: Record<string, unknown> = {}) => ({
   const q = flat(st.queries[0].q);
   assert.match(q, /set refused_at = now\(\), cancel_hash = null/, 'used once');
   assert.match(q, /refused_at is null and created_at > now\(\) - make_interval\(hours => \?\)/);
-  assert.match(flat(st.queries[1].q), /delete from sessions where account_id = \?/, 'signs the account out everywhere');
-  assert.equal(st.queries[1].values[0], ACC);
+  // Ship A review, edge-B2: every pending change on the account stops, not only this one
+  assert.match(flat(st.queries[1].q), /update email_changes set cancelled_at = now\(\), cancel_reason = \? where account_id = \? and confirmed_at is null and cancelled_at is null/);
+  assert.deepEqual(st.queries[1].values, ['refused', ACC]);
+  assert.match(flat(st.queries[2].q), /delete from sessions where account_id = \?/, 'signs the account out everywhere');
+  assert.equal(st.queries[2].values[0], ACC);
   assert.equal(st.security[0].kind, 'email_change_refused');
   assert.equal(st.security[0].detail.applied, false);
   assert.equal(st.events[0].kind, 'email_change_refused');
@@ -209,6 +222,7 @@ const change = (o: Record<string, unknown> = {}) => ({
   assert.ok(ins.values.includes('admin:boss@emruz.com'));
   assert.deepEqual(st.emails.map((m) => m.to), ['new@x.com', 'Old@x.com'], 'confirmation to the new address, notice to the old');
   assert.equal(st.events[0].kind, 'email_change_by_support');
+  assert.ok(!('note' in st.events[0].detail), 'the identity check note stays with the change, not in the events log');
 }
 {
   reset([{ email: 'old@x.com' }], [{ '?column?': 1 }]);

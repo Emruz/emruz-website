@@ -10,7 +10,9 @@ export function safeNext(next: unknown, fallback = '/'): string {
   if (typeof next !== 'string' || !next.startsWith('/') || next.startsWith('//') || UNSAFE.test(next)) return fallback;
   try {
     const u = new URL(next, BASE);
-    return u.origin === BASE ? `${u.pathname}${u.search}${u.hash}` : fallback;
+    // Dot segments resolve after the raw check: "/..//evil.example" parses to pathname "//evil.example"
+    if (u.origin !== BASE || u.pathname.startsWith('//')) return fallback;
+    return `${u.pathname}${u.search}${u.hash}`;
   } catch {
     return fallback;
   }

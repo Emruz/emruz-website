@@ -11,7 +11,9 @@ const FAKES: Record<string, string> = {
   'server-only': 'export {};',
   '../config': `export const SITE_URL = 'https://emruz.test';`,
   '../db': `export const db = () => { const f = ${SQL}; f.begin = async (fn) => fn(${SQL}); return f; };
-    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };`,
+    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };
+    export const rateLimit = async () => true;`,
+  '../alerts': `export const securityEvent = async (kind, detail) => { ${g}.events.push({ kind: 'security:' + kind, detail }); };`,
   '../email': `export const sendEmail = async (to, subject, body) => { ${g}.emails.push({ to, subject, body }); };
     export const sendEmailBatch = async (mails) => { ${g}.batches.push(mails); return mails.length; };`,
   '../lease': `export const signingKey = () => { if (globalThis.__signing?.fail) throw new Error('MOTIV_LICENSE_PRIVATE_KEY is not set'); return { key: ${g}.key, kid: 'k1' }; };`,

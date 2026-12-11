@@ -20,6 +20,11 @@ for (const bad of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '
   assert.equal(safeNext(bad), '/', `rejects ${JSON.stringify(bad)}`);
 }
 assert.equal(safeNext(decodeURIComponent('%09/evil.example')), '/', '?next=%09/evil.example goes home');
+// Dot segments that resolve to a protocol-relative path (review of Ship A, sens-A1)
+for (const bad of ['/..//evil.example', '/.//evil.example', '/%2e%2e//evil.example', '/a/..//evil.example', '/a/../..//evil.example']) {
+  assert.equal(safeNext(bad), '/', `${bad} goes home`);
+}
+assert.equal(safeNext('/a/../kits'), '/kits', 'an ordinary dot segment still resolves on the site');
 assert.equal(safeNext('/kits?x=1'), '/kits?x=1');
 assert.equal(safeNext('/a/../kits'), '/kits', 'the resolved path, never another origin');
 assert.equal(safeNext('/kits?next=https://evil.example'), '/kits?next=https://evil.example', 'a URL in the query stays a query');

@@ -11,7 +11,9 @@ const FAKES: Record<string, string> = {
   'server-only': 'export {};',
   '../config': `export const SITE_URL = 'https://emruz.test';`,
   '../db': `export const db = () => { const f = ${SQL}; f.begin = async (fn) => fn(${SQL}); return f; };
-    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };`,
+    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };
+    export const rateLimit = async () => true;`,
+  '../alerts': `export const securityEvent = async (kind, detail) => { ${g}.events.push({ kind: 'security:' + kind, detail }); };`,
   '../email': `export const sendEmail = async (to, subject, body, opts) => { if (${g}.emailFails) throw new Error('Resend down'); ${g}.emails.push({ to, subject, body, opts }); return 'send'; };
     export const sendEmailBatch = async (mails) => { ${g}.batches.push(mails); return ${g}.batchSends.length ? ${g}.batchSends.shift() : mails.length; };`,
   '../lease': `export const signingKey = () => ({ key: null, kid: 'k1' });`,
@@ -205,22 +207,30 @@ const chargeRow = (o: Record<string, unknown> = {}) => ({
   id: 'res1', product: 'motiv-brain', price_cents: 19900, stripe_customer_id: 'cus_1', stripe_payment_method_id: 'pm_1', invoice_id: null, ...o,
 });
 {
-  // The Stripe price no longer matches the locked price: refused, counted, error kept
+  // The founder price is missing or changed: nothing is claimed or counted, charges pause with an alert (Ship A review, edge-A3)
   reset({ 'prices.list': price(24900) });
-  st.rows.push([launched], [chargeRow()], [{ charge_attempts: 1, invoice_id: null }], [], []);
+  st.rows.push([launched], [], []);
+  const paused = await offer.runLaunchTick(NOW);
+  assert.equal(paused.charged + paused.failed, 0);
+  assert.ok(!q(/set status = 'charging'/), 'no reservation claimed, so none moves toward payment_due');
+  assert.ok(st.events.some((e) => e.kind === 'security:founder_price_problem'));
+
+  // A reservation locked at another price than the Stripe price: refused, counted, error kept
+  reset({ 'prices.list': price(19900) });
+  st.rows.push([launched], [chargeRow({ price_cents: 14900 })], [{ charge_attempts: 1, invoice_id: null }], [], []);
   const out = await offer.runLaunchTick(NOW);
   assert.equal(out.charged, 0);
   assert.equal(out.failed, 1);
   assert.ok(!st.calls.some((c) => c.name === 'invoices.create'), 'no invoice at a different price');
-  assert.match(String(q(/charge_attempts = charge_attempts \+ 1/)!.values[0]), /locked at 19900/);
+  assert.match(String(q(/charge_attempts = charge_attempts \+ 1/)!.values[0]), /locked at 14900/);
   const claim = flat(q(/set status = 'charging'/)!.q);
   assert.match(claim, /r\.notice_sent_at is not null and r\.notice_sent_at <= now\(\) - make_interval\(days => \?\)/, 'charged only NOTICE_DAYS after its own notice');
   assert.match(claim, /p\.cancelled_at is null and p\.charge_at <= now\(\)/, 'never after a project cancel');
   assert.equal(st.calls.filter((c) => c.name === 'prices.list').length, 1, 'price fetched once per offer');
 
   // Last allowed failure: moves to payment_due, no email when there's no invoice to pay
-  reset({ 'prices.list': price(24900) });
-  st.rows.push([launched], [chargeRow()], [{ charge_attempts: core.MAX_CHARGE_ATTEMPTS, invoice_id: null }], [], [], []);
+  reset({ 'prices.list': price(19900) });
+  st.rows.push([launched], [chargeRow({ price_cents: 14900 })], [{ charge_attempts: core.MAX_CHARGE_ATTEMPTS, invoice_id: null }], [], [], []);
   await offer.runLaunchTick(NOW);
   assert.ok(q(/set status = 'payment_due', payment_due_since = coalesce\(payment_due_since, now\(\)\) where id = \? and status = 'charging'/));
   assert.ok(st.events.some((e) => e.kind === 'reservation_charge_failed'));
@@ -241,10 +251,12 @@ const chargeRow = (o: Record<string, unknown> = {}) => ({
   await offer.runLaunchTick(NOW, 0);
   assert.equal(st.queries.length, 1);
 
-  // One offer failing doesn't stop the next
+  // Stripe down: each offer pauses its charges this tick and the next offer is still tried (Ship A review, edge-A7)
   reset({ 'prices.list': [new Error('Stripe down'), new Error('Stripe down')] });
   st.rows.push([launched, { ...launched, product: 'other' }]);
-  assert.equal((await offer.runLaunchTick(NOW)).errors, 2, 'both offers tried');
+  await offer.runLaunchTick(NOW);
+  assert.equal(st.calls.filter((c) => c.name === 'prices.list').length, 2, 'both offers tried');
+  assert.ok(!q(/set status = 'charging'/), 'nothing claimed without a price');
 }
 
 // ---------- Launch job: releasing and licences (logic-2, edge-1) ----------
@@ -290,11 +302,15 @@ const chargeRow = (o: Record<string, unknown> = {}) => ({
   st.rows.push([open], [{ ...open, closed_at: new Date(), charge_at: new Date(NOW + 7 * DAY) }], [], [{ id: 'r1', email: 'a@b.co' }], [], [{ n: 1 }]);
   assert.deepEqual(await offer.closeOffer('motiv-brain', 'Here', 'Ready.', 'admin:me'), { ok: true, sent: 0, failed: 1, unsent: 1 }, 'the admin sees what failed');
   assert.match(flat(st.queries[1].q), /announce_subject = \?, announce_body = \?/, 'kept for a resend');
-  assert.ok(q(/update reservations set notice_sent_at = null where id = any\(\?\)/), 'unmarked, so the card waits');
+  assert.ok(q(/update reservations set notice_sent_at = null where id = any\(\?\) and notice_sent_at = 'infinity'/), 'unmarked, so the card waits');
+  // Claimed rows are 'infinity' (never due) until their email has gone (Ship A review, logic-A6)
+  assert.match(flat(q(/set notice_sent_at = 'infinity'/)!.q), /notice_sent_at is null or notice_sent_at = 'infinity'/);
+  assert.ok(!q(/set notice_sent_at = now\(\)/), 'a failed batch is never marked as announced');
 
   reset();
-  st.rows.push([{ ...launched, charge_at: new Date(NOW + DAY) }], [{ id: 'r1', email: 'a@b.co' }], [{ n: 0 }]);
+  st.rows.push([{ ...launched, charge_at: new Date(NOW + DAY) }], [{ id: 'r1', email: 'a@b.co' }], [], [{ n: 0 }]);
   assert.deepEqual(await offer.resendAnnouncement('motiv-brain', 'admin:me'), { ok: true, sent: 1, failed: 0, unsent: 0 });
+  assert.deepEqual(q(/set notice_sent_at = now\(\) where id = any\(\?\) and notice_sent_at = 'infinity'/)!.values[0], ['r1'], 'marked once the email went');
   assert.equal(st.batches[0][0].subject, 'Motiv Brain is here', 'same announcement');
   assert.match(st.batches[0][0].text, /reserve\/cancel\?id=r1/);
 

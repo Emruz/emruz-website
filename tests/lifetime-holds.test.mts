@@ -107,8 +107,15 @@ assert.equal(core.holdText(new Date('2027-01-01T15:47:30Z')), 'Your founder plac
   const session = { id: 'cs_9', payment_intent: 'pi_9', customer_details: { email: 'a@b.co' } } as never;
   reset();
   assert.equal(await h.refundIfOverPlaces(session, 'held', 153, 152, 'Motiv Pro lifetime'), false, 'a held place is never refunded');
+  st.rows.push([{ open: 0 }]);
   assert.equal(await h.refundIfOverPlaces(session, 'late', 152, 152, 'Motiv Pro lifetime'), false, 'late but within the places');
   assert.equal(st.calls.length, 0);
+  // Ship A review, logic-A2: places held by buyers still checking out count for a late payment
+  assert.match(st.queries.at(-1)!.q, /expires_at > now\(\)/);
+  st.rows.push([{ open: 1 }]);
+  assert.equal(await h.refundIfOverPlaces({ ...session, id: 'cs_8', payment_intent: 'pi_8' } as never, 'late', 152, 152, 'Motiv Pro lifetime'), true, 'late, and an open hold claims the last place');
+  assert.deepEqual(st.calls[0].args, [{ payment_intent: 'pi_8' }, { idempotencyKey: 'lifetime-over-places-cs_8' }]);
+  reset();
   assert.equal(await h.refundIfOverPlaces(session, 'late', 153, 152, 'Motiv Pro lifetime'), true);
   assert.deepEqual(st.calls[0].args, [{ payment_intent: 'pi_9' }, { idempotencyKey: 'lifetime-over-places-cs_9' }]);
   assert.match(st.emails[0].subject, /Motiv Pro lifetime payment is refunded/);
@@ -146,6 +153,11 @@ assert.equal(core.holdText(new Date('2027-01-01T15:47:30Z')), 'Your founder plac
   assert.match(read('src/lib/server/launch/beta.ts'), /holdPlace\('brain_beta'/);
   assert.match(read('src/lib/server/stripe.ts'), /completeHold\(session\.id\)[\s\S]*refundIfOverPlaces\(session, hold, offer\.sold, offer\.places/);
   assert.match(read('src/lib/server/kits/sales.ts'), /completeHold\(session\.id\)[\s\S]*refundIfOverPlaces\(session, hold, offer\.sold, offer\.cap/);
+  // Ship A review, logic-A1: a retried lifetime webhook still reaches the hold and refund step
+  for (const f of ['src/lib/server/stripe.ts', 'src/lib/server/kits/sales.ts']) assert.match(read(f), /if \(!rows\.length && plan !== 'lifetime'\) return;/, f);
+  // Ship A review, inj-A1: lifetime holds are rate limited per visitor and account
+  assert.match(read('src/app/api/motiv/checkout/route.ts'), /lifetime-hold:ip:\$\{clientIp\(req\)\}[\s\S]*lifetime-hold:account:[\s\S]*holdPlace\('motiv'/);
+  assert.match(kits, /lifetime-hold:account:\$\{account\.id\}[\s\S]*holdPlace\('kits'/);
   assert.match(read('src/app/motiv/page.tsx'), /notice === 'held'/);
   assert.match(read('src/app/kits/page.tsx'), /lifetime_held:/);
   assert.ok(!existsSync(new URL('../netlify/functions/lifetime-holds.mts', import.meta.url)), 'no scheduled job: no credits used while idle');

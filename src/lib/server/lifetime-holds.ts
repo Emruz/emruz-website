@@ -67,11 +67,18 @@ export async function completeHold(checkoutSession: string): Promise<'held' | 'l
 export async function refundIfOverPlaces(
   session: Stripe.Checkout.Session, hold: 'held' | 'late', sold: number, places: number, name: string,
 ): Promise<boolean> {
-  if (hold === 'held' || sold <= places) return false;
+  if (hold === 'held') return false;
+  // Places still held by buyers checking out on time count too, or they could pay past the places (Ship A review, logic-A2)
+  const [held] = await db()<{ open: number }[]>`
+    select count(*)::int as open from lifetime_holds o
+    where o.offer = (select offer from lifetime_holds where checkout_session = ${session.id})
+      and o.completed_at is null and o.released_at is null and o.expires_at > now()`;
+  const open = held?.open ?? 0;
+  if (sold + open <= places) return false;
   const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
   if (!paymentIntent) return false;
   await stripe().refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `lifetime-over-places-${session.id}` });
-  await logEvent('lifetime_over_places_refunded', { checkout: session.id, sold, places }, { actor: 'stripe' });
+  await logEvent('lifetime_over_places_refunded', { checkout: session.id, sold, open, places }, { actor: 'stripe' });
   const email = session.customer_details?.email || session.customer_email;
   if (email) {
     await sendEmail(

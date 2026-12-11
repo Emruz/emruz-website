@@ -2,7 +2,8 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
-import { db, logEvent } from '../db';
+import { securityEvent } from '../alerts';
+import { db, logEvent, rateLimit } from '../db';
 import { sendEmail, sendEmailBatch } from '../email';
 import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
@@ -332,11 +333,15 @@ async function sendAnnouncement(o: Offer, name: string): Promise<{ sent: number;
   const body = o.announce_body ?? defaultAnnouncement(name, o.founder_cents).body;
   return sendInChunks<{ id: string; email: string }>({
     claim: (n) => db()<{ id: string; email: string }[]>`
-      update reservations set notice_sent_at = now() where id in (
-        select id from reservations where product = ${o.product} and status = 'reserved' and notice_sent_at is null
+      update reservations set notice_sent_at = 'infinity' where id in (
+        select id from reservations where product = ${o.product} and status = 'reserved'
+          and (notice_sent_at is null or notice_sent_at = 'infinity')
         order by created_at limit ${n} for update skip locked)
       returning id, email`,
-    unclaim: (ids) => db()`update reservations set notice_sent_at = null where id = any(${ids})`,
+    unclaim: (ids) => db()`update reservations set notice_sent_at = null where id = any(${ids}) and notice_sent_at = 'infinity'`,
+    // Claimed rows carry 'infinity' (never due) until their email has gone; a run cut off mid-batch leaves them
+    // 'infinity', so they are sent again and never charged without notice (Ship A review, logic-A6)
+    confirm: (ids) => db()`update reservations set notice_sent_at = now() where id = any(${ids}) and notice_sent_at = 'infinity'`,
     mail: (f) => ({
       to: f.email,
       subject,
@@ -349,7 +354,8 @@ async function sendAnnouncement(o: Offer, name: string): Promise<{ sent: number;
 /** Founders holding a reservation who haven't had the launch announcement. */
 export async function unannounced(product: string): Promise<number> {
   const [r] = await db()<{ n: number }[]>`
-    select count(*)::int as n from reservations where product = ${product} and status = 'reserved' and notice_sent_at is null`;
+    select count(*)::int as n from reservations where product = ${product} and status = 'reserved'
+      and (notice_sent_at is null or notice_sent_at = 'infinity')`;
   return r.n;
 }
 
@@ -665,8 +671,17 @@ export async function runLaunchTick(now = Date.now(), budgetMs = TICK_BUDGET_MS)
 async function tickOffer(o: Offer, now: number, more: () => boolean, out: TickOut) {
   // Charge: claim reserved rows (and stale "charging" rows left by an interrupted or failed run) whose
   // founder had the announcement NOTICE_DAYS ago, while the offer is still not cancelled (sens-7)
-  if (more()) {
-    const price = await priceFor(o.founder_key);
+  // A missing, failing or changed founder price would fail every charge and push each reservation to payment_due:
+  // check it first and charge nothing this tick, with an alert once a day (Ship A review, edge-A3, edge-A7)
+  const price = more() ? await priceFor(o.founder_key).catch((e) => (console.error(`founder price ${o.founder_key} lookup failed`, e), null)) : null;
+  const priceOk = !!price && price.unit_amount === o.founder_cents;
+  if (more() && !priceOk) {
+    console.error(`charges for ${o.product} paused: founder price ${o.founder_key} is ${price ? `${price.unit_amount} cents, not ${o.founder_cents}` : 'missing'}`);
+    if (await rateLimit(`founder-price-alert:${o.product}`, 1, 86_400).catch(() => false)) {
+      await securityEvent('founder_price_problem', { product: o.product, lookupKey: o.founder_key, cents: price?.unit_amount ?? null, expected: o.founder_cents }).catch(() => {});
+    }
+  }
+  if (more() && priceOk) {
     const tax = (await siteSettings()).stripeAutomaticTax;
     const due = await db()<ChargeRow[]>`
       update reservations set status = 'charging', charging_since = now() where id in (
@@ -683,8 +698,7 @@ async function tickOffer(o: Offer, now: number, more: () => boolean, out: TickOu
         return;
       }
       try {
-        if (!price) throw new Error(`No one-time USD Stripe price with lookup key ${o.founder_key}`);
-        await chargeReservation(r, price, tax);
+        await chargeReservation(r, price!, tax);
         out.charged++;
       } catch (e) {
         out.failed++;

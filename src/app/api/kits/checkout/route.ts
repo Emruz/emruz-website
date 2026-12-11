@@ -53,6 +53,8 @@ async function startCheckout(account: { id: string; email: string }, pack: strin
   // A lifetime place is held for 9 minutes while the buyer pays (#125, sens-4)
   let hold: Hold | null = null;
   if (plan === 'lifetime') {
+    // Each hold takes a place for 9 minutes, so one account can't hold them all (Ship A review, inj-A1)
+    if (!(await rateLimitCheck(`lifetime-hold:account:${account.id}`, 3, 3600)).ok) return back('?notice=lifetime_held');
     hold = await holdPlace('kits', (await siteSettings()).founder.kits.places, kitLifetimesSold);
     if (!hold) return back('?notice=lifetime_held');
   }

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   ACTIVITY_KEY, ACTIVITY_WRITE_MS, FOCUS_CHECK_MS, MAX_DELAY, delayUntil, dueAt, focusCheckDue, guarded, idleDeadline, idleMs,
   lapsed, sharedActivity, shareActivity, stepUpPath, TOUCH_BEFORE_MS, TOUCH_GAP_MS, touchDue, type Me,
+  accountEmail, DRAFT_TTL_MS, draftFate, ownerTag,
 } from '../src/lib/session-timers.ts';
 import { ADMIN_IDLE_MINUTES, ADMIN_SESSION_HOURS, IDLE_DAYS, STEP_UP_MINUTES, sessionEnd, stepUpEnd } from '../src/lib/server/session-core.ts';
 import { checkSetting, resolveSettings, settingDef } from '../src/lib/server/settings-core.ts';
@@ -144,7 +145,9 @@ assert.equal(focusCheckDue(T0, T0 + FOCUS_CHECK_MS), true);
   assert.match(guard, /fetch\('\/auth\/signout', \{ method: 'POST'/, 'idle sign-out ends the server session');
   assert.match(guard, /location\.href = signInUrl\(\)/);
   assert.match(guard, /save\(form\)/, 'drafts are kept before signing out');
-  assert.equal((guard.match(/\bme\(\)/g) ?? []).length, 3, '/api/me: one fetch helper, called from submit and from the load and focus check');
+  assert.equal((guard.match(/\bme\(\)/g) ?? []).length, 4, '/api/me: one fetch helper, called from submit, the load and focus check and the draft restore');
+  assert.equal((guard.match(/fetch\('\/api\/me'/g) ?? []).length, 1, 'one place fetches /api/me');
+  assert.match(guard, /if \(inFlight && Date\.now\(\) - lastCheck < 1_000\) return inFlight/, 'page load shares one /api/me request');
   const me = src('src/app/api/me/route.ts');
   for (const f of ['account', 'isAdmin', 'isStaff', 'isPartner', 'isClient', 'isChatMember', 'impersonatedBy', 'stepUp', 'expiresAt', 'stepUpAt', 'idleMinutes']) {
     assert.match(me, new RegExp(`\\b${f}\\b`), `/api/me keeps ${f}`);
@@ -153,3 +156,28 @@ assert.equal(focusCheckDue(T0, T0 + FOCUS_CHECK_MS), true);
 }
 
 console.log('session-idle: ok');
+
+// ---------- Drafts belong to the account that typed them (Ship B security review) ----------
+{
+  assert.equal(accountEmail({ account: { email: 'Ana@Example.com' } }), 'ana@example.com');
+  assert.equal(accountEmail({ account: null }), null);
+  assert.equal(accountEmail(null), null);
+  const ana = await ownerTag('ana@example.com');
+  const bo = await ownerTag('bo@example.com');
+  assert.equal(ana, await ownerTag('ANA@example.com'), 'tag ignores case');
+  assert.notEqual(ana, bo);
+  assert.match(ana, /^[0-9a-f]{32}$/);
+  assert.ok(!ana.includes('ana'), 'tag does not hold the email');
+  const d = (who: string | null, at = T0) => ({ at, who, values: { name: 'x' } });
+  assert.equal(draftFate(d(ana), ana, T0 + HOUR), 'restore', 'own draft comes back');
+  assert.equal(draftFate(d(bo), ana, T0 + HOUR), 'drop', "another account's draft is dropped");
+  assert.equal(draftFate(d(null), ana, T0 + HOUR), 'drop', 'untagged draft is dropped');
+  assert.equal(draftFate({ at: T0, values: { name: 'x' } }, ana, T0 + HOUR), 'drop', 'old format draft is dropped');
+  assert.equal(draftFate(d(ana), ana, T0 + DRAFT_TTL_MS), 'drop', 'expired draft is dropped');
+  assert.equal(draftFate(d(ana), null, T0 + HOUR), 'keep', 'kept while nobody is signed in');
+  assert.equal(draftFate(null, ana, T0), 'keep');
+  const guard = src('src/components/SessionGuard.tsx');
+  assert.match(guard, /who: owner/, 'drafts are saved with their owner');
+  assert.match(guard, /draftFate\(d, owner\)/, 'restore checks the owner');
+  assert.doesNotMatch(guard, /JSON\.stringify\(\{[^}]*email/, 'drafts never store the email');
+}

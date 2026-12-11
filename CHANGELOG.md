@@ -7,6 +7,7 @@ Releases are numbered vYY.MM.#: the two-digit year and month, then the release n
 ## v26.12.10
 
 - Kits pack copy (#178): `/kits` names the new skill groups from emruz-kits v2026.12.7 and v2026.12.8. The Product Kit adds cloud hosting assessment (environment discovery, performance baseline, cost model and panel). The Release Kit adds terms review for subscriptions, auto-renewal, refunds, reservations, lifetime plans and bundles, and answers to legal questions from public sources with grey areas left for a lawyer; it is not legal advice (terms section 5 unchanged). No manifest or checkout change. `tests/kits-sales.test.mts` checks it.
+- Security review fixes for Ship B: unsaved changes kept on admin, workbench and partner pages are tagged with the account that typed them and come back only for that account, so an idle sign-out never shows them to the next person on the browser (older drafts are dropped; `tests/session-idle.test.mts`). A second Emruz Suite paid from another tab is cancelled and refunded in full by the webhook (`docs/suite.md`, `tests/suite.test.mts`).
 
 ## v26.12.9
 

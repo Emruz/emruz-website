@@ -101,3 +101,37 @@ export function touchDue(m: Me | null, lastTouch: number, stuck: boolean, now = 
   const end = time(m.expiresAt);
   return end !== null && now < end && end - now <= TOUCH_BEFORE_MS && now - lastTouch >= TOUCH_GAP_MS;
 }
+
+// ---------- Unsaved changes (security review of Ship B) ----------
+
+/** Unsaved form changes kept in localStorage, tagged with whose they are. */
+export type Draft = { at: number; who: string | null; values: Record<string, string | boolean> };
+/** How long unsaved changes are kept. */
+export const DRAFT_TTL_MS = 24 * 3600_000;
+
+/** The signed-in account's email from an /api/me answer, or null when signed out or unknown. */
+export function accountEmail(m: Me | null): string | null {
+  const a = m?.account as { email?: unknown } | null | undefined;
+  return a && typeof a.email === 'string' && a.email ? a.email.toLowerCase() : null;
+}
+
+/**
+ * A tag for an account, so a draft names its owner without storing the email.
+ * Not secret: it only keeps one account's drafts from being shown to another.
+ */
+export async function ownerTag(email: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`emruz-draft:${email.toLowerCase()}`)));
+  return Array.from(bytes.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * What to do with a saved draft for the signed-in owner: put it back only when it is fresh and the
+ * same account saved it. Another account's draft, an untagged one or an expired one is dropped.
+ * With no owner known (signed out, or /api/me failed) it is kept for later.
+ */
+export function draftFate(d: Partial<Draft> | null, owner: string | null, now = Date.now()): 'restore' | 'drop' | 'keep' {
+  if (!d) return 'keep';
+  if (typeof d.at !== 'number' || now - d.at >= DRAFT_TTL_MS) return 'drop';
+  if (!owner) return 'keep';
+  return d.who === owner ? 'restore' : 'drop';
+}

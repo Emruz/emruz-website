@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
-  delayUntil, dueAt, focusCheckDue, guarded, idleDeadline, idleMs, lapsed, shareActivity, touchDue, type Me,
+  accountEmail, delayUntil, draftFate, dueAt, focusCheckDue, guarded, idleDeadline, idleMs, lapsed, ownerTag, shareActivity, touchDue,
+  type Draft, type Me,
 } from '@/lib/session-timers';
 
 /*
@@ -17,12 +18,11 @@ import {
  * shows the banner then. A tab with no input in any tab for the idle period set on
  * /admin/settings signs out on the server and goes to sign-in. While someone is working,
  * input close to the server's idle limit sends one /api/session/touch to keep it alive.
+ * Drafts are tagged with the account that typed them and put back only for that account, so an
+ * idle sign-out never shows one person's unsaved changes to the next person on the browser.
  */
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-type Draft = { at: number; values: Record<string, string | boolean> };
-
-const TTL = 24 * 3600_000;
 const PASS = 'guardPass';
 
 
@@ -42,10 +42,12 @@ const keyFor = (form: HTMLFormElement) => {
   return `emruz-draft:${location.pathname}${location.search}:${form.id || i}`;
 };
 
-function read(key: string): Draft | null {
+/** Who is signed in on this page (a tag, not the email), once /api/me has answered. */
+let owner: string | null = null;
+
+function read(key: string): Partial<Draft> | null {
   try {
-    const d = JSON.parse(localStorage.getItem(key) || 'null') as Draft | null;
-    return d && Date.now() - d.at < TTL ? d : null;
+    return JSON.parse(localStorage.getItem(key) || 'null') as Partial<Draft> | null;
   } catch {
     return null;
   }
@@ -64,7 +66,7 @@ function save(form: HTMLFormElement) {
     } else values[el.name] = el.value;
   }
   try {
-    localStorage.setItem(keyFor(form), JSON.stringify({ at: Date.now(), values }));
+    localStorage.setItem(keyFor(form), JSON.stringify({ at: Date.now(), who: owner, values } satisfies Draft));
   } catch {}
 }
 
@@ -84,11 +86,14 @@ function restore(): string[] {
   for (const form of formsOf()) {
     const key = keyFor(form);
     const d = read(key);
-    if (!d) continue;
+    const fate = draftFate(d, owner);
+    if (fate === 'drop') clear(key);
+    const values = fate === 'restore' ? d?.values : undefined;
+    if (!values) continue;
     let changed = false;
     for (const el of fieldsOf(form)) {
-      if (!(el.name in d.values)) continue;
-      const v = d.values[el.name];
+      if (!(el.name in values)) continue;
+      const v = values[el.name];
       if (el instanceof HTMLInputElement && el.type === 'radio') {
         if (v === el.value && !el.checked) {
           setField(el, v);
@@ -110,15 +115,31 @@ function restore(): string[] {
 
 /** When this page last asked /api/me, for the focus throttle. */
 let lastCheck = 0;
+/** The answer being fetched, shared by callers within a second (page load asks from two places). */
+let inFlight: Promise<Me | null> | null = null;
 
-async function me(): Promise<Me | null> {
-  lastCheck = Date.now();
+async function ask(): Promise<Me | null> {
+  let m: Me | null = null;
   try {
     const r = await fetch('/api/me', { cache: 'no-store' });
-    return (await r.json()) as Me;
+    m = (await r.json()) as Me;
   } catch {
     return null;
   }
+  const email = accountEmail(m);
+  try {
+    owner = email ? await ownerTag(email) : null;
+  } catch {
+    owner = null;
+  }
+  return m;
+}
+
+function me(): Promise<Me | null> {
+  if (inFlight && Date.now() - lastCheck < 1_000) return inFlight;
+  lastCheck = Date.now();
+  inFlight = ask();
+  return inFlight;
 }
 
 const store = () => {
@@ -139,8 +160,17 @@ export default function SessionGuard() {
   // Bring back unsaved changes after a sign-in
   useEffect(() => {
     if (!on) return;
-    const t = setTimeout(() => setRestored(restore()), 50);
-    return () => clearTimeout(t);
+    // Wait for who is signed in, so only their own drafts come back
+    let stop = false;
+    const t = setTimeout(() => {
+      void me().then(() => {
+        if (!stop) setRestored(restore());
+      });
+    }, 50);
+    return () => {
+      stop = true;
+      clearTimeout(t);
+    };
   }, [on, path]);
 
   // Keep drafts and check the sign-in before submitting

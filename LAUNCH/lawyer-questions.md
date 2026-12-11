@@ -1,6 +1,6 @@
 # Questions for the lawyer
 
-Collected by /launch-kit. Deduplicated; 15 items (the cap). Not legal advice; send this list to counsel, not the site.
+Collected by /launch-kit. Deduplicated; 16 open items, over the 15 cap after the Ship B run (2026-12-10): trim if you can. Not legal advice; send this list to counsel, not the site.
 
 4. Is the legal party correct? The code names "Shahin Pirooz, doing business as Emruz" in Santa Clara, California. Should an LLC be the contracting party for Motiv sales and managed services?
 5. Is the refund rule (full refund within 14 days of first purchase) enforceable as written? Do EU and UK customers keep a statutory withdrawal right for digital content that overrides it?
@@ -15,6 +15,10 @@ Collected by /launch-kit. Deduplicated; 15 items (the cap). Not legal advice; se
 15. For assessment clients, is Emruz a processor for the evidence files they upload, and does a DPIA need to be done for evidence uploads, which may hold personal data of client staff?
 16. Partners now run guided self-assessments for their own customers and invite them by email; a partner staff member records the customer's consent on their behalf. Is Emruz a processor for the partner here or a controller, does each partner need a data processing agreement, and is consent recorded by the partner valid?
 19. A founder lifetime checkout holds a place for 9 minutes. If the buyer pays after the hold ends and the places ran out meanwhile, the payment is refunded in full automatically. The terms now say so (lifetime plan section, 10 December 2026). Is that wording enough, or must the checkout page also say it before payment?
+
+20. Emruz Suite (terms section 6) bundles Motiv Pro, Motiv Brain and the kits, which have different end-of-service terms. If one product ends, the suite terms refund the unused part of a monthly or yearly period for the whole suite. Is that enough, and what does a suite founder lifetime holder get when one of the three ends?
+21. The suite and Motiv Brain founder reservations save a card now and charge it at Brain's release, with no promised date (the last day to reserve is 21 December 2027, so a charge could come a year or more later). With a release email 7 days before the charge and free cancellation until then, is a charge that late acceptable under consumer law and card network rules?
+22. The suite is "per person": one subscription ID for Motiv Pro and Brain on the usual number of computers, and the kits on the buyer's Emruz account. Is "per person" clear and enforceable as written, and does it need to be stated at checkout too?
 
 ## Closed
 

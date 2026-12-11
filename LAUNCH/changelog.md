@@ -71,3 +71,11 @@ Release update since the launch baseline. Full report: `LAUNCH/drift-2026-11-15.
 ## Ship A launch-kit run (2026-12-10)
 
 - Scoped to v26.12.4. Fixed: waiting list change confirm is POST only (SA-1), email changes in the privacy export (SA-2), cross-spawn 7.1.2 (SA-4), an unused import. Added lawyer question 19, LAUNCH/drift-2026-12-10.md, LAUNCH/test-report.md, the `[attribution]` identity in .emruz/project.toml. Full re-audit in #172.
+
+## 2026-12-10: compliance-kit scoped run, Ship B (#139, #152, #164, #140)
+
+- `src/app/suite/page.tsx`: header summary no longer says "Everything Emruz makes" (check 18).
+- `src/content/suite.ts`: monthly and yearly plan notes say how to cancel, next to the Subscribe buttons (check 20, state auto-renewal laws).
+- `LAUNCH/compliance-checklist.md`: Ship B notes on checks 2, 5, 13, 16, 18 and 20.
+- `LAUNCH/lawyer-questions.md`: questions 20 to 22 on the suite bundle, late reservation charges and "per person".
+

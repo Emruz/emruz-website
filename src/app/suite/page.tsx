@@ -47,7 +47,7 @@ export default async function SuitePage({ searchParams }: { searchParams: Promis
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Emruz Suite' }]}
         title="Emruz Suite"
-        summary={`${SUITE_INCLUDES}. Everything Emruz makes for one person, in one purchase.`}
+        summary={`${SUITE_INCLUDES}. Emruz's apps and kits for one person, in one purchase.`}
         primaryCta={onSale ? { label: 'See plans', href: '#plans' } : { label: 'Join the waiting list', href: '#join' }}
         secondaryCta={!onSale && showFounder && view.phase === 'open' && !expired ? { label: "See the founder's offer", href: '#founder' } : undefined}
         sections={[

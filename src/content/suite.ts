@@ -19,8 +19,8 @@ export const separateUsd = {
 };
 
 export const suitePlans = [
-  { plan: 'monthly', name: 'Monthly', price: `$${SUITE_USD.monthly}`, period: 'a month', note: `Renews every month until you cancel. $${separateUsd.monthly} a month bought separately.` },
-  { plan: 'annual', name: 'Yearly', price: `$${SUITE_USD.annual}`, period: 'a year', note: `Renews every year until you cancel. $${separateUsd.annual} a year bought separately.` },
+  { plan: 'monthly', name: 'Monthly', price: `$${SUITE_USD.monthly}`, period: 'a month', note: `Renews every month until you cancel. Cancel any time from your account page. $${separateUsd.monthly} a month bought separately.` },
+  { plan: 'annual', name: 'Yearly', price: `$${SUITE_USD.annual}`, period: 'a year', note: `Renews every year until you cancel. Cancel any time from your account page. $${separateUsd.annual} a year bought separately.` },
 ] as const;
 
 /** What the suite includes. Brain is listed as it stands today: not released yet. */

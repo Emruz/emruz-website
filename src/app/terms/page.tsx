@@ -333,10 +333,9 @@ export default function TermsPage() {
           Pro subscription. The kits belong to the Emruz account that bought the suite and must not be shared.
         </li>
         <li>
-          <strong>End of service.</strong> Each product keeps its own end-of-service terms:{' '}
-          <a href="#lifetime">Motiv</a> and Motiv Brain as in section 3, and <a href="#kits-end">the kits</a> as in
-          section 5. If Emruz stops offering one product in the suite, we&apos;ll give subscribers at least 60 days&apos;
-          notice and refund the unused part of any prepaid monthly or yearly period for the whole suite.
+          <strong>End of service.</strong> If Emruz stops offering one of the three products, you keep what you have of it
+          with no further updates, like every Emruz product: <a href="#lifetime">Motiv</a> and Motiv Brain as in section 3,
+          and <a href="#kits-end">the kits</a> as in section 5. The other two carry on as before.
         </li>
         <li>
           <strong>Suspension.</strong> The suspension and revocation terms of each product apply. Ending the suite for

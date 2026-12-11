@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Check, Plug, RefreshCw, ShieldCheck } from 'lucide-react';
 import { DetailHeader, Container, ConnectGuide, WorksWith } from '@/components';
 import {
-  BUNDLE_PACK, buyLabel, FREE_KIT_NAME, FREE_KIT_SUMMARY, KIT_PASS_NAME, KIT_PASS_ONCE_NOTE, kitOffers, kitResults, KITS_NAME, KITS_SUMMARY, LEAD_PACK, type KitOffer,
+  BUNDLE_PACK, buyLabel, FREE_KIT_NAME, FREE_KIT_SUMMARY, KIT_PASS_NAME, KIT_PASS_ONCE_NOTE, kitOffers, kitResults, KITS_GUARANTEE, KITS_NAME, KITS_SUMMARY, LEAD_PACK, lifetimeTerms, type KitOffer,
 } from '@/content/kits';
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
@@ -24,8 +24,6 @@ export const metadata = pageMetadata({
 
 const notices: Record<string, string> = {
   owned: 'You already have the latest release of that kit. Find it in your account under Kits.',
-  use_upgrade: 'You own an earlier release of that kit. Choose Upgrade to get the latest release at the lower price.',
-  no_upgrade: 'Upgrade is for owners of an earlier release of that kit. Choose Buy or Subscribe instead.',
   unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
   unavailable: "That option isn't available right now. Please try again later.",
   lifetime_closed: 'The founder lifetime has closed. You can still buy the Kit Pass once or subscribe below.',
@@ -110,7 +108,7 @@ function PriceRow({ price, period, children }: { price: number; period: string; 
   );
 }
 
-interface Lifetime { price: number; left: number; cap: number; until: string }
+interface Lifetime { price: number; left: number; cap: number; until: string; apps: number }
 
 /** The two ways to buy the Kit Pass outright, side by side with the difference in one line each (#115). */
 function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lifetime: Lifetime; latest: string | null; open: boolean }) {
@@ -120,7 +118,15 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
       <div className={`${choice} border-2 border-primary`}>
         <p className="font-semibold text-heading">Lifetime</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${lifetime.price}</span> <span className="text-sm text-muted">once</span></p>
-        <p className="mt-1 text-sm text-body">{KIT_PASS_ONCE_NOTE} Every release of every pack, including packs added later, while Emruz offers the kits.</p>
+        <p className="mt-1 text-sm text-body">{KIT_PASS_ONCE_NOTE} Every release of every pack while Emruz offers the kits.</p>
+        <ul className="mt-2 space-y-1 text-sm text-body">
+          {lifetimeTerms(lifetime.apps).map((t) => (
+            <li key={t} className="flex gap-2">
+              <Check className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+              {t}
+            </li>
+          ))}
+        </ul>
         <p className="mt-1 text-xs text-muted">
           About {yearsOfYearly(lifetime.price, offer.prices.year)} years of the annual plan. Founder offer: {lifetime.left} of {lifetime.cap} places left, until {founderDay(lifetime.until)}.
         </p>
@@ -130,7 +136,7 @@ function BundleChoices({ offer, lifetime, latest, open }: { offer: KitOffer; lif
         <p className="font-semibold text-heading">This release</p>
         <p className="mt-1"><span className="text-2xl font-bold text-heading">${offer.prices.once}</span> <span className="text-sm text-muted">once</span></p>
         <p className="mt-1 text-sm text-body">
-          {KIT_PASS_ONCE_NOTE} Keeps {latest ? `release ${latest}` : 'the current release'}; upgrade to a later one for ${offer.prices.upgrade}.
+          {KIT_PASS_ONCE_NOTE} Keeps {latest ? `release ${latest}` : 'the current release'}; subscribe to get later ones.
         </p>
         {open && <div className="mt-auto pt-3"><BuyButton offer={offer} plan="once" /></div>}
       </div>
@@ -158,7 +164,6 @@ function OfferCard({
   const split = wide;
   const p = offer.prices;
   const owned = have?.state === 'latest';
-  const upgradable = have?.state === 'held' && have.upgradable;
   return (
     <div id={`kit-${offer.pack}`} className={`scroll-mt-20 flex flex-col rounded-xl border bg-page p-6 ${lead ? 'border-2 border-primary' : 'border-line'} ${split ? 'md:grid md:grid-cols-2 md:gap-10 md:p-8' : ''}`}>
       <div>
@@ -196,11 +201,7 @@ function OfferCard({
           </p>
         ) : (
           <>
-            {upgradable ? (
-              <PriceRow price={p.upgrade} period="upgrade">
-                {open && <BuyButton offer={offer} plan="upgrade" primary />}
-              </PriceRow>
-            ) : lifetime ? (
+            {lifetime ? (
               <BundleChoices offer={offer} lifetime={lifetime} latest={latest ?? null} open={open} />
             ) : (
               <>
@@ -210,7 +211,7 @@ function OfferCard({
                 {offer.pack === BUNDLE_PACK && <p className="-mt-2 text-sm text-body">{KIT_PASS_ONCE_NOTE}</p>}
               </>
             )}
-            {lifetime && !upgradable && <p className="text-sm font-semibold text-heading">Or subscribe and always get the latest release</p>}
+            {lifetime && <p className="text-sm font-semibold text-heading">Or subscribe and always get the latest release</p>}
             <PriceRow price={p.month} period="a month">
               {open && <BuyButton offer={offer} plan="month" />}
             </PriceRow>
@@ -219,7 +220,7 @@ function OfferCard({
             </PriceRow>
             {have?.state === 'held' && (
               <p className="text-sm text-body">
-                You have release {have.ref}.{upgradable ? '' : ' Your bundle covers this kit up to that release.'}
+                You have release {have.ref}.{have.own ? ' Buy again or subscribe to get the latest.' : ' Your Kit Pass covers this kit up to that release.'}
               </p>
             )}
           </>
@@ -232,13 +233,16 @@ function OfferCard({
 export default async function KitsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { notice } = await searchParams;
   const { account, latest, counts, freeSkills, ents, life, lifetimeForMe } = await loadState();
-  const open = (await siteSettings()).kitsSalesOpen;
+  const settings = await siteSettings();
+  const open = settings.kitsSalesOpen;
   const lead = kitOffers.find((o) => o.pack === LEAD_PACK);
   const bundle = kitOffers.find((o) => o.pack === BUNDLE_PACK);
   const addOns = kitOffers.filter((o) => o !== lead && o !== bundle);
   const kits = [lead, ...addOns].filter((o): o is KitOffer => !!o);
   // The founder lifetime sits in the all-kits card next to the one-time price (#115)
-  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until ? { price: bundle.prices.lifetime, left: founderLeft(life.cap, life.sold), cap: life.cap, until: life.until } : null;
+  const lifetime = bundle?.prices.lifetime && lifetimeForMe && life.until
+    ? { price: bundle.prices.lifetime, left: founderLeft(life.cap, life.sold), cap: life.cap, until: life.until, apps: settings.kitsLifetimeApps }
+    : null;
   const card = (o: KitOffer, isLead = false, wide = false) => (
     <OfferCard
       key={o.pack}
@@ -324,8 +328,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               </div>
               <h3 className="font-semibold text-heading">Buy once or subscribe</h3>
               <p className="mt-1 text-sm text-body">
-                Buy a kit once and keep the release you bought, with a lower price to upgrade later. Or subscribe and always get the
-                latest release.
+                Buy a kit once and keep the release you bought. Or subscribe and always get the latest release; subscribers can
+                switch kits or move to the {KIT_PASS_NAME} from their account.
               </p>
             </div>
           </div>
@@ -350,7 +354,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
         <Container>
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Prices</h2>
           <p className="mt-2 text-body mb-6">
-            Per person, in USD. Subscriptions renew each month or year until you cancel. Sales tax or VAT is added at checkout where it applies.
+            Per person, in USD. Every kit costs the same. Subscriptions renew each month or year until you cancel. Sales tax or VAT is added at checkout where it applies. {KITS_GUARANTEE}
             {latest ? ` Current release: ${latest}.` : ''}
             {!open && ' Available at launch.'}
           </p>
@@ -407,18 +411,27 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">What does a one-time purchase include?</dt>
               <dd className="mt-1 text-body">
-                The kit as of the release you bought. When a newer release comes out, you can upgrade for less than the full price or keep
-                the one you have. If Emruz ever stops offering the kits, you get 12 months&apos; notice and a download of every release you
-                own.
+                The kit as of the release you bought, with no renewal. To get newer releases, subscribe monthly or yearly. If Emruz ever
+                stops offering the kits, you get 12 months&apos; notice and a download of every release you own.
               </dd>
             </div>
             <div>
               <dt className="font-semibold text-heading">What is the founder lifetime?</dt>
               <dd className="mt-1 text-body">
                 While it&apos;s open, you can buy the Kit Pass once and get every release of every pack, including packs added later, for as long as Emruz
-                offers the kits. If Emruz ever
-                stops offering them, you get 12 months&apos; notice and a download of every release you own. It&apos;s a founder offer: limited places, and it
-                closes on the date shown or when the places run out, whichever comes first. If you already subscribe, cancel your subscription from your account after you buy.
+                offers the kits. It is for one person, with up to {settings.kitsLifetimeApps} connected apps at a time; disconnect one from your
+                account to connect another. Support is by email and this website, on a best-effort basis. If Emruz ever stops offering the
+                kits, you get 12 months&apos; notice and a download of every release you own; you keep running what you have, support ends and
+                there is no refund. It&apos;s a founder offer: limited places, and it closes on the date shown or when the places run out,
+                whichever comes first. If you already subscribe, cancel your subscription from your account after you buy.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-heading">Can I move from one kit to the {KIT_PASS_NAME}?</dt>
+              <dd className="mt-1 text-body">
+                If you subscribe, switch plans from <Link href="/motiv/account#kits" className="underline">your account</Link>: you pay or are
+                credited the difference for the rest of the period. A one-time kit purchase doesn&apos;t count toward the Kit Pass, which is
+                bought at its full price.
               </dd>
             </div>
             <div>
@@ -428,7 +441,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">Refunds</dt>
               <dd className="mt-1 text-body">
-                Full refund within 14 days of a first purchase. <Link href="/contact?topic=kits" className="underline">Contact us</Link> to ask
+                Every purchase has a 14-day money-back guarantee: if you&apos;re not satisfied, you get a full refund within 14 days of
+                buying. <Link href="/contact?topic=kits" className="underline">Contact us</Link> to ask
                 for one; access ends when it is refunded. The full <Link href="/terms#kits" className="underline">kits terms</Link> cover
                 purchases, subscriptions, the lifetime offer, refunds and end of service.
               </dd>

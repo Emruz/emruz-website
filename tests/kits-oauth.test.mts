@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
-  approve, checkAuthorize, grantActive, keysFromPem, redirectMatches, redirectUriProblem, registerClient, revoke, token, verifyAccessToken,
+  appLimitReached, appLimitText, approve, checkAuthorize, grantActive, keysFromPem, redirectMatches, redirectUriProblem, registerClient, revoke, token, verifyAccessToken,
   ACCESS_TTL_SECONDS, CODE_TTL_SECONDS, REFRESH_TTL_SECONDS, SCOPE,
   type ClientRecord, type CodeRecord, type GrantRecord, type OAuthStore, type RefreshUse,
 } from '../src/lib/server/kits/oauth-core.ts';
@@ -222,5 +222,35 @@ lim.reset();
 for (let i = 0; i < LIMITS.registerTotal.limit; i++) await overLimit(lim, rules.register(IP));
 assert.equal(await overLimit(lim, rules.register('198.51.100.2')), 0, 'refused requests from one IP do not count toward the total');
 assert.deepEqual([LIMITS.registerTotal.limit, LIMITS.authorizePerIp.limit, LIMITS.authorizePerIp.windowSeconds, LIMITS.tokenPerClient.limit, LIMITS.tokenPerIp.limit], [200, 30, 600, 60, 120]);
+
+// ---------- One person per kits lifetime: connected-app cap (#164) ----------
+assert.equal(appLimitReached(null), false, 'no lifetime, no cap');
+assert.equal(appLimitReached({ cap: 3, active: 2 }), false);
+assert.equal(appLimitReached({ cap: 3, active: 3 }), true);
+assert.match(appLimitText({ cap: 3, active: 3 }, cfg.issuer), /up to 3 connected apps at a time, and 3 are connected\. Disconnect one at https:\/\/emruz\.test\/motiv\/account#kits/);
+assert.match(appLimitText({ cap: 1, active: 1 }, cfg.issuer), /up to 1 connected app at a time, and 1 is connected/);
+{
+  const c = memoryStore();
+  const r = await registerClient(c.store, { client_name: 'Claude', redirect_uris: [REDIRECT] }, IP);
+  const cid = r.body.client_id as string;
+  const req = await checkAuthorize(c.store, cfg, { ...base, client_id: cid });
+  if (req.kind !== 'ok') throw new Error('unreachable');
+  let limit: { cap: number; active: number } | null = { cap: 2, active: 1 };
+  c.store.appLimit = async () => limit;
+  const connect = async () => {
+    const code = new URL(await approve(c.store, cfg, ACCOUNT, req.req, now, IP)).searchParams.get('code')!;
+    return token(c.store, keys, cfg, { grant_type: 'authorization_code', code, client_id: cid, redirect_uri: REDIRECT, code_verifier: verifier }, now, IP);
+  };
+  assert.equal((await connect()).status, 200, 'under the cap');
+  limit = { cap: 2, active: 2 };
+  const refused = await connect();
+  assert.equal(refused.status, 400);
+  assert.equal(refused.body.error, 'invalid_grant');
+  assert.match(String(refused.body.error_description), /Disconnect one at/);
+  assert.ok(c.audit.includes('app_limit_refused'), 'refusal is logged');
+  assert.equal([...c.grants.values()].length, 1, 'no grant made past the cap');
+  limit = null;
+  assert.equal((await connect()).status, 200, 'no lifetime: no cap');
+}
 
 console.log('kits oauth passed');

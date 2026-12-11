@@ -67,7 +67,7 @@ export interface PurchaseRow {
   accountId: string;
   email: string;
   pack: string;
-  /** once, upgrade, monthly, annual or lifetime; subscription when it is no longer known. */
+  /** once, monthly, annual or lifetime; subscription when it is no longer known. */
   plan: string | null;
   trigger: string | null;
   active: boolean;

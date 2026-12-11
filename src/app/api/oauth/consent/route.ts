@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/server/api';
 import { rules } from '@/lib/server/kits/limits';
-import { approve, checkAuthorize, deny } from '@/lib/server/kits/oauth-core';
+import { appLimitReached, appLimitText, approve, checkAuthorize, deny } from '@/lib/server/kits/oauth-core';
 import { ip, limited, serverConfig } from '@/lib/server/kits/server';
 import { oauthStore } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
@@ -34,6 +34,11 @@ export async function POST(req: Request) {
     const check = await checkAuthorize(oauthStore, serverConfig, params);
     if (check.kind === 'fatal') return reply({ error: check.message }, 400);
     if (check.kind === 'redirect') return reply({ redirect: check.url });
+    if (body.decision === 'approve') {
+      // One person per kits lifetime (#164); the token endpoint checks again
+      const limit = await oauthStore.appLimit?.(a.id);
+      if (appLimitReached(limit)) return reply({ error: appLimitText(limit, serverConfig.issuer) }, 409);
+    }
     if (body.decision === 'approve') return reply({ redirect: await approve(oauthStore, serverConfig, a.id, check.req, Date.now(), ip(req)) });
     return reply({ redirect: deny(serverConfig, check.req) });
   } catch (e) {

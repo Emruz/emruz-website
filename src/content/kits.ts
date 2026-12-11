@@ -1,4 +1,4 @@
-// Emruz kit packs and prices (#68). Prices must match the Stripe prices with
+// Emruz kit packs and prices (#68, #164). Prices must match the Stripe prices with
 // lookup keys kits_<pack>_<plan> (see docs/emruz-kits-mcp.md).
 
 export interface KitOffer {
@@ -6,8 +6,8 @@ export interface KitOffer {
   name: string;
   summary: string;
   covers: string[];
-  /** USD, whole dollars. lifetime: the founder lifetime (all-kits bundle only, #138). */
-  prices: { once: number; upgrade: number; month: number; year: number; lifetime?: number };
+  /** USD, whole dollars. lifetime: the founder lifetime (all-kits bundle only, #138). Every kit costs the same (#164). */
+  prices: { once: number; month: number; year: number; lifetime?: number };
 }
 
 export const kitOffers: KitOffer[] = [
@@ -16,35 +16,35 @@ export const kitOffers: KitOffer[] = [
     name: 'Release Kit',
     summary: 'Check every release before it ships: tests, security, compliance and launch steps.',
     covers: ['Testing for web and desktop apps', 'Security reviews against OWASP Top 10, ASVS 5.0 and the OWASP API and Desktop App Security Top 10s', 'Legal, privacy and AI disclosure checks', 'Repo protections and launch readiness'],
-    prices: { once: 79, upgrade: 29, month: 10, year: 99 },
+    prices: { once: 79, month: 10, year: 99 },
   },
   {
     pack: 'founder',
     name: 'Founder Kit',
-    summary: 'Validate a B2B business and price it, from a short survey to a business plan with a verdict.',
+    summary: 'Validate a business idea and price it, B2B, B2C or mixed, from a short survey to a business plan with a verdict.',
     covers: ['Ideal customer and buying committee', 'Competitor map with sources', 'Pricing, offer and pilot design', 'Unit economics and business plan'],
-    prices: { once: 79, upgrade: 29, month: 10, year: 99 },
+    prices: { once: 79, month: 10, year: 99 },
   },
   {
     pack: 'marketing',
     name: 'Marketing Kit',
-    summary: "Build on-brand customer decks from a customer's own website, checked before they go out.",
-    covers: ['Brand colors, fonts and logo from a website', 'Facts gathered into a claims register', 'Storyline, template and slides', 'Rendered QA before delivery'],
-    prices: { once: 49, upgrade: 19, month: 6, year: 59 },
+    summary: "Define a brand and write on-brand copy and customer decks, checked before they go out.",
+    covers: ['Brand colors, fonts and logo from a website', 'Brand identity, voice and style guide', 'Copy review and brand audit', 'Customer decks from claims to rendered QA'],
+    prices: { once: 79, month: 10, year: 99 },
   },
   {
     pack: 'product',
     name: 'Product Kit',
-    summary: 'Make big technical decisions on evidence: sourced research, an AI architecture review panel and a launch-readiness check.',
-    covers: ['Sourced evidence packs on technical options', 'AI architecture panel that records dissent and the best case for each option', 'Decisions recorded as architecture decision records (ADRs)', 'Launch-readiness scorecard before you ship'],
-    prices: { once: 49, upgrade: 19, month: 6, year: 59 },
+    summary: 'Plan, design and decide on evidence: product requirements and roadmaps, UX reviews, sourced technical research and an AI architecture panel.',
+    covers: ['Personas, requirements, priorities and roadmaps', 'UX intent, reviews, forms, states and design system', 'Sourced research on technical options and vendors', 'AI architecture panel with decisions recorded as ADRs'],
+    prices: { once: 79, month: 10, year: 99 },
   },
   {
     pack: 'all',
     name: 'Kit Pass',
     summary: 'Every kit, including packs added later.',
     covers: ['Release, Founder, Marketing and Product Kits', 'Packs added later, at no extra cost', 'Less than buying each kit on its own'],
-    prices: { once: 149, upgrade: 59, month: 19, year: 189, lifetime: 549 },
+    prices: { once: 199, month: 25, year: 249, lifetime: 699 },
   },
 ];
 
@@ -63,6 +63,31 @@ export const KIT_PASS_NAME = 'Emruz Kit Pass';
 export const KIT_PASS_TAGLINE = 'Every kit, including packs added later.';
 /** Under buy-once and lifetime prices of the Kit Pass. */
 export const KIT_PASS_ONCE_NOTE = 'Buy once, keeps working.';
+
+/** Every purchase (#164): one-time, lifetime and the first payment of a subscription. Shown on /kits and at checkout. */
+export const KITS_GUARANTEE = '14-day money-back guarantee: not satisfied, full refund within 14 days of buying.';
+
+/**
+ * Founder lifetime terms (#164, emruz-kits#101), shown on /kits and at checkout before payment.
+ * The terms page (#kits-lifetime) says the same in full.
+ */
+export function lifetimeTerms(apps: number): string[] {
+  return [
+    'Every kit, including packs added later.',
+    `For one person, with up to ${apps} connected ${apps === 1 ? 'app' : 'apps'} at a time.`,
+    'Support by email and the website, on a best-effort basis.',
+    'If Emruz stops offering the kits, you keep running what you have and support ends. No refund at end of life.',
+  ];
+}
+
+/**
+ * Shown beside the Stripe pay button (#164): for a lifetime, the place hold and the lifetime terms,
+ * so they are read before payment; then the guarantee. Stripe allows 1,200 characters.
+ */
+export function checkoutText(plan: string, hold: string | null, apps: number): string {
+  const parts = plan === 'lifetime' ? [...(hold ? [hold] : []), 'Founder lifetime:', ...lifetimeTerms(apps)] : [];
+  return [...parts, KITS_GUARANTEE].join(' ');
+}
 
 /**
  * The free skills of every pack, with an account (#139). Always capitalized. Which skills are
@@ -87,14 +112,13 @@ export function kitsConnect(siteUrl: string) {
   return { url, claudeCode: `claude mcp add --transport http ${MCP_SERVER_NAME} ${url}` };
 }
 
-export type KitPlanName = 'once' | 'upgrade' | 'month' | 'year' | 'lifetime';
+export type KitPlanName = 'once' | 'month' | 'year' | 'lifetime';
 
 /** Visible name of a buy or subscribe button, unique for every kit and plan (#115). */
 export function buyLabel(offer: Pick<KitOffer, 'pack' | 'name'>, plan: KitPlanName): string {
   const n = offer.pack === BUNDLE_PACK ? KIT_PASS_NAME : offer.name;
   switch (plan) {
     case 'once': return `Buy ${n}`;
-    case 'upgrade': return `Upgrade ${n}`;
     case 'month': return `Subscribe to ${n} monthly`;
     case 'year': return `Subscribe to ${n} yearly`;
     case 'lifetime': return `Buy ${n} with lifetime updates`;

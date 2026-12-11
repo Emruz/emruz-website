@@ -87,7 +87,7 @@ for (const key of ['full', 'not_open']) {
 }
 const kitsPage = read('src/app/kits/page.tsx');
 assert.match(kitsPage, /owned: '[^']*\. Find it in your account/, 'the owned notice gives a next step');
-assert.match(kitsPage, /no_upgrade: '[^']*\. Choose Buy or Subscribe/, 'the no_upgrade notice gives a next step');
+assert.doesNotMatch(kitsPage, /use_upgrade|no_upgrade/, 'no upgrade notices: the upgrade plan is gone (#164)');
 
 const { buyLabel } = await import('../src/content/kits.ts');
 assert.equal(buyLabel({ pack: 'all', name: 'Kit Pass' }, 'once'), 'Buy Emruz Kit Pass', 'the bundle is the Emruz Kit Pass (#139)');

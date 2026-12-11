@@ -14,7 +14,6 @@ export const metadata = { title: { absolute: 'Emruz kits admin' }, robots: { ind
 
 const PLAN_TEXT: Record<string, string> = {
   once: 'One time',
-  upgrade: 'Upgrade',
   monthly: 'Monthly',
   annual: 'Annual',
   subscription: 'Subscription',

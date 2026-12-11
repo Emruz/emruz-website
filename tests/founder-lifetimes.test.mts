@@ -72,7 +72,7 @@ const usd = (p: string) => motivPlans.find((x) => x.plan === p)!.usd;
 assert.equal(founder.yearsOfYearly(usd('lifetime'), usd('annual')), '3', 'Motiv Pro: about 3 years');
 assert.equal(founder.yearsOfYearly(19900, 9900), '2', 'Motiv Brain: about 2 years');
 const all = kitOffers.find((k) => k.prices.lifetime)!;
-assert.equal(founder.yearsOfYearly(all.prices.lifetime!, all.prices.year), '2.9', 'Kits: about 2.9 years');
+assert.equal(founder.yearsOfYearly(all.prices.lifetime!, all.prices.year), '2.8', 'Kits: about 2.8 years ($699 against $249, #164)');
 assert.equal(founder.yearsOfYearly(100, 0), '');
 
 // ---------- Motiv Pro lifetime count and checkout ----------

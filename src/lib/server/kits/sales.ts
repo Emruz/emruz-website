@@ -56,7 +56,6 @@ const sid = (v: string | { id: string } | null | undefined) => (typeof v === 'st
 
 const PLAN_TEXT: Record<KitPlan, string> = {
   once: 'one-time purchase',
-  upgrade: 'upgrade',
   month: 'monthly subscription',
   year: 'annual subscription',
   lifetime: 'founder lifetime license',
@@ -64,9 +63,9 @@ const PLAN_TEXT: Record<KitPlan, string> = {
 
 async function purchaseEmail(email: string, pack: string, plan: KitPlan, ref: string | null) {
   const access = ref
-    ? `It includes the kits as of release ${ref}. You can upgrade to newer releases later at a lower price.`
+    ? `It includes the kits as of release ${ref}. To get newer releases, subscribe monthly or yearly.`
     : plan === 'lifetime'
-      ? 'It includes every new release for as long as Emruz offers the kits. If you also have a kit subscription, you can cancel it from your account page.'
+      ? 'It includes every release of every kit, including packs added later, for as long as Emruz offers the kits. It is for you alone, with a limited number of connected apps. If you also have a kit subscription, you can cancel it from your account page.'
       : 'It includes every new release while your subscription is active.';
   const text = [
     `Thanks for buying ${packTitle(pack)} (${PLAN_TEXT[plan]}).`,
@@ -173,8 +172,8 @@ export async function onKitSubscriptionChanged(event: Stripe.Subscription) {
  */
 export async function revokeKitsForPayment(paymentIntent: string | null, subscriptionId: string | null, category: 'refund' | 'chargeback'): Promise<number> {
   if (!paymentIntent && !subscriptionId) return 0;
-  const rows = await db()<{ id: string; account_id: string; pack: string; kind: string | null; stripe_subscription_id: string | null; granted_at: Date }[]>`
-    select id, account_id, pack, kind, stripe_subscription_id, granted_at from kit_entitlements
+  const rows = await db()<{ id: string; account_id: string; pack: string; stripe_subscription_id: string | null }[]>`
+    select id, account_id, pack, stripe_subscription_id from kit_entitlements
     where (revoked_at is null or (revoked_by = 'stripe' and revoked_reason = 'subscription unpaid')) and (
       (${paymentIntent}::text is not null and stripe_payment_intent_id = ${paymentIntent})
       or (${subscriptionId}::text is not null and stripe_subscription_id = ${subscriptionId}))`;
@@ -194,18 +193,6 @@ export async function revokeKitsForPayment(paymentIntent: string | null, subscri
     if (!changed.length) continue;
     ended++;
     await audit('kit_revoked', r.account_id, { pack: r.pack, reason, by: 'stripe' });
-    if (r.kind === 'once') {
-      // An upgrade builds on the purchase it upgrades; refunding that purchase ends the upgrades bought after it,
-      // unless another one-time purchase of the pack is still active
-      const ups = await db()<{ id: string }[]>`
-        update kit_entitlements set revoked_at = now(), revoked_by = 'stripe', revoked_reason = ${`${reason} (upgraded purchase)`}
-        where account_id = ${r.account_id} and pack = ${r.pack} and kind = 'upgrade' and revoked_at is null
-          and granted_at > ${r.granted_at}
-          and not exists (select 1 from kit_entitlements o where o.account_id = ${r.account_id} and o.pack = ${r.pack}
-            and o.kind = 'once' and o.revoked_at is null)
-        returning id`;
-      if (ups.length) await audit('kit_revoked', r.account_id, { pack: r.pack, reason: 'upgraded purchase reversed', count: ups.length, by: 'stripe' });
-    }
   }
   return ended;
 }

@@ -1,4 +1,4 @@
-// Emruz kit pack sales (#68): lookup keys, holdings and what an account may buy.
+// Emruz kit pack sales (#68, #164): lookup keys, holdings and what an account may buy.
 // Run: node --conditions=react-server --experimental-strip-types tests/kits-sales.test.mts
 import assert from 'node:assert/strict';
 import {
@@ -13,13 +13,13 @@ const old = 'v2026.11.3';
 
 // ---------- Plans and keys ----------
 assert.equal(lookupKey('marketing', 'month'), 'kits_marketing_month');
-assert.equal(lookupKey('all', 'upgrade'), 'kits_all_upgrade');
+assert.equal(lookupKey('all', 'lifetime'), 'kits_all_lifetime');
+assert.ok(!isKitPlan('upgrade'), 'no upgrade plan (#164)');
 assert.ok(isKitPlan('once') && isKitPlan('year'));
 assert.ok(isKitPlan('lifetime'));
 assert.ok(!isKitPlan('forever') && !isKitPlan(''));
 assert.equal(kindFor('month'), 'subscription');
 assert.equal(kindFor('year'), 'subscription');
-assert.equal(kindFor('upgrade'), 'upgrade');
 assert.deepEqual(sellablePacks(packs), ['release', 'founder', 'marketing', 'product', 'all']);
 assert.equal(lookupKey('product', 'once'), 'kits_product_once');
 assert.equal(lookupKey('product', 'year'), 'kits_product_year');
@@ -29,17 +29,17 @@ assert.deepEqual(holding('release', [], latest), { state: 'none' });
 assert.deepEqual(holding('release', [{ pack: 'release', throughRef: null }], latest), { state: 'latest' }, 'subscription');
 assert.deepEqual(holding('release', [{ pack: 'release', throughRef: latest }], latest), { state: 'latest' }, 'bought at latest');
 assert.deepEqual(holding('release', [{ pack: 'all', throughRef: null }], latest), { state: 'latest' }, 'bundle subscription covers a pack');
-assert.deepEqual(holding('release', [{ pack: 'release', throughRef: old }], latest), { state: 'held', ref: old, upgradable: true });
+assert.deepEqual(holding('release', [{ pack: 'release', throughRef: old }], latest), { state: 'held', ref: old, own: true });
 assert.deepEqual(
   holding('release', [{ pack: 'all', throughRef: old }], latest),
-  { state: 'held', ref: old, upgradable: false },
-  'an old bundle does not make the single pack upgrade price apply',
+  { state: 'held', ref: old, own: false },
+  'an old bundle covers the single pack but is not its own purchase',
 );
-assert.deepEqual(holding('all', [{ pack: 'all', throughRef: old }], latest), { state: 'held', ref: old, upgradable: true });
+assert.deepEqual(holding('all', [{ pack: 'all', throughRef: old }], latest), { state: 'held', ref: old, own: true });
 assert.deepEqual(holding('all', [{ pack: 'release', throughRef: null }], latest), { state: 'none' }, 'one pack is not the bundle');
 assert.deepEqual(
   holding('release', [{ pack: 'release', throughRef: 'v2026.11.1' }, { pack: 'release', throughRef: old }], latest),
-  { state: 'held', ref: old, upgradable: true },
+  { state: 'held', ref: old, own: true },
   'newest held release wins',
 );
 
@@ -48,26 +48,24 @@ const none: OwnedEntitlement[] = [];
 for (const plan of ['once', 'month', 'year'] as const) assert.deepEqual(canBuy('marketing', plan, none, latest, packs), { ok: true });
 assert.deepEqual(canBuy('all', 'once', none, latest, packs), { ok: true });
 assert.deepEqual(canBuy('design', 'once', none, latest, packs), { ok: false, reason: 'unknown_pack' });
-assert.deepEqual(canBuy('marketing', 'upgrade', none, latest, packs), { ok: false, reason: 'no_upgrade' }, 'nothing to upgrade');
 
 const heldOld = [{ pack: 'release', throughRef: old }];
-assert.deepEqual(canBuy('release', 'upgrade', heldOld, latest, packs), { ok: true });
-assert.deepEqual(canBuy('release', 'once', heldOld, latest, packs), { ok: false, reason: 'use_upgrade' });
+assert.deepEqual(canBuy('release', 'once', heldOld, latest, packs), { ok: true }, 'an older release is bought again at the full price (#164)');
 assert.deepEqual(canBuy('release', 'month', heldOld, latest, packs), { ok: true }, 'may switch to a subscription');
 
 const sub = [{ pack: 'release', throughRef: null }];
-for (const plan of ['once', 'upgrade', 'month', 'year'] as const) assert.equal(canBuy('release', plan, sub, latest, packs).ok, false);
+for (const plan of ['once', 'month', 'year'] as const) assert.equal(canBuy('release', plan, sub, latest, packs).ok, false);
+assert.deepEqual(canBuy('all', 'once', sub, latest, packs), { ok: true }, 'a kit owner pays the full Kit Pass price, no credit (#164)');
+assert.deepEqual(canBuy('all', 'once', heldOld, latest, packs), { ok: true });
 assert.deepEqual(canBuy('founder', 'once', sub, latest, packs), { ok: true }, 'other packs still on sale');
 
 // Product Kit (#81): every plan on sale, and the bundle covers it
 for (const plan of ['once', 'month', 'year'] as const) assert.deepEqual(canBuy('product', plan, none, latest, packs), { ok: true });
-assert.deepEqual(canBuy('product', 'upgrade', [{ pack: 'product', throughRef: old }], latest, packs), { ok: true });
 assert.deepEqual(canBuy('product', 'lifetime', none, latest, packs, true), { ok: false, reason: 'unknown_pack' }, 'lifetime is bundle only');
 assert.deepEqual(holding('product', [{ pack: 'all', throughRef: null }], latest), { state: 'latest' }, 'bundle holders get the Product Kit');
 
 const bundleOld = [{ pack: 'all', throughRef: old }];
-assert.deepEqual(canBuy('all', 'upgrade', bundleOld, latest, packs), { ok: true });
-assert.deepEqual(canBuy('release', 'upgrade', bundleOld, latest, packs), { ok: false, reason: 'no_upgrade' });
+assert.deepEqual(canBuy('all', 'once', bundleOld, latest, packs), { ok: true }, 'an old Kit Pass is bought again at the full price');
 assert.deepEqual(canBuy('release', 'once', bundleOld, latest, packs), { ok: true }, 'may buy one pack at latest on top of an old bundle');
 
 // ---------- Access follows purchases ----------
@@ -78,11 +76,11 @@ assert.deepEqual(decide({ pack: 'release', access: 'pro' }, [{ pack: 'marketing'
 assert.deepEqual(decide({ pack: 'release', access: 'free' }, [{ pack: 'marketing', throughRef: latest }], latest), { allowed: true, ref: latest });
 assert.deepEqual(decide(skill, [{ pack: 'all', throughRef: null }], latest), { allowed: true, ref: latest }, 'bundle gets everything');
 assert.deepEqual(decide(skill, [{ pack: 'marketing', throughRef: old }, { pack: 'marketing', throughRef: latest }], latest), { allowed: true, ref: latest },
-  'after an upgrade the newest release is served');
+  'a second purchase at a newer release is served');
 
 // ---------- Founding lifetime offer ----------
 assert.equal(kindFor('lifetime'), 'lifetime');
-assert.ok(heldAtRelease('once') && heldAtRelease('upgrade'));
+assert.ok(heldAtRelease('once'));
 assert.ok(!heldAtRelease('lifetime') && !heldAtRelease('month'), 'lifetime follows new releases');
 const day = new Date('2026-12-01T10:00:00Z');
 assert.ok(lifetimeOpen('2026-12-01', 0, 50, day), 'open through the last day');
@@ -104,20 +102,40 @@ assert.deepEqual(decide(skill, [{ pack: 'all', throughRef: null }], latest), { a
 assert.ok(subscriptionEnded('canceled') && subscriptionEnded('unpaid') && subscriptionEnded('incomplete_expired'));
 assert.ok(!subscriptionEnded('active') && !subscriptionEnded('past_due') && !subscriptionEnded('trialing'));
 
-// ---------- Page prices match the Stripe prices set up for #68 ----------
+// ---------- Page prices match the Stripe prices (#164, emruz-kits#101) ----------
 assert.deepEqual(
   Object.fromEntries(kitOffers.map((o) => [o.pack, o.prices])),
   {
-    release: { once: 79, upgrade: 29, month: 10, year: 99 },
-    founder: { once: 79, upgrade: 29, month: 10, year: 99 },
-    marketing: { once: 49, upgrade: 19, month: 6, year: 59 },
-    product: { once: 49, upgrade: 19, month: 6, year: 59 },
-    all: { once: 149, upgrade: 59, month: 19, year: 189, lifetime: 549 },
+    release: { once: 79, month: 10, year: 99 },
+    founder: { once: 79, month: 10, year: 99 },
+    marketing: { once: 79, month: 10, year: 99 },
+    product: { once: 79, month: 10, year: 99 },
+    all: { once: 199, month: 25, year: 249, lifetime: 699 },
   },
 );
 for (const o of kitOffers) {
-  assert.ok(o.prices.upgrade < o.prices.once, `${o.pack}: upgrade costs less than buying`);
   assert.ok(o.prices.year < o.prices.month * 12, `${o.pack}: annual is discounted`);
+  assert.ok(!('upgrade' in o.prices), `${o.pack}: no upgrade price`);
 }
+const single = kitOffers.filter((o) => o.pack !== 'all');
+const bundle = kitOffers.find((o) => o.pack === 'all')!;
+for (const plan of ['once', 'month', 'year'] as const) {
+  assert.ok(bundle.prices[plan] < single.reduce((n, o) => n + o.prices[plan], 0), `Kit Pass ${plan} costs less than the four kits`);
+}
+
+// ---------- Checkout text: guarantee everywhere, lifetime terms before payment (#164) ----------
+const { checkoutText, KITS_GUARANTEE, lifetimeTerms } = await import('../src/content/kits.ts');
+assert.equal(checkoutText('once', null, 3), KITS_GUARANTEE);
+assert.equal(checkoutText('month', null, 3), KITS_GUARANTEE);
+const life = checkoutText('lifetime', 'Your founder place is held.', 3);
+assert.ok(life.startsWith('Your founder place is held. Founder lifetime:'));
+for (const t of lifetimeTerms(3)) assert.ok(life.includes(t), `lifetime checkout says: ${t}`);
+assert.ok(life.endsWith(KITS_GUARANTEE));
+assert.ok(life.length <= 1200, 'fits Stripe custom_text');
+assert.match(lifetimeTerms(3).join(' '), /packs added later/);
+assert.match(lifetimeTerms(3).join(' '), /one person, with up to 3 connected apps/);
+assert.match(lifetimeTerms(1).join(' '), /up to 1 connected app at a time/);
+assert.match(lifetimeTerms(3).join(' '), /best-effort/);
+assert.match(lifetimeTerms(3).join(' '), /support ends\. No refund/);
 
 console.log('kits-sales ok');

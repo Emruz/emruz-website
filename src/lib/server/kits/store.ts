@@ -1,7 +1,8 @@
 import 'server-only';
 import { db } from '../db';
 import { securityEvent } from '../alerts';
-import type { ClientRecord, CodeRecord, GrantRecord, OAuthStore, RefreshUse } from './oauth-core';
+import { siteSettings } from '../settings';
+import { REFRESH_TTL_SECONDS, type AppLimit, type ClientRecord, type CodeRecord, type GrantRecord, type OAuthStore, type RefreshUse } from './oauth-core';
 import type { Entitlement } from './content-core';
 
 /** Postgres storage for the OAuth server (migration 021). */
@@ -26,6 +27,17 @@ export const oauthStore: OAuthStore = {
     return r
       ? { codeHash, accountId: r.account_id, clientId: r.client_id, redirectUri: r.redirect_uri, codeChallenge: r.code_challenge, scope: r.scope, expiresAt: new Date(r.expires_at).getTime() }
       : null;
+  },
+  async appLimit(accountId: string): Promise<AppLimit | null> {
+    const [life] = await db()<{ n: number }[]>`
+      select count(*)::int as n from kit_entitlements where account_id = ${accountId} and kind = 'lifetime' and revoked_at is null`;
+    if (!life.n) return null;
+    // A grant unused for longer than a refresh token lives can't be used again, so it doesn't count
+    const [g] = await db()<{ n: number }[]>`
+      select count(*)::int as n from oauth_grants
+      where account_id = ${accountId} and revoked_at is null
+        and coalesce(last_used_at, created_at) > now() - make_interval(secs => ${REFRESH_TTL_SECONDS})`;
+    return { cap: (await siteSettings()).kitsLifetimeApps, active: g.n };
   },
   async createGrant(accountId: string, clientId: string, scope: string) {
     const [r] = await db()<{ id: string }[]>`
@@ -80,7 +92,7 @@ export interface OwnedKit {
   id: string;
   pack: string;
   throughRef: string | null;
-  kind: 'once' | 'upgrade' | 'subscription' | 'lifetime' | null;
+  kind: 'once' | 'subscription' | 'lifetime' | null;
   /** A Stripe customer, so billing can be managed in the Customer Portal. */
   billing: boolean;
 }

@@ -12,14 +12,19 @@ const section = terms.slice(start, end);
 
 for (const [re, what] of [
   [/One-time purchase/, 'one-time purchase'],
-  [/upgrade price/, 'upgrade price for later releases'],
+  [/To get later releases,\s+subscribe/, 'later releases come with a subscription (#164)'],
+  [/doesn&apos;t count toward the price of the Emruz Kit Pass/, 'no kit-to-bundle credit (#164)'],
+  [/Stripe charges or credits the difference/, 'subscribers switch plans with proration (#164)'],
+  [/for one person\. It can be used from a limited number of connected apps/, 'lifetime per person, app cap (#164)'],
+  [/best-effort basis/, 'lifetime support is best effort (#164)'],
+  [/support ends,\s+and no refund is due/, 'lifetime end of life, no refund (#164)'],
   [/renews automatically/, 'subscription renewal'],
   [/end\s+of the period you paid for/, 'access to the end of the paid period'],
   [/Free skills keep working/, 'free skills keep working'],
   [/every release of every pack while\s+Emruz offers the kits, including packs added after you buy/, 'founder lifetime scope, later packs included'],
   [/founder offer with limited places/, 'founder lifetime is limited (#138)'],
   [/one person/i, 'one person per purchase'],
-  [/within 14 days of a first purchase/, '14-day refund'],
+  [/14-day\s+money-back guarantee/, '14-day guarantee on every purchase (#164)'],
   [/12 months&apos; written notice/, '12 months notice before end of service'],
   [/download of the skill files for every release they own/, 'download before shutdown'],
   [/stops trading/, 'notice if Emruz stops trading'],
@@ -34,7 +39,8 @@ assert.doesNotMatch(section, /—/, 'kits terms have no em dash');
 
 // /kits links to the kits terms from the buy line and the FAQ, and its promises match
 assert.ok((kits.match(/href="\/terms#kits"/g) ?? []).length >= 2, '/kits links to /terms#kits from the buy line and FAQ');
-assert.match(kits, /Full refund within 14 days of a first purchase/);
+assert.match(kits, /14-day money-back guarantee/);
+assert.doesNotMatch(section, /upgrade/i, 'no upgrade plan in the kits terms (#164)');
 assert.match(kits, /12 months&apos; notice and a download of every release you\s+own/);
 assert.match(kits, /Each purchase is for one person/);
 

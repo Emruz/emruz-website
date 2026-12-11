@@ -43,6 +43,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'brain_beta_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Brain beta tester lifetime last day', help: 'Last day a beta tester can buy the lifetime (UTC), even if the beta window runs longer. A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
   { key: 'kits_lifetime_places', group: 'Founder lifetimes', label: 'Kits lifetime places', help: 'Most kits lifetimes (Kit Pass) sold. Refunded ones count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'kits_lifetime_until', env: 'KITS_LIFETIME_UNTIL', group: 'Founder lifetimes', label: 'Kits lifetime last day', help: 'Last day the kits lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
+  { key: 'kits_lifetime_apps', group: 'Founder lifetimes', label: 'Kits lifetime connected apps', help: 'Most apps a kits lifetime holder can have connected at once (one person per lifetime). A new connection past this is refused until one is disconnected.', kind: 'number', fallback: '3', min: 1, max: 20 },
   { key: 'stripe_automatic_tax', env: 'STRIPE_AUTOMATIC_TAX', group: 'Stripe', label: 'Sales tax at checkout', help: 'Stripe Tax on Motiv and kits checkouts. Off only for a sandbox, where Stripe Tax cannot be turned on.', kind: 'switch', fallback: 'true' },
   { key: 'contact_to', env: 'CONTACT_TO', group: 'Email', label: 'Contact form to', help: 'Where contact form messages are sent.', kind: 'email', fallback: 'info@emruz.com' },
   { key: 'assessment_notify_to', env: 'ASSESSMENT_NOTIFY_TO', group: 'Email', label: 'Assessment notices to', help: 'Where new assessment notices are sent.', kind: 'email', fallback: 'sales@emruz.com' },
@@ -119,6 +120,8 @@ export interface SiteSettings {
   kitsSalesOpen: boolean;
   /** Places and last day of each founder lifetime (#138). */
   founder: Record<FounderOffer, FounderTerms>;
+  /** Most connected apps for an account holding the kits lifetime (#164). */
+  kitsLifetimeApps: number;
   skillsRef: string | null;
   motivSalesOpen: boolean;
   /** Off: /motiv/download explains the SmartScreen warning (#116). */
@@ -197,6 +200,7 @@ export function resolveSettings(
   return {
     kitsSalesOpen: get('kits_sales_open') === 'true',
     founder: Object.fromEntries(FOUNDER_OFFERS.map((o) => [o, { places: num(`${o}_lifetime_places`), until: get(`${o}_lifetime_until`)! }])) as Record<FounderOffer, FounderTerms>,
+    kitsLifetimeApps: num('kits_lifetime_apps'),
     skillsRef: get('skills_ref'),
     motivSalesOpen: get('motiv_sales_open') === 'true',
     motivWindowsSigned: get('motiv_windows_signed') === 'true',

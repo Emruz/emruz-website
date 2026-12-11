@@ -148,14 +148,16 @@ assert.doesNotMatch(page.slice(page.indexOf('id="overview"'), page.indexOf('id="
 assert.match(page, /\{FREE_KIT_SUMMARY\} Each kit below lists its free skills\./, 'the banner card is the Free Kit (#139)');
 // One all-kits card: lifetime and this release side by side, each with its difference
 assert.match(page, /lifetime=\{o\.pack === BUNDLE_PACK \? lifetime : null\}/, 'lifetime only on the all-kits card');
-assert.match(page, /Every release of every pack, including packs added later, while Emruz offers the kits\./);
-assert.match(page, /upgrade to a later one for \$\{offer\.prices\.upgrade\}/);
+assert.match(page, /Every release of every pack while Emruz offers the kits\./);
+assert.match(page, /\{lifetimeTerms\(lifetime\.apps\)\.map/, 'the lifetime terms on the card, before checkout (#164)');
+assert.match(page, /subscribe to get later ones/, 'buy once points to subscribing for later releases (#164)');
+assert.doesNotMatch(page, /prices\.upgrade|plan="upgrade"/, 'no upgrade plan (#164)');
 // Named buttons: no bare Buy or Subscribe, no aria-label overriding the visible name
 assert.match(page, /\{buyLabel\(offer, plan\)\}/);
 assert.doesNotMatch(page, /label="(Buy|Subscribe|Upgrade)"/);
 assert.doesNotMatch(page.slice(page.indexOf('function BuyButton'), page.indexOf('const BUY_FORM')), /aria-label/);
 {
-  const plans = ['once', 'upgrade', 'month', 'year'] as const;
+  const plans = ['once', 'month', 'year'] as const;
   const names = kitOffers.flatMap((o) => plans.map((p) => buyLabel(o, p)));
   names.push(buyLabel(kitOffers.find((o) => o.pack === BUNDLE_PACK)!, 'lifetime'));
   assert.equal(new Set(names).size, names.length, 'every buy and subscribe control has a unique name');

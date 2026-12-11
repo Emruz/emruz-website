@@ -44,7 +44,7 @@ for (const f of ['src/app/kits/page.tsx', 'src/app/terms/page.tsx', 'src/content
 
 // ---------- Kit Pass price rule: about 60% of the sum of the pack prices ----------
 const packs = kitOffers.filter((o) => o.pack !== BUNDLE_PACK);
-for (const plan of ['once', 'upgrade', 'month', 'year'] as const) {
+for (const plan of ['once', 'month', 'year'] as const) {
   const sum = packs.reduce((n, o) => n + o.prices[plan], 0);
   const share = pass.prices[plan] / sum;
   assert.ok(Math.abs(share - KIT_PASS_SHARE) <= KIT_PASS_TOLERANCE, `Kit Pass ${plan}: ${pass.prices[plan]} is ${Math.round(share * 100)}% of ${sum}; re-check the price`);

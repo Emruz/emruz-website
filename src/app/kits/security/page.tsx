@@ -33,7 +33,7 @@ export default function KitsSecurityPage() {
     <LegalPage
       title="Kits security and data statement"
       summary="How the Emruz kits server signs apps in, what they can do and what it keeps. For security and procurement reviews."
-      updated="25 November 2026"
+      updated="10 December 2026"
       path="/kits/security"
       parent={{ label: 'Kits', href: '/kits' }}
     >
@@ -70,6 +70,11 @@ export default function KitsSecurityPage() {
         <li>
           Disconnect an app any time on <Link href="/motiv/account#kits">your account page</Link>. Apps can also revoke their own tokens
           (RFC 7009); revoking either token ends the connection.
+        </li>
+        <li>
+          An account with the founder lifetime, which is for one person, can have a limited number of apps connected at once (set by
+          Emruz, shown on the account page). Past that, a new connection is refused until one is disconnected; connections unused for{' '}
+          {days(REFRESH_TTL_SECONDS)} don&apos;t count.
         </li>
       </ul>
 

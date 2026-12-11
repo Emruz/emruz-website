@@ -70,6 +70,21 @@ export interface OAuthStore {
   /** The grant a refresh token belongs to, without using it up (for revocation). */
   refreshGrant(tokenHash: string): Promise<string | null>;
   audit(kind: string, f: { accountId?: string | null; clientId?: string | null; grantId?: string | null; ip?: string | null; detail?: Record<string, unknown> }): Promise<void>;
+  /** The account's connected-app cap (#164), or null when it has none. */
+  appLimit?(accountId: string): Promise<AppLimit | null>;
+}
+
+/**
+ * One person per kits lifetime (#164): an account holding the lifetime may have at most `cap`
+ * apps connected (grants not revoked and used within the refresh token lifetime).
+ */
+export interface AppLimit {
+  cap: number;
+  active: number;
+}
+export const appLimitReached = (l: AppLimit | null | undefined): l is AppLimit => !!l && l.active >= l.cap;
+export function appLimitText(l: AppLimit, issuer: string): string {
+  return `Your kits lifetime is for one person, with up to ${l.cap} connected ${l.cap === 1 ? 'app' : 'apps'} at a time, and ${l.active} ${l.active === 1 ? 'is' : 'are'} connected. Disconnect one at ${issuer}/motiv/account#kits, then connect again.`;
 }
 
 export interface Keys {
@@ -358,6 +373,12 @@ export async function token(store: OAuthStore, keys: Keys, cfg: ServerConfig, p:
     const challenge = crypto.createHash('sha256').update(p.code_verifier).digest('base64url');
     const a = Buffer.from(challenge), b = Buffer.from(code.codeChallenge);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return bad('pkce_mismatch');
+    // Checked again here, not only on the consent page: two approvals can be open at once (#164)
+    const limit = (await store.appLimit?.(code.accountId)) ?? null;
+    if (appLimitReached(limit)) {
+      await store.audit('app_limit_refused', { accountId: code.accountId, clientId, ip, detail: { cap: limit.cap, active: limit.active } });
+      return err(400, 'invalid_grant', appLimitText(limit, cfg.issuer));
+    }
     const gid = await store.createGrant(code.accountId, clientId, code.scope);
     await store.audit('token_issued', { accountId: code.accountId, clientId, grantId: gid, ip });
     return issuePair(store, keys, cfg, { id: gid, accountId: code.accountId, clientId, scope: code.scope, revoked: false }, now);

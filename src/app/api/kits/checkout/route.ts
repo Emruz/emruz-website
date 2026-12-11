@@ -11,6 +11,7 @@ import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
 import { stripe } from '@/lib/server/stripe';
+import { checkoutText } from '@/content/kits';
 
 const back = (q = '') => NextResponse.redirect(new URL(`/kits${q}#pricing`, SITE_URL), 303);
 
@@ -66,14 +67,15 @@ async function startCheckout(account: { id: string; email: string }, pack: strin
     billing_address_collection: 'auto',
     // Required: what made them buy now (#86)
     custom_fields: [triggerField()],
-    allow_promotion_codes: plan !== 'upgrade' && plan !== 'lifetime',
+    allow_promotion_codes: plan !== 'lifetime',
     ...(subscription ? { subscription_data: { metadata } } : { customer_creation: 'always' as const }),
     // Eligibility and the lifetime cap are checked when checkout starts; a short session keeps
     // late completions few. Stripe needs at least 30 minutes, measured when it receives the request
     // late completions few. Stripe needs at least 30 minutes, measured when it receives the request;
     // a lifetime's hold job closes it after 9 minutes
     expires_at: Math.floor(Date.now() / 1000) + (plan === 'lifetime' ? 35 : 60) * 60,
-    ...(hold ? { custom_text: { submit: { message: holdText(hold.until) } } } : {}),
+    // The guarantee on every purchase, and the lifetime terms before payment (#164)
+    custom_text: { submit: { message: checkoutText(plan, hold ? holdText(hold.until) : null, (await siteSettings()).kitsLifetimeApps) } },
     client_reference_id: account.id,
     customer_email: account.email,
     metadata,

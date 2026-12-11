@@ -221,16 +221,17 @@ export default function TermsPage() {
 
       <h3>One-time purchase</h3>
       <p>
-        A one-time purchase gives you the kit as of the release you bought, with no renewal. When a later release
-        comes out, you can upgrade to it for the lower upgrade price shown on the kits page, or keep the release you
-        have.
+        A one-time purchase gives you the kit as of the release you bought, with no renewal. To get later releases,
+        subscribe. A one-time purchase of a kit doesn&apos;t count toward the price of the Emruz Kit Pass.
       </p>
 
       <h3>Subscription</h3>
       <p>
         A subscription is billed monthly or yearly and renews automatically, charged to your payment method, until you
         cancel. It always includes the latest release. Cancel any time from your account; access continues to the end
-        of the period you paid for, then the kit stops working. Free skills keep working.
+        of the period you paid for, then the kit stops working. Free skills keep working. You can switch to another
+        kit or to the Emruz Kit Pass from your account; Stripe charges or credits the difference for the rest of the
+        period.
       </p>
 
       <h3 id="kits-lifetime">Founder lifetime</h3>
@@ -241,6 +242,13 @@ export default function TermsPage() {
         the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that
         from your account.
       </p>
+      <p>
+        The founder lifetime is for one person. It can be used from a limited number of connected apps at a time,
+        shown on the kits page and at checkout; to connect another app, disconnect one from your account. Support is
+        by email and the emruz.com website, on a best-effort basis, with no response time promised. If Emruz stops
+        offering the kits, you keep running what you have (see <a href="#kits-end">End of service</a>), support ends,
+        and no refund is due.
+      </p>
 
       <h3>One person per purchase</h3>
       <p>
@@ -250,10 +258,11 @@ export default function TermsPage() {
 
       <h3>Refunds</h3>
       <p>
-        You can get a full refund within 14 days of a first purchase of a kit or plan.{' '}
+        Every kits purchase, including the founder lifetime and the first payment of a subscription, has a 14-day
+        money-back guarantee: if you&apos;re not satisfied, you get a full refund when you ask within 14 days of buying.{' '}
         <Link href="/contact?topic=kits">Contact us</Link> to ask for one. Access to that purchase ends when it is
-        refunded. Renewals and upgrades aren&apos;t refunded, but you can cancel a subscription at any time to stop the
-        next renewal. Nothing here limits a refund right you have under the law where you live.
+        refunded. Renewals and plan switches aren&apos;t refunded, but you can cancel a subscription at any time to stop
+        the next renewal. Nothing here limits a refund right you have under the law where you live.
       </p>
 
       <h3 id="kits-end">End of service</h3>

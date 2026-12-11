@@ -1,18 +1,19 @@
 import Link from 'next/link';
 import { Container, DetailHeader } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
-import { brainFaq, brainPrivacy, brainTogether, brainWhat } from '@/content/brain';
+import { brainBackup, brainFaq, brainPrivacy, brainTogether, brainWhat } from '@/content/brain';
 import { dollars, NOTICE_DAYS } from '@/lib/server/launch/core';
 import { offerView } from '@/lib/server/launch/offer';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Motiv Brain: private memory for your AI tools (coming soon)',
   description:
     'Coming soon: Motiv Brain will give your AI tools a private, local memory of your projects, decisions and people, so you stop re-explaining your context.',
-};
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,19 @@ const flow = [
   { title: 'Your AI tools', text: 'Through MCP, with your context' },
 ];
 
+/** Copy with `backticks` shown as code (#168). Commands may be long, so they wrap on a phone. */
+function withCode(text: string) {
+  return text.split('`').map((part, i) =>
+    i % 2 ? (
+      <code key={i} className="break-words bg-surface px-1 font-mono text-sm text-heading">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
 export default async function BrainPage({ searchParams }: { searchParams: Promise<{ reserve?: string }> }) {
   const { reserve } = await searchParams;
   const [view, posts] = await Promise.all([offerView(PRODUCT).catch(() => null), updates(PRODUCT, true).catch(() => [])]);
@@ -56,6 +70,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         sections={[
           { label: 'What it will do', href: '#what' },
           { label: 'Privacy', href: '#privacy' },
+          { label: 'Backup', href: '#backup' },
           { label: 'Better together', href: '#together' },
           { label: 'Pricing', href: '#founder' },
           { label: 'FAQ', href: '#faq' },
@@ -123,6 +138,28 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
         </Container>
       </section>
 
+      <section id="backup" className="scroll-mt-20 border-b border-line py-12 md:py-16">
+        <Container>
+          <h2 className="text-2xl font-bold text-heading md:text-3xl">Backup and restore</h2>
+          <p className="mt-2 max-w-3xl text-body">
+            Brain backs up your vault to a git repository you choose, encrypted to your computers and your recovery key. Emruz never holds
+            your backup or your keys.
+          </p>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {brainBackup.map((b) => (
+              <div key={b.title} className="rounded-xl border border-line p-6">
+                <h3 className="font-semibold text-heading">{b.title}</h3>
+                <p className="mt-2 text-body">{withCode(b.text)}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-body">
+            A restore that keeps being refused?{' '}
+            <Link href="/contact" className="font-semibold text-primary hover:text-primary-hover">Contact us</Link>.
+          </p>
+        </Container>
+      </section>
+
       <section id="together" className="scroll-mt-20 py-12 md:py-16">
         <Container>
           <h2 className="text-2xl font-bold text-heading md:text-3xl">Better together</h2>
@@ -144,7 +181,7 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
           <p className="mt-2 text-body">
             Motiv Brain is planned to launch as a desktop app.{regular ? ` After launch: ${regular}, the same as Motiv Pro. Lifetimes are founder offers only.` : ''} Prices in USD; sales tax is added where it applies.
           </p>
-          {reserve && RESERVE_ERRORS[reserve] && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
+          {reserve && Object.hasOwn(RESERVE_ERRORS, reserve) && <p role="alert" className="mt-4 text-sm text-danger-strong">{RESERVE_ERRORS[reserve]}</p>}
           {showFounder && o && (
             <div className="mt-6 max-w-xl rounded-xl border-2 border-primary bg-page p-6">
               <h3 className="text-xl font-bold text-heading">Founder&apos;s lifetime</h3>

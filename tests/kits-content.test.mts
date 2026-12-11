@@ -28,7 +28,7 @@ assert.deepEqual(
 );
 
 // ---------- Manifest ----------
-const item = (name: string, pack: string, access: 'free' | 'full', group = 'testing') => ({
+const item = (name: string, pack: string, access: 'free' | 'pro' | 'full', group = 'testing') => ({
   type: 'skill', name, group, pack, access, description: `${name} description`, path: `skills/${group}/${name}`, hash: 'sha256:x',
 });
 const manifest = {
@@ -36,9 +36,17 @@ const manifest = {
   source: 'emruz-kits',
   repository: 'Emruz/emruz-kits',
   packs: ['release', 'founder', 'marketing', 'product'],
-  items: [item('testing-kit', 'release', 'free'), item('web-app-security', 'release', 'full', 'security'), item('founder-kit', 'founder', 'full', 'founder'), item('marketing-kit', 'marketing', 'full', 'marketing'), item('architecture-panel', 'product', 'full', 'architecture')],
+  items: [item('testing-kit', 'release', 'free'), item('web-app-security', 'release', 'pro', 'security'), item('founder-kit', 'founder', 'full', 'founder'), item('marketing-kit', 'marketing', 'pro', 'marketing'), item('architecture-panel', 'product', 'pro', 'architecture')],
 };
 assert.ok(validateManifest(manifest).ok);
+{
+  // Paid skills are "pro" (#169); "full" from older releases is read as "pro"
+  const v = validateManifest(manifest);
+  assert.ok(v.ok);
+  assert.deepEqual(v.manifest.items.map((i) => i.access), ['free', 'pro', 'pro', 'pro', 'pro'], 'full is read as pro');
+  const allFull = validateManifest({ ...manifest, items: manifest.items.map((i) => ({ ...i, access: i.access === 'free' ? 'free' : 'full' })) });
+  assert.ok(allFull.ok && allFull.manifest.items.every((i) => i.access !== ('full' as string)), 'an older all-full release still validates');
+}
 const problem = (m: unknown) => { const v = validateManifest(m); return v.ok ? null : v.problem; };
 assert.match(problem({ ...manifest, source: 'claude-skills' })!, /source/, 'old claude-skills releases are rejected');
 assert.match(problem({ ...manifest, items: [{ ...manifest.items[0], pack: undefined }] })!, /pack/, 'every item needs a pack');
@@ -49,6 +57,8 @@ assert.match(problem({ ...manifest, items: [manifest.items[0], { ...manifest.ite
   'two items cannot share a folder (#68 review inj-1)');
 assert.match(problem({ ...manifest, packs: ['all', 'release'] })!, /reserved/);
 assert.match(problem({ ...manifest, format: 'other/1' })!, /format/);
+assert.match(problem({ ...manifest, items: [{ ...manifest.items[0], access: 'enterprise' }] })!, /access/, 'unknown access levels are rejected');
+assert.match(problem({ ...manifest, items: [{ ...manifest.items[0], access: undefined }] })!, /access/);
 
 // ---------- Tarball and checksums ----------
 function tarEntry(name: string, body: string | Buffer, type = '0'): Buffer {
@@ -88,8 +98,8 @@ assert.deepEqual(skillFiles(bundle, testingKit).filter((f) => !f.startsWith('dee
 
 // ---------- Access decisions ----------
 const free = { pack: 'release', access: 'free' as const };
-const paidRelease = { pack: 'release', access: 'full' as const };
-const paidMarketing = { pack: 'marketing', access: 'full' as const };
+const paidRelease = { pack: 'release', access: 'pro' as const };
+const paidMarketing = { pack: 'marketing', access: 'pro' as const };
 const latest = 'v2026.12.1';
 assert.deepEqual(decide(free, [], latest), { allowed: true, ref: latest }, 'free skills for any signed-in account');
 assert.deepEqual(decide(paidRelease, [], latest), { allowed: false, reason: 'paid' });
@@ -137,6 +147,10 @@ assert.equal(list.structuredContent.skills.length, 5);
 assert.deepEqual(list.structuredContent.skills.filter((s: { available: boolean }) => s.available).map((s: { name: string }) => s.name), ['testing-kit']);
 assert.equal((await tool('list_skills', { pack: 'marketing' })).structuredContent.skills.length, 1);
 assert.equal((await tool('list_skills', { pack: 'product' })).structuredContent.skills.length, 1, 'Product Kit pack (#81)');
+assert.equal((await tool('list_skills', { access: 'free' })).structuredContent.skills.length, 1);
+assert.equal((await tool('list_skills', { access: 'pro' })).structuredContent.skills.length, 4, 'pro filter (#169)');
+assert.equal((await tool('list_skills', { access: 'full' })).structuredContent.skills.length, 4, 'full is an alias for pro');
+assert.ok(list.structuredContent.skills.every((s: { access: string }) => s.access === 'free' || s.access === 'pro'), 'skills are listed as free or pro');
 assert.deepEqual((await tool('search_skills', { query: 'founder' })).structuredContent.skills.map((s: { name: string }) => s.name), ['founder-kit']);
 let got = await tool('get_skill', { name: 'testing-kit' });
 assert.match(got.content[0].text, /^# testing-kit/);

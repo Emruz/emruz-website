@@ -4,19 +4,21 @@ import { confirmWaitlist } from '@/lib/server/waitlist';
 
 export const metadata = { title: 'Waitlist', robots: { index: false } };
 
-export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ id?: string; sig?: string }> }) {
-  const { id, sig } = await searchParams;
-  const name = await confirmWaitlist(id, sig);
+const FAILED = {
+  invalid: 'The confirmation link is invalid or incomplete. Try joining again from the home page.',
+  expired: 'The confirmation link has expired. Join again from the home page and we will send a new one.',
+  left: 'You left this list after this link was sent, so it no longer adds you. Join again from the home page to come back.',
+} as const;
+
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ id?: string; sig?: string; t?: string }> }) {
+  const { id, sig, t } = await searchParams;
+  const r = await confirmWaitlist(id, sig, t);
   return (
     <>
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Waitlist' }]}
-        title={name ? 'You are on the list' : 'That link did not work'}
-        summary={
-          name
-            ? `Thanks. We will email you once when ${name} is available.`
-            : 'The confirmation link is invalid or incomplete. Try joining again from the home page.'
-        }
+        title={r.ok ? 'You are on the list' : 'That link did not work'}
+        summary={r.ok ? `Thanks. We will email you once when ${r.name} is available.` : FAILED[r.reason]}
       />
       <section className="py-8">
         <Container>

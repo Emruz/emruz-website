@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Fonts are self-hosted from `public/fonts` and declared in `src/app/globals.css`: Outfit for headings and Source Sans 3 for body text, both under the SIL Open Font License (license texts next to the files). Body text uses Source Sans 3 after `npm run ship` merges #161.
 
 ## Learn More
 
@@ -50,7 +50,7 @@ Waiting lists, founder's offers, the Motiv Brain beta and updates: see `docs/lau
 
 ## Email and bot checks
 
-Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, email sign-in) have a bot check with no outside service. `/signin` offers Google and Microsoft only; the email link form shows on the local dev server or with `/signin?method=email` (#154). See `docs/email.md`.
+Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, privacy requests, email sign-in, chat leads) have a bot check with no outside service; failed checks are counted by reason on `/admin/email` (#158, live after the batch ships). The chat lead form takes one request per address a week and its confirmation is held by the budget (#160, live after `npm run ship` merges the batch). `/signin` offers Google and Microsoft only; the email link form shows on the local dev server or with `/signin?method=email` (#154). Adding, removing or changing the default email on an account needs approval from the current default address, and support changes it from **Admin → Accounts** when the mailbox is lost (#157, live after the batch ships). See `docs/email.md`.
 
 ## Site settings
 

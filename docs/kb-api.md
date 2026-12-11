@@ -6,11 +6,17 @@ One knowledge base serves the website chat, Motiv and Motiv Brain (#98). The sou
 ## How content flows
 
 1. **Edit.** Admins edit entries on `/admin/faq`. Saving commits the entry to the `drafts` branch of
-   emruz-kb. Changes made straight in emruz-kb (on `main`) work too.
+   emruz-kb. Edit in emruz-kb on `drafts` too, never on `main`.
 2. **Try.** `/admin/faq` asks the live version and the draft the same question, side by side.
 3. **Publish.** *Publish version* merges `drafts` into `main`, tags the next version (`vYYYY.M.N`),
    creates the GitHub release, then reads it, signs the public entries and stores the version.
    A release made in GitHub is picked up within 15 minutes (or with *Check emruz-kb*).
+   **Drafts catch-up (#163).** When that sync reads a release made outside the site (and on every
+   *Check emruz-kb*), `drafts` is fast-forwarded to `main` if it has no commits of its own: a ref
+   update without force, so it only moves when `drafts` is an ancestor of `main`. The draft is then
+   read again and `/admin/faq` shows "The draft matches the live version." If `drafts` has commits
+   `main` doesn't and `main` has moved on, `drafts` is left alone and `/admin/faq` warns "The draft
+   is behind main and has its own changes. Publish or merge them first." Publishing merges them.
 4. **Serve.** The chat answers from the newest version. **Hold the knowledge base at release** on
    `/admin/settings` serves an older one instead (rollback without a deploy).
 5. **Review.** Each chat log records the version that answered. `/admin/faq/review` compares versions and

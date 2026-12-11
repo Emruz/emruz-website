@@ -101,9 +101,9 @@ export const softwareProducts: SoftwareProduct[] = [
     linkLabel: 'See Motiv',
     screenshot: {
       src: '/home/motiv.png',
-      width: 1600,
-      height: 949,
-      alt: 'Motiv showing a recorded interview: the transcript with Host and Claude as speakers, the AI summary with a table of deliverables, owners and due dates, and the meeting assistant.',
+      width: 1329,
+      height: 700,
+      alt: 'Motiv showing a recorded meeting: the transcript, the AI summary with attendees and a progress summary, and Odi answering a question about the meeting.',
     },
   },
   {

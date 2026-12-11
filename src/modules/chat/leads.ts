@@ -1,7 +1,7 @@
 import 'server-only';
 import { chatHost, chatSettings, db, randomToken, rateLimit, sendEmail, sha256, siteKey, siteUrl } from './host';
 import { getSite } from './sites';
-import { LEAD_UNCONFIRMED_DAYS, leadEmail, leadRoute, routeAddress, type CallSlot, type LeadInput } from './core';
+import { LEAD_REPEAT_DAYS, LEAD_UNCONFIRMED_DAYS, leadEmail, leadRoute, routeAddress, type CallSlot, type LeadInput } from './core';
 
 /**
  * Chat leads and call requests (#96). Saved unconfirmed; the visitor confirms by an emailed
@@ -14,14 +14,18 @@ export async function fileLead(
   visitor: { accountId: string | null; sessionId: string | null },
   /** The site the lead came from (#99): its name goes in the email. The host site when left out. */
   site?: { key: string; name: string; org?: string; bot?: string | null },
-): Promise<'sent' | 'limit'> {
+): Promise<'sent' | 'limit' | 'repeat'> {
   const from = site ?? { key: siteKey(), name: chatHost().siteName };
   const who = visitor.accountId ? `a:${visitor.accountId}` : visitor.sessionId ? `s:${visitor.sessionId}` : null;
   if (!(await rateLimit(`chat-lead:ip:${ip}`, 5, 3600))) return 'limit';
+  const sql = db();
+  // One request per address and site a week (#160), like the other forms: nothing saved or sent again
+  const [recent] = await sql`select 1 from chat_leads where site = ${from.key} and lower(email) = ${l.email}
+    and created_at > now() - make_interval(days => ${LEAD_REPEAT_DAYS}) limit 1`;
+  if (recent) return 'repeat';
   if (!(await rateLimit(`chat-lead:email:${l.email}`, 3, 86_400))) return 'limit';
   if (who && !(await rateLimit(`chat-lead:visitor:${who}`, 5, 86_400))) return 'limit';
   const token = randomToken(32);
-  const sql = db();
   // Only link a log row this visitor could have made: recent, and not someone else's account
   const [log] = l.log
     ? await sql<{ id: string }[]>`select id from chat_logs where id = ${l.log} and at > now() - interval '1 day'
@@ -37,6 +41,7 @@ export async function fileLead(
     `Thanks for getting in touch. Open this link within ${LEAD_UNCONFIRMED_DAYS} days and press Confirm to send your ${what} to our team:\n` +
       `${siteUrl()}/chat/confirm?token=${token}\n\n` +
       `If you didn't ask for this, ignore this email and nothing will happen.`,
+    { lowPriority: true },
   );
   return 'sent';
 }

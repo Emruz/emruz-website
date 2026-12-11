@@ -8,7 +8,7 @@ import { ACCESS_TTL_SECONDS, CODE_TTL_SECONDS, REFRESH_TTL_SECONDS, SCOPE } from
 // rate limits are read from the code that enforces them, so this page cannot drift from it.
 
 export const metadata = {
-  title: 'Emruz kits security and data statement',
+  title: { absolute: 'Emruz kits security and data statement' },
   description: 'How the Emruz kits MCP server signs apps in, what they can do, token lifetimes, what is stored, the audit log, rate limits and hosting.',
 };
 

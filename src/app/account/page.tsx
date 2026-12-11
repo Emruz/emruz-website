@@ -4,6 +4,7 @@ import { DetailHeader, Container } from '@/components';
 import { requireAccount } from '@/lib/server/session';
 import { avatarUrl } from '@/lib/server/avatars';
 import { getProfile } from '@/lib/server/profile';
+import { changeStatus, describeChange, emailChangesFor, STATUS_LABEL } from '@/lib/server/email-changes';
 import { initials } from '@/lib/initials';
 import ProfileCard from './ProfileCard';
 import RefreshMe from './RefreshMe';
@@ -11,6 +12,7 @@ import RefreshMe from './RefreshMe';
 export const metadata = { title: 'Your profile', robots: { index: false } };
 
 const emailMessages: Record<string, [string, boolean]> = {
+  approve: ['We emailed your default address to approve this change. Open that link within 15 minutes.', true],
   sent: ['Check that inbox for a confirmation link. The address is added when you open it.', true],
   added: ['Email address added.', true],
   done: ['Email address added.', true],
@@ -21,6 +23,7 @@ const emailMessages: Record<string, [string, boolean]> = {
   same: ['That address is already on your profile.', false],
   limit: ['Too many requests. Try again in an hour.', false],
   failed: ['We could not send the email. Please try again shortly.', false],
+  expired: ['That link is no longer used. Start the change again below.', false],
 };
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ saved?: string; email?: string; edit?: string; data?: string }> }) {
@@ -28,7 +31,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const a = await requireAccount('/account');
   const profile = await getProfile(a.id);
   if (!profile) notFound();
-  const e = sp.email ? emailMessages[sp.email] : null;
+  const e = sp.email && Object.hasOwn(emailMessages, sp.email) ? emailMessages[sp.email] : null;
+  const [latest] = await emailChangesFor(a.id, 1);
+  const pending = latest && ['awaiting_approval', 'awaiting_confirmation'].includes(changeStatus(latest)) ? latest : null;
   const message = e ? { text: e[0], ok: e[1] } : sp.saved ? { text: 'Profile saved.', ok: true } : null;
 
   return (
@@ -45,6 +50,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             {a.impersonatedBy && (
               <p className="p-3 rounded-lg bg-warning-surface border border-warning-line text-sm text-warning-strong">
                 You are viewing as this user. Switch back to edit a profile.
+              </p>
+            )}
+            {pending && (
+              <p role="status" className="p-3 rounded-lg bg-surface-tint border border-primary-soft text-sm text-body">
+                Pending change: {describeChange(pending.action, pending.email).replace(' your Emruz account', ' your account')}.{' '}
+                {STATUS_LABEL[changeStatus(pending)]}.
               </p>
             )}
             <ProfileCard

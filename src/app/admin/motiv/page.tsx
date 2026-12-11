@@ -60,6 +60,17 @@ export default async function MotivAdmin({ searchParams }: { searchParams: Promi
             <span className="text-sm font-semibold text-primary-hover">Edit support dates →</span>
           </Link>
 
+          <Link
+            href="/admin/motiv/updates"
+            className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-5 py-4 hover:bg-surface"
+          >
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary-hover">Updates</p>
+              <p className="text-sm text-body">Active installs by version and platform, and upgrade results.</p>
+            </div>
+            <span className="text-sm font-semibold text-primary-hover">View updates →</span>
+          </Link>
+
           <details className="mb-6 rounded-lg border border-line" open={checks.some((c) => !c.ok && !c.name.includes('sign-in'))}>
             <summary className="cursor-pointer px-4 py-3 font-semibold text-heading">
               System check {checks.every((c) => c.ok) ? '· all good' : `· ${checks.filter((c) => !c.ok).length} to fix`}

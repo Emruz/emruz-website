@@ -241,7 +241,7 @@ module.exports = {
       },
       fontFamily: {
         display: ['Outfit', 'sans-serif'],
-        body: ['Geist', 'sans-serif'],
+        body: ['Source Sans 3', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -5,6 +5,7 @@ import sitemap from '@/app/sitemap';
 import { renderMarkdown } from '@/lib/markdown';
 import { signInHref } from '@/lib/signin-next';
 import { IS_PROD, SITE_URL } from './config';
+import { passesBotCheck } from './bot-check';
 import { db, logEvent, rateLimitCheck } from './db';
 import { sendEmail } from './email';
 import { hasImprovementConsent } from './privacy';
@@ -41,7 +42,10 @@ const host: ChatHost = {
     const s = await siteSettings();
     return { salesTo: s.salesTo, supportTo: s.supportTo, contactTo: s.contactTo, kbHold: s.kbHold };
   },
-  sendEmail: (to, subject, text, opts) => sendEmail(to, subject, text, { ...opts, kind: 'chat' }).then(() => undefined),
+  // The visitor's lead confirmation is low priority, held once the day's budget is reached (#160)
+  sendEmail: (to, subject, text, opts) =>
+    sendEmail(to, subject, text, { replyTo: opts?.replyTo, kind: opts?.lowPriority ? 'chat-confirm' : 'chat' }).then(() => undefined),
+  passesBotCheck: (fields) => passesBotCheck(fields, 'chat-lead'),
   renderMarkdown,
   signInHref,
   sitePageUrls: () => sitemap().map((e) => e.url),

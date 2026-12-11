@@ -67,3 +67,7 @@ Release update since the launch baseline. Full report: `LAUNCH/drift-2026-11-15.
 ## Repo kit (2026-11-21)
 
 - repo-kit via launch-kit: CODEOWNERS, CodeQL workflow, PR review gate in ship.sh, git hooks, pr-review-record Action, ruleset JSON with the new checks. See LAUNCH/repo-report.md.
+
+## Ship A launch-kit run (2026-12-10)
+
+- Scoped to v26.12.4. Fixed: waiting list change confirm is POST only (SA-1), email changes in the privacy export (SA-2), cross-spawn 7.1.2 (SA-4), an unused import. Added lawyer question 19, LAUNCH/drift-2026-12-10.md, LAUNCH/test-report.md, the `[attribution]` identity in .emruz/project.toml. Full re-audit in #172.

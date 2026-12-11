@@ -7,7 +7,7 @@ import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
 import { btn, Notice, ReauthBanner, StatusPill } from '../motiv/ui';
 import { setAskStatus } from './actions';
 
-export const metadata = { title: 'Ask Emruz', robots: { index: false } };
+export const metadata = { title: { absolute: 'Ask Emruz' }, robots: { index: false } };
 
 interface Row {
   id: string;

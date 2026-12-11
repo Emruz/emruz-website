@@ -27,6 +27,8 @@ in code. See `docs/kb-api.md` for editing, publishing, rollback and the API the 
 The pages in `src/app/sitemap.ts` are fetched from the site itself, a few at a time after chat requests,
 whenever the build changes (`EMRUZ_BUILD_ID`, set in `next.config.ts`) or a page is a week old. Only the
 text inside `<main>` is kept. Add a page to the sitemap to make it searchable.
+A page meant to be reached only from an answer stays out of the sitemap, is `noindex` and is linked only
+from its knowledge base entry's `source` (for example `/motiv/brain/restore`, #168, from `brain-restore-without-brain`).
 
 ## Answers
 

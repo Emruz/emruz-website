@@ -11,12 +11,14 @@ import { entitlementsFor } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
 import { signInHref } from '@/lib/signin-next';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: `${KITS_NAME}: Claude skills that check your work before it ships`,
   description:
     'Claude skills that test your work and review its security before it ships: the Release, Founder, Marketing and Product Kits. Start free and connect over MCP in a few minutes.',
-};
+  absolute: true,
+});
 
 const notices: Record<string, string> = {
   owned: 'You already have the latest release of that kit. Find it in your account under Kits.',
@@ -25,6 +27,7 @@ const notices: Record<string, string> = {
   unknown_pack: "That kit isn't on sale. Choose one of the kits below.",
   unavailable: "That option isn't available right now. Please try again later.",
   lifetime_closed: 'The founder lifetime has closed. You can still buy All kits once or subscribe below.',
+  lifetime_held: 'Every founder lifetime place left is held by someone checking out. Places free up within 9 minutes if they don\'t pay, so try again shortly.',
   impersonating: "You're viewing as another account. Switch back to your own account to buy.",
 };
 

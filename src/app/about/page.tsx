@@ -8,7 +8,7 @@ import {
 import { CheckCircle2, Users } from 'lucide-react';
 
 export const metadata = {
-  title: 'About Emruz',
+  title: { absolute: 'About Emruz' },
   description:
     'Emruz is a consultancy combining strategic clarity with execution capability. We help organizations understand and evolve their security, cloud, and AI landscape.',
 };

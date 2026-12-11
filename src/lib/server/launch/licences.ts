@@ -39,7 +39,8 @@ export interface NewLicence {
 /**
  * Create a licence and return its key, which exists only in this return value and the email it is
  * sent in: the database keeps a hash and the last four characters. A checkout session or reservation
- * already turned into a licence returns { key: null, created: false }.
+ * already turned into a licence returns { key: null, created: false } (a unique index on each holds this
+ * under concurrent calls, #125).
  */
 export async function createLicence(l: NewLicence, actor: string): Promise<{ key: string | null; created: boolean }> {
   if (l.reservationId) {
@@ -52,7 +53,7 @@ export async function createLicence(l: NewLicence, actor: string): Promise<{ key
       stripe_payment_intent_id, stripe_invoice_id, checkout_session)
     values (${l.product}, ${keyHash(key)}, ${keyLast4(key)}, ${l.email.toLowerCase()}, ${l.accountId}, ${l.kind}, ${l.source}, ${l.expiresAt ?? null},
       ${l.reservationId ?? null}, ${l.paymentIntent ?? null}, ${l.invoiceId ?? null}, ${l.checkoutSession ?? null})
-    on conflict (checkout_session) do nothing
+    on conflict do nothing
     returning id`;
   if (!rows.length) return { key: null, created: false };
   await logEvent('licence_created', { product: l.product, kind: l.kind, source: l.source }, { accountId: l.accountId, actor });
@@ -94,11 +95,14 @@ export async function licenceList(product: string): Promise<LicenceListRow[]> {
     from product_licences l where l.product = ${product} order by l.created_at desc limit 1000`;
 }
 
-/** Turn a beta licence into a lifetime one, keeping its key. */
-export async function upgradeBetaLicence(id: string, paymentIntent: string | null, checkoutSession: string, actor: string) {
-  await db()`update product_licences set kind = 'lifetime', source = 'beta_offer', status = 'active', expires_at = null,
-    stripe_payment_intent_id = ${paymentIntent}, checkout_session = ${checkoutSession}, updated_at = now() where id = ${id}`;
+/** Turn a beta licence into a lifetime one, keeping its key. False if it was already lifetime (a second payment, #125). */
+export async function upgradeBetaLicence(id: string, paymentIntent: string | null, checkoutSession: string, actor: string): Promise<boolean> {
+  const rows = await db()`update product_licences set kind = 'lifetime', source = 'beta_offer', status = 'active', expires_at = null,
+    stripe_payment_intent_id = ${paymentIntent}, checkout_session = ${checkoutSession}, updated_at = now() where id = ${id} and kind = 'beta'
+    returning id`;
+  if (!rows.length) return false;
   await logEvent('licence_upgraded', { id }, { actor });
+  return true;
 }
 
 export async function revokeLicences(where: { paymentIntent?: string | null; invoiceId?: string | null }, category: string): Promise<number> {
@@ -167,6 +171,21 @@ export async function checkIn(product: string, key: string, deviceId: unknown, i
   return { status: 200, body: { lease, kind: l.kind, expires_at: l.expires_at ? iso(l.expires_at) : null } };
 }
 
+/**
+ * Email a new key; a failure is logged, not thrown, because the key can't be shown again (#125).
+ * Returns false so the caller can say so; the admin sends a new key from /admin/launch.
+ */
+export async function deliverLicence(to: string, productName: string, key: string, kind: 'beta' | 'lifetime', product: string, actor: string): Promise<boolean> {
+  try {
+    await licenceEmail(to, productName, key, kind);
+    return true;
+  } catch (e) {
+    console.error('licence email failed', e);
+    await logEvent('licence_email_failed', { product, kind }, { actor }).catch(() => {});
+    return false;
+  }
+}
+
 export async function licenceEmail(to: string, productName: string, key: string, kind: 'beta' | 'lifetime', replaced = false) {
   const intro = replaced
     ? `Here is your new ${productName} licence key. Your old key no longer works; enter this one on each computer:`
@@ -184,6 +203,7 @@ Keep this email: we don't store your key and can't show it again. If you lose it
 It activates ${productName} on up to ${LICENCE_DEVICES} computers.
 
 Emruz`,
+    { kind: 'licence' },
   );
 }
 
@@ -195,5 +215,6 @@ export async function licenceUpgradedEmail(to: string, productName: string, last
     `Thank you. Your ${productName} beta licence${last4 ? ` (key ending ${last4})` : ''} is now a lifetime licence. Keep using the same key; there's nothing to change on your computers.
 
 Emruz`,
+    { kind: 'licence' },
   );
 }

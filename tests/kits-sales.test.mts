@@ -71,9 +71,9 @@ assert.deepEqual(canBuy('release', 'upgrade', bundleOld, latest, packs), { ok: f
 assert.deepEqual(canBuy('release', 'once', bundleOld, latest, packs), { ok: true }, 'may buy one pack at latest on top of an old bundle');
 
 // ---------- Access follows purchases ----------
-const skill = { pack: 'marketing', access: 'full' as const };
+const skill = { pack: 'marketing', access: 'pro' as const };
 assert.deepEqual(decide(skill, [{ pack: 'marketing', throughRef: latest }], latest), { allowed: true, ref: latest });
-assert.deepEqual(decide({ pack: 'release', access: 'full' }, [{ pack: 'marketing', throughRef: latest }], latest), { allowed: false, reason: 'paid' },
+assert.deepEqual(decide({ pack: 'release', access: 'pro' }, [{ pack: 'marketing', throughRef: latest }], latest), { allowed: false, reason: 'paid' },
   'Marketing buyer gets nothing paid from other packs');
 assert.deepEqual(decide({ pack: 'release', access: 'free' }, [{ pack: 'marketing', throughRef: latest }], latest), { allowed: true, ref: latest });
 assert.deepEqual(decide(skill, [{ pack: 'all', throughRef: null }], latest), { allowed: true, ref: latest }, 'bundle gets everything');

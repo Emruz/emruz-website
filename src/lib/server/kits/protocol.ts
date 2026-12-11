@@ -44,7 +44,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         pack: { type: 'string', description: 'Pack id, for example release, founder or marketing' },
-        access: { type: 'string', enum: ['free', 'full'] },
+        access: { type: 'string', enum: ['free', 'pro', 'full'], description: 'free or pro (full is the older name for pro)' },
       },
       additionalProperties: false,
     },
@@ -104,7 +104,9 @@ async function callTool(deps: McpDeps, name: string, args: Record<string, unknow
     let list = items;
     if (name === 'list_skills') {
       if (typeof args.pack === 'string') list = list.filter((i) => i.pack === args.pack);
-      if (args.access === 'free' || args.access === 'full') list = list.filter((i) => i.access === args.access);
+      // "full" is the older name for "pro" (#169)
+      const access = args.access === 'full' ? 'pro' : args.access;
+      if (access === 'free' || access === 'pro') list = list.filter((i) => i.access === access);
     } else {
       const q = typeof args.query === 'string' ? args.query.toLowerCase().trim().slice(0, 200) : '';
       if (!q) return text('Give a search query.', true);

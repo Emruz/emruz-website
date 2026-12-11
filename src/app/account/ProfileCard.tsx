@@ -183,9 +183,13 @@ export default function ProfileCard({
         <form action={addEmailAddress} className="flex flex-wrap gap-2">
           <label htmlFor="new_email" className="sr-only">Add an email</label>
           <input id="new_email" name="email" type="email" required placeholder="Add another email" className={`${input} flex-1 min-w-56`} />
-          <button className={ghost}>Send confirmation link</button>
+          <button className={ghost}>Add address</button>
         </form>
-        <p className="text-xs text-muted mt-1">We email a link to confirm the address before it is added. The default is where we send everything.</p>
+        <p className="text-xs text-muted mt-1">
+          The default is where we send everything. Adding, removing or changing the default address first needs approval from a link we
+          email to your default address; a new address then confirms from its own inbox. Lost access to your default address?{' '}
+          <a href="/contact" className="font-semibold text-primary hover:underline">Contact us</a> and we&apos;ll check it&apos;s you and change it.
+        </p>
       </section>
 
       <section className="grid sm:grid-cols-2 gap-4">

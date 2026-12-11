@@ -6,9 +6,9 @@ import SessionGuard from "@/components/SessionGuard";
 import CookieBanner from "@/components/CookieBanner";
 import { ChatWidget } from "@/modules/chat/ui";
 import "./globals.css";
+import { OPEN_GRAPH_BASE, SITE_NAME } from "@/lib/metadata";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://emruz.com";
-const SITE_NAME = "Emruz";
 // Software first (#113): the default title and description name the products; consulting stays in the keywords
 const SITE_TITLE = `${SITE_NAME} | Private AI tools: Motiv, Motiv Brain and kits`;
 const SITE_DESCRIPTION =
@@ -34,26 +34,12 @@ export const metadata: Metadata = {
     "compliance",
   ],
   metadataBase: new URL(SITE_URL),
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: `${SITE_URL}/og-image.jpg`,
-        width: 1200,
-        height: 630,
-        alt: SITE_NAME,
-      },
-    ],
-  },
+  // Link previews (#130): no title, description or image here, so Next.js fills og:title and twitter:title from each
+  // page's own title (with the " | Emruz" template), and the opengraph-image routes supply the image. Product pages
+  // use pageMetadata from @/lib/metadata for a preview title without the template.
+  openGraph: OPEN_GRAPH_BASE,
   twitter: {
     card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,

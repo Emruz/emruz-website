@@ -20,6 +20,7 @@ const FAKES: Record<string, string> = {
   './email': `export const sendEmail = async (to, subject, body) => { ${g}.emails.push({ to, subject, body }); };
     export const sendEmailBatch = async (mails) => { ${g}.batches.push(mails); return mails.length; };`,
   'next/headers': `export const headers = async () => new Map([['x-nf-client-connection-ip', '203.0.113.9']]);`,
+  'next/navigation': `export const redirect = (u) => { throw Object.assign(new Error('NEXT_REDIRECT'), { url: u }); };`,
 };
 const ALIAS: Record<string, string> = {
   '@/lib/server/newsletter': '../src/lib/server/newsletter.ts',
@@ -205,7 +206,10 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.equal(ins.values[5], 'My SaaS');
   assert.equal(ins.values[6], 'applied', 'beta application recorded');
   assert.equal(st.emails.length, 1);
-  assert.ok(st.emails[0].body.includes(`https://emruz.test/waitlist/confirm?id=${UUID}&sig=${core.linkSignature(SECRET, 'waitlist-confirm', UUID)}`), 'signed confirm link');
+  const confirmUrl = /https:\/\/emruz\.test\/waitlist\/confirm\?id=([0-9a-f-]{36})&t=(\d+)&sig=([\w-]{32})/.exec(st.emails[0].body);
+  assert.ok(confirmUrl, 'signed confirm link with its request time (#125)');
+  assert.equal(confirmUrl![3], core.linkSignature(SECRET, 'waitlist-confirm', UUID, confirmUrl![2]), 'the time is signed too');
+  assert.ok(Math.abs(Number(confirmUrl![2]) - Date.now()) < 60_000);
   assert.ok(st.emails[0].body.includes(`https://emruz.test/waitlist/leave?id=${UUID}&sig=${core.linkSignature(SECRET, 'waitlist-leave', UUID)}`), 'signed leave link');
   assert.match(st.emails[0].body, /You agree to: Email me launch news/);
 
@@ -250,27 +254,107 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
 
   // Confirm and leave: signed links only; a bad or swapped signature never reaches the database
   reset();
+  const t = String(Date.now() - 1000);
   st.rows.push([{ product: 'motiv-brain' }], [brain]);
-  assert.equal(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID)), 'Motiv Brain');
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, t), t), { ok: true, name: 'Motiv Brain' });
+  assert.match(flat(st.queries[0].q), /where id = \? and \(left_at is null or left_at < to_timestamp\(\? \/ 1000\.0\)\)/, 'a link from before leaving does not re-add (#125)');
   reset();
-  assert.equal(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-leave', UUID)), null, 'a leave link does not confirm');
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-leave', UUID), undefined), { ok: false, reason: 'invalid' }, 'a leave link does not confirm');
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID), undefined), { ok: false, reason: 'invalid' }, 'an old link without a time no longer works');
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, t), String(Number(t) + 1)), { ok: false, reason: 'invalid' }, 'the time is signed');
   assert.equal(await w.leaveWaitlist(UUID, 'x'.repeat(32)), null);
   assert.equal(st.queries.length, 0);
+  // Expired after CONFIRM_LINK_DAYS (#125)
+  const old = String(Date.now() - (core.CONFIRM_LINK_DAYS * DAY + 1000));
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, old), old), { ok: false, reason: 'expired' });
+  assert.equal(st.queries.length, 0, 'an expired link never reaches the database');
+  // Left after the link was sent: not re-added
+  reset();
+  st.rows.push([], [{ 1: 1 }]);
+  assert.deepEqual(await w.confirmWaitlist(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, t), t), { ok: false, reason: 'left' });
+  // Leave page reads without changing anything; leaving is a POST (#125, edge-8)
+  reset();
+  st.rows.push([{ product: 'motiv-brain', left_at: null }], [brain]);
+  assert.deepEqual(await w.waitlistForLeaveLink(UUID, core.linkSignature(SECRET, 'waitlist-leave', UUID)), { name: 'Motiv Brain', left: false });
+  assert.match(flat(st.queries[0].q), /^select product, left_at from waitlist/);
+  const leavePage = read('src/app/waitlist/leave/page.tsx');
+  assert.match(leavePage, /<form action=\{leaveWaitlistAction\}>/);
+  assert.doesNotMatch(leavePage, /leaveWaitlist\(/, 'opening the link does not leave');
+  reset();
+  st.rows.push([{ product: 'motiv-brain' }], [brain]);
+  const { leaveWaitlistAction } = await import('../src/app/waitlist/actions.ts');
+  const sigL = core.linkSignature(SECRET, 'waitlist-leave', UUID);
+  await assert.rejects(() => leaveWaitlistAction(fd({ id: UUID, sig: sigL })), (e: { url?: string }) => e.url === `/waitlist/leave?id=${UUID}&sig=${encodeURIComponent(sigL)}`);
+  assert.match(flat(st.queries[0].q), /update waitlist set left_at = coalesce\(left_at, now\(\)\)/);
+
+  // A confirmed entry keeps its answers when someone types the same address again (#125, inj-3)
+  reset();
+  st.rows.push([{ id: UUID, confirmed_at: new Date(), left_at: null }]);
+  await w.joinWaitlist(brain, 'ann@example.com', { source: null, aiTools: 'chat', beta: true, betaUse: 'x' });
+  const up = flat(st.queries[0].q);
+  for (const c of ['consent_text', 'ai_tools', 'beta_use', 'beta_status']) {
+    assert.match(up, new RegExp(`${c} = case when waitlist\\.confirmed_at is null then .* else waitlist\\.${c} end`), c);
+  }
+  // ...and the new answers wait as pending, confirmed from the member's email (#125)
+  assert.match(up, /pending_at = case when waitlist\.confirmed_at is not null and \? then now\(\) else waitlist\.pending_at end/);
+  assert.equal(st.emails.length, 0, 'the fake row has no pending time, so no email');
+  reset();
+  st.rows.push([{ id: UUID, confirmed_at: new Date(), left_at: null, pending_ms: '1796772568378' }]);
+  await w.joinWaitlist(brain, 'ann@example.com', { source: null, aiTools: 'coding', beta: true, betaUse: 'My SaaS' });
+  assert.equal(st.emails.length, 1);
+  assert.match(st.emails[0].subject, /Confirm your changes on the Motiv Brain list/);
+  assert.match(st.emails[0].body, /AI tools: coding\nApply for the beta: My SaaS/);
+  const upUrl = /waitlist\/update\?id=([0-9a-f-]{36})&t=(\d+)&sig=([\w-]{32})/.exec(st.emails[0].body);
+  assert.equal(upUrl![2], '1796772568378', 'the link names this request');
+  assert.equal(upUrl![3], core.linkSignature(SECRET, 'waitlist-update', UUID, '1796772568378'));
+  // An empty request: no email, and the pending change isn't touched
+  reset();
+  st.rows.push([{ id: UUID, confirmed_at: new Date(), left_at: null, pending_ms: '1796772568378' }]);
+  await w.joinWaitlist(brain, 'ann@example.com', { source: null, aiTools: null, beta: false, betaUse: null });
+  assert.equal(st.emails.length, 0);
+  assert.equal(st.queries[0].values.filter((v) => v === false).length >= 4, true, 'changes flag is false');
+  // Confirming the change: only the latest request, within CONFIRM_LINK_DAYS
+  const tu = String(Date.now() - 1000);
+  reset();
+  st.rows.push([{ product: 'motiv-brain' }], [brain]);
+  assert.deepEqual(await w.confirmWaitlistUpdate(UUID, core.linkSignature(SECRET, 'waitlist-update', UUID, tu), tu), { ok: true, name: 'Motiv Brain' });
+  const ap = flat(st.queries[0].q);
+  assert.match(ap, /beta_status = case when pending_beta and beta_status is null then 'applied' else beta_status end/);
+  assert.match(ap, /floor\(extract\(epoch from pending_at\) \* 1000\)::bigint = \?/);
+  reset();
+  st.rows.push([]);
+  assert.deepEqual(await w.confirmWaitlistUpdate(UUID, core.linkSignature(SECRET, 'waitlist-update', UUID, tu), tu), { ok: false, reason: 'replaced' });
+  reset();
+  assert.deepEqual(await w.confirmWaitlistUpdate(UUID, core.linkSignature(SECRET, 'waitlist-confirm', UUID, tu), tu), { ok: false, reason: 'invalid' }, 'a join link does not apply changes');
+  assert.equal(st.queries.length, 0);
+  assert.match(read('src/app/waitlist/update/page.tsx'), /robots: \{ index: false \}/);
+  // Opening the emailed link applies nothing: the page only posts the button (scanners open links)
+  const upd = read('src/app/waitlist/update/page.tsx');
+  assert.doesNotMatch(upd, /confirmWaitlistUpdate\(/, 'the page does not apply the change on GET');
+  assert.match(upd, /<form action=\{confirmWaitlistUpdateAction\}>/);
+  assert.match(read('src/app/waitlist/actions.ts'), /export async function confirmWaitlistUpdateAction[\s\S]*confirmWaitlistUpdate\(/);
 
   // Notify the list: once, to confirmed members who haven't left, logged
   reset();
   st.rows.push([brain], [{ product: 'motiv-brain' }], [{ id: UUID, email: 'a@b.co' }, { id: UUID.replace('0b0f', '1b0f'), email: 'c@d.co' }], []);
   const n1 = await w.notifyLaunch('motiv-brain', 'Motiv Brain is available', 'It is here.', 'admin:me');
-  assert.deepEqual(n1, { ok: true, sent: 2 });
+  assert.deepEqual(n1, { ok: true, sent: 2, failed: 0 });
+  assert.match(flat(st.queries[2].q), /update waitlist set launch_mailed_at = now\(\)/, 'each member marked as their email goes (#125)');
+  assert.match(flat(st.queries[3].q), /sent_count = sent_count \+ \?/);
   assert.match(flat(st.queries[1].q), /insert into waitlist_notices .* on conflict do nothing returning product/);
   assert.match(flat(st.queries[2].q), /confirmed_at is not null and left_at is null/);
   assert.equal(st.batches[0].length, 2);
   assert.ok(st.batches[0][0].text.includes(`waitlist/leave?id=${UUID}&sig=`), 'signed leave link in the notice');
   assert.ok(st.events.some((e) => (e as { kind: string }).kind === 'waitlist_notified'));
   reset();
-  st.rows.push([brain], []);
+  st.rows.push([brain], [], [{ n: 0 }]);
   assert.deepEqual(await w.notifyLaunch('motiv-brain', 's', 'b', 'admin:me'), { ok: false, reason: 'already_sent' }, 'a second send is refused');
   assert.equal(st.batches.length, 0);
+  // After a failed batch, sending again reaches only those not yet notified (#125, edge-3)
+  reset();
+  st.rows.push([brain], [], [{ n: 1 }], [{ id: UUID, email: 'a@b.co' }], []);
+  assert.deepEqual(await w.notifyLaunch('motiv-brain', 's', 'b', 'admin:me'), { ok: true, sent: 1, failed: 0 });
+  assert.equal(st.batches[0].length, 1);
 
   // CSV export neutralises formulas
   reset();
@@ -326,7 +410,7 @@ const T0 = Date.parse('2027-03-01T17:00:00Z');
   assert.match(hook, /metadata\?\.kind === 'reservation'\) await onReservationCheckout/);
   assert.match(hook, /metadata\?\.kind === 'beta_offer'\) await onBetaCheckout/);
   assert.match(hook, /metadata\?\.kind === 'reservation'\) await onReservationInvoicePaid/);
-  assert.match(hook, /revokeLicences\(\{ paymentIntent: p \}/, 'refunds revoke licences');
+  assert.match(hook, /revokeLicencesForPayment\(p, category\)/, 'refunds revoke licences, by payment or its invoice (#125)');
 
   const cancel = read('src/app/reserve/cancel/page.tsx');
   assert.match(cancel, /'use server'/, 'cancelling is a button (POST), not the link');

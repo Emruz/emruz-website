@@ -29,6 +29,8 @@ export interface KbStatus {
   pending: { added: string[]; changed: string[]; removed: string[]; synonyms: boolean };
   /** Commits on drafts not yet on main (null when GitHub could not be asked). */
   aheadBy: number | null;
+  /** Commits on main not yet on drafts (null when GitHub could not be asked). */
+  behindBy: number | null;
   error: string | null;
 }
 
@@ -37,12 +39,15 @@ export async function kbStatus(): Promise<KbStatus> {
   const [current, versions] = await Promise.all([currentVersion(), listVersions()]);
   let draft = await draftRow();
   let aheadBy: number | null = null;
+  let behindBy: number | null = null;
   let error: string | null = null;
   if (configured) {
     try {
       draft = (await refreshDraft()) ?? draft;
       // No drafts branch yet: nothing waiting (it is made on the first save)
-      aheadBy = (await branchSha(DRAFTS)) ? (await compare(MAIN, DRAFTS)).ahead_by : 0;
+      const c = (await branchSha(DRAFTS)) ? await compare(MAIN, DRAFTS) : { ahead_by: 0, behind_by: 0 };
+      aheadBy = c.ahead_by;
+      behindBy = c.behind_by;
     } catch (e) {
       error = e instanceof Error ? e.message : 'GitHub could not be reached.';
     }
@@ -50,7 +55,7 @@ export async function kbStatus(): Promise<KbStatus> {
   const [live, drafted] = await Promise.all([current ? entriesOf(current) : [], draft ? entriesOf(DRAFT) : []]);
   const diff = draft ? draftDiff(live, drafted) : { added: [], changed: [], removed: [] };
   const synonymsChanged = draft && current ? await synonymsDiffer(current, DRAFT) : false;
-  return { configured, current, versions, draft, pending: { ...diff, synonyms: synonymsChanged }, aheadBy, error };
+  return { configured, current, versions, draft, pending: { ...diff, synonyms: synonymsChanged }, aheadBy, behindBy, error };
 }
 
 async function synonymsDiffer(a: string, b: string): Promise<boolean> {

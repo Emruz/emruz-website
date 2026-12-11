@@ -23,7 +23,8 @@ The host provides one default export that implements `ChatHost` (see `host.ts`),
 
 - `siteKey`, `siteName`, `siteUrl`, `isProd`
 - `db()`: a `postgres` client on a database with migrations 031 to 036
-- `rateLimit`, `audit`, `sendEmail`, `renderMarkdown` (sanitized), `signInHref`
+- `rateLimit`, `audit`, `sendEmail` (`lowPriority` for the lead confirmation, which emruz.com holds once the day's email budget is reached), `renderMarkdown` (sanitized), `signInHref`
+- `passesBotCheck(fields)`: the lead form's bot check (#160). The module's `ui/BotCheck.tsx` fetches its challenge from the host's `/api/bot-check`, so a host serves that route too
 - `visitor()`: account ID (null when signed out or viewing as someone) and audiences
 - `hasImprovementConsent()`
 - `settings()`: sales, support and contact addresses and the knowledge base hold

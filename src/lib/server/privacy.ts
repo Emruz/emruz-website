@@ -19,6 +19,7 @@ import { deleteAvatar } from './avatars';
 import { IS_PROD, SITE_URL, adminEmails } from './config';
 import { db, logEvent, rateLimit } from './db';
 import { sendEmail } from './email';
+import type { EmailDecision } from './email-core';
 import { randomToken, sha256 } from './lease';
 import { siteSettings } from './settings';
 
@@ -57,21 +58,45 @@ const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'America/
  * Store an unconfirmed request and email the requester a link to confirm it.
  * From the account page (accountId set) the request is tied to that account.
  * Nothing is changed until an admin approves the request in /admin/privacy.
+ * From the public form the confirmation is low priority (#150). A repeat while an unconfirmed
+ * request for that address and kind is still waiting files and sends nothing and gets 'sent', so
+ * the answer doesn't show whether the address was mailed; the earlier link still works (#162).
+ * A row is kept only once its email went: held at the daily budget it is removed and the caller
+ * gets 'busy' (the budget is site-wide, so that says nothing about the address); a send that
+ * throws removes it before rethrowing.
  */
-export async function fileRequest(r: RequestInput, ip: string, accountId: string | null = null): Promise<'sent' | 'limit'> {
-  if (!(await rateLimit(`privacy-req:${ip}`, 5, 3600)) || !(await rateLimit(`privacy-req:${r.email}`, 3, 86_400))) return 'limit';
+export async function fileRequest(r: RequestInput, ip: string, accountId: string | null = null): Promise<'sent' | 'limit' | 'busy'> {
+  if (!(await rateLimit(`privacy-req:${ip}`, 5, 3600))) return 'limit';
+  const sql = db();
+  if (!accountId) {
+    const waiting = await sql`select 1 from privacy_requests where lower(email) = ${r.email.toLowerCase()} and kind = ${r.kind}
+      and status = 'unconfirmed' and created_at > now() - make_interval(days => ${UNCONFIRMED_DAYS}) limit 1`;
+    if (waiting.length) return 'sent';
+  }
+  // Counted after the repeat check, so a repeat doesn't use up the address's requests (#162)
+  if (!(await rateLimit(`privacy-req:${r.email}`, 3, 86_400))) return 'limit';
   const token = randomToken(32);
-  await db()`insert into privacy_requests (kind, source, email, name, details, california, confirm_token_hash, account_id, ip)
+  const [row] = await sql<{ id: string }[]>`insert into privacy_requests (kind, source, email, name, details, california, confirm_token_hash, account_id, ip)
     values (${r.kind}, ${accountId ? 'account' : 'form'}, ${r.email}, ${r.name}, ${r.details}, ${r.california},
-      ${sha256(token)}, ${accountId}, ${ip})`;
-  await sendEmail(
-    r.email,
-    'Confirm your privacy request to Emruz',
-    `We received a request to: ${REQUEST_KIND_LABELS[r.kind].toLowerCase()}.\n\n` +
-      `Open this link within ${UNCONFIRMED_DAYS} days to confirm it's you:\n${SITE_URL}/privacy/request/confirm?token=${token}\n\n` +
-      `If you didn't ask for this, ignore this email and nothing will happen.`,
-  );
-  return 'sent';
+      ${sha256(token)}, ${accountId}, ${ip}) returning id`;
+  const drop = () => sql`delete from privacy_requests where id = ${row.id} and status = 'unconfirmed'`;
+  let sent: EmailDecision;
+  try {
+    sent = await sendEmail(
+      r.email,
+      'Confirm your privacy request to Emruz',
+      `We received a request to: ${REQUEST_KIND_LABELS[r.kind].toLowerCase()}.\n\n` +
+        `Open this link within ${UNCONFIRMED_DAYS} days to confirm it's you:\n${SITE_URL}/privacy/request/confirm?token=${token}\n\n` +
+        `If you didn't ask for this, ignore this email and nothing will happen.`,
+      accountId ? { kind: 'account' } : { kind: 'privacy-confirm' },
+    );
+  } catch (e) {
+    await drop().catch((err) => console.error('privacy request cleanup failed', err));
+    throw e;
+  }
+  if (sent === 'send') return 'sent';
+  await drop();
+  return sent === 'held' ? 'busy' : 'sent';
 }
 
 export interface ConfirmedRequest {

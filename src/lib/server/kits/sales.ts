@@ -1,4 +1,5 @@
 import 'server-only';
+import { completeHold, refundIfOverPlaces, type Query } from '../lifetime-holds';
 import type Stripe from 'stripe';
 import { db } from '../db';
 import { accountForEmail } from '../accounts';
@@ -32,8 +33,14 @@ export async function kitPriceId(pack: string, plan: KitPlan): Promise<string | 
 /** Founder lifetime (#138): sold so far (refunded ones count, so refunds never reopen places) and whether it is open. */
 export async function lifetimeOffer(now = new Date()): Promise<{ open: boolean; sold: number; cap: number; until: string }> {
   const { places: cap, until } = (await siteSettings()).founder.kits;
-  const [r] = await db()<{ n: number }[]>`select count(*)::int as n from kit_entitlements where kind = 'lifetime' and source = 'purchase'`;
-  return { open: lifetimeOpen(until, r.n, cap, now), sold: r.n, cap, until };
+  const n = await kitLifetimesSold(db());
+  return { open: lifetimeOpen(until, n, cap, now), sold: n, cap, until };
+}
+
+/** Kits lifetimes sold, with the given query function (also used under the checkout hold lock, #125). */
+export async function kitLifetimesSold(sql: Query): Promise<number> {
+  const [r] = await sql<{ n: number }[]>`select count(*)::int as n from kit_entitlements where kind = 'lifetime' and source = 'purchase'`;
+  return r.n;
 }
 
 /** Audit without letting a logging failure fail the webhook after the change is saved. */
@@ -110,11 +117,15 @@ export async function onKitCheckoutCompleted(session: Stripe.Checkout.Session) {
       ${subscription ? subscriptionType(plan) : null})
     on conflict (stripe_checkout_session) where stripe_checkout_session is not null do nothing
     returning id`;
-  if (!rows.length) return; // already handled
-  await audit('kit_purchased', accountId, { pack, plan, ref: throughRef ?? null, trigger, checkout: session.id, ...(still ? {} : { startedBy }) });
+  // A retried lifetime webhook (the first attempt failed after the insert) still runs the hold and refund step;
+  // completeHold and the refund are idempotent (Ship A review, logic-A1)
+  if (!rows.length && plan !== 'lifetime') return; // already handled
+  if (rows.length) await audit('kit_purchased', accountId, { pack, plan, ref: throughRef ?? null, trigger, checkout: session.id, ...(still ? {} : { startedBy }) });
   if (plan === 'lifetime') {
-    // The cap is checked when checkout starts; tell staff if concurrent checkouts went past it
+    // A place was held while checkout was open (#125); a late payment past the places is refunded
+    const hold = await completeHold(session.id);
     const offer = await lifetimeOffer();
+    if (await refundIfOverPlaces(session, hold, offer.sold, offer.cap, 'kits lifetime')) return;
     if (offer.sold > offer.cap) void securityEvent('kits_lifetime_over_cap', { sold: offer.sold, cap: offer.cap });
   }
   if (email) await purchaseEmail(email, pack, plan, throughRef ?? null);

@@ -36,7 +36,9 @@ for (const host of [
 for (const [re, what] of [
   [/No audio is sent anywhere/, 'no audio leaves the computer'],
   [/No analytics/, 'no analytics'],
-  [/Pro check-in to emruz\.com[\s\S]*update check to GitHub/, 'what a local-only setup sends'],
+  [/Pro check-in to emruz\.com[\s\S]*update check to emruz\.com \(GitHub only if[\s\S]*upgrade result after an update installs/, 'what a local-only setup sends (#166)'],
+  [/emruz\.com \(update check\)[\s\S]*no IP address/, 'update checks go to emruz.com and keep no IP (#166)'],
+  [/emruz\.com \(upgrade result\)/, 'upgrade results (#166)'],
   [/doesn&apos;t encrypt its own files/, 'encryption at rest stated plainly'],
   [/API keys[\s\S]*not in the system keychain/, 'where API keys are stored'],
   [/SHA-256 hash of the email address/, 'Gravatar sends only a hash'],
@@ -46,7 +48,8 @@ for (const [re, what] of [
   assert.match(sheet, re, `the sheet covers ${what}`);
 }
 for (const [re, what] of [
-  [/api\.github\.com/, 'update check'],
+  [/asks emruz\.com for a newer version[\s\S]*api\.github\.com/, 'update check to emruz.com, GitHub as fallback (#166)'],
+  [/doesn&apos;t store your IP address/, 'no IP stored for update checks (#166)'],
   [/Check for updates automatically/, 'how to turn off the update check'],
   [/gravatar\.com[\s\S]*SHA-256 hash of the email address/, 'Gravatar'],
   [/Find on LinkedIn/, 'LinkedIn'],
@@ -59,6 +62,13 @@ for (const [re, what] of [
 // Motiv reads Teams attendance reports, not Teams transcripts; voiceprints are in Settings > Contacts.
 assert.doesNotMatch(privacy, /Teams transcripts/, 'no claim that Motiv reads Teams transcripts');
 assert.doesNotMatch(privacy, /Settings &gt; Meetings/, 'voiceprints are deleted in Settings > Contacts');
+// Motiv 0.38.0 (#159): each voiceprint sample keeps a short local clip; 24 newest samples; no delete all.
+const flat = privacy.replace(/\s+/g, ' ');
+assert.match(flat, /keeps a short voice clip \(at most 12 seconds of that sample, never the whole recording\)/, 'voiceprint samples keep short clips');
+assert.match(flat, /Voiceprints and their clips are biometric data; they are stored only in Motiv&apos;s local database and never uploaded/, 'clips stay local');
+assert.match(flat, /keeps its 24 newest samples/, 'a voiceprint keeps its 24 newest samples');
+assert.match(flat, /deletes a voiceprint sample, a voiceprint, or a contact with its voiceprint, and their voice clips with them/, 'deleting removes clips');
+assert.doesNotMatch(flat, /one or all/, 'no delete all voiceprints');
 
 // The lease length comes from the setting that issues leases, not typed copy
 assert.match(sheet, /motivLeaseDays/, 'offline days come from the lease setting');

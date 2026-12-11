@@ -19,9 +19,19 @@ export interface ProductUpdate {
   sent_at: Date;
 }
 
-/** Everyone an update goes to, one row per address, with a way out that fits their group. */
+/**
+ * Everyone an update goes to, one row per address, with a way out that fits their group. Anyone with a
+ * delete or opt-out privacy request (confirmed, not rejected) is left out of every group (#125, logic-7):
+ * their reservation or licence record may be kept, but they get no more updates.
+ */
 export async function updateRecipients(product: string, audiences: Audience[]): Promise<{ email: string; footer: string }[]> {
   const out = new Map<string, string>();
+  const optedOut = new Set(
+    (
+      await db()<{ email: string }[]>`select distinct lower(email) as email from privacy_requests
+        where kind in ('delete', 'opt_out') and status in ('open', 'in_progress', 'completed')`
+    ).map((r) => r.email),
+  );
   if (audiences.includes('founders')) {
     for (const r of await db()<{ email: string }[]>`
       select email from reservations where product = ${product} and status in ('reserved', 'charging', 'payment_due', 'paid')`) {
@@ -40,7 +50,7 @@ export async function updateRecipients(product: string, audiences: Audience[]): 
       if (!out.has(r.email.toLowerCase())) out.set(r.email.toLowerCase(), `To leave the waiting list: ${leaveLink(r.id)}`);
     }
   }
-  return [...out].map(([email, footer]) => ({ email, footer }));
+  return [...out].filter(([email]) => !optedOut.has(email)).map(([email, footer]) => ({ email, footer }));
 }
 
 export async function sendUpdate(

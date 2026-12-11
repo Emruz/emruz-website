@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BotCheck from '@/components/BotCheck';
 import { DetailHeader, Container } from '@/components';
 import { REQUEST_ERRORS, REQUEST_KINDS, REQUEST_KIND_LABELS } from '@/lib/privacy/core';
 import { submitPrivacyRequest } from './actions';
@@ -11,6 +12,7 @@ export const metadata = {
 const errors: Record<string, string> = {
   limit: 'Too many requests. Try again later.',
   failed: 'We could not send the confirmation email. Please try again shortly.',
+  busy: "We can't send the confirmation email right now. Please try again tomorrow.",
 };
 
 const input = 'w-full px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft';
@@ -41,6 +43,7 @@ export default async function PrivacyRequestPage({ searchParams }: { searchParam
             ) : (
               <form action={submitPrivacyRequest} className="rounded-xl border border-line bg-page p-6 space-y-5">
                 {error && <p role="alert" className="text-sm text-danger-strong font-semibold">{error}</p>}
+                <BotCheck />
                 <fieldset className="space-y-2">
                   <legend className="font-semibold text-heading mb-1">What would you like us to do?</legend>
                   {REQUEST_KINDS.map((k, i) => (
@@ -68,7 +71,6 @@ export default async function PrivacyRequestPage({ searchParams }: { searchParam
                   <input type="checkbox" name="california" />
                   I am a California resident
                 </label>
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <button className="w-full rounded-lg bg-primary py-3 font-semibold text-on-primary hover:bg-primary-hover">Send request</button>
               </form>
             )}

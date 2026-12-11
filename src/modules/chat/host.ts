@@ -51,7 +51,10 @@ export interface ChatHost {
   /** Improvement consent for the current request: needed to link questions with a browser ID. */
   hasImprovementConsent(): Promise<boolean>;
   settings(): Promise<ChatSettings>;
-  sendEmail(to: string, subject: string, text: string, opts?: { replyTo?: string }): Promise<void>;
+  /** lowPriority: mail to an address a visitor typed in, which the host may hold once its daily budget is reached. */
+  sendEmail(to: string, subject: string, text: string, opts?: { replyTo?: string; lowPriority?: boolean }): Promise<void>;
+  /** The host's bot check for a public form that sends email (#160): false for a bot, which gets a normal answer. */
+  passesBotCheck(fields: { get(name: string): unknown }): Promise<boolean>;
   /** Markdown to sanitized HTML. */
   renderMarkdown(md: string): string;
   /** Where to send a signed-out visitor so they come back to `next`. */
@@ -96,7 +99,8 @@ export const logEvent = (kind: string, detail: Record<string, unknown> = {}, ids
   chatHost().audit(kind, detail, ids);
 export const rateLimitCheck = (key: string, limit: number, windowSeconds: number) => chatHost().rateLimit(key, limit, windowSeconds);
 export const rateLimit = async (key: string, limit: number, windowSeconds: number) => (await rateLimitCheck(key, limit, windowSeconds)).ok;
-export const sendEmail = (to: string, subject: string, text: string, opts?: { replyTo?: string }) => chatHost().sendEmail(to, subject, text, opts);
+export const sendEmail = (to: string, subject: string, text: string, opts?: { replyTo?: string; lowPriority?: boolean }) => chatHost().sendEmail(to, subject, text, opts);
+export const passesBotCheck = (fields: { get(name: string): unknown }) => chatHost().passesBotCheck(fields);
 export const chatSettings = () => chatHost().settings();
 export const hasImprovementConsent = () => chatHost().hasImprovementConsent();
 export const renderMarkdown = (md: string) => chatHost().renderMarkdown(md);

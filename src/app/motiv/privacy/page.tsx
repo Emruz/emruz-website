@@ -11,7 +11,7 @@ export default function MotivPrivacyPage() {
     <LegalPage
       title="Motiv privacy policy"
       summary="What the Motiv app keeps on your computer, and what leaves it only when you choose."
-      updated="7 December 2026"
+      updated="10 December 2026"
       path="/motiv/privacy"
       parent={{ label: 'Motiv', href: '/motiv' }}
     >
@@ -27,11 +27,14 @@ export default function MotivPrivacyPage() {
         <li><strong>Transcripts, summaries, chat conversations, action items</strong> and meeting details, in a local database.</li>
         <li><strong>Speaker information:</strong> speaker labels and names for each meeting.</li>
         <li>
-          <strong>Voiceprints:</strong> created only when you tick &quot;Recognise this voice&quot; for a speaker. A
-          voiceprint is a numeric representation of a voice used to recognise that person in later meetings.
-          Voiceprints are biometric data; they are stored only in Motiv&apos;s local database, never uploaded, and can
-          be deleted at any time in Settings &gt; Contacts. Ask people for consent before saving their voiceprint, as
-          the law where you or they live may require it.
+          <strong>Voiceprints:</strong> created only when you tick &quot;Recognize this voice&quot; for a speaker. A
+          voiceprint is a numeric representation of a voice used to recognize that person in later meetings. Each
+          sample of a voiceprint also keeps a short voice clip (at most 12 seconds of that sample, never the whole
+          recording) so you can still listen to it after the recording is cleaned up. Voiceprints and their clips are
+          biometric data; they are stored only in Motiv&apos;s local database and never uploaded. A voiceprint is never
+          deleted automatically; it keeps its 24 newest samples, so when a new one is saved the oldest beyond that is
+          removed with its clip. You can delete them at any time in Settings &gt; Contacts. Ask people for consent
+          before saving their voiceprint, as the law where you or they live may require it.
         </li>
         <li>
           <strong>Your subscription</strong>, if you have Pro: the subscription ID and a signed lease, in the macOS
@@ -86,9 +89,14 @@ export default function MotivPrivacyPage() {
           Meet addresses and does not store or send them.
         </li>
         <li>
-          <strong>Update check.</strong> Motiv asks GitHub (api.github.com) for the latest Motiv release at launch,
-          every 24 hours while it runs, and when you click Check for Updates. The request carries no subscription,
-          device or user ID. Turn it off in About Motiv &gt; Check for updates automatically.
+          <strong>Updates.</strong> Motiv asks emruz.com for a newer version at launch, every 24 hours while it runs,
+          and when you click Check for Updates. The request carries the Motiv version, operating system family and
+          processor type, and no subscription, device or user ID. emruz.com keeps only a daily count per version and
+          platform, and doesn&apos;t store your IP address. Only if emruz.com can&apos;t be reached, Motiv asks GitHub
+          (api.github.com) instead. Updates are downloaded from GitHub (github.com) and their signature is checked
+          before they are installed. After an update, Motiv tells emruz.com the previous and new version, the platform,
+          whether it worked, and whether you have Free or Pro; this is also kept only as daily totals. Turn update
+          checks off in About Motiv &gt; Check for updates automatically.
         </li>
         <li>
           <strong>Gravatar.</strong> When you click Find details or Enrich for a contact with an email address and no
@@ -126,7 +134,7 @@ export default function MotivPrivacyPage() {
         Pro on. It sends only your subscription ID, a random ID created for the computer (not derived from its
         hardware), the Motiv version and the operating system family (macOS, Windows or Linux), plus the computer&apos;s name
         only if you choose to share it. It never sends recordings, transcripts, summaries, meeting details or how you
-        use Motiv. Without Pro, Motiv doesn&apos;t contact emruz.com, except to send a crash report, problem report or feature suggestion you chose to send.
+        use Motiv. Without Pro, Motiv contacts emruz.com only for updates (described above) and to send a crash report, problem report or feature suggestion you chose to send.
         The <Link href="/motiv/security">Motiv security and data sheet</Link> lists every connection in one table.
       </p>
 
@@ -144,7 +152,10 @@ export default function MotivPrivacyPage() {
       <ul>
         <li>Delete a meeting in Motiv to remove its transcript, summary, chat, speakers and calendar link.</li>
         <li>Settings &gt; Storage removes old recording audio automatically if you set a limit; you can also delete the recordings folder.</li>
-        <li>Settings &gt; Contacts deletes voiceprints, one or all.</li>
+        <li>
+          Settings &gt; Contacts deletes a voiceprint sample, a voiceprint, or a contact with its voiceprint, and their
+          voice clips with them.
+        </li>
         <li>
           Settings &gt; Calendars &gt; Disconnect removes calendar sign-ins. To revoke access completely, also remove Motiv
           at <a href="https://myaccount.microsoft.com">myaccount.microsoft.com</a> or{' '}

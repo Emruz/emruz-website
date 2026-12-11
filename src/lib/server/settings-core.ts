@@ -8,7 +8,7 @@ const FOUNDER_PLACES = 152;
 const FOUNDER_UNTIL = '2027-12-21';
 const FOUNDER_OFFERS: readonly FounderOffer[] = ['motiv', 'brain', 'brain_beta', 'kits'];
 
-export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 'release';
+export type SettingKind = 'switch' | 'day' | 'number' | 'email' | 'emails' | 'release' | 'version';
 
 export interface SettingDef {
   key: string;
@@ -33,6 +33,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'motiv_default_seats', env: 'MOTIV_DEFAULT_SEATS', group: 'Motiv', label: 'Computers per new licence', help: 'Seats on each new Motiv Pro subscription.', kind: 'number', fallback: '2', min: 1, max: 50 },
   { key: 'motiv_lease_days', env: 'MOTIV_LEASE_DAYS', group: 'Motiv', label: 'Lease length (days)', help: 'How long a monthly or annual lease lasts between check-ins, and how long Pro works offline.', kind: 'number', fallback: '30', min: 1, max: 60 },
   { key: 'motiv_past_due_grace_days', env: 'MOTIV_PAST_DUE_GRACE_DAYS', group: 'Motiv', label: 'Past-due grace (days)', help: 'Days Pro keeps working after a failed payment or the end of the paid period.', kind: 'number', fallback: '7', min: 0, max: 30 },
+  { key: 'motiv_min_version', group: 'Motiv', label: 'Minimum Motiv version', help: 'Sent with each update as min_version. Overrides the min_version in the release\'s latest.json. Empty uses the file\'s value.', kind: 'version', fallback: null, unsetText: 'Not set (latest.json value)' },
   // Founder lifetimes (#138): places and last day per offer. Sales stop at whichever comes first.
   { key: 'motiv_lifetime_places', group: 'Founder lifetimes', label: 'Motiv Pro lifetime places', help: 'Most Motiv Pro lifetimes sold. Lifetimes bought before #138 count.', kind: 'number', fallback: String(FOUNDER_PLACES), min: 1, max: 9999 },
   { key: 'motiv_lifetime_until', group: 'Founder lifetimes', label: 'Motiv Pro lifetime last day', help: 'Last day the Motiv Pro lifetime is sold (UTC). A past day ends it now.', kind: 'day', fallback: FOUNDER_UNTIL },
@@ -61,6 +62,7 @@ export const settingDef = (key: unknown): SettingDef | undefined => SETTINGS.fin
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const REF = /^v(\d{4})\.(\d{1,2})\.(\d{1,4})$/;
+const SEMVER = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/;
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const MAX_EMAILS = 20;
 /** site_settings.value limit (migration 027). */
@@ -106,6 +108,10 @@ export function checkSetting(def: SettingDef, raw: unknown): Checked {
     }
     case 'release':
       return REF.test(v) ? { ok: true, value: v } : bad('enter a release tag like v2026.11.5.');
+    case 'version': {
+      const m = SEMVER.exec(v.replace(/^v/, ''));
+      return m ? { ok: true, value: `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}` } : bad('enter a version like 0.38.0.');
+    }
   }
 }
 
@@ -120,6 +126,8 @@ export interface SiteSettings {
   motivDefaultSeats: number;
   motivLeaseDays: number;
   motivPastDueGraceDays: number;
+  /** Sent with each update as min_version when set; otherwise latest.json's value (#166). */
+  motivMinVersion: string | null;
   stripeAutomaticTax: boolean;
   contactTo: string;
   assessmentNotifyTo: string;
@@ -195,6 +203,7 @@ export function resolveSettings(
     motivDefaultSeats: num('motiv_default_seats'),
     motivLeaseDays: num('motiv_lease_days'),
     motivPastDueGraceDays: num('motiv_past_due_grace_days'),
+    motivMinVersion: get('motiv_min_version'),
     stripeAutomaticTax: get('stripe_automatic_tax') !== 'false',
     contactTo: get('contact_to')!,
     assessmentNotifyTo: get('assessment_notify_to')!,

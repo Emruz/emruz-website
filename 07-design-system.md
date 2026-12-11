@@ -4,7 +4,7 @@
 
 ### Font Stack
 - **Display/Headlines:** `Outfit` or `Inter` (modern sans-serif)
-- **Body/Text:** `Geist` or `Inter` (neutral, readable, technical-friendly)
+- **Body/Text:** `Source Sans 3` (neutral, readable, technical-friendly)
 - **Monospace (code):** `Fira Code` or `Monaco`
 
 ### Typography Scale

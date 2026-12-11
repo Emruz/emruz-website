@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { DetailHeader, Container } from '@/components';
 import { isUuid } from '@/lib/server/api';
 import { purgeDate, requireStaff, seesAll, staffList } from '@/lib/server/workbench';
-import { categories, inScope, profileSummary, tierOf } from '@/content/self-assessment';
+import { categories, inScope, profileSummary, selfContinueHref, tierOf } from '@/content/self-assessment';
 import { obligationInfo, obligationsOf } from '@/content/obligation-keys';
 import ResultsView from '@/app/assessments/self/ResultsView';
 import PrintButton from '@/app/assessments/self/PrintButton';
@@ -12,6 +12,7 @@ import { partnerOptions } from '@/lib/server/partners';
 import AssignSelect from '../../AssignSelect';
 import { btn, btnGhost, card, fmtDate, fmtTime } from '../../ui';
 import { selfAssessments } from '../data';
+import Progress from '../Progress';
 
 export const metadata = { title: 'Self-assessment', robots: { index: false } };
 
@@ -28,6 +29,8 @@ export default async function SelfAssessmentDetail({ params, searchParams }: { p
   const ig = tierOf(r.target_ig, r.profile);
   const qs = categories.flatMap((c) => inScope(c, ig, r.profile));
   const answered = qs.filter((q) => q.id in r.answers).length;
+  const continueHref = selfContinueHref(r, account.id, role);
+  const first = r.full_name.split(' ')[0];
 
   return (
     <>
@@ -133,16 +136,20 @@ export default async function SelfAssessmentDetail({ params, searchParams }: { p
             <ResultsView answers={r.answers} profile={r.profile} tier={ig} staffView />
           ) : (
             <div className={`${card} p-6`}>
-              <p className="font-semibold text-heading">Not finished yet</p>
-              <p className="text-sm text-body mt-1">{answered} of {qs.length} questions answered. Last saved {fmtTime(r.updated_at)}.</p>
-              {r.performed_by && (role === 'admin' || r.performed_by === account.id || r.assigned_to === account.id) && !r.deleted_at ? (
-                <Link href={`/workbench/self/${r.id}/take`} className={`${btn} mt-4`}>Continue guided assessment</Link>
-              ) : (
-                <>
-                  <p className="text-sm text-body mt-3">Results appear here when {r.full_name.split(' ')[0]} completes it.</p>
-                  <Link href={`mailto:${r.email}`} className={`${btnGhost} mt-4`}>Email {r.full_name.split(' ')[0]}</Link>
-                </>
-              )}
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="font-semibold text-heading">Not finished yet</p>
+                  <p className="text-sm text-body mt-1">
+                    {answered} of {qs.length} questions answered. Last saved {fmtTime(r.updated_at)}. The score appears when {continueHref === '/assessments/self' ? 'you complete' : `${first} completes`} it.
+                  </p>
+                </div>
+                {continueHref ? (
+                  <Link href={continueHref} className={btn}>Continue</Link>
+                ) : (
+                  <Link href={`mailto:${r.email}`} className={btnGhost}>Email {first}</Link>
+                )}
+              </div>
+              <Progress answers={r.answers} profile={r.profile} tier={ig} />
             </div>
           )}
         </Container>

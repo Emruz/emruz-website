@@ -14,6 +14,20 @@ for (const bad of ['//evil.com', '/\\evil.com', 'https://evil.com', 'evil.com', 
   assert.equal(safeNext(bad), '/', `rejects ${String(bad)}`);
 }
 assert.equal(safeNext('//evil.com', '/motiv/account'), '/motiv/account', 'an explicit fallback still works');
+// Control characters, whitespace and backslashes anywhere (#160): new URL() strips a tab, so "/\t/x" was "//x"
+for (const bad of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/\x00/evil.example', '/\x7F/evil.example', '/ /evil.example',
+  '/\\evil.example', '/kits\\..\\x', '//evil.example', 'https://evil.example', '\t/evil.example', '/\u2028/evil.example']) {
+  assert.equal(safeNext(bad), '/', `rejects ${JSON.stringify(bad)}`);
+}
+assert.equal(safeNext(decodeURIComponent('%09/evil.example')), '/', '?next=%09/evil.example goes home');
+// Dot segments that resolve to a protocol-relative path (review of Ship A, sens-A1)
+for (const bad of ['/..//evil.example', '/.//evil.example', '/%2e%2e//evil.example', '/a/..//evil.example', '/a/../..//evil.example']) {
+  assert.equal(safeNext(bad), '/', `${bad} goes home`);
+}
+assert.equal(safeNext('/a/../kits'), '/kits', 'an ordinary dot segment still resolves on the site');
+assert.equal(safeNext('/kits?x=1'), '/kits?x=1');
+assert.equal(safeNext('/a/../kits'), '/kits', 'the resolved path, never another origin');
+assert.equal(safeNext('/kits?next=https://evil.example'), '/kits?next=https://evil.example', 'a URL in the query stays a query');
 
 // ---------- signInHref ----------
 assert.equal(signInHref('/'), '/signin?next=%2F', 'home included');

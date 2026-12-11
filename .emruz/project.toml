@@ -1,3 +1,9 @@
 tenant = "emruz"
 slug = "emruz-website"
 brand_repo = "../emruz-brand"
+
+[attribution]
+author_name = "Shahin Pirooz"
+author_email = "shahinpirooz@users.noreply.github.com"
+allow = []
+ignore = ["public/home/kits.png"]  # owner kept it as is, 2026-12-10

@@ -4,15 +4,16 @@ import { Container, DetailHeader, SaveBar } from '@/components';
 import { applicants, approvedCount } from '@/lib/server/launch/beta';
 import { AUDIENCE_LABEL, AUDIENCES, dollars, isProductKey, NOTICE_DAYS, type OfferPhase } from '@/lib/server/launch/core';
 import { licenceList } from '@/lib/server/launch/licences';
-import { betaOfferStatus, defaultAnnouncement, offerView, reservationList } from '@/lib/server/launch/offer';
+import { betaOfferStatus, cardsToRemove, defaultAnnouncement, offerView, reservationList, unannounced } from '@/lib/server/launch/offer';
 import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
 import { isAdmin, needsStepUp, requireAccount } from '@/lib/server/session';
-import { launchNotice, waitlistProducts, waitlistStats } from '@/lib/server/waitlist';
+import { launchNotice, unnotified, waitlistProducts, waitlistStats } from '@/lib/server/waitlist';
 import { AI_TOOLS } from '@/lib/launch-shared';
 import { btn, danger, input, Notice, ReauthBanner, StatusPill } from '../motiv/ui';
 import {
-  cancelWholeProject, closeFounderOffer, decideApplicant, newLicenceKey, notifyList, postUpdate, saveProduct, switchOffer, toggleProduct,
+  cancelWholeProject, closeFounderOffer, decideApplicant, newLicenceKey, notifyList, postUpdate, resendFounderAnnouncement, saveProduct, switchOffer,
+  toggleProduct,
 } from './actions';
 
 export const metadata = { title: 'Launches admin', robots: { index: false } };
@@ -62,6 +63,14 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
       ])
     : [null, null, null, [], [], 0, [], []];
   const announce = view ? defaultAnnouncement(view.name, view.offer.founder_cents) : null;
+  // Sends that fell short and cards still to remove (#125)
+  const [listLeft, founderLeft, cardsLeft] = product
+    ? await Promise.all([
+        notice ? unnotified(product.key) : 0,
+        view && (view.phase === 'closing' || view.phase === 'launched') ? unannounced(product.key) : 0,
+        view?.phase === 'cancelled' ? cardsToRemove(product.key) : 0,
+      ])
+    : [0, 0, 0];
   // Beta tester lifetime is a founder offer too (#138)
   const beta = view?.offer.beta_cents ? await betaOfferStatus(view.offer).catch(() => null) : null;
 
@@ -124,19 +133,25 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                 </div>
 
                 <h3 className="mb-2 text-lg font-bold text-heading">Notify the list at launch</h3>
-                {notice ? (
+                {notice && !listLeft ? (
                   <p className="mb-10 text-sm text-body">Sent {fmtDate(notice.sent_at)} to {notice.sent_count} people by {notice.sent_by}. It can only be sent once.</p>
                 ) : (
                   <form action={notifyList} className={`${box} max-w-2xl space-y-4`}>
                     <input type="hidden" name="product" value={product.key} />
-                    <p className="text-sm text-body">One email to every confirmed member who hasn&apos;t left. It can only be sent once.</p>
+                    {notice ? (
+                      <p role="alert" className="text-sm text-danger-strong">
+                        Sent {fmtDate(notice.sent_at)} to {notice.sent_count} people; {listLeft} didn&apos;t get it. Sending again reaches only them.
+                      </p>
+                    ) : (
+                      <p className="text-sm text-body">One email to every confirmed member who hasn&apos;t left. It can only be sent once.</p>
+                    )}
                     <label className={label}><span className={caption}>Subject</span>
                       <input name="subject" required maxLength={150} defaultValue={`${product.name} is available`} className={`${input} mt-2 w-full`} />
                     </label>
                     <label className={label}><span className={caption}>Message</span>
                       <textarea name="body" required rows={6} maxLength={20000} className={`${input} mt-2 w-full`} />
                     </label>
-                    <label className="flex items-start gap-2 text-sm text-body"><input type="checkbox" name="confirm" value="yes" className="mt-1" /> Send to {stats.confirmed} people now</label>
+                    <label className="flex items-start gap-2 text-sm text-body"><input type="checkbox" name="confirm" value="yes" className="mt-1" /> Send to {notice ? listLeft : stats.confirmed} people now</label>
                     <button className={btn}>Send launch notice</button>
                   </form>
                 )}
@@ -165,6 +180,23 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                           <input type="hidden" name="product" value={product.key} />
                           <input type="hidden" name="open" value={view.phase === 'off' ? 'true' : 'false'} />
                           <button className={btn}>{view.phase === 'off' ? "Show the founder's offer" : "Hide the founder's offer"}</button>
+                        </form>
+                      )}
+                      {founderLeft > 0 && (
+                        <form action={resendFounderAnnouncement} className="space-y-2">
+                          <input type="hidden" name="product" value={product.key} />
+                          <p role="alert" className="text-sm text-danger-strong">
+                            {founderLeft} founders didn&apos;t get the launch announcement. Their cards aren&apos;t charged until {NOTICE_DAYS} days after they do.
+                          </p>
+                          <button className={btn}>Resend announcement</button>
+                        </form>
+                      )}
+                      {cardsLeft > 0 && (
+                        <form action={cancelWholeProject} className="space-y-2">
+                          <input type="hidden" name="product" value={product.key} />
+                          <input type="hidden" name="confirm" value={`cancel ${product.key}`} />
+                          <p role="alert" className="text-sm text-danger-strong">{cardsLeft} saved cards are still to be removed from Stripe.</p>
+                          <button className={danger}>Finish removing cards</button>
                         </form>
                       )}
                     </div>
@@ -206,7 +238,7 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                     <h3 className="mb-2 text-lg font-bold text-heading">Reservations</h3>
                     <div className="mb-10 overflow-x-auto">
                       <table className="w-full text-left text-sm">
-                        <thead><tr className="border-b border-line text-heading"><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Status</th><th className="py-2 pr-4">Price</th><th className="py-2 pr-4">Reserved</th><th className="py-2">Charged</th></tr></thead>
+                        <thead><tr className="border-b border-line text-heading"><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Status</th><th className="py-2 pr-4">Price</th><th className="py-2 pr-4">Reserved</th><th className="py-2 pr-4">Charged</th><th className="py-2">Problem</th></tr></thead>
                         <tbody>
                           {reservations.map((r) => (
                             <tr key={r.id} className="border-b border-line text-body">
@@ -214,10 +246,14 @@ export default async function LaunchAdmin({ searchParams }: { searchParams: Prom
                               <td className="py-2 pr-4">{STATUS[r.status] ?? r.status}{r.payment_due_since ? ` since ${fmtDate(r.payment_due_since)}` : ''}</td>
                               <td className="py-2 pr-4">{dollars(r.price_cents)}</td>
                               <td className="py-2 pr-4">{fmtDate(r.created_at)}</td>
-                              <td className="py-2">{fmtDate(r.charged_at)}</td>
+                              <td className="py-2 pr-4">{fmtDate(r.charged_at)}</td>
+                              <td className="max-w-xs py-2 text-danger-strong">
+                                {r.charge_error ? `Charge failed ${r.charge_attempts}×: ${r.charge_error}` : ''}
+                                {view.offer.closed_at && r.status === 'reserved' && (!r.notice_sent_at || !Number.isFinite(new Date(r.notice_sent_at).getTime())) ? 'No announcement yet' : ''}
+                              </td>
                             </tr>
                           ))}
-                          {!reservations.length && <tr><td colSpan={5} className="py-3 text-body">No reservations yet.</td></tr>}
+                          {!reservations.length && <tr><td colSpan={6} className="py-3 text-body">No reservations yet.</td></tr>}
                         </tbody>
                       </table>
                     </div>

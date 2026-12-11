@@ -444,6 +444,51 @@ export const tierOf = (stored: number | null | undefined, p: Profile): Tier =>
 
 export const inScope = (c: Category, tier: Tier, p: Profile = {}) => c.questions.filter((q) => q.tier <= tier && applies(q, p));
 
+/** Label for a stored rating, or null when unanswered. */
+export const answerLabel = (v: number | undefined): string | null =>
+  v === undefined ? null : v === NOT_SURE ? 'Not sure' : (scale.find((o) => o.value === v)?.label ?? null);
+
+/**
+ * Answers so far on an unfinished assessment (#156): the profile, then every
+ * question in scope by Function and Category. Null answer = not answered yet.
+ */
+export function progressOf(answers: Answers, profile: Profile, tier: Tier) {
+  return {
+    profile: profileQuestions.map((q) => ({
+      key: q.key,
+      text: q.text,
+      answer: q.options.find((o) => o.value === profile[q.key])?.label ?? null,
+    })),
+    functions: functions
+      .map((f) => ({
+        id: f.id,
+        title: f.title,
+        categories: f.categories
+          .map((c) => ({ id: c.id, title: c.title, questions: inScope(c, tier, profile).map((q) => ({ id: q.id, text: q.text, answer: answerLabel(answers[q.id]) })) }))
+          .filter((c) => c.questions.length),
+      }))
+      .filter((f) => f.categories.length),
+  };
+}
+
+/**
+ * Where Continue goes on an unfinished self-assessment in the Workbench (#156),
+ * or null when it can't be continued. The customer resumes their own at
+ * /assessments/self; staff who can open it (admins, leads, the guide, the
+ * assigned analyst) resume it at its take page. Both open at the saved step.
+ * Partners continue theirs from the Partner workbench.
+ */
+export function selfContinueHref(
+  r: { id: string; account_id: string; performed_by: string | null; assigned_to: string | null; status: string; deleted_at: Date | null },
+  viewerId: string,
+  role: string | null,
+): string | null {
+  if (r.status !== 'in_progress' || r.deleted_at) return null;
+  if (r.account_id === viewerId) return '/assessments/self';
+  if (role && (r.performed_by === viewerId || r.assigned_to === viewerId || role === 'admin' || role === 'lead')) return `/workbench/self/${r.id}/take`;
+  return null;
+}
+
 /** True when a category has questions at this target but none apply to this organization. */
 export const notApplicable = (c: Category, tier: Tier, p: Profile) =>
   c.questions.some((q) => q.tier <= tier) && inScope(c, tier, p).length === 0;

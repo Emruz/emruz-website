@@ -11,6 +11,7 @@ import { siteSettings } from './settings';
 import { motivLookupKey, priceProblem } from './motiv-prices';
 import { securityEvent } from './alerts';
 import { motivLifetimeOffer } from './founder';
+import { completeHold, refundIfOverPlaces } from './lifetime-holds';
 
 let client: Stripe | null = null;
 export function stripe(): Stripe {
@@ -105,11 +106,15 @@ export async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       ${id(session.customer)}, ${stripeSub}, ${stripeSub ? null : id(session.payment_intent)}, ${session.id})
     on conflict (stripe_checkout_session) do nothing
     returning id`;
-  if (!rows.length) return; // already handled
-  await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
+  // A retried lifetime webhook (the first attempt failed after the insert) still runs the hold and refund step;
+  // completeHold and the refund are idempotent (Ship A review, logic-A1)
+  if (!rows.length && plan !== 'lifetime') return; // already handled
+  if (rows.length) await logEvent('purchased', { plan, checkout: session.id }, { subscriptionId: rows[0].id, accountId, actor: 'stripe' });
   if (plan === 'lifetime') {
-    // Places are checked when checkout starts (#138); tell staff if concurrent checkouts went past them
+    // A place was held while checkout was open (#125); a late payment past the places is refunded
+    const hold = await completeHold(session.id);
     const offer = await motivLifetimeOffer().catch(() => null);
+    if (offer && (await refundIfOverPlaces(session, hold, offer.sold, offer.places, 'Motiv Pro lifetime'))) return;
     if (offer && offer.sold > offer.places) void securityEvent('motiv_lifetime_over_cap', { sold: offer.sold, places: offer.places });
   }
   await welcomeEmail(email, subscriptionId, plan);

@@ -5,7 +5,7 @@ import {
   DRAFT, KB_PUBLIC_KEYS, buildPayload, compareVersions, diffBundles, isVersion, nextVersion, publicEntries, publicKeyOf, readKbFiles,
   sha256hex, sign, signingKeyFrom, type BundlePayload, type Envelope, type KbEntry,
 } from './kb-core';
-import { DRAFTS, MAIN, branchSha, commitOf, createRelease, ensureDrafts, kbConfigured, listReleases, listTags, mergeDrafts, tarball } from './kb-github';
+import { DRAFTS, MAIN, branchSha, commitOf, createRelease, ensureDrafts, kbConfigured, listReleases, listTags, mergeDrafts, syncDrafts, tarball } from './kb-github';
 
 /**
  * Knowledge base versions (#98). Each release of emruz-kb is read once, its public entries are
@@ -127,6 +127,7 @@ let syncing: Promise<string[]> | null = null;
 
 /**
  * Read any published release not stored yet (newest five), for releases made outside the site.
+ * When one was read (or when forced), bring drafts up to main if it has nothing of its own (#163).
  * At most every 15 minutes per instance unless forced. Never throws.
  */
 export async function syncReleases(force = false): Promise<string[]> {
@@ -151,6 +152,7 @@ export async function syncReleases(force = false): Promise<string[]> {
         clearCurrentCache();
         console.log(`kb: read ${added.join(', ')}`);
       }
+      if (added.length || force) await catchUpDrafts();
       return added;
     } catch (e) {
       console.error('kb: release sync failed', e instanceof Error ? e.message : e);
@@ -162,7 +164,21 @@ export async function syncReleases(force = false): Promise<string[]> {
   return syncing;
 }
 
-/** Re-read the drafts branch as the 'draft' version. */
+/** Fast-forward drafts to main when it has no edits of its own, and read the draft again (#163). */
+async function catchUpDrafts() {
+  try {
+    const { state, sha } = await syncDrafts();
+    if (state === 'forwarded') {
+      await refreshDraft(sha);
+      console.log(`kb: drafts moved up to ${MAIN}`);
+    } else if (state === 'diverged') {
+      console.warn(`kb: drafts is behind ${MAIN} and has its own changes; left as it is`);
+    }
+  } catch (e) {
+    console.error('kb: drafts catch-up failed', e instanceof Error ? e.message : e);
+  }
+}
+
 /**
  * Read the drafts branch again. After a save, pass the commit it made: right after a write GitHub
  * can still report the branch's previous commit, which would leave the draft stale (#100).

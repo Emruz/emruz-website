@@ -9,8 +9,15 @@ import zlib from 'node:zlib';
  */
 
 export const SOURCE = 'emruz-kits';
-export const ACCESS_LEVELS = ['free', 'full'] as const;
+/** Paid skills are "pro" (#169). Older releases say "full"; it is read as "pro". */
+export const ACCESS_LEVELS = ['free', 'pro'] as const;
 export type Access = (typeof ACCESS_LEVELS)[number];
+
+/** The access level a manifest or a list_skills filter names, with "full" read as "pro". Null for anything else. */
+export function readAccess(v: unknown): Access | null {
+  if (v === 'full') return 'pro';
+  return ACCESS_LEVELS.includes(v as Access) ? (v as Access) : null;
+}
 
 export interface ManifestItem {
   type: 'skill';
@@ -85,7 +92,8 @@ export function validateManifest(raw: unknown): { ok: true; manifest: Manifest }
     if (typeof it.name !== 'string' || !NAME.test(it.name)) return bad(`item ${label}: bad name`);
     if (seen.has(it.name)) return bad(`item ${label}: duplicate name`);
     if (typeof it.pack !== 'string' || !packs.includes(it.pack)) return bad(`item ${label}: missing or unknown pack`);
-    if (!ACCESS_LEVELS.includes(it.access as Access)) return bad(`item ${label}: bad access`);
+    const access = readAccess(it.access);
+    if (!access) return bad(`item ${label}: bad access`);
     if (typeof it.path !== 'string' || !/^skills\/[a-z0-9-]+\/[a-z0-9-]+$/.test(it.path)) return bad(`item ${label}: bad path`);
     // One folder per item, so a free item can never serve a paid skill's files
     if (paths.has(it.path)) return bad(`item ${label}: duplicate path`);
@@ -98,7 +106,7 @@ export function validateManifest(raw: unknown): { ok: true; manifest: Manifest }
       pack: it.pack,
       description: typeof it.description === 'string' ? it.description.slice(0, 1000) : '',
       path: it.path,
-      access: it.access as Access,
+      access,
     });
   }
   if (!items.length) return bad('no skills in manifest');

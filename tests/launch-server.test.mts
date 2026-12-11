@@ -11,7 +11,9 @@ const FAKES: Record<string, string> = {
   'server-only': 'export {};',
   '../config': `export const SITE_URL = 'https://emruz.test';`,
   '../db': `export const db = () => { const f = ${SQL}; f.begin = async (fn) => fn(${SQL}); return f; };
-    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };`,
+    export const logEvent = async (kind, detail) => { ${g}.events.push({ kind, detail }); };
+    export const rateLimit = async () => true;`,
+  '../alerts': `export const securityEvent = async (kind, detail) => { ${g}.events.push({ kind: 'security:' + kind, detail }); };`,
   '../email': `export const sendEmail = async (to, subject, body) => { ${g}.emails.push({ to, subject, body }); };
     export const sendEmailBatch = async (mails) => { ${g}.batches.push(mails); return mails.length; };`,
   '../lease': `export const signingKey = () => { if (globalThis.__signing?.fail) throw new Error('MOTIV_LICENSE_PRIVATE_KEY is not set'); return { key: ${g}.key, kid: 'k1' }; };`,
@@ -139,13 +141,13 @@ const row = (o: Record<string, unknown> = {}) => ({ id: 'l1', product: 'motiv-br
   const base = { product: 'motiv-brain', is_open: true, founder_cap: 199, founder_cents: 19900, closed_at: null, charge_at: null, cancelled_at: null, beta_window_days: 14 };
   reset();
   st.rows.push([{ ...base, closed_at: new Date(Date.now() - 8 * DAY), charge_at: new Date(Date.now() - DAY) }]);
-  assert.match(String(await offer.cancelProject('motiv-brain', 'admin:me')), /Charges have already run/, 'no project cancel after charging');
+  assert.match(((await offer.cancelProject('motiv-brain', 'admin:me')) as { error: string }).error, /Charges have already run/, 'no project cancel after charging');
   reset();
   st.rows.push([{ ...base, closed_at: new Date(), charge_at: new Date(Date.now() + DAY) }]);
-  assert.match(String(await offer.closeOffer('motiv-brain', 's', 'b', 'admin:me')), /already closed/, 'no second close, no postpone');
+  assert.match(((await offer.closeOffer('motiv-brain', 's', 'b', 'admin:me')) as { error: string }).error, /already closed/, 'no second close, no postpone');
   reset();
-  st.rows.push([{ ...base, cancelled_at: new Date() }]);
-  assert.equal(await offer.cancelProject('motiv-brain', 'admin:me'), 'Already cancelled.');
+  st.rows.push([{ ...base, cancelled_at: new Date() }], [{ n: 0 }]);
+  assert.deepEqual(await offer.cancelProject('motiv-brain', 'admin:me'), { ok: false, error: 'Already cancelled.' });
 }
 
 // ---------- Beta approvals stop at the beta places ----------
@@ -196,6 +198,7 @@ const row = (o: Record<string, unknown> = {}) => ({ id: 'l1', product: 'motiv-br
 {
   reset();
   st.rows.push(
+    [],
     [{ email: 'Ann@b.co' }],
     [{ email: 'ann@b.co' }, { email: 'bo@b.co' }],
     [{ id: RID, email: 'bo@b.co' }, { id: RID.replace('7c9e', '8c9e'), email: 'cy@b.co' }],
@@ -205,12 +208,12 @@ const row = (o: Record<string, unknown> = {}) => ({ id: 'l1', product: 'motiv-br
   assert.match(r[0].footer, /founder/);
   assert.match(r[1].footer, /beta tester/);
   assert.ok(r[2].footer.includes(`waitlist/leave?id=${RID.replace('7c9e', '8c9e')}&sig=`), 'signed leave link');
-  assert.match(flat(st.queries[2].q), /confirmed_at is not null and left_at is null/);
+  assert.match(flat(st.queries[3].q), /confirmed_at is not null and left_at is null/);
 
   reset();
-  st.rows.push([{ id: RID, email: 'cy@b.co' }]);
+  st.rows.push([], [{ id: RID, email: 'cy@b.co' }]);
   const only = await upd.updateRecipients('motiv-brain', ['waitlist']);
-  assert.equal(st.queries.length, 1, 'only the chosen group is read');
+  assert.equal(st.queries.length, 2, 'only the chosen group is read, after the opt-outs');
   assert.equal(only.length, 1);
 }
 

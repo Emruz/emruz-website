@@ -523,6 +523,8 @@ export const CALL_WINDOWS: Readonly<Record<string, string>> = {
 export const MAX_SLOTS = 3;
 export const SLOT_DAYS_AHEAD = 60;
 export const LEAD_UNCONFIRMED_DAYS = 7;
+/** Days a second lead from the same address and site is answered like a success but not saved or sent (#160). */
+export const LEAD_REPEAT_DAYS = 7;
 
 export interface CallSlot {
   day: string;

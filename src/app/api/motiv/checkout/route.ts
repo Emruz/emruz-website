@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
-import { sameOrigin } from '@/lib/server/api';
+import { clientIp, sameOrigin } from '@/lib/server/api';
+import { rateLimit } from '@/lib/server/db';
 import { PLANS, SITE_URL, type Plan } from '@/lib/server/config';
-import { motivLifetimeOffer } from '@/lib/server/founder';
+import { motivLifetimeOffer, motivLifetimesSold } from '@/lib/server/founder';
+import { attachHold, dropHold, holdPlace, holdText, type Hold } from '@/lib/server/lifetime-holds';
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
 import { priceId, stripe } from '@/lib/server/stripe';
+
+/** Lifetime checkouts one visitor (IP) or account may start an hour. */
+const LIFETIME_HOLDS_PER_HOUR = 3;
 
 // Buy button on /motiv posts { plan } here; we redirect to Stripe Checkout.
 export async function POST(req: Request) {
@@ -21,6 +26,17 @@ export async function POST(req: Request) {
 
   const account = await currentAccount();
   const lifetime = plan === 'lifetime';
+  // A place is held for 9 minutes while the buyer pays, so parallel checkouts can't pass the places (#125, sens-4)
+  let hold: Hold | null | undefined = null;
+  if (lifetime) {
+    // Each hold takes a place for 9 minutes, so one visitor can't hold them all (Ship A review, inj-A1)
+    const limited = !(await rateLimit(`lifetime-hold:ip:${clientIp(req)}`, LIFETIME_HOLDS_PER_HOUR, 3600)) ||
+      (account && !(await rateLimit(`lifetime-hold:account:${account.id}`, LIFETIME_HOLDS_PER_HOUR, 3600)));
+    if (limited) return NextResponse.redirect(new URL('/motiv?lifetime=held#plans', SITE_URL), 303);
+    hold = await holdPlace('motiv', settings.founder.motiv.places, motivLifetimesSold).catch((e) => (console.error('motiv lifetime hold failed', e), undefined));
+    if (hold === undefined) return NextResponse.redirect(new URL('/motiv#plans', SITE_URL), 303);
+    if (!hold) return NextResponse.redirect(new URL('/motiv?lifetime=held#plans', SITE_URL), 303);
+  }
   const session = await stripe().checkout.sessions.create({
     mode: lifetime ? 'payment' : 'subscription',
     line_items: [{ price, quantity: 1 }],
@@ -30,12 +46,19 @@ export async function POST(req: Request) {
     allow_promotion_codes: true,
     // A lifetime checkout is open 31 minutes (Stripe's minimum is 30), not 24 hours, so sessions begun
     // before the places or last day ran out can't be paid long after (#149 review)
-    ...(lifetime ? { customer_creation: 'always' as const, expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
+    // Stripe keeps a session at least 30 minutes; the hold job closes it when the 9-minute hold ends
+    ...(lifetime && hold
+      ? { customer_creation: 'always' as const, expires_at: Math.floor(Date.now() / 1000) + 31 * 60, custom_text: { submit: { message: holdText(hold.until) } } }
+      : {}),
     ...(account ? { client_reference_id: account.id, customer_email: account.email } : {}),
     metadata: { product: 'motiv', plan },
     ...(lifetime ? {} : { subscription_data: { metadata: { product: 'motiv', plan } } }),
     success_url: `${SITE_URL}/motiv/thanks?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/motiv#plans`,
+  }).catch(async (e) => {
+    if (hold) await dropHold(hold.id).catch(() => {});
+    throw e;
   });
+  if (hold) await attachHold(hold.id, session.id);
   return NextResponse.redirect(session.url!, 303);
 }

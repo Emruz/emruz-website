@@ -1,5 +1,24 @@
 # App pre-launch checklist (30 checks)
 
+## Ship A update, 2026-12-10 (v26.12.4)
+
+Scoped to Ship A (`main...HEAD`); the full checklist below is from 2026-11-14 and is not replaced. Security findings are older than HEAD for everything outside Ship A: 9 releases since 2026-11-23 had no security-kit run. Re-run security-kit before relying on the older rows (#172). Rows Ship A touches, numbered by the current 31-check list (the 2026-11-14 list below has 30, so 27 onwards differ):
+
+| # | Check | Status | Evidence |
+|---|---|---|---|
+| 4 | Sign-in and change links single use and expiring [SEC] | PASS | Email change links: 32 random bytes, sha256 at rest, 15 minutes, single use, POST only (`src/lib/server/email-changes.ts`, `src/app/auth/email-change/confirm/route.ts`) |
+| 8 | Webhooks verified and idempotent [SEC] | PASS | Signature check and event idempotency unchanged; refunds past places use an idempotency key (`src/lib/server/lifetime-holds.ts`) |
+| 9 | Access only after confirmed payment; limits atomic | PASS | Lifetime places held under an advisory lock with sold places counted in the same transaction (`holdPlace`) |
+| 10 | Refunds match the terms | FIXED, LAWYER | Terms now describe the 9-minute hold and the automatic refund of a late payment past the places. Lawyer question 19 |
+| 13 | Every store mapped to a purpose | PARTIAL, OPEN | New tables 046 to 049 are covered by the policy's account data and logs; ROPA not updated (#172) |
+| 18 | Export of a user's data | FIXED | Email changes added to the export (SA-2); licence devices added in #125 |
+| 20 | Dependencies audited [SEC] | FIXED | cross-spawn 7.1.2 (SA-4); `npm audit` 0 |
+| 23 | Function-level authorization [SEC] | PASS (Ship A) | Admin support page and actions: `isAdmin` first, then recent sign-in (`src/app/admin/users/actions.ts`, `src/app/admin/launch/actions.ts`) |
+| 26 | Crash reports leak nothing | NOT RE-CHECKED | Motiv crash reports endpoint shipped before Ship A (#172) |
+| 27 | Public forms can't mail others [SEC] | PASS | Privacy request form and chat lead form: bot check, per-address window, daily budget (#150, #160, #162); waiting list change confirm now POST only (SA-1) |
+| 29 | Auto-updates signed and verified, over HTTPS | PASS (server side) | Feed passes only motiv-releases download urls and the signature from `latest.json`; Tauri verifies the signature in the app (Motiv repo) |
+| 31 | Telemetry matches consent | PASS | Update checks and upgrade reports are daily totals with no IP or ID, described on /motiv/privacy (#166) |
+
 Run 2026-11-14 on branch `launch-audit`. Scope: the web app in this repo (emruz.com, accounts, Stripe, Netlify) and the Motiv licensing service. The Motiv desktop app is a separate repo and was not reviewed. Security rows cite `LAUNCH/security-findings.md` (local only, not in the repo) (E1 to E10, N1 to N6, or section 3) and were not re-audited here.
 
 Status: PASS, FIXED, OPEN (someone must act; exact steps given), N/A (reason given). No code fixes were needed in this run: every open item needs a feature decision, a dashboard, or an account.

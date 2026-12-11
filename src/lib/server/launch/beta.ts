@@ -3,12 +3,14 @@ import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
 import { db, logEvent } from '../db';
+import { sendEmail } from '../email';
 import { siteSettings } from '../settings';
 import { stripe } from '../stripe';
 import { waitlistProduct } from '../waitlist';
 import { betaWindowEnd } from './core';
-import { createLicence, licenceEmail, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
-import { betaOfferStatus, getOffer } from './offer';
+import { createLicence, deliverLicence, licenceUpgradedEmail, upgradeBetaLicence } from './licences';
+import { betaFounderTerms, betaOfferStatus, getOffer } from './offer';
+import { attachHold, completeHold, dropHold, holdPlace, holdText, refundIfOverPlaces, type Query } from '../lifetime-holds';
 
 /**
  * The command-line beta (#114): people tick "beta test" on the waiting-list form, the owner
@@ -66,7 +68,10 @@ export async function approveApplicant(product: string, waitlistId: string, acto
   if ('error' in res) return res.error!;
   const accountId = await accountForEmail(res.email);
   const { key } = await createLicence({ product, email: res.email, accountId, kind: 'beta', source: 'beta', expiresAt: expires }, actor);
-  if (key) await licenceEmail(res.email, p.name, key, 'beta');
+  // The key exists only in this email: if it fails, say so, and the admin sends a new key (#125, edge-1)
+  if (key && !(await deliverLicence(res.email, p.name, key, 'beta', product, actor))) {
+    return `Approved, but the license email to ${res.email} failed. Use New key on their license to send one.`;
+  }
   return null;
 }
 
@@ -78,7 +83,13 @@ export async function declineApplicant(product: string, waitlistId: string, acto
   return null;
 }
 
-export type BetaBuy = { ok: true; url: string } | { ok: false; reason: 'not_tester' | 'not_open' | 'no_price' };
+export type BetaBuy = { ok: true; url: string } | { ok: false; reason: 'not_tester' | 'not_open' | 'no_price' | 'held' };
+
+/** Beta tester lifetimes sold, with the given query function (also used under the checkout hold lock, #125). */
+export async function betaLifetimesSold(sql: Query, product: string): Promise<number> {
+  const [r] = await sql<{ n: number }[]>`select count(*)::int as n from product_licences where product = ${product} and source = 'beta_offer'`;
+  return r.n;
+}
 
 /** A beta tester keeps the product: Checkout for the beta lifetime price, open from release for beta_window_days. */
 export async function startBetaPurchase(product: string, account: { id: string; email: string }, now = Date.now()): Promise<BetaBuy> {
@@ -92,8 +103,13 @@ export async function startBetaPurchase(product: string, account: { id: string; 
   const list = await stripe().prices.list({ lookup_keys: [o.beta_key], active: true, limit: 1 });
   const price = list.data[0];
   if (!price || price.type !== 'one_time') return { ok: false, reason: 'no_price' };
+  // A place is held for 9 minutes while the tester pays (#125, sens-4)
+  const hold = await holdPlace('brain_beta', (await betaFounderTerms(product)).places, (sql) => betaLifetimesSold(sql, product));
+  if (!hold) return { ok: false, reason: 'held' };
   const session = await stripe().checkout.sessions.create({
     mode: 'payment',
+    // Cards only (#125, logic-3): a delayed method would confirm after checkout, outside the beta window
+    allowed_payment_method_types: ['card'],
     line_items: [{ price: price.id, quantity: 1 }],
     automatic_tax: { enabled: (await siteSettings()).stripeAutomaticTax },
     billing_address_collection: 'auto',
@@ -104,13 +120,23 @@ export async function startBetaPurchase(product: string, account: { id: string; 
     payment_intent_data: { metadata: { product, kind: 'beta_offer', licence: l.id } },
     success_url: `${SITE_URL}/reserve/thanks?product=${product}&beta=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/reserve/beta?product=${product}`,
+    // Stripe keeps a session at least 30 minutes; the hold job closes it when the 9-minute hold ends
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+    custom_text: { submit: { message: holdText(hold.until) } },
+  }).catch(async (e) => {
+    await dropHold(hold.id).catch(() => {});
+    throw e;
   });
+  await attachHold(hold.id, session.id);
   return { ok: true, url: session.url! };
 }
 
 const sid = (v: string | { id: string } | null | undefined) => (typeof v === 'string' ? v : v?.id ?? null);
 
-/** checkout.session.completed for the beta offer: the beta licence becomes lifetime, same key. */
+/**
+ * checkout.session.completed (or async_payment_succeeded) for the beta offer: the beta licence becomes
+ * lifetime, same key. A second payment for a licence that is already lifetime is refunded (#125, logic-5).
+ */
 export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   const id = session.metadata?.licence;
   const product = session.metadata?.product;
@@ -118,6 +144,21 @@ export async function onBetaCheckout(session: Stripe.Checkout.Session) {
   const [l] = await db()<{ email: string; key_last4: string | null; kind: string; checkout_session: string | null }[]>`
     select email, key_last4, kind, checkout_session from product_licences where id = ${id} and product = ${product}`;
   if (!l || l.checkout_session === session.id) return;
-  await upgradeBetaLicence(id, sid(session.payment_intent), session.id, 'stripe');
-  await licenceUpgradedEmail(l.email, (await waitlistProduct(product))?.name ?? product, l.key_last4);
+  const name = (await waitlistProduct(product))?.name ?? product;
+  const paymentIntent = sid(session.payment_intent);
+  // A place was held while checkout was open (#125); a late payment past the places is refunded, not applied
+  const hold = await completeHold(session.id);
+  if (hold === 'late') {
+    const sold = await betaLifetimesSold(db(), product);
+    if (await refundIfOverPlaces(session, hold, sold + 1, (await betaFounderTerms(product)).places, `${name} beta tester lifetime`)) return;
+  }
+  if (l.kind === 'lifetime' || !(await upgradeBetaLicence(id, paymentIntent, session.id, 'stripe'))) {
+    if (paymentIntent) await stripe().refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `beta-offer-repeat-${session.id}` });
+    await logEvent('beta_offer_repeat_refunded', { product, licence: id }, { actor: 'stripe' });
+    await sendEmail(l.email, `Your second ${name} payment is refunded`, `Your ${name} license was already lifetime, so we refunded the second payment in full. Nothing changes on your computers.\n\nEmruz`, { kind: 'purchase' }).catch((e) =>
+      console.error('beta repeat refund email failed', e),
+    );
+    return;
+  }
+  await licenceUpgradedEmail(l.email, name, l.key_last4).catch((e) => console.error('licence upgraded email failed', e));
 }

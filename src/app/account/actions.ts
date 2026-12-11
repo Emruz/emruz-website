@@ -3,10 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db, logEvent, rateLimit } from '@/lib/server/db';
-import { SITE_URL } from '@/lib/server/config';
-import { sendEmail } from '@/lib/server/email';
-import { randomToken, sha256 } from '@/lib/server/lease';
-import { currentAccount } from '@/lib/server/session';
+import { startEmailChange, type ChangeAction } from '@/lib/server/email-changes';
+import { currentAccount, requireRecentSignIn, type Account } from '@/lib/server/session';
 import { deleteAvatar, putAvatar } from '@/lib/server/avatars';
 import { detectType } from '@/lib/server/filetype';
 import { getProfile } from '@/lib/server/profile';
@@ -66,62 +64,46 @@ export async function saveProfile(form: FormData) {
   redirect('/account?saved=1');
 }
 
-/** Send a confirmation link; the address is added when it is opened. */
+/**
+ * Email changes need approval from the current default address first (#157), and a recent sign-in to start.
+ * Adding an address or making one the default then needs the new address to confirm.
+ */
+async function startChange(a: Account, action: ChangeAction, email: string, identityId: string | null = null) {
+  if (!(await rateLimit(`email-change:${a.id}`, 5, 3600))) redirect('/account?email=limit&edit=1');
+  const r = await startEmailChange(a, action, email, identityId);
+  revalidatePath('/account');
+  redirect(`/account?email=${r === 'sent' ? 'approve' : 'failed'}&edit=1`);
+}
+
 export async function addEmailAddress(form: FormData) {
   const a = await me();
+  requireRecentSignIn(a, '/account?edit=1');
   const email = field(form.get('email'), 254).toLowerCase();
   if (!EMAIL_RE.test(email)) redirect('/account?email=invalid&edit=1');
   const p = await getProfile(a.id);
   if (p?.emails.some((e) => e.email.toLowerCase() === email)) redirect('/account?email=same&edit=1');
-  if (!(await rateLimit(`email-change:${a.id}`, 5, 3600))) redirect('/account?email=limit&edit=1');
-  const token = randomToken(32);
-  await db()`
-    insert into email_tokens (token_hash, email, purpose, account_id, return_to, expires_at)
-    values (${sha256(token)}, ${email}, 'add_email', ${a.id}, '/account', now() + interval '20 minutes')`;
-  try {
-    await sendEmail(
-      email,
-      'Confirm your email for Emruz',
-      `Open this link within 20 minutes to add ${email} to your Emruz account:\n${SITE_URL}/auth/verify?token=${token}\n\nIf you didn't ask for this, ignore this email.`,
-    );
-  } catch (e) {
-    console.error('add email link failed', e);
-    redirect('/account?email=failed&edit=1');
-  }
-  redirect('/account?email=sent&edit=1');
+  await startChange(a, 'add', email);
 }
 
 /** Make one of the account's verified addresses the default. */
 export async function makeDefaultEmail(form: FormData) {
   const a = await me();
+  requireRecentSignIn(a, '/account?edit=1');
   const email = field(form.get('email'), 254).toLowerCase();
   const p = await getProfile(a.id);
   const pick = p?.emails.find((e) => e.email.toLowerCase() === email);
-  if (pick && !pick.isDefault) {
-    await db()`update accounts set email = ${pick.email.toLowerCase()} where id = ${a.id}`;
-    await logEvent('email_changed', { email }, { accountId: a.id });
-    await sendEmail(
-      a.email,
-      'Your Emruz email address was changed',
-      `The default email address on your Emruz account was changed to ${email}.\n\nIf you did not make this change, reply to this email right away.`,
-    ).catch((e) => console.error('email change notice failed', e));
-  }
-  revalidatePath('/account');
-  redirect('/account?email=default&edit=1');
+  if (!pick || pick.isDefault) redirect('/account?edit=1');
+  await startChange(a, 'default', email);
 }
 
 export async function removeEmailAddress(form: FormData) {
   const a = await me();
+  requireRecentSignIn(a, '/account?edit=1');
   const id = form.get('identity');
   const p = await getProfile(a.id);
-  if (isUuid(id) && p?.emails.some((e) => e.removableId === id)) {
-    await db()`
-      delete from identities where id = ${id} and account_id = ${a.id} and provider = 'email'
-        and (select count(*) from identities where account_id = ${a.id}) > 1`;
-    await logEvent('email_removed', {}, { accountId: a.id });
-  }
-  revalidatePath('/account');
-  redirect('/account?email=removed&edit=1');
+  const pick = isUuid(id) ? p?.emails.find((e) => e.removableId === id) : undefined;
+  if (!pick) redirect('/account?edit=1');
+  await startChange(a, 'remove', pick.email, id as string);
 }
 
 /** The browser crops and shrinks the photo first; this checks what arrived. */

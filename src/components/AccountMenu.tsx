@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { signInHref } from '@/lib/signin-next';
 import { ChevronDown, LogIn } from 'lucide-react';
 import { initials } from '@/lib/initials';
+import MenuPanel from './MenuPanel';
 
 export { initials };
 
@@ -93,6 +94,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
   if (!me?.account || !me.isAdmin) return [];
   return [
     { label: 'Workbench', href: '/workbench', description: 'Assessments, engagements and reports' },
+    { label: 'Self-assessments', href: '/workbench/self', description: 'Finished and in progress, with answers so far' },
     { label: 'Clients', href: '/workbench/clients', description: 'Client organizations and portal contacts' },
     { label: 'Staff', href: '/workbench/staff', description: 'Who can use the Workbench and who is an admin' },
     { label: 'Partners', href: '/workbench/partners', description: 'Partner organizations and their teams' },
@@ -108,7 +110,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Ask Emruz', href: '/admin/ask', description: 'Support questions sent from the apps' },
     { label: 'Privacy', href: '/admin/privacy', description: 'Data requests and deletions' },
     { label: 'Site settings', href: '/admin/settings', description: 'Sales switches, leases and email addresses' },
-    { label: 'Switch user', href: '/admin/users', description: 'View the site as another user' },
+    { label: 'Accounts', href: '/admin/users', description: 'Account support: email changes, sign-in methods, switch user' },
   ];
 }
 
@@ -179,7 +181,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
         <ChevronDown className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-72 bg-page rounded-xl border border-line shadow-xl p-2 z-50">
+        <MenuPanel className="absolute right-0 top-full mt-2 w-72 bg-page rounded-xl border border-line shadow-xl p-2 z-50">
           <div className="flex items-center gap-3 px-3 py-2 border-b border-line mb-1">
             <Avatar me={me.account} size="lg" />
             <div className="min-w-0">
@@ -200,7 +202,7 @@ export default function AccountMenu({ me }: { me: Me | null }) {
           <div className="border-t border-line mt-1 pt-1">
             <SessionButtons me={me} className={item} />
           </div>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );

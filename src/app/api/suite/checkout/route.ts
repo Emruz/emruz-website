@@ -7,6 +7,7 @@ import { siteSettings } from '@/lib/server/settings';
 import { stripe } from '@/lib/server/stripe';
 import { hasLiveSuite, suitePriceId } from '@/lib/server/suite';
 import { isSuiteCheckoutPlan } from '@/lib/server/suite-core';
+import { renewalConsent } from '@/lib/server/renewal-core';
 
 const back = (q = '') => NextResponse.redirect(new URL(`/suite${q}#plans`, SITE_URL), 303);
 
@@ -29,8 +30,12 @@ export async function POST(req: Request) {
     // Found by Stripe lookup key suite_<plan>; a missing or wrong price turns checkout off
     const price = await suitePriceId(plan);
     if (!price) return back('?notice=unavailable');
+    // Express consent to the renewal terms (California automatic renewal law)
+    const renewal = renewalConsent(plan === 'monthly' ? 'month' : 'year', SITE_URL);
     const session = await stripe().checkout.sessions.create({
       mode: 'subscription',
+      consent_collection: renewal.consent_collection,
+      custom_text: { terms_of_service_acceptance: renewal.termsAcceptance },
       line_items: [{ price, quantity: 1 }],
       // Stripe Tax can't be activated in a sandbox; turn sales tax off on /admin/settings there
       automatic_tax: { enabled: settings.stripeAutomaticTax },

@@ -1,7 +1,7 @@
 import 'server-only';
 import Stripe from 'stripe';
 import { db, logEvent } from './db';
-import type { Plan } from './config';
+import { SITE_URL, type Plan } from './config';
 import { accountForEmail } from './accounts';
 import { sendEmail } from './email';
 import { sendMotivProEmail } from './motiv-emails';
@@ -12,6 +12,7 @@ import { motivLookupKey, priceProblem } from './motiv-prices';
 import { securityEvent } from './alerts';
 import { motivLifetimeOffer } from './founder';
 import { completeHold, refundIfOverPlaces } from './lifetime-holds';
+import { renewalLine } from './renewal-core';
 import { editionForPrice, editionName, SUITE_INCLUDES, type Edition } from './suite-core';
 
 let client: Stripe | null = null;
@@ -77,8 +78,9 @@ async function welcomeEmail(email: string, subscriptionId: string, plan: Plan, e
   const intro = edition === 'suite'
     ? `Thanks for buying Emruz Suite (${plan}): ${SUITE_INCLUDES}. This subscription ID activates Motiv Pro now and Motiv Brain once its app supports it; every kit pack is on your account at emruz.com/kits.`
     : `Thanks for buying Motiv Pro (${plan}).`;
+  const renews = plan === 'lifetime' ? '' : ` ${renewalLine(plan === 'monthly' ? 'month' : 'year', SITE_URL)}`;
   try {
-    await sendMotivProEmail(email, subscriptionId, intro);
+    await sendMotivProEmail(email, subscriptionId, intro + renews);
   } catch (e) {
     console.error('welcome email failed', e);
   }

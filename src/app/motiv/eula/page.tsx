@@ -11,7 +11,7 @@ export default function EulaPage() {
     <LegalPage
       title="Motiv license agreement"
       summary="The end user license agreement (EULA) for the Motiv desktop app."
-      updated="15 November 2026"
+      updated="11 December 2026"
       path="/motiv/eula"
       parent={{ label: 'Motiv', href: '/motiv' }}
     >
@@ -33,8 +33,14 @@ export default function EulaPage() {
           than the subscription allows (two unless your plan says otherwise).
         </li>
         <li>
-          Motiv checks in with emruz.com about once a day to keep Pro on. If it can&apos;t, Pro keeps working
-          for a limited time, then pauses until the next successful check-in.
+          With Pro, Motiv checks in with emruz.com when you register a computer and about once a day after that. If a
+          monthly or annual plan can&apos;t check in, Pro keeps working for a limited time, then pauses until the next
+          successful check-in. A lifetime plan doesn&apos;t pause.
+        </li>
+        <li>
+          Motiv also connects to emruz.com to check for updates (you can turn this off in About Motiv), to report
+          whether an update installed, and to send a crash report, problem report or feature suggestion only when
+          you choose to. What each connection sends is in the <Link href="/motiv/privacy">Motiv privacy policy</Link>.
         </li>
       </ul>
 
@@ -77,7 +83,8 @@ export default function EulaPage() {
       <h2>6. Updates</h2>
       <p>
         The publisher may release updates that fix, change, add or remove features. Some updates may be needed to keep
-        using Pro or to keep connecting to emruz.com.
+        using Pro or to keep connecting to emruz.com. Updates are downloaded from GitHub and their signature is
+        checked before they are installed.
       </p>
 
       <h2>7. Ownership and copyright</h2>

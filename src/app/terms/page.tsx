@@ -92,6 +92,13 @@ export default function TermsPage() {
         cancel at any time to stop the next one. A refund ends the subscription and Pro stops. Nothing here limits
         a refund right you have under the law where you live.
       </p>
+      <p>
+        Consumers in the EU and the UK have a legal right to withdraw from an online purchase within 14 days of the
+        contract. Our 14-day full refund covers that right and doesn&apos;t ask you to pay for the days you used. To
+        withdraw, email <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a> with your name, email and the
+        purchase; a clear statement is enough and no form is needed. The same applies to Motiv Brain, the kits and
+        Emruz Suite.
+      </p>
 
       <h3 id="lifetime">Lifetime plan</h3>
       <p>
@@ -393,8 +400,8 @@ export default function TermsPage() {
       <p>
         These terms are governed by the laws of the State of California, USA, without regard to conflict-of-law rules.
         Disputes will be resolved in the state or federal courts located in Santa Clara County, California, and you and
-        we consent to their jurisdiction. If you are a consumer, you keep any protections the law where you live
-        gives you.
+        we consent to their jurisdiction. If you are a consumer, you keep the protections the law where you live gives
+        you, and you can bring a claim in the courts there.
       </p>
 
       <h2>12. Changes to these terms</h2>

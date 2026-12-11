@@ -1,22 +1,13 @@
 # Questions for the lawyer
 
-Collected by /launch-kit. Deduplicated; 13 open items. Not legal advice; send this list to counsel, not the site.
+Collected by /launch-kit. Deduplicated; 2 open items. Not legal advice; send this list to counsel, not the site.
 
-4. Is the legal party correct? The code names "Shahin Pirooz, doing business as Emruz" in Santa Clara, California. Should an LLC be the contracting party for Motiv sales and managed services?
-5. Is the refund rule (full refund within 14 days of first purchase) enforceable as written? Do EU and UK customers keep a statutory withdrawal right for digital content that overrides it?
-6. The Lifetime plan says "Premium for as long as you use Motiv" on the pricing page and "as long as Emruz offers Motiv" in the terms. Which wording do we commit to, and is a lifetime promise enforceable as written?
-7. Governing law is California, with venue in Santa Clara County. Does that hold for EU and UK consumers, who keep local consumer protections?
-8. Does selling Motiv to EU consumers bring in the European Accessibility Act? Do the WCAG 2.2 AA checks (contrast, keyboard, focus) need to be completed before launch?
-9. Does the Motiv desktop app's daily check-in, and any auto-update or telemetry pings, need separate disclosure in the Motiv privacy policy? Does the EULA match what the app sends?
-10. Do Netlify, Stripe, and Resend need signed data processing agreements for EU, UK, and California customers? Is the WhiteDog Cyber relationship (managed products) a processor or a separate controller? Is email-only account deletion and data export (no in-app route) enough under GDPR Art. 17 and 20, and CCPA?
 11. Are the marketing claims acceptable as written: "secure and cost-effective from day one" on the home page, and "Premium never expires" on the pricing page?
-13. Does Stripe Checkout's renewal disclosure meet California's auto-renewal law, given that the site now states renewal on the plan notes? Is online cancellation (account page) enough?
-14. Does Emruz need an EU or UK representative (GDPR Art. 27, UK GDPR equivalent) for Motiv sales to EU and UK customers? Does the CCPA apply, given the revenue and data-volume thresholds?
-15. For assessment clients, is Emruz a processor for the evidence files they upload, and does a DPIA need to be done for evidence uploads, which may hold personal data of client staff?
 16. Partners now run guided self-assessments for their own customers and invite them by email; a partner staff member records the customer's consent on their behalf. Is Emruz a processor for the partner here or a controller, does each partner need a data processing agreement, and is consent recorded by the partner valid?
-19. A founder lifetime checkout holds a place for 9 minutes. If the buyer pays after the hold ends and the places ran out meanwhile, the payment is refunded in full automatically. The terms now say so (lifetime plan section, 10 December 2026). Is that wording enough, or must the checkout page also say it before payment?
 
 ## Closed
+
+Closed by the owner on 2026-12-11 after looking each one up (sources in the chat for issue #140's compliance run): 4 (no LLC; the contracting party stays Shahin Pirooz, doing business as Emruz), 5 (EU and UK consumers have a 14-day withdrawal right; the 14-day full refund covers it, and the terms now say how to withdraw), 6 (lifetimes last as long as Emruz offers the product; end of support and end of life are the limits, as the terms say), 7 (California law stands, but EU and UK consumers keep their mandatory local protections (Rome I Art. 6(2)) and can sue at home; the terms now say so), 8 (the European Accessibility Act doesn't apply to microenterprises providing services: fewer than 10 staff and turnover or balance sheet up to EUR 2 million; WCAG work stays good practice), 9 (the Motiv privacy policy already describes each connection; the EULA now names them too), 10 (Netlify, Stripe and Resend publish DPAs that apply with their terms; WhiteDog acts as processor and service provider under its terms; deletion and export by email are enough when answered within a month), 13 (checkouts now take express consent to the renewal terms and the emails say how to cancel; the annual reminder is a Stripe setting), 14 (an EU and a UK GDPR representative are needed while Emruz sells to consumers there, since the processing isn't occasional; the CCPA doesn't apply below USD 26,625,000 revenue, 100,000 California consumers, or half of revenue from selling data), 15 (Emruz is the client's processor for evidence uploads; the client as controller decides on a DPIA and Emruz helps; a DPA for clients is still to be written), 19 (Stripe's page now says before payment that a late payment past the places is refunded in full).
 
 Closed by the owner on 2026-12-10, numbers kept so references still match: 1 to 3, 17 and 18 (names and marks), 12 (the EspecialKay font was removed; the wordmark is an SVG in `src/components/Logo.tsx`).
 
@@ -32,3 +23,15 @@ Closed by the owner on 2026-12-11 (Ship B): 20 (if a product in the suite ends, 
 20. Emruz Suite (terms section 6) bundles Motiv Pro, Motiv Brain and the kits, which have different end-of-service terms. If one product ends, the suite terms refund the unused part of a monthly or yearly period for the whole suite. Is that enough, and what does a suite founder lifetime holder get when one of the three ends?
 21. The suite and Motiv Brain founder reservations save a card now and charge it at Brain's release, with no promised date (the last day to reserve is 21 December 2027, so a charge could come a year or more later). With a release email 7 days before the charge and free cancellation until then, is a charge that late acceptable under consumer law and card network rules?
 22. The suite is "per person": one subscription ID for Motiv Pro and Brain on the usual number of computers, and the kits on the buyer's Emruz account. Is "per person" clear and enforceable as written, and does it need to be stated at checkout too?
+
+4. Is the legal party correct? The code names "Shahin Pirooz, doing business as Emruz" in Santa Clara, California. Should an LLC be the contracting party for Motiv sales and managed services?
+5. Is the refund rule (full refund within 14 days of first purchase) enforceable as written? Do EU and UK customers keep a statutory withdrawal right for digital content that overrides it?
+6. The Lifetime plan says "Premium for as long as you use Motiv" on the pricing page and "as long as Emruz offers Motiv" in the terms. Which wording do we commit to, and is a lifetime promise enforceable as written?
+7. Governing law is California, with venue in Santa Clara County. Does that hold for EU and UK consumers, who keep local consumer protections?
+8. Does selling Motiv to EU consumers bring in the European Accessibility Act? Do the WCAG 2.2 AA checks (contrast, keyboard, focus) need to be completed before launch?
+9. Does the Motiv desktop app's daily check-in, and any auto-update or telemetry pings, need separate disclosure in the Motiv privacy policy? Does the EULA match what the app sends?
+10. Do Netlify, Stripe, and Resend need signed data processing agreements for EU, UK, and California customers? Is the WhiteDog Cyber relationship (managed products) a processor or a separate controller? Is email-only account deletion and data export (no in-app route) enough under GDPR Art. 17 and 20, and CCPA?
+13. Does Stripe Checkout's renewal disclosure meet California's auto-renewal law, given that the site now states renewal on the plan notes? Is online cancellation (account page) enough?
+14. Does Emruz need an EU or UK representative (GDPR Art. 27, UK GDPR equivalent) for Motiv sales to EU and UK customers? Does the CCPA apply, given the revenue and data-volume thresholds?
+15. For assessment clients, is Emruz a processor for the evidence files they upload, and does a DPIA need to be done for evidence uploads, which may hold personal data of client staff?
+19. A founder lifetime checkout holds a place for 9 minutes. If the buyer pays after the hold ends and the places ran out meanwhile, the payment is refunded in full automatically. The terms now say so (lifetime plan section, 10 December 2026). Is that wording enough, or must the checkout page also say it before payment?

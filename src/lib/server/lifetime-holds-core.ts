@@ -8,7 +8,7 @@ export const HOLD_MINUTES = 9;
 
 /** Shown above Stripe's pay button: Stripe's hosted page can't run a countdown, so it names the time. */
 export const holdText = (until: Date) =>
-  `Your founder place is held for ${HOLD_MINUTES} minutes, until ${until.toISOString().slice(11, 16)} UTC. Complete payment by then.`;
+  `Your founder place is held for ${HOLD_MINUTES} minutes, until ${until.toISOString().slice(11, 16)} UTC. Complete payment by then. If you pay later and the last places have sold, we refund you in full automatically.`;
 
 /**
  * How many ended-but-open checkouts to close for a new hold: none while sold, held, the new hold and

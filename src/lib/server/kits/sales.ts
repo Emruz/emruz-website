@@ -12,6 +12,7 @@ import { packTitle } from './content';
 import { isRef } from './content-core';
 import { triggerFromSession } from './launch-core';
 import { oauthStore } from './store';
+import { renewalLine } from '../renewal-core';
 import { heldAtRelease, isKitPlan, isSubscriptionPlan, kindFor, lifetimeOpen, lookupKey, subscriptionEnded, subscriptionType, type KitPlan } from './sales-core';
 
 /** Emruz kit pack sales (#68): Stripe prices, checkout results, subscription ends and refunds. */
@@ -66,7 +67,7 @@ async function purchaseEmail(email: string, pack: string, plan: KitPlan, ref: st
     ? `It includes the kits as of release ${ref}. To get newer releases, subscribe monthly or yearly.`
     : plan === 'lifetime'
       ? 'It includes every release of every kit, including packs added later, for as long as Emruz offers the kits. It is for you alone, with a limited number of connected apps. If you also have a kit subscription, you can cancel it from your account page.'
-      : 'It includes every new release while your subscription is active.';
+      : `It includes every new release while your subscription is active. ${renewalLine(plan === 'month' ? 'month' : 'year', SITE_URL)}`;
   const text = [
     `Thanks for buying ${packTitle(pack)} (${PLAN_TEXT[plan]}).`,
     access,

@@ -7,6 +7,7 @@ import { attachHold, dropHold, holdPlace, holdText, type Hold } from '@/lib/serv
 import { currentAccount } from '@/lib/server/session';
 import { siteSettings } from '@/lib/server/settings';
 import { priceId, stripe } from '@/lib/server/stripe';
+import { renewalConsent } from '@/lib/server/renewal-core';
 
 /** Lifetime checkouts one visitor (IP) or account may start an hour. */
 const LIFETIME_HOLDS_PER_HOUR = 3;
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
     if (hold === undefined) return NextResponse.redirect(new URL('/motiv#plans', SITE_URL), 303);
     if (!hold) return NextResponse.redirect(new URL('/motiv?lifetime=held#plans', SITE_URL), 303);
   }
+  const renewal = lifetime ? null : renewalConsent(plan === 'monthly' ? 'month' : 'year', SITE_URL);
   const session = await stripe().checkout.sessions.create({
     mode: lifetime ? 'payment' : 'subscription',
     line_items: [{ price, quantity: 1 }],
@@ -53,6 +55,8 @@ export async function POST(req: Request) {
     ...(account ? { client_reference_id: account.id, customer_email: account.email } : {}),
     metadata: { product: 'motiv', plan },
     ...(lifetime ? {} : { subscription_data: { metadata: { product: 'motiv', plan } } }),
+    // Express consent to the renewal terms (California automatic renewal law)
+    ...(renewal ? { consent_collection: renewal.consent_collection, custom_text: { terms_of_service_acceptance: renewal.termsAcceptance } } : {}),
     success_url: `${SITE_URL}/motiv/thanks?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/motiv#plans`,
   }).catch(async (e) => {

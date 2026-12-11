@@ -72,7 +72,7 @@ const FREE: Record<string, string[]> = {
 };
 const PAID: Record<string, string> = { release: 'web-app-security', founder: 'founder-pricing', marketing: 'deck-build', product: 'architecture-panel' };
 const it = (name: string, pack: string, access: 'free' | 'pro'): ManifestItem =>
-  ({ type: 'skill', name, group: pack, pack, access, description: name, path: `skills/${pack}/${name}`, hash: 'sha256:x' }) as ManifestItem;
+  ({ type: 'skill', name, group: pack, pack, access, description: name, path: `skills/${pack}/${name}`, requires: [], hash: 'sha256:x' }) as ManifestItem;
 const items = [
   ...Object.entries(FREE).flatMap(([p, ns]) => ns.map((n) => it(n, p, 'free'))),
   ...Object.entries(PAID).map(([p, n]) => it(n, p, 'pro')),

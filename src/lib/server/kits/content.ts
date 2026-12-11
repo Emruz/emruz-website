@@ -137,6 +137,7 @@ async function fetchBundle(ref: string): Promise<Bundle> {
   }
   const v = validateManifest(parsed);
   if (!v.ok) throw new Error(v.problem);
+  for (const w of v.warnings) console.warn(`kits ${ref} manifest: ${w}`);
   for (const item of v.manifest.items) {
     if (!files.has(`${item.path}/SKILL.md`)) throw new Error(`${item.name} has no SKILL.md in the archive`);
   }

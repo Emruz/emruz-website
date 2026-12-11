@@ -60,6 +60,31 @@ assert.match(problem({ ...manifest, format: 'other/1' })!, /format/);
 assert.match(problem({ ...manifest, items: [{ ...manifest.items[0], access: 'enterprise' }] })!, /access/, 'unknown access levels are rejected');
 assert.match(problem({ ...manifest, items: [{ ...manifest.items[0], access: undefined }] })!, /access/);
 
+// requires (#152): skill names in the same manifest; a bad list is dropped with a warning, not a rejected release
+{
+  const withReq = (r: unknown) => ({ ...manifest, items: manifest.items.map((i) => (i.name === 'marketing-kit' ? { ...i, requires: r } : i)) });
+  const reqOf = (m: unknown) => { const v = validateManifest(m); assert.ok(v.ok); return { requires: v.manifest.items.find((i) => i.name === 'marketing-kit')!.requires, warnings: v.warnings }; };
+  assert.deepEqual(reqOf(withReq(['testing-kit', 'founder-kit'])), { requires: ['testing-kit', 'founder-kit'], warnings: [] }, 'field present');
+  assert.deepEqual(reqOf(manifest), { requires: [], warnings: [] }, 'field absent means []');
+  assert.ok(validateManifest(manifest).ok && (validateManifest(manifest) as { manifest: { items: { requires: string[] }[] } }).manifest.items.every((i) => i.requires.length === 0), 'a manifest without requires behaves as today');
+  assert.deepEqual(reqOf(withReq(['testing-kit', 'testing-kit'])).requires, ['testing-kit'], 'repeats collapse');
+  const unknown = reqOf(withReq(['testing-kit', 'no-such-skill']));
+  assert.deepEqual(unknown.requires, [], 'unknown name drops the field');
+  assert.match(unknown.warnings[0], /marketing-kit: requires names no-such-skill.*dropped/);
+  const self = reqOf(withReq(['marketing-kit']));
+  assert.deepEqual(self.requires, [], 'a skill cannot require itself');
+  assert.equal(self.warnings.length, 1);
+  for (const bad of ['testing-kit', { name: 'testing-kit' }, null, 3]) {
+    const r = reqOf(withReq(bad));
+    assert.deepEqual(r.requires, [], `non-array ${JSON.stringify(bad)} drops the field`);
+    assert.match(r.warnings[0], /not a list/);
+  }
+  const badName = reqOf(withReq(['Testing Kit', 7]));
+  assert.deepEqual(badName.requires, []);
+  assert.match(badName.warnings[0], /bad name/);
+  assert.equal(reqOf(withReq(['no-such-skill'])).warnings.length, 1, 'other items are untouched');
+}
+
 // ---------- Tarball and checksums ----------
 function tarEntry(name: string, body: string | Buffer, type = '0'): Buffer {
   const data = Buffer.isBuffer(body) ? body : Buffer.from(body);
@@ -190,5 +215,60 @@ assert.match((await tool('get_skill', { name: 'architecture-panel' })).content[0
 assert.ok(upgrade(await tool('get_skill', { name: 'marketing-kit' })), 'product only: no marketing kit');
 ents = [{ pack: 'all', throughRef: null }];
 assert.match((await tool('get_skill', { name: 'architecture-panel' })).content[0].text, /^# architecture-panel/, 'bundle covers product');
+
+// ---------- Prerequisites in the protocol (#152) ----------
+{
+  const reqManifest = validateManifest({
+    ...manifest,
+    items: [
+      item('testing-kit', 'release', 'free'),
+      { ...item('web-app-security', 'release', 'pro', 'security'), requires: ['testing-kit'] },
+      item('founder-kit', 'founder', 'pro', 'founder'),
+      // paid skill whose prerequisite is paid in another pack
+      { ...item('marketing-kit', 'marketing', 'pro', 'marketing'), requires: ['founder-kit', 'testing-kit'] },
+      // free skill whose prerequisite is paid
+      { ...item('architecture-panel', 'product', 'free', 'architecture'), requires: ['founder-kit'] },
+    ],
+  });
+  assert.ok(reqManifest.ok);
+  const reqDeps: McpDeps = { ...deps, catalog: async () => ({ latest: bundle.ref, items: reqManifest.manifest.items }), readSkill: async (i) => ({ text: `# ${i.name}`, files: [] }) };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- loosely shaped JSON-RPC results
+  const rtool = async (name: string, args: Record<string, unknown>): Promise<any> =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ((await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, reqDeps)) as any).result;
+
+  ents = [];
+  const rlist = await rtool('list_skills', {});
+  const row = (n: string) => rlist.structuredContent.skills.find((s: { name: string }) => s.name === n);
+  assert.deepEqual(row('marketing-kit').requires, ['founder-kit', 'testing-kit'], 'listing carries requires');
+  assert.deepEqual(row('testing-kit').requires, [], 'no prerequisites: []');
+  assert.match(rlist.content[0].text, /- marketing-kit \([^)]*; run first: founder-kit, testing-kit\)/, 'listing text names prerequisites');
+  assert.doesNotMatch(rlist.content[0].text, /- testing-kit \([^)]*run first/);
+
+  // Paid skill, paid prerequisite in another pack: the message names both kits; free prerequisites are not named
+  const msg = await rtool('get_skill', { name: 'marketing-kit' });
+  assert.equal(msg.isError, undefined);
+  assert.match(msg.content[0].text, /marketing-kit is a paid skill in the Emruz marketing kit\. It builds on a paid skill you don't have yet: founder-kit \(Emruz founder kit, https:\/\/emruz\.test\/kits#kit-founder\)\./);
+  assert.match(msg.content[0].text, /Emruz all kit for every kit, including packs added later, at https:\/\/emruz\.test\/kits#bundle/, 'same Kit Pass link');
+  assert.deepEqual(msg.structuredContent.upgrade.prerequisites, [{ skill: 'founder-kit', pack: 'founder', kit: 'Emruz founder kit', kitUrl: 'https://emruz.test/kits#kit-founder' }]);
+  assert.doesNotMatch(msg.content[0].text, /testing-kit/, 'free prerequisite is not an upgrade reason');
+  // Paid skill with only a free prerequisite: the #139 message as before
+  const plain = await rtool('get_skill', { name: 'web-app-security' });
+  assert.doesNotMatch(plain.content[0].text, /builds on/);
+  assert.deepEqual(plain.structuredContent.upgrade.prerequisites, []);
+
+  // Free skill, paid prerequisite: served, with a note naming the paid skill, its kit and the Kit Pass
+  const freeWithPaid = await rtool('get_skill', { name: 'architecture-panel' });
+  assert.match(freeWithPaid.content[0].text, /^# architecture-panel/);
+  assert.match(freeWithPaid.content[0].text, /Run these skills first \(load with get_skill\): founder-kit/);
+  assert.match(freeWithPaid.content[0].text, /founder-kit \(Emruz founder kit, https:\/\/emruz\.test\/kits#kit-founder\).*Emruz all kit for every kit, at https:\/\/emruz\.test\/kits#bundle/s);
+
+  // With the prerequisite's kit, no paid-prerequisite note
+  ents = [{ pack: 'founder', throughRef: null }];
+  const owned = await rtool('get_skill', { name: 'architecture-panel' });
+  assert.match(owned.content[0].text, /Run these skills first.*founder-kit/s, 'prerequisites still shown');
+  assert.doesNotMatch(owned.content[0].text, /don't have yet/);
+  ents = [];
+}
 
 console.log('kits content passed');

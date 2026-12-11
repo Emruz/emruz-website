@@ -20,6 +20,10 @@ Access tokens are EdDSA JWTs, 10 minutes, audience `/api/mcp`. Refresh tokens ar
 
 `list_skills` (filters: `pack`, and `access` of `free` or `pro`, with `full` accepted as `pro`), `search_skills`, `get_skill`, `get_skill_file`, plus `resources/list` and `resources/read` for SKILL.md. Every call reads the account's entitlements, so a grant or revocation takes effect on the next call.
 
+### Prerequisites (#152)
+
+A manifest item may carry `requires`: the names of skills to run first, each an item in the same manifest (emruz-kits #85). A missing field means none. A list that is not an array, holds a bad name, or names a skill not in the manifest (or the skill itself) is dropped for that item and logged as a warning; the release is not rejected. `list_skills` and `search_skills` return `requires` per skill and show it in the text as "run first". `get_skill` ends with the prerequisites to load. When a prerequisite is paid and the account does not have it, the skill's upgrade message names that paid skill and its kit with a link (`structuredContent.upgrade.prerequisites`), and a readable skill ends with a note naming it, its kit and the Kit Pass. Free prerequisites are never named as an upgrade reason. Live after the batch ships (npm run ship).
+
 ## Access
 
 - Free skills (`access: free` in the manifest): any signed-in account.

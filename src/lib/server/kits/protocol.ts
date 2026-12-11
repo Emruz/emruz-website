@@ -91,33 +91,58 @@ const TOOLS = [
 const text = (t: string, isError = false) => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) });
 
 function summary(item: ManifestItem, d: Decision) {
-  return { name: item.name, pack: item.pack, group: item.group, access: item.access, available: d.allowed, description: item.description };
+  return { name: item.name, pack: item.pack, group: item.group, access: item.access, available: d.allowed, requires: item.requires, description: item.description };
+}
+
+type KitLinks = Pick<McpDeps, 'storeUrl' | 'packTitle'>;
+const kitOf = (pack: string, deps: KitLinks) => ({ kit: deps.packTitle(pack), kitUrl: `${deps.storeUrl}#kit-${pack}` });
+
+/** Prerequisites (#152) this account cannot read: each paid skill with its kit and link. */
+function lockedPrereqs(prereqs: ManifestItem[], deps: KitLinks) {
+  return prereqs.map((p) => ({ skill: p.name, pack: p.pack, ...kitOf(p.pack, deps) }));
+}
+
+function prereqSentence(locked: ReturnType<typeof lockedPrereqs>) {
+  const list = locked.map((p) => `${p.skill} (${p.kit}, ${p.kitUrl})`).join(', ');
+  return `It builds on ${locked.length === 1 ? 'a paid skill' : 'paid skills'} you don't have yet: ${list}.`;
 }
 
 /**
  * What a free account sees when it asks for a paid skill (#139): the pack that has it and the
  * Kit Pass, each with a link. Not marked as an error, so the app shows it as a next step.
  */
-export function upgradeMessage(item: Pick<ManifestItem, 'name' | 'pack'>, deps: Pick<McpDeps, 'storeUrl' | 'packTitle'>) {
-  const kit = deps.packTitle(item.pack);
-  const kitUrl = `${deps.storeUrl}#kit-${item.pack}`;
+export function upgradeMessage(item: Pick<ManifestItem, 'name' | 'pack'>, deps: KitLinks, prereqs: ManifestItem[] = []) {
+  const { kit, kitUrl } = kitOf(item.pack, deps);
   const kitPass = deps.packTitle('all');
   const kitPassUrl = `${deps.storeUrl}#bundle`;
+  // A paid prerequisite in another pack is named too (#152), so the right kit gets bought
+  const prerequisites = lockedPrereqs(prereqs, deps);
   const t =
-    `${item.name} is a paid skill in the ${kit}. To use it, get the ${kit} at ${kitUrl}, ` +
+    `${item.name} is a paid skill in the ${kit}. ` +
+    (prerequisites.length ? `${prereqSentence(prerequisites)} ` : '') +
+    `To use it, get the ${kit} at ${kitUrl}, ` +
     `or the ${kitPass} for every kit, including packs added later, at ${kitPassUrl}. ` +
     'Your Free Kit skills keep working: list them with list_skills and access "free".';
   return {
     content: [{ type: 'text', text: t }],
-    structuredContent: { upgrade: { skill: item.name, pack: item.pack, kit, kitUrl, kitPass, kitPassUrl } },
+    structuredContent: { upgrade: { skill: item.name, pack: item.pack, kit, kitUrl, kitPass, kitPassUrl, prerequisites } },
   };
+}
+
+/** Added to a readable skill whose prerequisite this account cannot read (#152). */
+export function prereqNote(prereqs: ManifestItem[], deps: KitLinks) {
+  const locked = lockedPrereqs(prereqs, deps);
+  return `${prereqSentence(locked)} Get those kits, or the ${deps.packTitle('all')} for every kit, at ${deps.storeUrl}#bundle.`;
 }
 
 async function callTool(deps: McpDeps, name: string, args: Record<string, unknown>) {
   const { latest, items } = await deps.catalog();
   const find = (n: unknown) => (typeof n === 'string' ? items.find((i) => i.name === n) : undefined);
   // A paid skill on an account without its kit gets a next step, not an error (#139)
-  const locked = (item: ManifestItem) => upgradeMessage(item, deps);
+  // Prerequisites this account cannot read (#152)
+  const lockedPrereqsOf = (item: ManifestItem) =>
+    item.requires.map((n) => items.find((i) => i.name === n)).filter((p): p is ManifestItem => !!p && !deps.decide(p, latest).allowed);
+  const locked = (item: ManifestItem) => upgradeMessage(item, deps, lockedPrereqsOf(item));
 
   if (name === 'list_skills' || name === 'search_skills') {
     let list = items;
@@ -133,7 +158,11 @@ async function callTool(deps: McpDeps, name: string, args: Record<string, unknow
       list = list.filter((i) => words.every((w) => `${i.name} ${i.group} ${i.pack} ${i.description}`.toLowerCase().includes(w)));
     }
     const rows = list.map((i) => summary(i, deps.decide(i, latest)));
-    const lines = rows.map((r) => `- ${r.name} (${deps.packTitle(r.pack)}${r.access === 'free' ? ', free' : ''}${r.available ? '' : ', not in your kits'}): ${r.description}`);
+    const lines = rows.map(
+      (r) =>
+        `- ${r.name} (${deps.packTitle(r.pack)}${r.access === 'free' ? ', free' : ''}${r.available ? '' : ', not in your kits'}` +
+        `${r.requires.length ? `; run first: ${r.requires.join(', ')}` : ''}): ${r.description}`,
+    );
     return {
       content: [{ type: 'text', text: rows.length ? `${rows.length} skills (release ${latest}):\n${lines.join('\n')}` : 'No skills match.' }],
       structuredContent: { release: latest, skills: rows },
@@ -151,8 +180,12 @@ async function callTool(deps: McpDeps, name: string, args: Record<string, unknow
     const skill = await deps.readSkill(item, d.ref);
     if (!skill) return text(`${item.name} is not in release ${d.ref}, the version this account has.`, true);
     await deps.audit('content_read', { skill: item.name, ref: d.ref });
-    const files = skill.files.length ? `\n\n---\nOther files in this skill (fetch with get_skill_file): ${skill.files.join(', ')}` : '';
-    return text(`${skill.text}${files}`);
+    const notes: string[] = [];
+    if (skill.files.length) notes.push(`Other files in this skill (fetch with get_skill_file): ${skill.files.join(', ')}`);
+    if (item.requires.length) notes.push(`Run these skills first (load with get_skill): ${item.requires.join(', ')}`);
+    const missing = lockedPrereqsOf(item);
+    if (missing.length) notes.push(prereqNote(missing, deps));
+    return text(`${skill.text}${notes.length ? `\n\n---\n${notes.join('\n')}` : ''}`);
   }
 
   if (name === 'get_skill_file') {

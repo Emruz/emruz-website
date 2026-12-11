@@ -27,6 +27,8 @@ export interface ManifestItem {
   description: string;
   path: string;
   access: Access;
+  /** Skills to run first (#152), by name, each an item in the same manifest. [] when none. */
+  requires: string[];
 }
 
 export interface Manifest {
@@ -73,7 +75,11 @@ export function publishedRefs(releases: ReleaseInfo[]): string[] {
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export function validateManifest(raw: unknown): { ok: true; manifest: Manifest } | { ok: false; problem: string } {
+/**
+ * Checks a release manifest. A bad requires list (#152) does not reject the release:
+ * the field is dropped for that item and a warning is returned for the caller to log.
+ */
+export function validateManifest(raw: unknown): { ok: true; manifest: Manifest; warnings: string[] } | { ok: false; problem: string } {
   const bad = (problem: string) => ({ ok: false as const, problem });
   if (!raw || typeof raw !== 'object') return bad('manifest is not an object');
   const m = raw as Record<string, unknown>;
@@ -86,6 +92,7 @@ export function validateManifest(raw: unknown): { ok: true; manifest: Manifest }
   const seen = new Set<string>();
   const paths = new Set<string>();
   const items: ManifestItem[] = [];
+  const rawRequires = new Map<string, unknown>();
   for (const it of m.items as Record<string, unknown>[]) {
     const label = String(it?.name ?? '?');
     if (it?.type !== 'skill') continue; // other item types (standards) arrive later
@@ -99,6 +106,7 @@ export function validateManifest(raw: unknown): { ok: true; manifest: Manifest }
     if (paths.has(it.path)) return bad(`item ${label}: duplicate path`);
     seen.add(it.name);
     paths.add(it.path);
+    rawRequires.set(it.name, it.requires);
     items.push({
       type: 'skill',
       name: it.name,
@@ -107,10 +115,27 @@ export function validateManifest(raw: unknown): { ok: true; manifest: Manifest }
       description: typeof it.description === 'string' ? it.description.slice(0, 1000) : '',
       path: it.path,
       access,
+      requires: [],
     });
   }
   if (!items.length) return bad('no skills in manifest');
-  return { ok: true, manifest: { format: m.format, source: SOURCE, packs, items } };
+  // requires (#152): names of other skills in this manifest; anything else drops the field
+  const warnings: string[] = [];
+  for (const item of items) {
+    const r = rawRequires.get(item.name);
+    if (r === undefined) continue;
+    const unknown = Array.isArray(r) ? r.find((n) => typeof n === 'string' && NAME.test(n) && (n === item.name || !seen.has(n))) : undefined;
+    const problem = !Array.isArray(r)
+      ? 'requires is not a list'
+      : r.some((n) => typeof n !== 'string' || !NAME.test(n))
+        ? 'requires has a bad name'
+        : unknown
+          ? `requires names ${unknown}, which is not another skill in this manifest`
+          : null;
+    if (problem) warnings.push(`item ${item.name}: ${problem}; requires dropped`);
+    else item.requires = [...new Set(r as string[])];
+  }
+  return { ok: true, manifest: { format: m.format, source: SOURCE, packs, items }, warnings };
 }
 
 // ---------- Release archive ----------

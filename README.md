@@ -56,7 +56,7 @@ Every email is logged by kind on `/admin/email`, low-priority email stops at the
 
 ## Site settings
 
-Sales switches, lease length, seats, the kits release hold and contact and alert addresses are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).
+Sales switches, lease length, seats, the kits release hold, contact and alert addresses and the idle sign-out period for admin, workbench and partner pages (#177, live after `npm run ship` merges the batch) are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).
 
 ## SCF content
 

@@ -14,7 +14,7 @@ export interface SettingDef {
   key: string;
   /** The Netlify environment variable this replaced; none for settings added since (#96). */
   env?: string;
-  group: 'Emruz kits' | 'Motiv' | 'Emruz Suite' | 'Founder lifetimes' | 'Stripe' | 'Email' | 'Knowledge base';
+  group: 'Emruz kits' | 'Motiv' | 'Emruz Suite' | 'Founder lifetimes' | 'Stripe' | 'Email' | 'Knowledge base' | 'Sign-in';
   label: string;
   help: string;
   kind: SettingKind;
@@ -56,6 +56,7 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'support_to', group: 'Email', label: 'Support requests to', help: 'Where chat requests about Motiv and kits support are sent.', kind: 'email', fallback: 'support@emruz.com' },
   { key: 'kb_hold', group: 'Knowledge base', label: 'Hold the knowledge base at release', help: 'Serve this emruz-kb release to the chat and the apps instead of the newest, for example to back out a bad one. Clear it to follow releases again.', kind: 'release', fallback: null, unsetText: 'Not held (newest release)' },
   { key: 'email_daily_budget', group: 'Email', label: 'Daily email budget', help: "Once this many emails have gone out today (UTC day, as Resend counts), newsletter and waiting list confirmations and assessment notices are not sent for the rest of the day. Sign-in links, receipts, licences, chat emails and security alerts still go. Resend's free plan stops at 100 a day.", kind: 'number', fallback: '80', min: 0, max: 9999 },
+  { key: 'idle_sign_out_minutes', group: 'Sign-in', label: 'Idle sign-out (minutes)', help: 'Admin, workbench and partner pages sign out after this many minutes with no typing, clicking or scrolling in any open tab, and keep unsaved changes for after sign-in. Applies to each page from its next load. Admin sessions also end after 2 hours with no requests to the site.', kind: 'number', fallback: '30', min: 5, max: 480 },
   { key: 'chat_digest_to', group: 'Email', label: 'Chat digest to', help: 'Comma-separated addresses for the weekly chat review digest.', kind: 'emails', fallback: null, unsetText: 'Not set (security alert addresses, or admins)' },
 ];
 
@@ -152,6 +153,8 @@ export interface SiteSettings {
   chatDigestTo: string[];
   /** Knowledge base release to serve instead of the newest (#98). */
   kbHold: string | null;
+  /** Admin, workbench and partner tabs sign out after this many idle minutes (#177). */
+  idleSignOutMinutes: number;
   kitsLaunchDate: string | null;
 }
 
@@ -223,6 +226,7 @@ export function resolveSettings(
     supportTo: get('support_to')!,
     kbHold: get('kb_hold'),
     emailDailyBudget: num('email_daily_budget'),
+    idleSignOutMinutes: num('idle_sign_out_minutes'),
     chatDigestTo: (get('chat_digest_to') ?? '').split(',').map((e) => e.trim()).filter(Boolean),
     kitsLaunchDate: isDay(launch) ? launch : null,
   };

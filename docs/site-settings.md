@@ -28,11 +28,14 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Support requests to (#96) | None (new) | support@emruz.com | One email address |
 | Daily email budget (#149) | None (new) | 80 | 0 to 9999. Once today's sends (UTC day, as Resend counts) reach it, newsletter and waiting list confirmations, chat emails, notices and alerts wait; sign-in links, receipts and licences still go. See `/admin/email` |
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
+| Idle sign-out (minutes) (#177) | None (new) | 30 | 5 to 480. Group **Sign-in**. See below |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 
 The ten founder lifetime settings (#138, #140) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. **Emruz Suite founder places** and **last day** (#140, 152 and 2027-12-21) limit the suite founder reservations.
 
 **Emruz Suite monthly and yearly on sale** (#140, group **Emruz Suite**, default off) shows the Subscribe buttons on `/suite`. Turn it on at Motiv Brain's release. See `docs/suite.md`. The group also holds **Kits lifetime connected apps** (#164, default 3): the most apps an account holding the kits lifetime can have connected at once.
+
+**Idle sign-out (minutes)** (#177): admin, workbench and partner pages sign out after this many minutes with no typing, clicking or scrolling in any open tab of the site (tabs share the last activity through `localStorage`). The tab saves unsaved form changes, ends the session on the server (`POST /auth/signout`) and goes to `/signin?reauth=1`, which returns to the page and restores the changes. A page reads the period from `/api/me` when it loads, so a change applies to each page from its next load. Admin sessions still end on the server after 2 hours with no requests and 12 hours after sign-in, whatever this is set to. So that an admin typing on one page doesn't hit the 2-hour limit, input within 15 minutes of it sends one `POST /api/session/touch`, which slides the session and returns the new end; an idle tab sends nothing, and the 12-hour limit can't be extended this way. These pages don't poll: they ask `/api/me` on load, before a submit and on tab focus (at most once a minute), and a timer shows the "sign in again" banner when the session or step-up ends.
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

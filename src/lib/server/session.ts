@@ -4,19 +4,12 @@ import { redirect } from 'next/navigation';
 import { db } from './db';
 import { IS_PROD, adminEmails } from './config';
 import { randomToken, sha256 } from './lease';
+import { ADMIN_IDLE_MINUTES, ADMIN_SESSION_HOURS, IDLE_DAYS, SESSION_DAYS, sessionEnd, stepUpEnd } from './session-core';
 
 const COOKIE = 'emruz_session';
 /** While an admin views the site as someone else, their own session is kept here. */
 const ADMIN_COOKIE = 'emruz_admin_session';
-const SESSION_DAYS = 30;
 const SWITCH_HOURS = 8;
-/** Sliding idle timeout for ordinary sessions. */
-const IDLE_DAYS = 7;
-/** Admin sessions: absolute lifetime and idle timeout. */
-const ADMIN_SESSION_HOURS = 12;
-const ADMIN_IDLE_MINUTES = 120;
-/** Step-up: admin actions and view-as need a sign-in within this window. */
-const STEP_UP_MINUTES = 60;
 
 export interface Account {
   id: string;
@@ -32,6 +25,8 @@ export interface Account {
   grantedAdmin: boolean;
   /** Profile photo version, null when there is none */
   avatarVersion: number | null;
+  /** When the server stops accepting this session if nothing more happens (#177) */
+  sessionEndsAt: Date;
 }
 
 const cookieOptions = (maxAgeSeconds: number) => ({
@@ -71,6 +66,7 @@ export async function currentAccount(): Promise<Account | null> {
       admin_id: string | null;
       admin_email: string | null;
       created_at: Date;
+      expires_at: Date;
       last_seen_at: Date;
       authenticated_at: Date;
       granted_admin: boolean;
@@ -78,7 +74,7 @@ export async function currentAccount(): Promise<Account | null> {
     }[]
   >`
     select a.id, a.email, a.name, adm.id as admin_id, adm.email as admin_email,
-      s.created_at, s.last_seen_at, s.authenticated_at, a.avatar_version,
+      s.created_at, s.expires_at, s.last_seen_at, s.authenticated_at, a.avatar_version,
       exists(select 1 from staff st where st.account_id = a.id and st.active and st.is_admin) as granted_admin,
       coalesce((select array_agg(distinct lower(i.email)) from identities i
                 where i.account_id = a.id and i.email_verified and i.email is not null), '{}') as verified_emails
@@ -98,6 +94,7 @@ export async function currentAccount(): Promise<Account | null> {
     impersonatedBy: row.admin_id ? { id: row.admin_id, email: row.admin_email! } : null,
     grantedAdmin: !!row.granted_admin,
     avatarVersion: row.avatar_version ? Number(row.avatar_version) : null,
+    sessionEndsAt: new Date(0),
   };
   // Admin sessions are shorter: fixed lifetime and a short idle timeout
   if (
@@ -109,9 +106,14 @@ export async function currentAccount(): Promise<Account | null> {
     return null;
   }
   // Slide the idle window; write at most once a minute
-  if (now - new Date(row.last_seen_at).getTime() > 60_000) {
+  let lastSeen = new Date(row.last_seen_at).getTime();
+  if (now - lastSeen > 60_000) {
     await db()`update sessions set last_seen_at = now() where token_hash = ${hash}`;
+    lastSeen = now;
   }
+  account.sessionEndsAt = new Date(
+    sessionEnd({ expiresAt: new Date(row.expires_at).getTime(), createdAt: new Date(row.created_at).getTime(), lastSeenAt: lastSeen }, isAdmin(account)),
+  );
   return account;
 }
 
@@ -120,8 +122,11 @@ export async function currentAccount(): Promise<Account | null> {
  * last few minutes. Otherwise they are sent to sign in again and returned to `returnTo`.
  */
 export function needsStepUp(a: Account): boolean {
-  return Date.now() - a.authenticatedAt.getTime() > STEP_UP_MINUTES * 60_000;
+  return Date.now() > stepUpEnd(a.authenticatedAt.getTime());
 }
+
+/** When step-up lapses for this session (#177). */
+export const stepUpEndsAt = (a: Account) => new Date(stepUpEnd(a.authenticatedAt.getTime()));
 
 export function requireRecentSignIn(a: Account, returnTo: string) {
   if (needsStepUp(a)) redirect(`/signin?reauth=1&next=${encodeURIComponent(returnTo)}`);

@@ -4,7 +4,7 @@ Generated 2026-11-15 from `package-lock.json` (production packages only, read-on
 
 Licence families present: MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, Unlicense, CC0-1.0 (dual with MIT), CC-BY-4.0 (one data package, attribution required), LGPL-3.0-or-later (libvips, used by sharp; see the licences checklist). No GPL, AGPL, SSPL, or non-commercial licences.
 
-Fonts shipped with the site: Source Sans 3 and Outfit under the SIL Open Font License 1.1 (`public/fonts/OFL-SourceSans3.txt`, `public/fonts/OFL-Outfit.txt`). The Emruz wordmark font EspecialKay (`font/EspecialKay_Emruz.ttf`) has no licence in the repo: [[TODO]] owner to add proof of rights.
+Fonts shipped with the site: Source Sans 3 and Outfit under the SIL Open Font License 1.1 (`public/fonts/OFL-SourceSans3.txt`, `public/fonts/OFL-Outfit.txt`).
 
 ## Packages
 

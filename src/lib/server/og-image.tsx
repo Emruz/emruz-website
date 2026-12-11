@@ -16,6 +16,7 @@ const PRIMARY = '#155DFC';
 /** The Emruz mark from the favicon, drawn white (its light and dark style block is dropped). */
 async function emruzLogo(): Promise<string> {
   const svg = await readFile(path.join(process.cwd(), 'src/app/icon.svg'), 'utf8');
+  // nosemgrep: javascript.lang.security.html-in-template-string ON_DARK is a constant color and the SVG is our own icon file, drawn into a PNG, never page HTML
   const white = svg.replace(/<style>[\s\S]*?<\/style>/, '').replace('<svg ', `<svg fill="${ON_DARK}" `);
   return `data:image/svg+xml;base64,${Buffer.from(white).toString('base64')}`;
 }

@@ -12,7 +12,7 @@ Run by /launch-kit on `feature/161-source-sans-3`, fix and draft mode, **scoped 
 |---|---|
 | compliance-drift-check | 9 change groups: 7 pass, 2 fixed (export, waiting list confirm); ROPA open (#172). LAUNCH/drift-2026-12-10.md |
 | repo-kit | Full tier, no drift. 3 Dependabot alerts (cross-spawn, dev) fixed on the branch. LAUNCH/repo-report.md |
-| ip-kit (attribution-check) | Commits clean (35, identity checked). 3 images carry provenance stamps, shipped before Ship A: public/home/kits.png and public/home/motiv.png (C2PA caBX), src/app/apple-icon.png (tIME). Open |
+| ip-kit (attribution-check) | Commits clean (35, identity checked). src/app/apple-icon.png regenerated from icon.svg without metadata (fixed). public/home/kits.png and public/home/motiv.png carry content credentials from a file service; owner retakes them |
 | testing-kit (release) | 54 of 54 test files, type check and lint pass; build and security scan not run here (owner's Mac). LAUNCH/test-report.md |
 | web-app-security (Ship A) | 0 Critical, 0 High, 0 Medium; 2 Low fixed, 2 Info (1 fixed, 1 accepted). LAUNCH/security-findings.md (local only) |
 | app-prelaunch-check | 12 rows updated: 7 pass, 3 fixed, 1 open, 1 not re-checked. LAUNCH/prelaunch-checklist.md |
@@ -20,7 +20,7 @@ Run by /launch-kit on `feature/161-source-sans-3`, fix and draft mode, **scoped 
 Top risks, highest first:
 1. Nine releases since 2026-11-23 had no security or compliance review (#172).
 2. ROPA and the privacy-law checklist don't cover anything since 2026-11-23 (#172).
-3. Three images on the site carry provenance stamps.
+3. Two home page screenshots carry content credentials until they are retaken.
 4. Security scan (semgrep, gitleaks) last written 2026-11-22; run it before ship.
 5. Lawyer question 19: whether the new terms wording on the founder hold and automatic refund is enough.
 
@@ -57,7 +57,7 @@ Still open:
 - **Refund rule:** the 14-day refund is in the terms and pricing page, but you haven't confirmed it (lawyer question 5).
 - **Counsel review:** the terms, refund, and governing law still need review (lawyer questions 5 and 7).
 - **Vendor agreements:** Netlify, Stripe, and Resend DPAs still need checking in each dashboard (`LAUNCH/vendors.md`).
-- **Font licence:** EspecialKay sets the wordmark on every page, and no licence is in the repo (lawyer question 12).
+- **Font licence:** closed 2026-12-10; EspecialKay was removed and the wordmark is an SVG.
 - **Security items:** N3 (Origin check on cookie-authenticated API routes) and N4 (contact endpoint) are open. N2 and N5 need a check (`LAUNCH/security-findings.md` (local only, not in the repo)).
 - **Production checks:** the admin lock, and migrations 015 and 016 on the live database.
 - **Desktop app:** ship the update that honours the `perpetual` flag (the app prompt in `LAUNCH/lifetime-licence-fix.md`).
@@ -106,7 +106,7 @@ All ten E-fixes (E1 to E10) were verified present in code. None regressed.
 6. Stripe: turn on automatic tax after the accountant confirms the registrations (`docs/open-items.md`).
 7. Desktop app (Motiv repo): Apple Developer ID signing and notarisation, Windows code signing, update signing, and the desktop web-app-security pass.
 8. Trademark: search USPTO, EUIPO, and UK IPO for MOTIV and EMRUZ. Decide whether to rename Motiv or file.
-9. Rights: EspecialKay font licence (the wordmark on every page), and the Motiv icon author.
+9. Rights: the Motiv icon author (EspecialKay closed 2026-12-10).
 10. Decide on in-app account deletion and data export, or document the email procedure (`LAUNCH/prelaunch-checklist.md` #6, #18).
 11. Breach runbook: fill in the contacts marked [[TODO]] in `LAUNCH/breach-runbook.md`.
 12. Choose the project licence: a LICENSE file and a `license` field in `package.json` (both need your approval). Decide whether to keep the Next.js starter SVGs in `public/`.

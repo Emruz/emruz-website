@@ -1,6 +1,8 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { dropPublic, SALES } from '@/lib/server/public-names';
 import { accountForEmail } from '@/lib/server/accounts';
 import { isUuid } from '@/lib/server/api';
 import { db } from '@/lib/server/db';
@@ -25,6 +27,8 @@ async function admin() {
 const isEmail = (e: string) => e.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 function back(msg: string, error = false): never {
+  // Lifetimes sold on /kits come from a snapshot (#179)
+  after(() => dropPublic(SALES));
   redirect(`/admin/kits?${error ? 'err=1&' : ''}msg=${encodeURIComponent(msg)}`);
 }
 

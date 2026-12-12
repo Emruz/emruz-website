@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
 import { markLaunch } from './flag';
+import { dropPublic, OFFERS } from '../public-names';
 import { securityEvent } from '../alerts';
 import { db, logEvent, rateLimit } from '../db';
 import { sendEmail, sendEmailBatch } from '../email';
@@ -293,6 +294,8 @@ export async function cancelReservation(id: unknown, sig: unknown): Promise<Canc
     return { ok: false, reason: any ? 'not_cancellable' : 'not_found' };
   }
   await detachCard(r.stripe_payment_method_id);
+  // A place is free again on the product page (#179)
+  await dropPublic(OFFERS);
   const name = (await waitlistProduct(r.product))?.name ?? r.product;
   await logEvent('reservation_cancelled', { product: r.product }, { actor: 'founder' });
   await mailSafely(r.email, `Your ${name} reservation is cancelled`, `Your founder's reservation for ${name} is cancelled. Your card has been removed and nothing was charged.\n\nEmruz`);

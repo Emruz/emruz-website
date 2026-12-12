@@ -1,6 +1,8 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { dropPublic, INSIGHTS } from '@/lib/server/public-names';
 import { db, logEvent } from '@/lib/server/db';
 import { SLUG_RE, slugify } from '@/lib/server/insights';
 import { currentAccount, isAdmin, requireRecentSignIn } from '@/lib/server/session';
@@ -9,6 +11,8 @@ async function admin() {
   const a = await currentAccount();
   if (!isAdmin(a)) notFound();
   requireRecentSignIn(a!, '/admin/insights');
+  // /insights reads published insights from a snapshot (#179): refresh it after the change
+  after(() => dropPublic(INSIGHTS));
   return a!;
 }
 

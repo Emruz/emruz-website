@@ -1,6 +1,6 @@
 # Site settings (#74)
 
-Business settings live in the database (`site_settings`, migration 027) and are changed on `/admin/settings`. A change is live within 30 seconds, with no redeploy. Changing them needs an admin who signed in recently. Every change is recorded in the `events` table (kind `setting_changed`, with who, the old value and the new value) and listed under Recent changes on the page. An empty field uses the default.
+Business settings live in the database (`site_settings`, migration 027) and are changed on `/admin/settings`. A change is live within a minute, with no redeploy: pages read the settings from a snapshot in Netlify Blobs so a page view doesn't wake the database (#179, `docs/database-sleep.md`). Changing them needs an admin who signed in recently. Every change is recorded in the `events` table (kind `setting_changed`, with who, the old value and the new value) and listed under Recent changes on the page. An empty field uses the default.
 
 | Setting | Replaces | Default | Checked |
 |---|---|---|---|

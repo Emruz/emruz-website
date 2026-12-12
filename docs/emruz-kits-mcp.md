@@ -34,7 +34,7 @@ A manifest item may carry `requires`: the names of skills to run first, each an 
 
 The site follows the newest published GitHub Release of `SKILLS_REPO` (drafts and pre-releases are ignored), checked every 10 minutes. Publishing a release makes it live; no deploy needed. Each release's `.tar.gz` is checked against its `SHA256SUMS` asset and its manifest validated (source `emruz-kits`, a `pack` on every skill). If the newest release fails, the site keeps serving the last good one and emails a `kits_release_invalid` alert. Archives are cached in Netlify Blobs (`kits-releases`) and `.data/kits` locally.
 
-To hold the site at one release (for example to back out a bad release), choose it under Hold kits at release on `/admin/settings`; it applies within 30 seconds, no redeploy. Clear it to follow releases again.
+To hold the site at one release (for example to back out a bad release), choose it under Hold kits at release on `/admin/settings`; it applies within a minute, no redeploy. Clear it to follow releases again.
 
 ## Sales (#68)
 

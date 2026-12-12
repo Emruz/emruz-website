@@ -4,6 +4,10 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYY.MM.#: the two-digit year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YY.M.# because npm versions can't have leading zeros). Before `npm run ship`, add a `## vYY.MM.#` section here for that number; ship stops if it is missing.
 
+## v26.12.11
+
+- Database sleep (#179): Netlify Database no longer stays awake around the clock. The launch job (every 15 minutes) reads an active launches flag in Netlify Blobs and queries the database only when a launch's charge time has come, plus once a day after midnight UTC; closing an offer sets the flag and the job clears an offer once its charges, payment holds, licences and beta window are done. Public pages read site settings, founder places sold, offers, product updates and insights from snapshots in Netlify Blobs, kept in memory on each server for a minute: an admin change shows everywhere within a minute, and each change (admin actions, Stripe webhooks, a founder cancelling, a launch run) drops the snapshot. Checkout, the webhook, reservations and admin pages still read the database. See `docs/database-sleep.md`; `tests/launch-tick-flag.test.mts`, `tests/snapshot.test.mts` and `tests/public-data.test.mts` check it. No migration.
+
 ## v26.12.10
 
 - Kits pack copy (#178): `/kits` names the new skill groups from emruz-kits v2026.12.7 and v2026.12.8. The Product Kit adds cloud hosting assessment (environment discovery, performance baseline, cost model and panel). The Release Kit adds terms review for subscriptions, auto-renewal, refunds, reservations, lifetime plans and bundles, and answers to legal questions from public sources with grey areas left for a lawyer; it is not legal advice (terms section 5 unchanged). No manifest or checkout change. `tests/kits-sales.test.mts` checks it.

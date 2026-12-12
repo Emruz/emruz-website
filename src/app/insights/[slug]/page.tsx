@@ -2,23 +2,26 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Calendar } from 'lucide-react';
 import { DetailHeader, Container, CTABanner } from '@/components';
-import { getInsight, monthYear, publishedInsights, renderMarkdown } from '@/lib/server/insights';
+import { getInsight, monthYear, renderMarkdown } from '@/lib/server/insights';
+import { publicInsight, publicInsights } from '@/lib/server/public-data';
 import { currentAccount, isAdmin } from '@/lib/server/session';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const a = await getInsight((await params).slug);
-  if (!a || !a.published) return {};
+  const a = await publicInsight((await params).slug);
+  if (!a) return {};
   return { title: a.title, description: a.excerpt };
 }
 
 export default async function InsightPage({ params }: { params: Promise<{ slug: string }> }) {
-  const a = await getInsight((await params).slug);
+  const slug = (await params).slug;
   const admin = isAdmin(await currentAccount());
+  // Published ones come from the snapshot (#179); drafts from the database, for admins
+  const a = (await publicInsight(slug)) ?? (admin ? await getInsight(slug) : null);
   // Drafts are visible to admins only, as a preview
   if (!a || (!a.published && !admin)) notFound();
-  const others = (await publishedInsights(4)).filter((i) => i.slug !== a.slug).slice(0, 3);
+  const others = (await publicInsights(4)).filter((i) => i.slug !== a.slug).slice(0, 3);
 
   return (
     <>

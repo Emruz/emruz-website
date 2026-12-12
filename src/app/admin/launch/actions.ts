@@ -1,6 +1,8 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { dropPublic, OFFERS, UPDATES } from '@/lib/server/public-names';
 import { isUuid } from '@/lib/server/api';
 import { approveApplicant, declineApplicant } from '@/lib/server/launch/beta';
 import { isAudience, isProductKey, type Audience } from '@/lib/server/launch/core';
@@ -22,6 +24,8 @@ async function admin(product?: string) {
 }
 
 function back(product: string | null, msg: string, error = false): never {
+  // Public pages read offers, places and updates from snapshots (#179): refresh them after the response
+  after(() => dropPublic(OFFERS, UPDATES));
   redirect(`/admin/launch?${product ? `product=${product}&` : ''}${error ? 'err=1&' : ''}msg=${encodeURIComponent(msg)}`);
 }
 

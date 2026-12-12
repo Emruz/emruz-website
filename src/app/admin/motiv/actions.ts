@@ -1,6 +1,8 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { dropPublic, SALES } from '@/lib/server/public-names';
 import { accountForEmail } from '@/lib/server/accounts';
 import { isUuid } from '@/lib/server/api';
 import { PLANS, type Plan } from '@/lib/server/config';
@@ -31,6 +33,8 @@ function returnPath(form: FormData, fallback: string): string {
 
 /** Redirect to a page with a one-line message. */
 function back(path: string, msg: string): never {
+  // Lifetimes sold on /motiv come from a snapshot (#179)
+  after(() => dropPublic(SALES));
   const sep = path.includes('?') ? '&' : '?';
   redirect(`${path}${sep}msg=${encodeURIComponent(msg)}`);
 }

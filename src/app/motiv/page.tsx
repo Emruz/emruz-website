@@ -3,7 +3,7 @@ import { Check, Lock, Cpu, EyeOff, CalendarCheck } from 'lucide-react';
 import { DetailHeader, Container, WorksWith } from '@/components';
 import { MOTIV_DOWNLOAD_URL, motivFree, motivPlans, motivPremium, motivPrivacy } from '@/content/products';
 import { siteSettings } from '@/lib/server/settings';
-import { motivLifetimeOffer } from '@/lib/server/founder';
+import { publicMotivLifetime } from '@/lib/server/public-data';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -23,7 +23,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
   const { lifetime: notice } = await searchParams;
   const { motivSalesOpen: salesOpen, motivLeaseDays: leaseDays } = await siteSettings();
   // Founder lifetime (#138): places left and last day; closed when either runs out
-  const founder = await motivLifetimeOffer().catch(() => null);
+  const founder = await publicMotivLifetime().catch(() => null);
   const privacy = motivPrivacy(leaseDays);
   return (
     <>

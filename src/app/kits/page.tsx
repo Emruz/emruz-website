@@ -6,7 +6,7 @@ import {
 } from '@/content/kits';
 import { SITE_URL } from '@/lib/server/config';
 import { currentBundle } from '@/lib/server/kits/content';
-import { lifetimeOffer } from '@/lib/server/kits/sales';
+import { publicKitsLifetime } from '@/lib/server/public-data';
 import { founderDay, founderLeft, yearsOfYearly } from '@/lib/server/founder-core';
 import { canBuy, holding, LIFETIME_PACK, type Holding, type KitPlan } from '@/lib/server/kits/sales-core';
 import { entitlementsFor } from '@/lib/server/kits/store';
@@ -54,7 +54,7 @@ async function loadState() {
     /* page still shows the offers */
   }
   const ents = account && latest ? await entitlementsFor(account.id) : [];
-  const life = await lifetimeOffer().catch(() => ({ open: false, sold: 0, cap: 0, until: '' }));
+  const life = await publicKitsLifetime().catch(() => ({ open: false, sold: 0, cap: 0, until: '' }));
   // An account that already has lifetime (or an open staff grant of the bundle) is not offered it
   const lifetimeForMe = life.open && (!latest || canBuy(LIFETIME_PACK, 'lifetime', ents, latest, [], true).ok);
   return { account, latest, counts, freeSkills, ents, life, lifetimeForMe };

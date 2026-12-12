@@ -9,6 +9,7 @@ const fake = (code: string) => ({ url: `data:text/javascript,${encodeURIComponen
 const FAKES: Record<string, string> = {
   '../db': `export const db = () => { throw new Error('database queried'); };`,
   './offer': `export const runLaunchTick = async () => { throw new Error('runLaunchTick called'); };`,
+  '../public-names': `export const dropPublic = async () => {}; export const OFFERS = 'offers';`,
   './flag': `export const readLaunchFlag = async () => []; export const writeLaunchFlag = async () => {};`,
 };
 registerHooks({
@@ -64,7 +65,7 @@ assert.deepEqual(core.withLaunch([{ product: 'b', from: 'x' }, { product: 'a', f
 // ---------- The scheduled job ----------
 type Launch = { product: string; from: string };
 function deps(flag: Launch[] | null, states: ReturnType<typeof row>[] = []) {
-  const log = { ran: 0, queried: 0, written: [] as Launch[][] };
+  const log = { ran: 0, queried: 0, written: [] as Launch[][], dropped: 0 };
   return {
     log,
     d: {
@@ -72,6 +73,7 @@ function deps(flag: Launch[] | null, states: ReturnType<typeof row>[] = []) {
       write: async (l: Launch[]) => void log.written.push(l),
       run: async () => (log.ran++, { charged: 0 }),
       states: async () => (log.queried++, states),
+      placesChanged: async () => void log.dropped++,
     },
   };
 }
@@ -79,7 +81,7 @@ function deps(flag: Launch[] | null, states: ReturnType<typeof row>[] = []) {
   // No launch: no database at all (the real db fake throws if touched)
   const { log, d } = deps([]);
   assert.deepEqual(await scheduledLaunchTick(NOON, d), { skipped: true, active: 0 });
-  assert.deepEqual(log, { ran: 0, queried: 0, written: [] });
+  assert.deepEqual(log, { ran: 0, queried: 0, written: [], dropped: 0 });
   await scheduledLaunchTick(NOON);
 }
 {
@@ -96,6 +98,10 @@ function deps(flag: Launch[] | null, states: ReturnType<typeof row>[] = []) {
   assert.equal(log.ran, 1);
   assert.equal(out.active, 1);
   assert.equal(log.written.length, 0, 'unchanged flag is not rewritten');
+  assert.equal(log.dropped, 0, 'nothing charged: product pages unchanged');
+  const charged = deps([{ product: 'motiv-brain', from: iso(NOON - DAY) }], []);
+  await scheduledLaunchTick(NOON, { ...charged.d, run: async () => ({ charged: 2 }) });
+  assert.equal(charged.log.dropped, 1, 'charges change the places shown: snapshot dropped');
 }
 {
   // Everything settled: the launch leaves the flag and later runs skip the database

@@ -3,7 +3,7 @@ import { Container, DetailHeader } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
 import { separateUsd, SUITE_USD, suiteFaq, suiteIncludes, suitePlans } from '@/content/suite';
 import { dollars, NOTICE_DAYS } from '@/lib/server/launch/core';
-import { offerView } from '@/lib/server/launch/offer';
+import { publicOfferView } from '@/lib/server/public-data';
 import { founderDay } from '@/lib/server/founder-core';
 import { siteSettings } from '@/lib/server/settings';
 import { SUITE_INCLUDES, SUITE_PRODUCT } from '@/lib/server/suite-core';
@@ -35,7 +35,7 @@ const NOTICES: Record<string, string> = {
 
 export default async function SuitePage({ searchParams }: { searchParams: Promise<{ reserve?: string; notice?: string }> }) {
   const { reserve, notice } = await searchParams;
-  const [view, settings] = await Promise.all([offerView(SUITE_PRODUCT).catch(() => null), siteSettings()]);
+  const [view, settings] = await Promise.all([publicOfferView(SUITE_PRODUCT).catch(() => null), siteSettings()]);
   const onSale = settings.suiteSalesOpen;
   const o = view?.offer;
   const showFounder = view && (view.phase === 'open' || view.phase === 'closing');

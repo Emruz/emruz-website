@@ -1,22 +1,22 @@
 import 'server-only';
 import { db } from './db';
+import { dropSnapshot, snapshot } from './snapshot';
 import { resolveSettings, settingDef, KITS_LAUNCH_DATE, type SiteSettings } from './settings-core';
 
 /**
  * Site settings (#74), stored in site_settings and changed on /admin/settings without a
- * redeploy. Each server instance keeps them for up to 30 seconds; a change made on this
- * instance shows at once. If the database can't be read, the last values read are kept
- * (or, on an instance that has never read them, the Netlify variables and defaults, marked
- * as unread so the kits keep their last good release), and the read is retried after a few
- * seconds rather than on every request.
+ * redeploy. Every page reads them, so they come from a snapshot in Netlify Blobs (#179) and a
+ * page view doesn't wake the database: a change shows at once on this instance and within a
+ * minute everywhere (snapshot.ts MEMORY_MS). If neither Blobs nor the database can be read, the
+ * last values read are kept (or, on an instance that has never read them, the Netlify variables
+ * and defaults, marked as unread so the kits keep their last good release), and the read is
+ * retried after a few seconds rather than on every request.
  */
 
-const TTL_MS = 30 * 1000;
+const SNAPSHOT = 'site-settings';
 const RETRY_MS = 5 * 1000;
-let cache: { at: number; values: SiteSettings } | null = null;
-let loading: Promise<SiteSettings> | null = null;
-/** Bumped on every save, so a read that started before the save is not cached. */
-let generation = 0;
+let last: { raw: Record<string, string> | null; values: SiteSettings } | null = null;
+let failedAt = 0;
 /** True until this instance has read the stored settings once. */
 let unread = true;
 
@@ -35,34 +35,24 @@ export async function storedSettings(): Promise<Map<string, StoredSetting>> {
   return new Map(rows.map((r) => [r.key, { value: r.value, updated_by: r.updated_by, updated_at: r.updated_at }]));
 }
 
-async function load(): Promise<SiteSettings> {
-  const gen = generation;
-  try {
-    const rows = await storedSettings();
-    const values = resolveSettings(Object.fromEntries([...rows].map(([k, r]) => [k, r.value])));
-    if (gen === generation) {
-      cache = { at: Date.now(), values };
-      unread = false;
-    }
-    return values;
-  } catch (e) {
-    console.error('site settings: read failed, using last known values', e instanceof Error ? e.message : e);
-    const values = cache?.values ?? resolveSettings({});
-    // Retry in a few seconds, not on every request
-    if (gen === generation) cache = { at: Date.now() - TTL_MS + RETRY_MS, values };
-    return values;
-  }
+async function storedValues(): Promise<Record<string, string>> {
+  return Object.fromEntries([...(await storedSettings())].map(([k, r]) => [k, r.value]));
 }
 
 export async function siteSettings(): Promise<SiteSettings> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.values;
-  if (!loading) {
-    const p = load().finally(() => {
-      if (loading === p) loading = null;
-    });
-    loading = p;
+  if (last && failedAt && Date.now() - failedAt < RETRY_MS) return last.values;
+  try {
+    const raw = await snapshot(SNAPSHOT, storedValues);
+    if (last?.raw !== raw) last = { raw, values: resolveSettings(raw) };
+    unread = false;
+    failedAt = 0;
+    return last.values;
+  } catch (e) {
+    console.error('site settings: read failed, using last known values', e instanceof Error ? e.message : e);
+    failedAt = Date.now();
+    last ??= { raw: null, values: resolveSettings({}) };
+    return last.values;
   }
-  return loading;
 }
 
 /**
@@ -88,9 +78,8 @@ export async function saveSetting(key: string, value: string | null, actor: stri
       values ('setting_changed', ${actor}, ${tx.json({ key, old, new: value } as never)})`;
     return { old };
   });
-  generation++;
-  cache = null;
-  loading = null;
+  if (result !== 'unchanged') await dropSnapshot(SNAPSHOT);
+  failedAt = 0;
   return result;
 }
 

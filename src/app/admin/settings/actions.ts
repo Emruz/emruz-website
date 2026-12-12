@@ -67,5 +67,5 @@ export async function saveSettings(form: FormData) {
   for (const { def, value } of changes) {
     if ((await saveSetting(def.key, value, actor)) !== 'unchanged') saved.push(def.label);
   }
-  back(saved.length ? `Saved: ${saved.join(', ')}. Live within 30 seconds.` : 'No changes.');
+  back(saved.length ? `Saved: ${saved.join(', ')}. Live everywhere within a minute.` : 'No changes.');
 }

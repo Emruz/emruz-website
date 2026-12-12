@@ -2,6 +2,7 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
+import { markLaunch } from './flag';
 import { securityEvent } from '../alerts';
 import { db, logEvent, rateLimit } from '../db';
 import { sendEmail, sendEmailBatch } from '../email';
@@ -384,6 +385,8 @@ export async function closeOffer(product: string, subject: string, body: string,
   const name = (await waitlistProduct(product))?.name ?? product;
   const { sent, failed } = await sendAnnouncement(updated, name);
   const unsent = await unannounced(product);
+  // The launch job starts checking this offer at its charge time (#179)
+  await markLaunch(product, chargeAt);
   await logEvent('offer_closed', { product, chargeAt: chargeAt.toISOString(), sent, failed, unsent }, { actor });
   return { ok: true, sent, failed, unsent };
 }

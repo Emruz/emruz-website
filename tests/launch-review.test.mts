@@ -29,6 +29,8 @@ const FAKES: Record<string, string> = {
   // Emruz Suite (#140): the founder lifetime and its refunds, recorded here
   '../suite': `export const grantSuiteLifetime = async (r, invoice, pi) => { ${g}.events.push({ kind: 'suite_granted', detail: { id: r.id, invoice, pi } }); };
     export const revokeSuiteForInvoice = async (invoice) => { ${g}.events.push({ kind: 'suite_revoke_check', detail: { invoice } }); return 0; };`,
+  // The active launches flag (#179): recorded, never written to .data
+  './flag': `export const markLaunch = async (product, at) => { (globalThis.__flag ??= []).push({ product, from: at.toISOString() }); };`,
   '../waitlist': `export const waitlistProduct = async (key) => (key === 'motiv-brain' ? { key, name: 'Motiv Brain', active: true, beta_places: 50 } : null);
     export const leaveLink = (id) => 'https://emruz.test/waitlist/leave?id=' + id + '&sig=signed';`,
 };
@@ -304,6 +306,8 @@ const chargeRow = (o: Record<string, unknown> = {}) => ({
   st.batchSends = [0];
   st.rows.push([open], [{ ...open, closed_at: new Date(), charge_at: new Date(NOW + 7 * DAY) }], [], [{ id: 'r1', email: 'a@b.co' }], [], [{ n: 1 }]);
   assert.deepEqual(await offer.closeOffer('motiv-brain', 'Here', 'Ready.', 'admin:me'), { ok: true, sent: 0, failed: 1, unsent: 1 }, 'the admin sees what failed');
+  const flagged = (globalThis as unknown as { __flag?: { product: string; from: string }[] }).__flag ?? [];
+  assert.equal(flagged.at(-1)?.product, 'motiv-brain', 'closing an offer sets the launch flag (#179)');
   assert.match(flat(st.queries[1].q), /announce_subject = \?, announce_body = \?/, 'kept for a resend');
   assert.ok(q(/update reservations set notice_sent_at = null where id = any\(\?\) and notice_sent_at = 'infinity'/), 'unmarked, so the card waits');
   // Claimed rows are 'infinity' (never due) until their email has gone (Ship A review, logic-A6)

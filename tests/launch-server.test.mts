@@ -20,6 +20,8 @@ const FAKES: Record<string, string> = {
   '../accounts': `export const accountForEmail = async () => 'acct-1';`,
   '../settings': `export const siteSettings = async () => ({ stripeAutomaticTax: false });`,
   '../stripe': `export const stripe = () => ({ paymentMethods: { detach: async (id) => { ${g}.detached.push(id); } } });`,
+  // The active launches flag (#179): recorded, never written to .data
+  './flag': `export const markLaunch = async (product, at) => { (globalThis.__flag ??= []).push({ product, from: at.toISOString() }); };`,
   '../waitlist': `export const waitlistProduct = async (key) => (${g}.products[key] ?? null);
     export const leaveLink = (id) => 'https://emruz.test/waitlist/leave?id=' + id + '&sig=signed';`,
 };

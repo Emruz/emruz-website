@@ -45,4 +45,9 @@ assert.deepEqual(buttons.map((b) => b[0]), ['Necessary only', 'Allow all']);
 assert.equal(buttons[0][1], buttons[1][1], 'same class for both choices');
 assert.doesNotMatch(banner, /bg-primary/, 'neither choice is the filled button');
 
+// ---------- Privacy section heading names Motiv (copy-review 2026-12-12-home-privacy) ----------
+const privacySection = home.slice(home.indexOf('privacy-heading'), home.indexOf('business-heading'));
+assert.match(privacySection, />What Motiv keeps on your computer and what it sends<\/h2>/);
+assert.doesNotMatch(home, /What stays on your device/);
+
 console.log('home ux tests passed');

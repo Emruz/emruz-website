@@ -140,10 +140,10 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Privacy: approved Motiv claims only */}
+      {/* Privacy: approved Motiv claims only; the heading names Motiv so "No usage tracking" isn't read as a claim about the site (#181) */}
       <section aria-labelledby="privacy-heading" className="py-12 md:py-16">
         <Container>
-          <h2 id="privacy-heading" className="text-2xl md:text-3xl font-bold text-heading">What stays on your device</h2>
+          <h2 id="privacy-heading" className="text-2xl md:text-3xl font-bold text-heading">What Motiv keeps on your computer and what it sends</h2>
           <dl className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {privacy.map((item) => (
               <div key={item.title}>

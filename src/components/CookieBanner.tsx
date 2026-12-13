@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { chooseCookies } from '@/app/cookies/actions';
 import { currentConsent } from '@/lib/server/privacy';
 
-/** First-visit cookie choice. Hidden once a choice is stored or the browser sends GPC. */
+/** First-visit cookie choice. Hidden once a choice is stored or the browser sends GPC.
+ *  Both choices share one style and size (#181): refusing is as easy and as visible as allowing. */
+const CHOICE = 'min-h-11 flex-1 rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface';
+
 export default async function CookieBanner() {
   const consent = await currentConsent();
   if (!consent.showBanner) return null;
@@ -21,14 +24,14 @@ export default async function CookieBanner() {
           <button
             name="improve"
             value="0"
-            className="flex-1 rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface"
+            className={CHOICE}
           >
             Necessary only
           </button>
           <button
             name="improve"
             value="1"
-            className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+            className={CHOICE}
           >
             Allow all
           </button>

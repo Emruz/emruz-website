@@ -38,4 +38,11 @@ const business = home.slice(home.indexOf('business-heading'), home.indexOf('faq-
 assert.match(business, /<Link href=\{b\.href\} className="[^"]*\binline-flex min-h-11\b/, 'For businesses links');
 assert.match(home, /href="\/motiv#privacy" className="[^"]*\binline-flex min-h-11\b/, 'Motiv privacy details');
 
+// ---------- Cookie banner: both choices have the same style and size ----------
+const banner = read('src/components/CookieBanner.tsx');
+const buttons = [...banner.matchAll(/<button[\s\S]*?className=\{?"?([^}">]+)[}"][\s\S]*?>\s*([A-Z][a-z ]+?)\s*<\/button>/g)].map((m) => [m[2], m[1]]);
+assert.deepEqual(buttons.map((b) => b[0]), ['Necessary only', 'Allow all']);
+assert.equal(buttons[0][1], buttons[1][1], 'same class for both choices');
+assert.doesNotMatch(banner, /bg-primary/, 'neither choice is the filled button');
+
 console.log('home ux tests passed');

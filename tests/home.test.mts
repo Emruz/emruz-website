@@ -138,13 +138,17 @@ assert.match(read('src/lib/motiv-downloads.ts'), /iPhone\|iPad\|iPod\|Android/);
 // ---------- Section order: Better together right under the hero (#141) ----------
 assert.deepEqual(
   sections0.map((s) => s.match(/aria-labelledby="([^"]+)"/)?.[1]),
-  ['hero-heading', 'together-heading', 'products-heading', 'privacy-heading', 'business-heading', 'faq-heading'],
+  ['hero-heading', 'products-heading', 'together-heading', 'privacy-heading', 'business-heading', 'faq-heading'],
+  'source order is the phone order (#181)',
 );
+// From 1024px, Better together is shown right under the hero again (#141)
+assert.match(sections0[1], /^ id="products"[^>]*className="lg:order-2 /);
+assert.match(sections0[2], /^ aria-labelledby="together-heading" className="lg:order-1 /);
 assert.match(home, /title: 'Motiv Brain will remember it', comingSoon: true/, 'the Brain step is marked');
-assert.match(sections0[1], /step\.comingSoon &&[\s\S]*?Coming soon/, 'the Brain step shows Coming soon');
+assert.match(sections0[2], /step\.comingSoon &&[\s\S]*?Coming soon/, 'the Brain step shows Coming soon');
 
 // ---------- Motiv card: Start here; kits wording unchanged (#141) ----------
-assert.match(sections0[2], /p\.slug === 'motiv' &&[\s\S]*?>Start here</);
+assert.match(sections0[1], /p\.slug === 'motiv' &&[\s\S]*?>Start here</);
 assert.equal(kits.price, `Free Kit to start. Kits from $${kitsFromUsd}, or the Kit Pass for all of them.`, 'Free Kit and Kit Pass named on home (#139)');
 
 // ---------- Nav: Self-Assessment is a text link under For businesses, not a filled button (#141) ----------

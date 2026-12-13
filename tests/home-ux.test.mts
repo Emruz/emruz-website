@@ -1,7 +1,7 @@
 // Home page UX fixes from the 12 December review (#181): FAQ order, footer Services link, 44px phone targets.
 // Run: npm test
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const home = read('src/app/page.tsx');
@@ -49,5 +49,16 @@ assert.doesNotMatch(banner, /bg-primary/, 'neither choice is the filled button')
 const privacySection = home.slice(home.indexOf('privacy-heading'), home.indexOf('business-heading'));
 assert.match(privacySection, />What Motiv keeps on your computer and what it sends<\/h2>/);
 assert.doesNotMatch(home, /What stays on your device/);
+
+// ---------- Motiv in the first screen: summary and Odi panes, preloaded ----------
+const heroSection = home.slice(home.indexOf('<section aria-labelledby="hero-heading"'), home.indexOf('</section>'));
+assert.match(heroSection, /<Image\s+src="\/home\/motiv-hero\.png"\s+width=\{856\}\s+height=\{668\}/);
+assert.match(heroSection, /alt="Motiv showing the AI summary[^"]+Odi[^"]+"/);
+assert.match(heroSection, /\bpreload\b/);
+assert.match(heroSection, /lg:grid-cols-2/, 'right half from 1024px');
+const png = readFileSync(new URL('../public/home/motiv-hero.png', import.meta.url));
+assert.equal(png.readUInt32BE(16), 856);
+assert.equal(png.readUInt32BE(20), 668);
+assert.ok(existsSync(new URL('../public/home/motiv.png', import.meta.url)), 'product cards keep the full screenshot');
 
 console.log('home ux tests passed');

@@ -126,11 +126,15 @@ async function ask(): Promise<Me | null> {
   } catch {
     return null;
   }
+  // Keep the last known owner when the answer says signed out: what is typed after the session
+  // ended still belongs to that account and comes back when it signs in again (review rev-1)
   const email = accountEmail(m);
-  try {
-    owner = email ? await ownerTag(email) : null;
-  } catch {
-    owner = null;
+  if (email) {
+    try {
+      owner = await ownerTag(email);
+    } catch {
+      /* keep the last known owner */
+    }
   }
   return m;
 }

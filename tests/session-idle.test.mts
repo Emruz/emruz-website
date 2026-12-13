@@ -180,4 +180,8 @@ console.log('session-idle: ok');
   assert.match(guard, /who: owner/, 'drafts are saved with their owner');
   assert.match(guard, /draftFate\(d, owner\)/, 'restore checks the owner');
   assert.doesNotMatch(guard, /JSON\.stringify\(\{[^}]*email/, 'drafts never store the email');
+  // A session that ended while the page was open keeps its owner, so drafts typed then come back (review rev-1)
+  const ask = guard.slice(guard.indexOf('async function ask()'), guard.indexOf('function me()'));
+  assert.match(ask, /if \(email\) \{\s*try \{\s*owner = await ownerTag\(email\);/, 'owner is only set from a signed-in answer');
+  assert.doesNotMatch(ask, /owner = null/, 'a signed-out answer never clears the owner');
 }

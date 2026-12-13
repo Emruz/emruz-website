@@ -17,7 +17,8 @@ export default async function CookieBanner() {
       >
         <p className="text-sm text-body sm:flex-1">
           We use necessary cookies to keep you signed in and remember this choice. With your permission we&apos;d also
-          use improvement cookies to understand how the site is used. No third parties.{' '}
+          use an improvement cookie to link the questions you ask in the Questions chat from this browser. No third
+          parties.{' '}
           <Link href="/cookies" className="font-semibold text-primary hover:underline">Cookie settings</Link>
         </p>
         <div className="mt-3 flex gap-2 sm:mt-0 sm:shrink-0">

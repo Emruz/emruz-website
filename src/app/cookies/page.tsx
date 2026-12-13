@@ -40,7 +40,7 @@ export default async function CookieSettingsPage() {
                   <span>
                     <span className="block font-semibold text-heading">Improvement</span>
                     <span className="block text-sm text-body">
-                      First-party analytics, and linking a chat conversation to your visit. Off unless you turn it on.
+                      Link the questions you ask in the Questions chat from this browser. Off unless you turn it on.
                     </span>
                   </span>
                 </label>

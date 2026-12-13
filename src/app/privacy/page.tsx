@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       summary="What we collect on emruz.com, why, who helps us run it, and the choices you have."
-      updated="8 December 2026"
+      updated="13 December 2026"
       path="/privacy"
     >
       <p>
@@ -219,10 +219,10 @@ export default function PrivacyPage() {
       <p>
         All our cookies are first-party: set by emruz.com and read only by emruz.com. There are two kinds.
         <strong> Necessary</strong> cookies are always on, because the site can&apos;t work without them.
-        <strong> Improvement</strong> cookies, for first-party analytics and for linking a chat conversation to your
-        visit, are off unless you turn them on. On your first visit we ask which you allow, and you can change your
-        choice any time in <Link href="/cookies">Cookie settings</Link>, linked at the bottom of every page. If your
-        browser sends a Global Privacy Control signal, we treat it as a choice to keep improvement cookies off. We
+        <strong> Improvement</strong> cookies link the questions you ask in the Questions chat from this browser, and
+        are off unless you turn them on. We don&apos;t run site analytics. On your first visit we ask which you
+        allow, and you can change your choice any time in <Link href="/cookies">Cookie settings</Link>, linked at
+        the bottom of every page. If your browser sends a Global Privacy Control signal, we treat it as a choice to keep improvement cookies off. We
         don&apos;t use advertising cookies.
       </p>
       <table>

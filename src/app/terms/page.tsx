@@ -80,7 +80,7 @@ export default function TermsPage() {
 
       <h3>Cancelling</h3>
       <p>
-        Cancel any time from your <Link href="/motiv/account">account page</Link> (Billing &amp; receipts). Pro
+        Cancel any time from your <Link href="/account">account page</Link> (Billing &amp; receipts). Pro
         stays on until the end of the period you&apos;ve paid for, then stops. Cancelling doesn&apos;t delete
         anything in Motiv; free features and your meetings keep working.
       </p>

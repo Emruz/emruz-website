@@ -71,7 +71,7 @@ async function purchaseEmail(email: string, pack: string, plan: KitPlan, ref: st
   const text = [
     `Thanks for buying ${packTitle(pack)} (${PLAN_TEXT[plan]}).`,
     access,
-    `To use it, connect Claude or another MCP app to ${SITE_URL}/api/mcp and sign in with this email. Your kits and connected apps are at ${SITE_URL}/motiv/account#kits.`,
+    `To use it, connect Claude or another MCP app to ${SITE_URL}/api/mcp and sign in with this email. Your kits are at ${SITE_URL}/account#kits and your connected apps at ${SITE_URL}/profile#apps.`,
     'Emruz',
   ].join('\n\n');
   try {

@@ -35,7 +35,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
         title="Motiv"
         summary="Record, transcribe and summarize your meetings on your own computer."
         primaryCta={salesOpen ? { label: 'Get Pro', href: '#plans' } : { label: 'Get notified at launch', href: '/contact?topic=motiv' }}
-        secondaryCta={salesOpen ? { label: 'Download Motiv', href: MOTIV_DOWNLOAD_URL } : { label: 'Open your account', href: '/motiv/account' }}
+        secondaryCta={salesOpen ? { label: 'Download Motiv', href: MOTIV_DOWNLOAD_URL } : { label: 'Open your account', href: '/account' }}
         sections={[
           { label: 'Overview', href: '#overview' },
           { label: 'Privacy', href: '#privacy' },
@@ -182,7 +182,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           <p className="mt-6 text-sm text-muted">
             Register a computer by signing in on emruz.com and entering the code Motiv shows you, or by pasting your
             subscription ID. Manage billing and devices from{' '}
-            <Link href="/motiv/account" className="underline">your account</Link>.
+            <Link href="/account" className="underline">your account</Link>.
           </p>
           {!salesOpen && (
             <Link

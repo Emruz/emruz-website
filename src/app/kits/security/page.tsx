@@ -68,7 +68,7 @@ export default function KitsSecurityPage() {
         </li>
         <li>Codes and refresh tokens are stored only as SHA-256 hashes. Access tokens are not stored.</li>
         <li>
-          Disconnect an app any time on <Link href="/motiv/account#kits">your account page</Link>. Apps can also revoke their own tokens
+          Disconnect an app any time on <Link href="/profile#apps">your profile</Link>. Apps can also revoke their own tokens
           (RFC 7009); revoking either token ends the connection.
         </li>
         <li>

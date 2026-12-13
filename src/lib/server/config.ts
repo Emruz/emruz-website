@@ -22,7 +22,7 @@ export const motiv = {
   pairingMinutes: 10,
   pollIntervalSeconds: 5,
   features: ['assistant', 'action_items', 'speakers', 'awareness', 'calendars', 'terms', 'cleanup', 'templates', 'trim', 'import'],
-  manageUrl: `${SITE_URL}/motiv/account`,
+  manageUrl: `${SITE_URL}/account`,
 };
 
 export const PLANS = ['monthly', 'annual', 'lifetime'] as const;

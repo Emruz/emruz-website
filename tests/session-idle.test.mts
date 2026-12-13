@@ -19,7 +19,7 @@ const iso = (t: number) => new Date(t).toISOString();
 
 // ---------- Pages ----------
 for (const p of ['/admin', '/admin/settings', '/workbench', '/workbench/staff', '/partner', '/partner/team']) assert.ok(guarded(p), `${p} is guarded`);
-for (const p of ['/', '/kits', '/account', '/motiv/account', '/signin']) assert.ok(!guarded(p), `${p} is not guarded`);
+for (const p of ['/', '/kits', '/account', '/profile', '/signin']) assert.ok(!guarded(p), `${p} is not guarded`);
 assert.ok(stepUpPath('/admin/accounts') && stepUpPath('/workbench/staff'));
 assert.ok(!stepUpPath('/workbench') && !stepUpPath('/partner'), 'workbench and partner pages need a session, not step-up');
 

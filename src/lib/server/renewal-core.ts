@@ -6,7 +6,7 @@ import 'server-only';
 export type RenewalInterval = 'month' | 'year';
 
 /** Where every subscription is cancelled. */
-export const CANCEL_PATH = '/motiv/account';
+export const CANCEL_PATH = '/account';
 
 /**
  * Checkout settings for a subscription: Stripe's required terms checkbox, labelled with the renewal terms, so

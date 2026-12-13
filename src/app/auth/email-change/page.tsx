@@ -49,7 +49,7 @@ export default async function EmailChangePage({ searchParams }: { searchParams: 
             </form>
           ) : (
             <p className="flex flex-wrap gap-4 text-sm font-semibold">
-              <Link href="/account" className="text-primary hover:underline">Your profile</Link>
+              <Link href="/profile" className="text-primary hover:underline">Your profile</Link>
               {contact && <Link href="/contact" className="text-primary hover:underline">Contact us</Link>}
             </p>
           )}

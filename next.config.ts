@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
       { source: "/motiv/pricing", destination: "/motiv#plans", permanent: false },
       // The Products page was folded into Services: managed security and add-ons live there now
       { source: "/products", destination: "/services", permanent: true },
+      // #180: account management moved to /account. Installed Motiv builds open /motiv/account (MANAGE_URL);
+      // remove this once every tester runs a Motiv release with Emruz/motiv#118
+      { source: "/motiv/account", destination: "/account", permanent: false },
     ];
   },
 };

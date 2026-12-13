@@ -12,10 +12,10 @@ import { currentAccount, needsStepUp } from '@/lib/server/session';
  */
 export async function requestAccountDeletion(form: FormData) {
   const a = await currentAccount();
-  if (!a) redirect('/signin?next=/account/delete');
+  if (!a) redirect('/signin?next=/profile/delete');
   if (a.impersonatedBy) throw new Error('Switch back to your own account to delete it');
-  if (needsStepUp(a)) redirect('/signin?reauth=1&next=/account/delete');
-  if (form.get('confirm') !== 'yes') redirect('/account/delete?error=confirm');
+  if (needsStepUp(a)) redirect('/signin?reauth=1&next=/profile/delete');
+  if (form.get('confirm') !== 'yes') redirect('/profile/delete?error=confirm');
   let out: 'sent' | 'limit' | 'busy';
   try {
     out = await fileRequest(
@@ -31,7 +31,7 @@ export async function requestAccountDeletion(form: FormData) {
     );
   } catch (e) {
     console.error('account delete request failed', e);
-    redirect('/account/delete?error=failed');
+    redirect('/profile/delete?error=failed');
   }
-  redirect(out === 'sent' ? '/account/delete?sent=1' : out === 'busy' ? '/account/delete?error=failed' : '/account/delete?error=limit');
+  redirect(out === 'sent' ? '/profile/delete?sent=1' : out === 'busy' ? '/profile/delete?error=failed' : '/profile/delete?error=limit');
 }

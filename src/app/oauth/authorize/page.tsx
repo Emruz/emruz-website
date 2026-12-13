@@ -64,7 +64,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
     return shell(
       <div className="max-w-xl space-y-4">
         <Problem text={`Your kits lifetime is for one person, with up to ${limit.cap} connected ${limit.cap === 1 ? 'app' : 'apps'} at a time, and ${limit.active} ${limit.active === 1 ? 'is' : 'are'} connected. Disconnect one you no longer use, then connect again from your app.`} />
-        <Link href="/motiv/account#kits" className="inline-block text-sm font-semibold text-primary hover:underline">See your connected apps</Link>
+        <Link href="/profile#apps" className="inline-block text-sm font-semibold text-primary hover:underline">See your connected apps</Link>
       </div>,
     );
   }

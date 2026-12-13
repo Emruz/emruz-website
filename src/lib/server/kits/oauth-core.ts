@@ -84,7 +84,7 @@ export interface AppLimit {
 }
 export const appLimitReached = (l: AppLimit | null | undefined): l is AppLimit => !!l && l.active >= l.cap;
 export function appLimitText(l: AppLimit, issuer: string): string {
-  return `Your kits lifetime is for one person, with up to ${l.cap} connected ${l.cap === 1 ? 'app' : 'apps'} at a time, and ${l.active} ${l.active === 1 ? 'is' : 'are'} connected. Disconnect one at ${issuer}/motiv/account#kits, then connect again.`;
+  return `Your kits lifetime is for one person, with up to ${l.cap} connected ${l.cap === 1 ? 'app' : 'apps'} at a time, and ${l.active} ${l.active === 1 ? 'is' : 'are'} connected. Disconnect one at ${issuer}/profile#apps, then connect again.`;
 }
 
 export interface Keys {

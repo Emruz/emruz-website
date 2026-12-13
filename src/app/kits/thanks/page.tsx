@@ -20,7 +20,7 @@ export default function KitsThanksPage() {
           <p className="mb-6 text-body">Sign in with the Emruz account you bought with when your app asks.</p>
           <ConnectGuide siteUrl={SITE_URL} />
           <Link
-            href="/motiv/account#kits"
+            href="/account#kits"
             className="mt-6 inline-block bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             See your kits

@@ -227,7 +227,7 @@ assert.deepEqual([LIMITS.registerTotal.limit, LIMITS.authorizePerIp.limit, LIMIT
 assert.equal(appLimitReached(null), false, 'no lifetime, no cap');
 assert.equal(appLimitReached({ cap: 3, active: 2 }), false);
 assert.equal(appLimitReached({ cap: 3, active: 3 }), true);
-assert.match(appLimitText({ cap: 3, active: 3 }, cfg.issuer), /up to 3 connected apps at a time, and 3 are connected\. Disconnect one at https:\/\/emruz\.test\/motiv\/account#kits/);
+assert.match(appLimitText({ cap: 3, active: 3 }, cfg.issuer), /up to 3 connected apps at a time, and 3 are connected\. Disconnect one at https:\/\/emruz\.test\/profile#apps/);
 assert.match(appLimitText({ cap: 1, active: 1 }, cfg.issuer), /up to 1 connected app at a time, and 1 is connected/);
 {
   const c = memoryStore();

@@ -67,11 +67,10 @@ export function Avatar({ me, size = 'md' }: { me: NonNullable<Me['account']>; si
 
 export function accountLinks(me: Me) {
   const links = [
-    { label: 'Your profile', href: '/account' },
-    { label: 'Your account', href: '/motiv/account' },
-    { label: 'Subscriptions', href: '/motiv/account#subscriptions' },
+    // #180: the profile is about the person, the account is what they bought
+    { label: 'Your profile', href: '/profile' },
+    { label: 'Your account', href: '/account' },
     { label: 'Register a computer', href: '/activate' },
-    { label: 'Sign-in methods', href: '/motiv/account#signin' },
     { label: 'Self-assessments', href: '/assessments/self/history' },
     ...(me.isClient ? [{ label: 'Client portal', href: '/portal' }] : []),
     // Assessors and leads; admins reach it from the Admin menu

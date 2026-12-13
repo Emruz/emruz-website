@@ -282,7 +282,7 @@ export default function PrivacyPage() {
       <h2>Your choices and rights</h2>
       <p>
         You can see and manage your subscriptions, computers and sign-in methods on your{' '}
-        <Link href="/motiv/account">account page</Link>, and change or cancel billing in the Stripe billing portal
+        <Link href="/account">account page</Link>, and change or cancel billing in the Stripe billing portal
         linked from there. You can see, delete and withdraw consent for your self-assessments on your{' '}
         <Link href="/assessments/self/history">assessments page</Link>. You can also ask us to:
       </p>
@@ -295,7 +295,7 @@ export default function PrivacyPage() {
       <h3>How to make a request</h3>
       <ul>
         <li>
-          <strong>With an account:</strong> on <Link href="/account">your profile</Link>, download a copy of your data
+          <strong>With an account:</strong> on <Link href="/profile#data">your profile</Link>, download a copy of your data
           straight away, or ask us to delete your account. Both ask you to sign in again if you haven&apos;t recently,
           and a deletion request is confirmed by an email link.
         </li>

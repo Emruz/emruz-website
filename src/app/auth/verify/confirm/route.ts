@@ -24,14 +24,14 @@ export async function POST(req: Request) {
 
   if (t.purpose === 'claim') {
     const current = await currentAccount();
-    if (!current || current.id !== t.account_id) return to('/signin?error=claim&next=/motiv/account');
+    if (!current || current.id !== t.account_id) return to('/signin?error=claim&next=/account');
     await claimEmail(current.id, t.email);
-    return to('/motiv/account?claim=done');
+    return to('/account?claim=done#claim');
   }
 
   // Email changes now go through /auth/email-change with approval from the current address (#157);
   // links of the old kind still in an inbox are refused.
-  if (t.purpose === 'change_email' || t.purpose === 'add_email') return to('/account?email=expired&edit=1');
+  if (t.purpose === 'change_email' || t.purpose === 'add_email') return to('/profile?email=expired&edit=1');
 
   const result = await signInWithIdentity({ provider: 'email', subject: t.email, email: t.email, emailVerified: true });
   if (!result.ok) return to(`/signin?error=${encodeURIComponent(result.error)}`);

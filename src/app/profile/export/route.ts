@@ -8,10 +8,10 @@ import { currentAccount, needsStepUp } from '@/lib/server/session';
 export async function GET() {
   const to = (path: string) => NextResponse.redirect(new URL(path, SITE_URL), 303);
   const a = await currentAccount();
-  if (!a) return to('/signin?next=/account/export');
+  if (!a) return to('/signin?next=/profile/export');
   if (a.impersonatedBy) return new NextResponse('Switch back to your own account to export data.', { status: 403 });
-  if (needsStepUp(a)) return to(`/signin?reauth=1&next=${encodeURIComponent('/account/export')}`);
-  if (!(await rateLimit(`data-export:${a.id}`, 10, 3600))) return to('/account?data=limit');
+  if (needsStepUp(a)) return to(`/signin?reauth=1&next=${encodeURIComponent('/profile/export')}`);
+  if (!(await rateLimit(`data-export:${a.id}`, 10, 3600))) return to('/profile?data=limit#data');
   const data = await exportSubject(db(), await subjectForAccount(db(), a.id));
   await logEvent('data_exported', {}, { accountId: a.id });
   const day = new Date().toISOString().slice(0, 10);

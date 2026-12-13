@@ -18,10 +18,10 @@ export async function POST(req: Request) {
   const to = (path: string) => NextResponse.redirect(new URL(path, SITE_URL), 303);
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return to(`${purpose === 'claim' ? '/motiv/account?claim=invalid' : `/signin?method=email&error=email&next=${encodeURIComponent(next)}`}`);
+    return to(`${purpose === 'claim' ? '/account?claim=invalid#claim' : `/signin?method=email&error=email&next=${encodeURIComponent(next)}`}`);
   }
   const account = purpose === 'claim' ? await currentAccount() : null;
-  if (purpose === 'claim' && !account) return to('/signin?next=/motiv/account');
+  if (purpose === 'claim' && !account) return to('/signin?next=/account%23claim');
 
   // Sign-in links (#149): a bot check, then per IP, then at most 5 links an hour and 10 a day to one
   // address. The IP limit comes first so one source can't use up someone else's links. A signed-in
@@ -48,9 +48,9 @@ export async function POST(req: Request) {
       });
     } catch (e) {
       console.error('sign-in email failed', e);
-      return to(purpose === 'claim' ? '/motiv/account?claim=failed' : `/signin?method=email&error=send&next=${encodeURIComponent(next)}`);
+      return to(purpose === 'claim' ? '/account?claim=failed#claim' : `/signin?method=email&error=send&next=${encodeURIComponent(next)}`);
     }
   }
   // Same response whether or not the address is known, rate limited or failed the bot check
-  return to(purpose === 'claim' ? '/motiv/account?claim=sent' : `/signin/check-email?email=${encodeURIComponent(email)}`);
+  return to(purpose === 'claim' ? '/account?claim=sent#claim' : `/signin/check-email?email=${encodeURIComponent(email)}`);
 }

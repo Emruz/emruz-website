@@ -460,7 +460,7 @@ export const ACTIONS: Readonly<Record<string, ActionDef>> = {
   'self-assessment': { prompt: 'Want to start the free self-assessment?', label: 'Start the self-assessment', href: '/assessments/self' },
   'motiv-pricing': { prompt: 'Want to see the Motiv plans?', label: 'Open Motiv plans', href: '/motiv#plans' },
   'kits-pricing': { prompt: 'Want to see the kits prices?', label: 'Open kits prices', href: '/kits#pricing' },
-  subscriptions: { prompt: 'Want to open your subscriptions?', label: 'Open my subscriptions', href: '/motiv/account', signedIn: true },
+  subscriptions: { prompt: 'Want to open your subscriptions?', label: 'Open my subscriptions', href: '/account#subscriptions', signedIn: true },
   'request-call': { prompt: 'Want us to call you?', label: 'Request a call', href: '/contact?topic=Call', form: 'call' },
 };
 

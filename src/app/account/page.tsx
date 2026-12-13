@@ -1,96 +1,159 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { MOTIV_DOWNLOAD_URL } from '@/content/products';
+import { Laptop } from 'lucide-react';
 import { DetailHeader, Container } from '@/components';
-import { requireAccount } from '@/lib/server/session';
-import { avatarUrl } from '@/lib/server/avatars';
-import { getProfile } from '@/lib/server/profile';
-import { changeStatus, describeChange, emailChangesFor, STATUS_LABEL } from '@/lib/server/email-changes';
-import { initials } from '@/lib/initials';
-import ProfileCard from './ProfileCard';
-import RefreshMe from './RefreshMe';
+import { fmtDate, planLabel, statusLabel, subscriptionsFor } from '@/lib/server/queries';
+import { REVOKE_CUSTOMER_TEXT, type RevokeCategory } from '@/lib/server/revocation';
+import { isAdmin, requireAccount } from '@/lib/server/session';
+import { removeDevice } from './actions';
+import KitsSection from './KitsSection';
 
-export const metadata = { title: 'Your profile', robots: { index: false } };
+export const metadata = { title: 'Your account', robots: { index: false } };
 
-const emailMessages: Record<string, [string, boolean]> = {
-  approve: ['We emailed your default address to approve this change. Open that link within 15 minutes.', true],
-  sent: ['Check that inbox for a confirmation link. The address is added when you open it.', true],
-  added: ['Email address added.', true],
-  done: ['Email address added.', true],
-  default: ['Default email updated.', true],
-  removed: ['Email address removed.', true],
-  taken: ['That email is already used by another account.', false],
-  invalid: ['Enter a valid email address.', false],
-  same: ['That address is already on your profile.', false],
-  limit: ['Too many requests. Try again in an hour.', false],
-  failed: ['We could not send the email. Please try again shortly.', false],
-  expired: ['That link is no longer used. Start the change again below.', false],
+const claimMessages: Record<string, string> = {
+  sent: 'Check that inbox for a confirmation link.',
+  done: 'Email added. Purchases made with it now show below.',
+  invalid: 'Enter a valid email address.',
+  failed: 'We could not send the email. Please try again shortly.',
 };
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ saved?: string; email?: string; edit?: string; data?: string }> }) {
+/**
+ * Your account (#180): what this person bought. Motiv Pro and Emruz Suite subscriptions with their computers,
+ * the kits, billing, and purchases made with another email. Everything about the person (sign-in, email
+ * addresses, connected apps, data) is on /profile.
+ */
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ claim?: string; removed?: string }> }) {
   const sp = await searchParams;
-  const a = await requireAccount('/account');
-  const profile = await getProfile(a.id);
-  if (!profile) notFound();
-  const e = sp.email && Object.hasOwn(emailMessages, sp.email) ? emailMessages[sp.email] : null;
-  const [latest] = await emailChangesFor(a.id, 1);
-  const pending = latest && ['awaiting_approval', 'awaiting_confirmation'].includes(changeStatus(latest)) ? latest : null;
-  const message = e ? { text: e[0], ok: e[1] } : sp.saved ? { text: 'Profile saved.', ok: true } : null;
+  const account = await requireAccount('/account');
+  const subs = await subscriptionsFor({ accountId: account.id });
 
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Your profile' }]}
-        title="Your profile"
-        summary="Your contact details. Emruz uses them when we work together."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Your account' }]}
+        title="Your account"
+        summary={`What you bought with Emruz: subscriptions, computers, kits and billing. Signed in as ${account.email}.`}
+        sections={[
+          { label: 'Subscriptions', href: '#subscriptions' },
+          { label: 'Emruz kits', href: '#kits' },
+          { label: 'Find a purchase', href: '#claim' },
+        ]}
       />
-      <section className="py-10 bg-surface min-h-[60vh]">
+
+      <section id="subscriptions" className="py-10 md:py-12 scroll-mt-20">
         <Container>
-          <RefreshMe when={sp.saved || sp.email || sp.edit} />
-          <div className="max-w-3xl space-y-6">
-            {a.impersonatedBy && (
-              <p className="p-3 rounded-lg bg-warning-surface border border-warning-line text-sm text-warning-strong">
-                You are viewing as this user. Switch back to edit a profile.
-              </p>
-            )}
-            {pending && (
-              <p role="status" className="p-3 rounded-lg bg-surface-tint border border-primary-soft text-sm text-body">
-                Pending change: {describeChange(pending.action, pending.email).replace(' your Emruz account', ' your account')}.{' '}
-                {STATUS_LABEL[changeStatus(pending)]}.
-              </p>
-            )}
-            <ProfileCard
-              profile={profile}
-              photo={avatarUrl(a)}
-              initials={initials(a)}
-              startEditing={sp.edit === '1'}
-              message={message}
-              locked={!!a.impersonatedBy}
-            />
-            {!a.impersonatedBy && (
-              <div className="rounded-xl border border-line bg-page p-6">
-                <h2 className="text-lg font-semibold text-heading">Your data</h2>
-                {sp.data === 'limit' && (
-                  <p role="alert" className="mt-2 text-sm text-danger-strong">Too many downloads. Try again in an hour.</p>
-                )}
-                <p className="mt-1 text-sm text-body">
-                  Download a copy of what Emruz holds about you, or ask us to delete your account. Both ask you to sign in
-                  again if it&apos;s been more than an hour.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <a href="/account/export" className="rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface">
-                    Download my data
-                  </a>
-                  <Link href="/account/delete" className="rounded-lg border border-danger-line px-4 py-2 text-sm font-semibold text-danger-strong hover:bg-danger-surface">
-                    Request account deletion
-                  </Link>
-                </div>
-              </div>
-            )}
-            <p className="text-sm text-body">
-              Sign-in methods and subscriptions are on{' '}
-              <Link href="/motiv/account" className="text-primary font-semibold hover:underline">your account page</Link>.
+          <h2 className="text-2xl font-bold text-heading mb-4">Subscriptions</h2>
+          {sp.removed && <p className="mb-4 text-sm text-success-strong">Computer removed. That seat is free.</p>}
+          {subs.length === 0 ? (
+            <p className="text-body">
+              No Motiv subscriptions on this account yet.{' '}
+              <Link href="/motiv#plans" className="text-primary font-semibold">See plans</Link> or{' '}
+              <a href="#claim" className="text-primary font-semibold">find a purchase made with another email</a>.
             </p>
-          </div>
+          ) : (
+            <div className="space-y-6">
+              {subs.map((s) => (
+                <article key={s.id} className={`rounded-xl border border-line p-5 md:p-6 ${s.usable ? 'bg-page' : 'bg-surface-strong'}`}>
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                    <div>
+                      <h3 className="text-xl font-bold text-heading">
+                        {s.edition === 'suite' ? 'Emruz Suite (Motiv Pro and Motiv Brain)' : 'Motiv Pro'} · {planLabel[s.plan]}
+                        {s.complimentary && <span className="ml-2 text-xs font-semibold text-primary bg-surface-tint px-2 py-0.5 rounded-full">Complimentary</span>}
+                      </h3>
+                      <p className={`text-sm mt-1 ${s.usable ? 'text-body' : 'text-danger-strong'}`}>{statusLabel(s)}</p>
+                      {s.status === 'revoked' && s.revoke_category && (
+                        <p className="text-sm mt-1 text-body">{REVOKE_CUSTOMER_TEXT[s.revoke_category as RevokeCategory] ?? 'Ended.'}</p>
+                      )}
+                      <p className="mt-3 text-sm text-muted">Subscription ID</p>
+                      <p className="font-mono text-lg text-heading select-all">{s.subscription_id}</p>
+                    </div>
+                    {s.stripe_customer_id && (
+                      <form action="/api/motiv/portal" method="post">
+                        <input type="hidden" name="subscription" value={s.id} />
+                        <button className="px-4 py-2 rounded-lg font-semibold border border-input text-heading hover:bg-surface whitespace-nowrap">
+                          Billing &amp; receipts
+                        </button>
+                      </form>
+                    )}
+                  </div>
+
+                  <h4 className="mt-6 text-sm font-semibold uppercase tracking-wider text-muted">
+                    Computers ({s.devices.length} of {s.seats})
+                  </h4>
+                  {s.devices.length === 0 ? (
+                    <p className="mt-2 text-sm text-body">
+                      None yet. In Motiv, open Settings &gt; License and choose Register this computer.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 divide-y divide-line">
+                      {s.devices.map((d) => (
+                        <li key={d.device_id} className="flex items-center justify-between gap-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <Laptop className="w-5 h-5 text-muted" />
+                            <div>
+                              <p className="font-medium text-heading">{d.device_name || 'Unnamed computer'}</p>
+                              <p className="text-xs text-muted">
+                                {[d.os, d.app_version && `Motiv ${d.app_version}`, d.last_checkin && `last seen ${fmtDate(d.last_checkin)}`]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            </div>
+                          </div>
+                          <form action={removeDevice}>
+                            <input type="hidden" name="subscription" value={s.id} />
+                            <input type="hidden" name="device" value={d.device_id} />
+                            <button className="text-sm font-semibold text-danger-strong hover:text-danger-strong">Remove</button>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="mt-6 text-sm text-muted">
+            <Link href={MOTIV_DOWNLOAD_URL} className="text-primary font-semibold">Download Motiv</Link> for macOS, Windows or Linux. Questions? <Link href="/contact?topic=motiv" className="text-primary">Contact us</Link>.
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            Sign-in methods, email addresses, connected apps and your data are on{' '}
+            <Link href="/profile" className="text-primary font-semibold">your profile</Link>.
+            {isAdmin(account) && (
+              <>
+                {' '}
+                <Link href="/admin/motiv" className="text-primary font-semibold">Motiv admin →</Link>
+              </>
+            )}
+          </p>
+        </Container>
+      </section>
+
+      <KitsSection accountId={account.id} readOnly={!!account.impersonatedBy} />
+
+      <section id="claim" className="py-10 md:py-12 scroll-mt-20">
+        <Container>
+          <h2 className="text-2xl font-bold text-heading mb-2">Find a purchase made with another email</h2>
+          <p className="text-body mb-4 max-w-2xl">
+            If you bought Motiv with a different address (for example, you sign in with Apple&apos;s Hide My Email), enter it
+            here. We&apos;ll send a link to that address; opening it adds the email and its purchases to this account.
+          </p>
+          {sp.claim && <p className="mb-4 text-sm font-semibold text-heading">{claimMessages[sp.claim]}</p>}
+          <form action="/auth/email" method="post" className="flex flex-col sm:flex-row gap-3 max-w-xl">
+            <input type="hidden" name="purpose" value="claim" />
+            <input type="hidden" name="next" value="/account" />
+            <label htmlFor="claim-email" className="sr-only">Purchase email</label>
+            <input
+              id="claim-email"
+              name="email"
+              type="email"
+              required
+              placeholder="purchase@example.com"
+              className="flex-1 px-4 py-3 border border-input rounded-lg focus:border-primary focus:ring-2 focus:ring-primary-soft"
+            />
+            <button className="bg-primary text-on-primary px-5 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap">
+              Send link
+            </button>
+          </form>
         </Container>
       </section>
     </>

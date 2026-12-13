@@ -11,10 +11,10 @@ const c = core.renewalConsent('month', 'https://emruz.test');
 assert.deepEqual(c.consent_collection, { terms_of_service: 'required' }, 'a box the buyer must tick');
 assert.match(c.termsAcceptance.message, /renews automatically every month at the price shown, plus any tax, until I cancel/);
 assert.match(c.termsAcceptance.message, /\[terms of service\]\(https:\/\/emruz\.test\/terms\)/);
-assert.match(c.termsAcceptance.message, /cancel any time from my account at https:\/\/emruz\.test\/motiv\/account/);
+assert.match(c.termsAcceptance.message, /cancel any time from my account at https:\/\/emruz\.test\/account\./);
 assert.ok(c.termsAcceptance.message.length <= 1200, "within Stripe's custom text limit");
 assert.match(core.renewalConsent('year', 'https://emruz.test').termsAcceptance.message, /every year/);
-assert.match(core.renewalLine('year', 'https://emruz.test'), /renews automatically every year until you cancel\. Cancel any time from your account at https:\/\/emruz\.test\/motiv\/account/);
+assert.match(core.renewalLine('year', 'https://emruz.test'), /renews automatically every year until you cancel\. Cancel any time from your account at https:\/\/emruz\.test\/account;/);
 
 // Every subscription checkout asks for it; one-time and lifetime payments don't renew, so they don't
 for (const f of ['src/app/api/motiv/checkout/route.ts', 'src/app/api/kits/checkout/route.ts', 'src/app/api/suite/checkout/route.ts']) {

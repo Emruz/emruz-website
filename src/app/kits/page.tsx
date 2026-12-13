@@ -197,7 +197,7 @@ function OfferCard({
       <div className={`mt-auto pt-6 space-y-4 ${split ? 'md:mt-0 md:pt-0 md:self-center' : ''}`}>
         {owned ? (
           <p role="status" className="rounded-lg bg-success-surface text-success-strong text-sm font-semibold px-4 py-3">
-            You have the latest release. <Link href="/motiv/account#kits" className="underline">See your kits</Link>
+            You have the latest release. <Link href="/account#kits" className="underline">See your kits</Link>
           </p>
         ) : (
           <>
@@ -341,7 +341,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           <h2 className="text-2xl md:text-3xl font-bold text-heading">Connect your app</h2>
           <p className="mt-2 mb-6 text-body">
             {account ? (
-              <>You&apos;re signed in. Use the same account when your app asks. <Link href="/motiv/account#kits" className="font-semibold text-primary underline">See your kits</Link></>
+              <>You&apos;re signed in. Use the same account when your app asks. <Link href="/account#kits" className="font-semibold text-primary underline">See your kits</Link></>
             ) : (
               <>You need a free Emruz account. <Link href={signInHref('/kits#connect')} className="font-semibold text-primary underline">Sign in or create one</Link>, then follow the steps for your app.</>
             )}
@@ -429,7 +429,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">Can I move from one kit to the {KIT_PASS_NAME}?</dt>
               <dd className="mt-1 text-body">
-                If you subscribe, switch plans from <Link href="/motiv/account#kits" className="underline">your account</Link>: you pay or are
+                If you subscribe, switch plans from <Link href="/account#kits" className="underline">your account</Link>: you pay or are
                 credited the difference for the rest of the period. A one-time kit purchase doesn&apos;t count toward the Kit Pass, which is
                 bought at its full price.
               </dd>

@@ -33,7 +33,7 @@ export default async function PrivacyRequestPage({ searchParams }: { searchParam
           <div className="max-w-2xl space-y-6">
             <p className="text-sm text-body">
               Have an account?{' '}
-              <Link href="/account" className="font-semibold text-primary hover:underline">Your profile</Link> lets you download
+              <Link href="/profile#data" className="font-semibold text-primary hover:underline">Your profile</Link> lets you download
               your data straight away, or ask us to delete your account.
             </p>
             {sp.sent ? (

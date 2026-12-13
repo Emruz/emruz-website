@@ -14,8 +14,8 @@ const errors: Record<string, string> = {
 
 export default async function DeleteAccountPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const sp = await searchParams;
-  const a = await requireAccount('/account/delete');
-  requireRecentSignIn(a, '/account/delete');
+  const a = await requireAccount('/profile/delete');
+  requireRecentSignIn(a, '/profile/delete');
   const error = sp.error ? errors[sp.error] : null;
   const [pending] = await db()<{ due_at: Date | null }[]>`select due_at from privacy_requests
     where account_id = ${a.id} and kind = 'delete' and status in ('open', 'in_progress') order by created_at desc limit 1`;
@@ -25,7 +25,7 @@ export default async function DeleteAccountPage({ searchParams }: { searchParams
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Your profile', href: '/account' }, { label: 'Delete account' }]}
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Your profile', href: '/profile' }, { label: 'Delete account' }]}
         title="Delete your account"
         summary="Ask us to remove your Emruz account and the personal data that goes with it."
       />
@@ -62,7 +62,7 @@ export default async function DeleteAccountPage({ searchParams }: { searchParams
                   </ul>
                   <p className="text-sm">
                     Want a copy first?{' '}
-                    <a href="/account/export" className="font-semibold text-primary hover:underline">Download your data</a>.
+                    <a href="/profile/export" className="font-semibold text-primary hover:underline">Download your data</a>.
                   </p>
                 </div>
                 <form action={requestAccountDeletion} className="rounded-xl border border-danger-line bg-page p-6 space-y-4">
@@ -79,7 +79,7 @@ export default async function DeleteAccountPage({ searchParams }: { searchParams
                     <button className="rounded-lg bg-danger px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-danger-strong">
                       Request deletion
                     </button>
-                    <Link href="/account" className="rounded-lg border border-input px-5 py-2.5 text-sm font-semibold text-heading hover:bg-surface">
+                    <Link href="/profile" className="rounded-lg border border-input px-5 py-2.5 text-sm font-semibold text-heading hover:bg-surface">
                       Cancel
                     </Link>
                   </div>

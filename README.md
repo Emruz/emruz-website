@@ -56,6 +56,8 @@ Every email is logged by kind on `/admin/email`, low-priority email stops at the
 
 ## Site settings
 
+Signed-in pages (#180, live after `npm run ship` merges the batch): `/profile` is about the person (name and photo, email addresses, sign-in methods, connected apps, export at `/profile/export`, delete at `/profile/delete`); `/account` is what they bought (Motiv Pro and Emruz Suite subscriptions with computers, kits, billing, finding a purchase made with another email). `/motiv/account` only redirects to `/account` for installed Motiv builds until Emruz/motiv#118 ships.
+
 Public pages read settings, places sold, offers, updates and insights from snapshots in Netlify Blobs, and the launch job reads a flag there, so the database can sleep between visits (#179, live after `npm run ship` merges the batch). See `docs/database-sleep.md`.
 
 Sales switches, lease length, seats, the kits release hold, contact and alert addresses and the idle sign-out period for admin, workbench and partner pages (#177, live after `npm run ship` merges the batch) are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).

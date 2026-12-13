@@ -117,7 +117,7 @@ export default async function ActivatePage({
                     <p className="font-semibold">No active Motiv subscription on this account.</p>
                     <p className="text-sm mt-1">
                       <Link href="/motiv#plans" className="underline">Get Pro</Link>, or if you bought with a different email,{' '}
-                      <Link href="/motiv/account" className="underline">add that email to your account</Link>. The code stays valid
+                      <Link href="/account#claim" className="underline">add that email to your account</Link>. The code stays valid
                       for a few minutes.
                     </p>
                   </div>

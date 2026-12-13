@@ -27,7 +27,7 @@ export default function SuiteThanksPage() {
             </li>
           </ol>
           <Link
-            href="/motiv/account"
+            href="/account"
             className="mt-6 inline-block bg-primary text-on-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary-hover transition-colors"
           >
             Go to your account

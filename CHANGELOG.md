@@ -4,6 +4,10 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYY.MM.#: the two-digit year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YY.M.# because npm versions can't have leading zeros). Before `npm run ship`, add a `## vYY.MM.#` section here for that number; ship stops if it is missing.
 
+## v26.12.13
+
+- Home page UX fixes (#181), from the 12 December review: the FAQ starts with "Can I start for free?"; the footer's consulting, Managed Security and Individual Services columns (17 links, 11 of them acronyms) become one Services column (All services, Assessments, Managed Security), the old Resources column is now Products (Motiv, Kits, Emruz Suite), and Insights is listed once; FAQ rows, the For businesses links and "Motiv privacy details" are at least 44px tall on phones. `product/ux/intent/home.md` now names Try Motiv free as the primary action, with a testable first screen and installer downloads from GitHub releases as the success measure (baseline reading in `product/ux/reviews/home/downloads-2026-12-12.json`). `tests/home-ux.test.mts` checks it.
+
 ## v26.12.12
 
 - Account and profile (#180): `/profile` holds everything about the person: name and photo, email addresses, sign-in methods, connected apps (kits) and your data (export at `/profile/export`, deletion at `/profile/delete`). `/account` holds everything bought: Motiv Pro and Emruz Suite subscriptions with their computers, the kits with billing, and finding a purchase made with another email. Nothing lives under `/motiv/account` any more: every link moved (account menu, renewal consent and emails, the Stripe billing portal return, the license `manage_url` sent to Motiv, the kits connected-app message, the Ask Emruz subscriptions action, robots). `/motiv/account` redirects to `/account` only for installed Motiv builds until Emruz/motiv#118 ships. The account menu lists Your profile and Your account, with no anchor items. `tests/account-profile.test.mts` checks it.

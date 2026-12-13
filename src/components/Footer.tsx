@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import Logo from './Logo';
 
+/** Footer (#181): Products lists Emruz's own software; Services has three links (all services, assessments,
+ *  managed security) in place of the consulting, managed security and individual services columns. */
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -11,35 +13,15 @@ export default function Footer() {
       { label: 'Insights', href: '/insights' },
       { label: 'Contact', href: '/contact' },
     ],
-    services: [
-      { label: 'vCISO & Leadership', href: '/services/vciso' },
-      { label: 'Security & Compliance', href: '/services/security' },
-      { label: 'Cloud Strategy', href: '/services/cloud' },
-      { label: 'GRC Program', href: '/services/grc' },
-      { label: 'Data Science', href: '/services/data-science' },
-      { label: 'AI Advisory', href: '/services/ai' },
-    ],
     products: [
-      { label: 'EDR', href: '/products/edr' },
-      { label: 'MDR', href: '/products/mdr' },
-      { label: 'XDR', href: '/products/xdr' },
-      { label: 'ΔDR', href: '/products/ddr' },
-      { label: 'Compare editions', href: '/products/compare' },
-    ],
-    addOns: [
-      { label: 'SPM', href: '/products/spm' },
-      { label: 'ZTI', href: '/products/zti' },
-      { label: 'ZTNA', href: '/products/ztna' },
-      { label: 'PSAT', href: '/products/psa' },
-      { label: 'DRM', href: '/products/drm' },
-      { label: 'DSB', href: '/products/dsb' },
-    ],
-    resources: [
       { label: 'Motiv', href: '/motiv' },
       { label: 'Kits', href: '/kits' },
       { label: 'Emruz Suite', href: '/suite' },
+    ],
+    services: [
+      { label: 'All services', href: '/services' },
       { label: 'Assessments', href: '/assessments' },
-      { label: 'Insights', href: '/insights' },
+      { label: 'Managed Security', href: '/products/compare' },
     ],
     legal: [
       { label: 'Privacy', href: '/privacy' },
@@ -55,7 +37,7 @@ export default function Footer() {
     <footer className="bg-dark text-on-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Footer Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-8 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Logo className="inline-block mb-4 text-[2.8125rem] text-on-dark" />
@@ -81,11 +63,11 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Services */}
+          {/* Products: Emruz's own software only; managed security is a service (#181) */}
           <div>
-            <h3 className="font-semibold mb-4">Services</h3>
+            <h3 className="font-semibold mb-4">Products</h3>
             <ul className="space-y-2">
-              {sections.services.map((item) => (
+              {sections.products.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -98,45 +80,11 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Managed security and individual services */}
-          <div className="col-span-2 grid grid-cols-2 gap-8">
-            <div>
-              <h3 className="font-semibold mb-4">Managed Security</h3>
-              <ul className="space-y-2">
-                {sections.products.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                    href={item.href}
-                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
-                  >
-                    {item.label}
-                  </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-4">Individual Services</h3>
-              <ul className="space-y-2">
-                {sections.addOns.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                    href={item.href}
-                    className="text-on-dark-muted hover:text-on-dark transition-colors text-sm"
-                  >
-                    {item.label}
-                  </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Resources */}
+          {/* Services: consulting, assessments and managed security resold from WhiteDog Cyber (#181) */}
           <div>
-            <h3 className="font-semibold mb-4">Resources</h3>
+            <h3 className="font-semibold mb-4">Services</h3>
             <ul className="space-y-2">
-              {sections.resources.map((item) => (
+              {sections.services.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

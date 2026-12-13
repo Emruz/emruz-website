@@ -7,6 +7,7 @@ import { siteSettings } from '@/lib/server/settings';
 
 // Home, software first (#113, panel product/ux/panel/home-layout, option A): what Emruz makes,
 // how they connect (#141: right under the hero), the three products, privacy, then one row for businesses and a short FAQ.
+// Phone tap targets (#181): FAQ rows, For businesses links and Motiv privacy details are at least 44px tall (min-h-11).
 
 export const metadata = {
   title: { absolute: 'Emruz | Private meeting notes and Claude skills' },
@@ -29,14 +30,15 @@ const business = [
   { label: 'Managed security', href: '/products/compare' },
 ];
 
+/** FAQ (#181): "Can I start for free?" first, because it answers the hero's one action. */
 const faq = [
-  {
-    q: 'Do I need all three products?',
-    a: 'No. Motiv and the kits each work on their own, and Motiv Brain will too. Connecting Motiv meetings and the kits to Motiv Brain is planned.',
-  },
   {
     q: 'Can I start for free?',
     a: 'Yes. Motiv has a free version, and the Free Kit, 2 to 3 skills from every Emruz kit, works with any Emruz account.',
+  },
+  {
+    q: 'Do I need all three products?',
+    a: 'No. Motiv and the kits each work on their own, and Motiv Brain will too. Connecting Motiv meetings and the kits to Motiv Brain is planned.',
   },
   { q: 'When is Motiv Brain available?', a: "It isn't available yet. Join the waiting list on the Motiv Brain page and we'll email you when it is." },
 ];
@@ -45,7 +47,7 @@ export default async function Home() {
   const { motivLeaseDays } = await siteSettings();
   /** Approved Motiv privacy claims, word for word from the Motiv page. */
   const privacy = motivPrivacy(motivLeaseDays).slice(0, 3);
-  const questions = [faq[0], { q: 'Where does my meeting audio go?', a: privacy[0].description }, ...faq.slice(1)];
+  const questions = [faq[0], faq[1], { q: 'Where does my meeting audio go?', a: privacy[0].description }, ...faq.slice(2)];
   return (
     <>
       {/* Hero: one filled button, Try Motiv free, with the price under it (#141) */}
@@ -150,7 +152,7 @@ export default async function Home() {
               </div>
             ))}
           </dl>
-          <Link href="/motiv#privacy" className="mt-6 inline-block font-semibold text-primary hover:text-primary-hover">
+          <Link href="/motiv#privacy" className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary hover:text-primary-hover">
             Motiv privacy details <span aria-hidden="true">→</span>
           </Link>
         </Container>
@@ -164,10 +166,10 @@ export default async function Home() {
               <h2 id="business-heading" className="text-2xl font-bold text-heading">For businesses</h2>
               <p className="mt-1 text-body">Consulting on security, cloud and AI, plus assessments and managed security.</p>
             </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <ul className="flex flex-wrap gap-x-6">
               {business.map((b) => (
                 <li key={b.href}>
-                  <Link href={b.href} className="font-semibold text-primary hover:text-primary-hover">
+                  <Link href={b.href} className="inline-flex min-h-11 items-center font-semibold text-primary hover:text-primary-hover">
                     {b.label} <span aria-hidden="true">→</span>
                   </Link>
                 </li>
@@ -183,9 +185,9 @@ export default async function Home() {
           <h2 id="faq-heading" className="text-2xl md:text-3xl font-bold text-heading">Questions</h2>
           <div className="mt-6 divide-y divide-line rounded-xl border border-line">
             {questions.map((item) => (
-              <details key={item.q} className="group px-5 py-4">
-                <summary className="cursor-pointer font-semibold text-heading">{item.q}</summary>
-                <p className="mt-2 text-body">{item.a}</p>
+              <details key={item.q} className="group px-5 py-1.5">
+                <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-heading">{item.q}</summary>
+                <p className="pb-2.5 text-body">{item.a}</p>
               </details>
             ))}
           </div>

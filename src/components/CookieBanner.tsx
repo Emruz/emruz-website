@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import { chooseCookies } from '@/app/cookies/actions';
 import { currentConsent } from '@/lib/server/privacy';
 
@@ -17,7 +18,7 @@ export default async function CookieBanner() {
       >
         <p className="text-sm text-body sm:flex-1">
           We use necessary cookies to keep you signed in and remember this choice. With your permission we&apos;d also
-          use an improvement cookie to link the questions you ask in the Questions chat from this browser. No third
+          use an improvement cookie to link the questions you ask in the {ASSISTANT_NAME} chat from this browser. No third
           parties.{' '}
           <Link href="/cookies" className="font-semibold text-primary hover:underline">Cookie settings</Link>
         </p>

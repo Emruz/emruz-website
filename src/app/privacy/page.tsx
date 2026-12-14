@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT, WHITEDOG_LEGAL_URL } from '@/components/LegalPage';
 
 export const metadata = {
@@ -128,7 +129,7 @@ export default function PrivacyPage() {
 
       <h3>When you chat with us</h3>
       <p>
-        If you use the Questions chat on emruz.com, we store each question, the answer it gave, whether you rated
+        If you use the {ASSISTANT_NAME} chat on emruz.com, we store each question, the answer it gave, whether you rated
         it helpful, and which links or suggested steps you followed, to answer you and improve our answers. When you
         are signed in we link these to your account, and if you leave your email in the chat, to that email. We link
         the questions you ask from the same browser with a random ID only if you allow improvement cookies;
@@ -220,7 +221,7 @@ export default function PrivacyPage() {
       <p>
         All our cookies are first-party: set by emruz.com and read only by emruz.com. There are two kinds.
         <strong> Necessary</strong> cookies are always on, because the site can&apos;t work without them.
-        <strong> Improvement</strong> cookies link the questions you ask in the Questions chat from this browser, and
+        <strong> Improvement</strong> cookies link the questions you ask in the {ASSISTANT_NAME} chat from this browser, and
         are off unless you turn them on. We don&apos;t run site analytics. On your first visit we ask which you
         allow, and you can change your choice any time in <Link href="/cookies">Cookie settings</Link>, linked at
         the bottom of every page. If your browser sends a Global Privacy Control signal, we treat it as a choice to keep improvement cookies off. We
@@ -240,7 +241,7 @@ export default function PrivacyPage() {
           <tr><td>emruz_oauth_…</td><td>Necessary</td><td>Protects a Microsoft, Google or Apple sign-in while it is in progress</td><td>10 minutes</td></tr>
           <tr><td>emruz_admin_session</td><td>Necessary</td><td>Emruz administrators only, while viewing an account to give support</td><td>Up to 30 days, or until they switch back</td></tr>
           <tr><td>emruz_consent</td><td>Necessary</td><td>Remembers your cookie choice</td><td>12 months</td></tr>
-          <tr><td>emruz_chat</td><td>Improvement</td><td>A random ID that links the questions you ask in the Questions chat from this browser. Set only with your permission</td><td>30 days</td></tr>
+          <tr><td>emruz_chat</td><td>Improvement</td><td>A random ID that links the questions you ask in the {ASSISTANT_NAME} chat from this browser. Set only with your permission</td><td>30 days</td></tr>
         </tbody>
       </table>
 

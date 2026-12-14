@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import { DetailHeader, Container } from '@/components';
 import { currentConsent } from '@/lib/server/privacy';
 import { chooseCookies } from './actions';
@@ -40,7 +41,7 @@ export default async function CookieSettingsPage() {
                   <span>
                     <span className="block font-semibold text-heading">Improvement</span>
                     <span className="block text-sm text-body">
-                      Link the questions you ask in the Questions chat from this browser. Off unless you turn it on.
+                      Link the questions you ask in the {ASSISTANT_NAME} chat from this browser. Off unless you turn it on.
                     </span>
                   </span>
                 </label>

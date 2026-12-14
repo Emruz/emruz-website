@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const flat = (s: string) => s.replace(/\s+/g, ' ');
-const PHRASE = 'the questions you ask in the Questions chat from this browser';
+const PHRASE = 'the questions you ask in the {ASSISTANT_NAME} chat from this browser';
 
 const texts = {
   banner: flat(read('src/components/CookieBanner.tsx')),

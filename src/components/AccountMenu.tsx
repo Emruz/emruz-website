@@ -7,6 +7,7 @@ import { signInHref } from '@/lib/signin-next';
 import { ChevronDown, LogIn } from 'lucide-react';
 import { initials } from '@/lib/initials';
 import MenuPanel from './MenuPanel';
+import { ASSISTANT_NAME } from '@/lib/brand';
 
 export { initials };
 
@@ -104,7 +105,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
     { label: 'Email', href: '/admin/email', description: 'Emails sent per day by kind, and the daily budget' },
     { label: 'Knowledge base', href: '/admin/faq', description: 'What the chat and the apps answer, and what people asked' },
-    { label: 'Chat leads', href: '/admin/leads', description: 'Details and call requests from the Questions chat' },
+    { label: 'Chat leads', href: '/admin/leads', description: `Details and call requests from the ${ASSISTANT_NAME} chat` },
     { label: 'Chat customers', href: '/admin/chat', description: 'Organizations that run the chat, their usage, and suspend' },
     { label: 'Ask Emruz', href: '/admin/ask', description: 'Support questions sent from the apps' },
     { label: 'Privacy', href: '/admin/privacy', description: 'Data requests and deletions' },

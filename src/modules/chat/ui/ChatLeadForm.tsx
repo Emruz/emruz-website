@@ -6,7 +6,7 @@ import SaveBar from './SaveBar';
 import { chatHeaders, useEmbed } from './embed';
 
 /**
- * Leave your details, or ask for a call, from the Questions chat (#96). Nothing reaches the
+ * Leave your details, or ask for a call, from the chat (#96). Nothing reaches the
  * team until the visitor confirms by the emailed link. Mirrors LEAD_TOPICS and CALL_WINDOWS
  * in ../core.ts, which the server checks.
  */

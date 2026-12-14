@@ -34,7 +34,7 @@ export const digestIsEmpty = (d: DigestData) => d.questions === 0 && d.asks === 
 
 export function digestEmail(d: DigestData, siteUrl: string): { subject: string; text: string } {
   const lines = [
-    `The Questions chat, last ${DIGEST_DAYS} days:`,
+    `The chat, last ${DIGEST_DAYS} days:`,
     '',
     `${d.questions} questions, ${d.answered} answered, ${d.unanswered} not answered.`,
     `${d.ratedUp} rated helpful, ${d.ratedDown} not helpful.`,

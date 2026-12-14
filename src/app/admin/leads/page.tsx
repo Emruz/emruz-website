@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import LiveSearch from '@/components/LiveSearch';
 import { DetailHeader, Container } from '@/components';
 import { CALL_WINDOWS, LEAD_TOPICS, type CallSlot } from '@/modules/chat';
@@ -41,7 +42,7 @@ export default async function ChatLeadsPage() {
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Admin', href: '/admin/motiv' }, { label: 'Chat leads' }]}
         title="Chat leads"
-        summary="Details left in the Questions chat and call requests. Each is emailed to sales or support once the visitor confirms their email."
+        summary={`Details left in the ${ASSISTANT_NAME} chat and call requests. Each is emailed to sales or support once the visitor confirms their email.`}
       />
       <section className="py-8">
         <Container>

@@ -1,6 +1,6 @@
 # Chat module
 
-The Questions chat, the knowledge base (emruz-kb versions and `/api/kb/v1`) and Ask Emruz are one module in `src/modules/chat` (#99). emruz.com is its first host. The module can move to another Next.js site, or serve other sites through an embed.
+The chat (emruz.com names it from emruz-brand), the knowledge base (emruz-kb versions and `/api/kb/v1`) and Ask Emruz are one module in `src/modules/chat` (#99). emruz.com is its first host. The module can move to another Next.js site, or serve other sites through an embed.
 
 ## Layout
 

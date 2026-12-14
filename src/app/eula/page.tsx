@@ -16,7 +16,7 @@ export default function EulaPage() {
     <LegalPage
       title="License agreement"
       summary="The end user license agreement (EULA) for Emruz products, with a section for each product."
-      updated="13 December 2026"
+      updated="14 December 2026"
       path="/eula"
       sections
     >
@@ -26,7 +26,8 @@ export default function EulaPage() {
         <a href="#shared">terms for every product</a> follow them. By installing or using a product you agree to this
         agreement, including that product&apos;s section. If you use a product for an organization, you agree on its
         behalf. Buying and managing a subscription or license is also covered by the{' '}
-        <Link href="/terms">terms of service</Link>.
+        <Link href="/terms">terms of service</Link>. If this agreement and the terms of service differ, the terms of
+        service apply.
       </p>
 
       <h2 id="motiv">Motiv</h2>
@@ -129,8 +130,7 @@ export default function EulaPage() {
       <p>
         Emruz kits are sets of skills for AI apps, served from the emruz.com kits server to the apps you connect with
         your Emruz account. Buying, refunds, the limit on connected apps and what happens if the kits end are in the{' '}
-        <Link href="/terms#kits">kits terms</Link> of the terms of service. Where this section and those terms differ
-        about a purchase, the terms of service apply.
+        <Link href="/terms#kits">kits terms</Link> of the terms of service.
       </p>
       <ul>
         <li>
@@ -187,8 +187,9 @@ export default function EulaPage() {
       <h3>Limitation of liability</h3>
       <p>
         To the extent the law allows, the publisher isn&apos;t liable for indirect, incidental, special or
-        consequential damages, or for lost data, profits or business. Total liability is limited to the amount you paid
-        for the product in the 12 months before the claim, or $50 if you paid nothing.
+        consequential damages, or for lost data, profits or business. Total liability is limited to the total amount you
+        paid us in the 6 months before the claim. Some places don&apos;t allow these limits, so they may not all apply
+        to you.
       </p>
 
       <h3>Termination</h3>
@@ -206,7 +207,8 @@ export default function EulaPage() {
       <h3>Law</h3>
       <p>
         This agreement is governed by the laws of the State of California, USA, with disputes resolved in the courts of
-        Santa Clara County, California. If any part is unenforceable, the rest still applies.
+        Santa Clara County, California. If you are a consumer, you keep the protections the law where you live gives
+        you, and you can bring a claim in the courts there. If any part is unenforceable, the rest still applies.
       </p>
 
       <h3>Contact</h3>

@@ -39,7 +39,8 @@ for (const [doc, file] of Object.entries(docs)) {
   const products = ids.filter((id) => LEGAL_SECTIONS.some((s) => s.id === id));
   assert.deepEqual(products, LEGAL_SECTIONS.map((s) => s.id), `${doc}: one section per product, in order`);
   assert.match(page, /\n      sections\n/, `${doc}: shows the product links`);
-  assert.match(page, /updated="13 December 2026"/, `${doc}: last-updated date`);
+  const updated = doc === 'eula' ? '14 December 2026' : '13 December 2026';
+  assert.match(page, new RegExp(`updated="${updated}"`), `${doc}: last-updated date`);
   // Unreleased products say so
   for (const id of ['chat', 'workbench']) {
     const at = page.indexOf(`<h2 id="${id}"`);
@@ -70,7 +71,17 @@ assert.match(flat(privacy), /We also run the chat on other organizations&apos;/,
 assert.ok(privacy.indexOf('We also run the chat') > privacy.indexOf('<h2 id="chat"'), 'chat text sits in the chat section');
 assert.ok(privacy.indexOf('When you use Ask Emruz') < privacy.indexOf('<h2 id="motiv"'), 'Ask Emruz stays site-wide');
 assert.match(flat(eula), /A lifetime plan doesn&apos;t pause\./);
-assert.match(flat(eula), /Where this section and those terms differ about a purchase, the terms of service apply\./, 'kits: terms of service win on purchases');
+assert.match(flat(eula), /If this agreement and the terms of service differ, the terms of service apply\./, 'eula: terms of service win');
+assert.doesNotMatch(flat(eula), /differ about a purchase/, 'kits: no second precedence line');
+// Liability cap the same in /terms and /eula: 6 months, no floor (owner, 2026-12-14; lawyer question 23)
+const terms = flat(read('src/app/terms/page.tsx'));
+for (const [doc, text] of [['terms', terms], ['eula', flat(eula)]] as const) {
+  assert.match(text, /the total amount you paid us in the 6 months before the claim\./, `${doc}: 6-month cap`);
+  assert.match(text, /Some places don&apos;t allow these limits, so they may not all apply to you\./, `${doc}: limits may not apply`);
+  assert.match(text, /If you are a consumer, you keep the protections the law where you live gives you, and you can bring a claim in the courts there\./, `${doc}: consumer protections`);
+}
+assert.doesNotMatch(flat(eula), /12 months/, 'eula: no 12-month cap');
+assert.doesNotMatch(eula, /\$50/, 'eula: no $50 floor');
 assert.match(flat(eula), /don&apos;t resell, republish or redistribute the skills/, 'kits: no resale or sharing');
 assert.match(flat(eula), /href="\/terms#kits"/);
 assert.match(flat(eula), /href="\/terms#brain"/);

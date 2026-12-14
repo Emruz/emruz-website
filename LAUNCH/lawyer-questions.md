@@ -1,9 +1,10 @@
 # Questions for the lawyer
 
-Collected by /launch-kit. Deduplicated; 2 open items. Not legal advice; send this list to counsel, not the site.
+Collected by /launch-kit. Deduplicated; 3 open items. Not legal advice; send this list to counsel, not the site.
 
 11. Are the marketing claims acceptable as written: "secure and cost-effective from day one" on the home page, and "Premium never expires" on the pricing page?
 16. Partners now run guided self-assessments for their own customers and invite them by email; a partner staff member records the customer's consent on their behalf. Is Emruz a processor for the partner here or a controller, does each partner need a data processing agreement, and is consent recorded by the partner valid?
+23. EU and UK consumers: is a cap on Emruz's total liability at the amount paid in the 6 or 12 months before a claim with no floor, so free use is capped at $0 fair under the UK Consumer Rights Act 2015 s.62 and the EU unfair terms rules, given /terms and /eula already say consumers keep local protections? Research and the cap mismatch fix: LAUNCH/legal-answers.md A1.
 
 ## Closed
 

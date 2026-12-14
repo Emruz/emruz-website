@@ -66,7 +66,8 @@ export const KITS_LAUNCH_DATE = 'kits_launch_date';
 export const settingDef = (key: unknown): SettingDef | undefined => SETTINGS.find((s) => s.key === key);
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
-const REF = /^v(\d{4})\.(\d{1,2})\.(\d{1,4})$/;
+/** Kits release tags: vYY.MM.N, or vYYYY.MM.N for releases before emruz-kits #116 (#185). */
+const REF = /^v(\d{2}|\d{4})\.(\d{1,2})\.(\d{1,4})$/;
 const SEMVER = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/;
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const MAX_EMAILS = 20;
@@ -112,7 +113,7 @@ export function checkSetting(def: SettingDef, raw: unknown): Checked {
       return value.length <= MAX_VALUE ? { ok: true, value } : bad(`the list is too long (${MAX_VALUE} characters at most).`);
     }
     case 'release':
-      return REF.test(v) ? { ok: true, value: v } : bad('enter a release tag like v2026.11.5.');
+      return REF.test(v) ? { ok: true, value: v } : bad(`enter a release tag like ${def.key === 'kb_hold' ? 'v2026.12.1' : 'v26.12.9'}.`);
     case 'version': {
       const m = SEMVER.exec(v.replace(/^v/, ''));
       return m ? { ok: true, value: `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}` } : bad('enter a version like 0.38.0.');

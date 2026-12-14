@@ -2,11 +2,18 @@
 // Pure functions; tests load this file directly.
 import 'server-only';
 
-const REF = /^v(\d{4})\.(\d{1,2})\.(\d{1,4})$/;
+/** Kits release tags: vYY.MM.N since emruz-kits #116, vYYYY.MM.N before (#185). */
+const REF = /^v(\d{2}|\d{4})\.(\d{1,2})\.(\d{1,4})$/;
+/** Year, month and number of a release tag; a two-digit year is 20YY, so v26.12.9 sorts above v2026.12.8. */
+function refParts(ref: string): number[] {
+  const [y, m, n] = REF.exec(ref)!.slice(1).map(Number);
+  return [y < 100 ? 2000 + y : y, m, n];
+}
+
 /** Release tag order, as compareRefs in content-core. */
 function compareRefs(a: string, b: string): number {
-  const x = REF.exec(a)!.slice(1).map(Number);
-  const y = REF.exec(b)!.slice(1).map(Number);
+  const x = refParts(a);
+  const y = refParts(b);
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
   return 0;
 }

@@ -4,6 +4,10 @@ What changed in each release of emruz.com, newest first.
 
 Releases are numbered vYY.MM.#: the two-digit year and month, then the release number in that month. The first release of a month is .1. `npm run bump` sets the next number in package.json (stored as YY.M.# because npm versions can't have leading zeros). Before `npm run ship`, add a `## vYY.MM.#` section here for that number; ship stops if it is missing.
 
+## v26.12.19
+
+- Kits release tags in the new form (#185): emruz.com accepts kits releases tagged vYY.MM.N (emruz-kits #116, next is v26.12.9) as well as the older vYYYY.MM.N. A two-digit year is read as 20YY, so v26.12.9 is newer than v2026.12.8 and the site moves to it; purchases held at an older-form release compare correctly with new-form releases. The release hold on `/admin/settings` accepts both forms (its example is now v26.12.9), and the kits release cycles on `/admin/kits` count both. `tests/kits-short-tags.test.mts`.
+
 ## v26.12.18
 
 - Products overview at `/products` (#186): Motiv, Motiv Brain, Emruz kits, Emruz Suite and Partner Workbench, each with what it does, who it's for, its status and a link to its page. Statuses: Available, Founder reservations open (Motiv Brain and the Suite while their founder offers are open; the Suite shows Available once its sales open) and Not released yet; they follow the same founder offers and sales setting as the product pages, so they change without a deploy. Partner Workbench has its own section (`/products#workbench`), with a link that opens the contact form with the topic Partner Workbench. Wording and statuses from a PM panel the owner approved (`product/pm/panel/products-overview/`).

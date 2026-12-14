@@ -140,11 +140,12 @@ export function isDay(v: unknown): v is string {
   const t = Date.parse(`${v}T00:00:00Z`);
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v;
 }
-const TAG = /^v(\d{4})\.(\d{1,2})\.\d{1,4}$/;
+const TAG = /^v(\d{2}|\d{4})\.(\d{1,2})\.\d{1,4}$/;
 
 /**
  * Release cycles since launch: calendar months after the launch month that have a
- * kits release. Releases are tagged vYYYY.MM.N, so the month comes from the tag.
+ * kits release. Releases are tagged vYY.MM.N (vYYYY.MM.N before emruz-kits #116, #185),
+ * so the month comes from the tag; a two-digit year is 20YY.
  */
 export function releaseCyclesSince(launch: string, tags: string[]): number {
   const l = DAY.exec(launch);
@@ -153,7 +154,10 @@ export function releaseCyclesSince(launch: string, tags: string[]): number {
   const months = new Set<number>();
   for (const t of tags) {
     const m = TAG.exec(t);
-    if (m && Number(m[1]) * 12 + Number(m[2]) > start) months.add(Number(m[1]) * 12 + Number(m[2]));
+    if (!m) continue;
+    const year = Number(m[1]) < 100 ? 2000 + Number(m[1]) : Number(m[1]);
+    const month = year * 12 + Number(m[2]);
+    if (month > start) months.add(month);
   }
   return months.size;
 }

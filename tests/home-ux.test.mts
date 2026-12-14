@@ -28,7 +28,7 @@ for (const href of new Set(footer.match(/href: '[^']+'/g))) {
 
 // Products column lists only Emruz's own software
 const productsCol = footer.slice(footer.indexOf('products: ['), footer.indexOf('],', footer.indexOf('products: [')));
-assert.deepEqual([...productsCol.matchAll(/href: '([^']+)'/g)].map((m) => m[1]), ['/motiv', '/kits', '/suite']);
+assert.deepEqual([...productsCol.matchAll(/href: '([^']+)'/g)].map((m) => m[1]), ['/products', '/motiv', '/kits', '/suite'], 'overview first (#186)');
 assert.match(footer, />Products<\/h3>/);
 assert.doesNotMatch(footer, /Resources/);
 

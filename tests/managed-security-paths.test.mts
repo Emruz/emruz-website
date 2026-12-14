@@ -41,7 +41,8 @@ assert.equal(addOnHref({ family: addOnLines[0].slug }), managedSecurityHref(addO
 // ---------- Pages live at the new paths, the old folder is gone ----------
 assert.ok(existsSync('src/app/services/managed-security/compare/page.tsx'), 'compare page');
 assert.ok(existsSync('src/app/services/managed-security/[family]/page.tsx'), 'family page');
-assert.ok(!existsSync('src/app/products'), 'no pages under /products');
+// #186: /products is the overview of Emruz's own products; nothing below it (those paths are 308s)
+assert.deepEqual(readdirSync('src/app/products').sort(), ['opengraph-image.tsx', 'page.tsx'], 'only the overview under /products');
 
 // ---------- Redirects: every old /products path answers 308 to its new path ----------
 const nextConfig = (await import('../next.config.ts')).default;
@@ -57,18 +58,18 @@ for (const p of ['compare', ...paths]) {
   const r = resolve(`/products/${p}`);
   assert.deepEqual(r, { to: `/services/managed-security/${p}`, permanent: true }, `/products/${p} answers 308`);
 }
-assert.deepEqual(resolve('/products'), { to: '/services', permanent: true }, '/products still goes to /services');
+assert.equal(resolve('/products'), null, '/products is a page again, no redirect (#186)');
 assert.deepEqual(resolve('/services/managed-security'), { to: MANAGED_SECURITY_COMPARE, permanent: false }, 'section opens on Compare');
 assert.equal(resolve(MANAGED_SECURITY_COMPARE), null, 'no redirect loop on compare');
 for (const p of paths) assert.equal(resolve(managedSecurityHref(p)), null, `no redirect on ${p}`);
 assert.match(read('src/app/services/packages/page.tsx'), /permanentRedirect\(MANAGED_SECURITY_COMPARE\)/);
 
-// ---------- Sitemap: compare and every family and service page, nothing under /products ----------
+// ---------- Sitemap: compare and every family and service page, nothing below /products ----------
 const sitemap = (await import('../src/app/sitemap.ts')).default();
 const urls = sitemap.map((e: { url: string }) => e.url);
 assert.ok(urls.includes(`https://emruz.com${MANAGED_SECURITY_COMPARE}`), 'sitemap lists compare');
 for (const p of paths) assert.ok(urls.includes(`https://emruz.com/services/managed-security/${p}`), `sitemap lists ${p}`);
-assert.ok(!urls.some((u: string) => u.includes('/products')), 'no /products url in the sitemap');
+assert.ok(!urls.some((u: string) => u.includes('/products/')), 'no url below /products in the sitemap');
 assert.equal(new Set(urls).size, urls.length, 'no duplicate sitemap urls');
 
 // ---------- No source file links /products/ ----------

@@ -53,8 +53,7 @@ const nextConfig: NextConfig = {
     return [
       // Motiv's "Get Premium" button opens /motiv/pricing
       { source: "/motiv/pricing", destination: "/motiv#plans", permanent: false },
-      // The Products page was folded into Services: managed security and add-ons live there now
-      { source: "/products", destination: "/services", permanent: true },
+      // /products is the overview of Emruz's own products again (#186); its old 308 to /services is gone.
       // #183: managed security pages are services resold from WhiteDog Cyber, so they moved from /products to
       // /services/managed-security. Every old path (compare and each family or service) answers 308.
       { source: "/products/:path+", destination: "/services/managed-security/:path+", permanent: true },

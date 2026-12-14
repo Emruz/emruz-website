@@ -130,6 +130,11 @@ export default async function Home() {
               </article>
             ))}
           </div>
+          <p className="mt-6">
+            <Link href="/products" className="inline-flex min-h-11 items-center font-semibold text-primary hover:text-primary-hover">
+              See all products <span aria-hidden="true">&nbsp;→</span>
+            </Link>
+          </p>
         </Container>
       </section>
 

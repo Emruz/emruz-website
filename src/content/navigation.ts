@@ -20,9 +20,20 @@ export interface NavGroup {
 
 // Software first, then the business offer (#113). The business menu keeps every /services URL.
 // Self-Assessment is a plain link in the business menu, not a filled header button (#141).
+// Products (#186, owner 2026-12-14): one menu for Emruz's own products, opening on the /products overview.
 export const mainNav: NavGroup[] = [
-  { label: 'Motiv', href: '/motiv' },
-  { label: 'Kits', href: '/kits' },
+  {
+    label: 'Products',
+    href: '/products',
+    children: [
+      { label: 'Motiv', href: '/motiv', description: 'Meetings recorded and summarized on your own computer' },
+      { label: 'Motiv Brain', href: '/motiv/brain', description: 'Private, local memory for your AI tools' },
+      { label: 'Emruz kits', href: '/kits', description: 'Claude skills for releases, business checks, decks and technical decisions' },
+      { label: 'Emruz Suite', href: '/suite', description: 'Motiv Pro, Motiv Brain and the Emruz Kit Pass in one purchase' },
+      { label: 'Partner Workbench', href: '/products#workbench', description: 'Assessments for your clients. Not released yet.' },
+    ],
+    overview: { label: 'All products', href: '/products' },
+  },
   {
     label: 'For businesses',
     href: '/services',

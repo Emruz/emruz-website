@@ -15,6 +15,7 @@ export default function Footer() {
       { label: 'Contact', href: '/contact' },
     ],
     products: [
+      { label: 'All products', href: '/products' },
       { label: 'Motiv', href: '/motiv' },
       { label: 'Kits', href: '/kits' },
       { label: 'Emruz Suite', href: '/suite' },

@@ -117,7 +117,9 @@ for (const href of ['/services/vciso', '/services/grc', '/services/security', '/
   assert.ok(biz.children?.some((c) => c.href === href), `For businesses menu keeps ${href}`);
 }
 assert.ok(!mainNav.some((g) => g.label === 'Services'), 'no second Services menu');
-assert.deepEqual(mainNav.slice(0, 2).map((g) => g.label), ['Motiv', 'Kits'], 'software first in the nav');
+assert.equal(mainNav[0].label, 'Products', 'software first in the nav (#186: one Products menu)');
+assert.equal(mainNav[0].overview?.href, '/products', 'Products opens on the overview');
+assert.deepEqual(mainNav[0].children?.map((c) => c.href), ['/motiv', '/motiv/brain', '/kits', '/suite', '/products#workbench'], 'every product in the menu, in order');
 
 // ---------- Hero: one action, Try Motiv free, price under it (#141) ----------
 const sections0 = home.split('<section').slice(1);

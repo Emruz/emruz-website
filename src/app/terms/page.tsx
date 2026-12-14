@@ -11,7 +11,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of service"
       summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations, Emruz kits and Emruz Suite."
-      updated="10 December 2026"
+      updated="13 December 2026"
       path="/terms"
     >
       <p>
@@ -34,9 +34,10 @@ export default function TermsPage() {
         those services instead of these terms.
       </p>
 
-      <h3>Managed security products</h3>
+      <h3>Managed security services</h3>
       <p>
-        Our managed security products (EDR, MDR, XDR and ΔDR) are powered by WhiteDog Cyber. Their use is governed by
+        EDR, MDR, XDR, ΔDR and the individual managed security services on this site are WhiteDog Cyber services that
+        Emruz resells; they are not Emruz products. Their use is governed by
         your service agreement with Emruz and by WhiteDog Cyber&apos;s terms and conditions, available at{' '}
         <a href={WHITEDOG_LEGAL_URL}>{WHITEDOG_LEGAL_URL.replace('https://', '')}</a>. If those terms conflict with
         your agreement with Emruz, your agreement with Emruz controls as between you and us.

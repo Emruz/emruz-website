@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { addOnLines } from '@/content/packages';
+import { addOnLines, managedSecurityHref } from '@/content/packages';
 
 /** Glossary entries for the individual services, each linking to its page. */
 export default function ServicesGlossary() {
@@ -16,7 +16,7 @@ export default function ServicesGlossary() {
               </span>
             </dt>
             <dd>
-              <Link href={`/products/${l.path}`} className="font-semibold text-heading hover:text-primary">
+              <Link href={managedSecurityHref(l.path)} className="font-semibold text-heading hover:text-primary">
                 {l.name} →
               </Link>
               <p className="text-sm text-body">{l.brief}</p>

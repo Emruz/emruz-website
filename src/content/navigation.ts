@@ -35,8 +35,8 @@ export const mainNav: NavGroup[] = [
       { label: 'AI Advisory & Enablement', href: '/services/ai', description: 'AI strategy, governance and team enablement' },
       {
         label: 'Managed Security',
-        href: '/products/compare',
-        description: 'EDR, MDR, XDR, ΔDR and individual services. Powered by WhiteDog Cyber.',
+        href: '/services/managed-security/compare',
+        description: 'EDR, MDR, XDR, ΔDR and individual services, resold from WhiteDog Cyber.',
         divider: true,
       },
       { label: 'Assessments', href: '/assessments', description: 'Security, cloud and AI diagnostics with a clear roadmap' },

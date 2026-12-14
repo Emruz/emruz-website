@@ -27,7 +27,7 @@ const together = [
 const business = [
   { label: 'Security, cloud and AI services', href: '/services' },
   { label: 'Assessments', href: '/assessments' },
-  { label: 'Managed security', href: '/products/compare' },
+  { label: 'Managed security', href: '/services/managed-security/compare' },
 ];
 
 /** FAQ (#181): "Can I start for free?" first, because it answers the hero's one action. */

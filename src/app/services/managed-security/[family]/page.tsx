@@ -14,6 +14,8 @@ import {
   familyByPath,
   familyCapabilities,
   packages,
+  managedSecurityHref,
+  MANAGED_SECURITY_COMPARE,
   POWERED_BY,
 } from '@/content/packages';
 
@@ -44,11 +46,16 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: f.label }]}
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: 'Managed Security', href: MANAGED_SECURITY_COMPARE },
+          { label: f.label },
+        ]}
         title={`${f.label}: ${f.name}`}
         summary={f.summary}
         primaryCta={{ label: `Discuss ${f.label}`, href: `/contact?topic=${encodeURIComponent(f.label)}` }}
-        secondaryCta={{ label: 'Compare all', href: '/products/compare' }}
+        secondaryCta={{ label: 'Compare all', href: MANAGED_SECURITY_COMPARE }}
         sections={[
           { label: tiers.length > 1 ? 'Editions' : 'Package', href: '#tiers' },
           { label: "What's included", href: '#included' },
@@ -93,16 +100,16 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
           </dl>
           <ServicesGlossary />
 
-          <nav aria-label="Other products" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
+          <nav aria-label="Other managed security services" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
             {prev ? (
-              <Link href={`/products/${prev.path}`} className="text-primary font-semibold hover:text-primary-hover">
+              <Link href={managedSecurityHref(prev.path)} className="text-primary font-semibold hover:text-primary-hover">
                 ← {prev.label}: {prev.name}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={`/products/${next.path}`} className="text-primary font-semibold hover:text-primary-hover">
+              <Link href={managedSecurityHref(next.path)} className="text-primary font-semibold hover:text-primary-hover">
                 {next.label}: {next.name} →
               </Link>
             )}
@@ -132,11 +139,16 @@ function AddOnPage({ path }: { path: string }) {
   return (
     <>
       <DetailHeader
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: l.label }]}
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: 'Managed Security', href: MANAGED_SECURITY_COMPARE },
+          { label: l.label },
+        ]}
         title={`${l.label}: ${l.name}`}
         summary={l.summary}
         primaryCta={{ label: `Discuss ${l.label}`, href: `/contact?topic=${encodeURIComponent(l.label)}` }}
-        secondaryCta={{ label: 'Compare managed security', href: '/products/compare' }}
+        secondaryCta={{ label: 'Compare managed security', href: MANAGED_SECURITY_COMPARE }}
         sections={[
           { label: 'Overview', href: '#overview' },
           { label: "What's included", href: '#included' },
@@ -236,14 +248,14 @@ function AddOnPage({ path }: { path: string }) {
 
           <nav aria-label="Other individual services" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
             {prev ? (
-              <Link href={`/products/${prev.path}`} className="text-primary font-semibold hover:text-primary-hover">
+              <Link href={managedSecurityHref(prev.path)} className="text-primary font-semibold hover:text-primary-hover">
                 ← {prev.label}: {prev.name}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={`/products/${next.path}`} className="text-primary font-semibold hover:text-primary-hover">
+              <Link href={managedSecurityHref(next.path)} className="text-primary font-semibold hover:text-primary-hover">
                 {next.label}: {next.name} →
               </Link>
             )}

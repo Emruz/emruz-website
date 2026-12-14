@@ -21,7 +21,7 @@ export default function Footer() {
     services: [
       { label: 'All services', href: '/services' },
       { label: 'Assessments', href: '/assessments' },
-      { label: 'Managed Security', href: '/products/compare' },
+      { label: 'Managed Security', href: '/services/managed-security/compare' },
     ],
     legal: [
       { label: 'Privacy', href: '/privacy' },

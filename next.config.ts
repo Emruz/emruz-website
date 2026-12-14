@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
       { source: "/motiv/pricing", destination: "/motiv#plans", permanent: false },
       // The Products page was folded into Services: managed security and add-ons live there now
       { source: "/products", destination: "/services", permanent: true },
+      // #183: managed security pages are services resold from WhiteDog Cyber, so they moved from /products to
+      // /services/managed-security. Every old path (compare and each family or service) answers 308.
+      { source: "/products/:path+", destination: "/services/managed-security/:path+", permanent: true },
+      // No overview page yet: the section opens on Compare. Temporary, so a page can take this path later.
+      { source: "/services/managed-security", destination: "/services/managed-security/compare", permanent: false },
       // #180: account management moved to /account. Installed Motiv builds open /motiv/account (MANAGE_URL);
       // remove this once every tester runs a Motiv release with Emruz/motiv#118
       { source: "/motiv/account", destination: "/account", permanent: false },

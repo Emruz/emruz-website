@@ -106,14 +106,14 @@ assert.equal(motivPrivacy(30)[0].title, 'Audio stays on your computer');
 assert.match(motivPrivacy(21)[2].description, /offline for up to 21 days/, 'the offline period follows the lease setting');
 
 // ---------- For businesses: one row of links, existing URLs ----------
-for (const href of ['/services', '/assessments', '/products/compare']) {
+for (const href of ['/services', '/assessments', '/services/managed-security/compare']) {
   assert.ok(home.includes(`href: '${href}'`), `home links to ${href}`);
   assert.ok(existsSync(`src/app${href}/page.tsx`), `${href} still exists`);
 }
 const biz = mainNav.find((g) => g.label === 'For businesses');
 assert.ok(biz, 'header nav has For businesses');
 assert.equal(biz.href, '/services');
-for (const href of ['/services/vciso', '/services/grc', '/services/security', '/services/cloud', '/services/data-science', '/services/ai', '/products/compare', '/assessments']) {
+for (const href of ['/services/vciso', '/services/grc', '/services/security', '/services/cloud', '/services/data-science', '/services/ai', '/services/managed-security/compare', '/assessments']) {
   assert.ok(biz.children?.some((c) => c.href === href), `For businesses menu keeps ${href}`);
 }
 assert.ok(!mainNav.some((g) => g.label === 'Services'), 'no second Services menu');

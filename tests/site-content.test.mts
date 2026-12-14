@@ -60,7 +60,7 @@ for (const f of ['src/app/services/page.tsx']) {
 }
 assert.equal(MANAGED_SECURITY_CARD.note, POWERED_BY);
 assert.equal(MANAGED_SECURITY_CARD.ctaStyle, 'link');
-assert.match(readFileSync('src/app/page.tsx', 'utf8'), /href: '\/products\/compare'/, 'home links to managed security');
+assert.match(readFileSync('src/app/page.tsx', 'utf8'), /href: '\/services\/managed-security\/compare'/, 'home links to managed security');
 
 // Kits have a top-level page in the nav, footer and sitemap (#68)
 assert.ok(mainNav.some((g) => g.label === 'Kits' && g.href === '/kits'));

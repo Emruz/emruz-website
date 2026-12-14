@@ -1,5 +1,5 @@
 import { DetailHeader, Container, CTABanner } from '@/components';
-import { POWERED_BY } from '@/content/packages';
+import { MANAGED_SECURITY_COMPARE, POWERED_BY } from '@/content/packages';
 import PackagePortfolio from '@/components/PackagePortfolio';
 import IndividualServices from '@/components/IndividualServices';
 import ServicesGlossary from '@/components/ServicesGlossary';
@@ -8,7 +8,7 @@ import { alphabetical, capabilities, type CapabilityCode } from '@/content/packa
 export const metadata = {
   title: 'Compare managed security: EDR, MDR, XDR, ΔDR and individual services',
   description:
-    'Managed security packages from endpoint protection to full detect, defend and respond coverage with compliance reporting, in eleven editions, plus individual services you can buy on their own.',
+    'Managed security services resold from WhiteDog Cyber, from endpoint protection to full detect, defend and respond coverage with compliance reporting, in eleven editions, plus individual services you can buy on their own.',
 };
 
 export default function ComparePage() {
@@ -20,10 +20,11 @@ export default function ComparePage() {
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Services', href: '/services' },
-          { label: 'Compare managed security' },
+          { label: 'Managed Security', href: MANAGED_SECURITY_COMPARE },
+          { label: 'Compare' },
         ]}
         title="Compare managed security"
-        summary="EDR, MDR, XDR and ΔDR in eleven editions, plus individual services for posture, identity, network access, training, data and backup. Start where you are and grow; each card shows exactly what's included."
+        summary="Managed security services resold from WhiteDog Cyber: EDR, MDR, XDR and ΔDR in eleven editions, plus individual services for posture, identity, network access, training, data and backup. Start where you are and grow; each card shows exactly what's included."
         primaryCta={{ label: 'Help me choose', href: '/assessments' }}
         secondaryCta={{ label: 'Talk to us', href: '/contact?topic=packages' }}
         sections={[
@@ -37,7 +38,7 @@ export default function ComparePage() {
         <Container>
           <PackagePortfolio filters />
           <p className="mt-6 text-sm text-muted">
-            Every edition is monitored and managed by our 24x7 SOC. From MDR up, editions also include the AI-driven
+            Every edition is monitored and managed by WhiteDog Cyber&apos;s 24x7 SOC. From MDR up, editions also include the AI-driven
             SIEM, continuous incident response, exposure management and continuous pen testing. Scope and pricing are set per engagement.
           </p>
           <p className="mt-2 text-xs text-muted">{POWERED_BY}</p>

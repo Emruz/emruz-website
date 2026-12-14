@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CloudUpload, Fingerprint, GraduationCap, Lock, Network, Radar } from 'lucide-react';
-import { addOnLines, POWERED_BY } from '@/content/packages';
+import { addOnLines, managedSecurityHref, POWERED_BY } from '@/content/packages';
 
 const ICONS: Record<string, typeof Radar> = {
   SPM: Radar,
@@ -19,7 +19,7 @@ export default function IndividualServices() {
         return (
           <Link
             key={l.slug}
-            href={`/products/${l.path}`}
+            href={managedSecurityHref(l.path)}
             className="group flex flex-col bg-page rounded-xl border border-line p-6 hover:shadow-lg transition-shadow"
           >
             <div className="flex items-center gap-3 mb-3">

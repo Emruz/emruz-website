@@ -61,7 +61,7 @@ export default function LegalPage({ title, summary, updated, path, parent, child
                 ))}
               </ul>
               <p className="mt-6 text-sm text-muted">
-                Managed security products (EDR, MDR, XDR, ΔDR):{' '}
+                Managed security services resold from WhiteDog Cyber:{' '}
                 <a href={WHITEDOG_LEGAL_URL} className="text-primary">WhiteDog Cyber terms</a>
               </p>
               <p className="mt-3 text-sm text-muted">

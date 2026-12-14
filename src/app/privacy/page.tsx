@@ -196,7 +196,8 @@ export default function PrivacyPage() {
         </tbody>
       </table>
       <p>
-        <strong>Managed security customers:</strong> our EDR, MDR, XDR and ΔDR products are powered by WhiteDog Cyber.
+        <strong>Managed security customers:</strong> EDR, MDR, XDR, ΔDR and the individual managed security services are
+        WhiteDog Cyber services that Emruz resells.
         Data processed to deliver those services is handled under your service agreement with Emruz and WhiteDog
         Cyber&apos;s terms, at <a href={WHITEDOG_LEGAL_URL}>{WHITEDOG_LEGAL_URL.replace('https://', '')}</a>. This
         policy covers emruz.com itself.

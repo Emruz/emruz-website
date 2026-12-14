@@ -18,7 +18,7 @@ const servicesCol = footer.slice(footer.indexOf('services: ['), footer.indexOf('
 assert.deepEqual([...servicesCol.matchAll(/label: '([^']+)'/g)].map((m) => m[1]), ['All services', 'Assessments', 'Managed Security']);
 assert.match(footer, />Services<\/h3>/);
 assert.doesNotMatch(footer, /Individual Services/);
-assert.doesNotMatch(footer, /href: '\/products\/(edr|mdr|xdr|ddr|spm|zti|ztna|psa|drm|dsb)'/, 'no acronym product links');
+assert.doesNotMatch(footer, /href: '\/(products|services\/managed-security)\/(edr|mdr|xdr|ddr|spm|zti|ztna|psa|drm|dsb)'/, 'no acronym service links');
 assert.doesNotMatch(footer, /href: '\/services\/[a-z-]+'/, 'no individual consulting service links');
 const footerLinks = (footer.match(/href: '/g) ?? []).length;
 assert.ok(footerLinks <= 15, `footer has ${footerLinks} links in its lists`);

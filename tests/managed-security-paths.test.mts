@@ -59,6 +59,8 @@ for (const p of ['compare', ...paths]) {
   assert.deepEqual(r, { to: `/services/managed-security/${p}`, permanent: true }, `/products/${p} answers 308`);
 }
 assert.equal(resolve('/products'), null, '/products is a page again, no redirect (#186)');
+// The overview's link preview image lives below /products and must not answer 308 (#186)
+for (const img of ['/products/opengraph-image', '/products/twitter-image']) assert.equal(resolve(img), null, `no redirect on ${img}`);
 assert.deepEqual(resolve('/services/managed-security'), { to: MANAGED_SECURITY_COMPARE, permanent: false }, 'section opens on Compare');
 assert.equal(resolve(MANAGED_SECURITY_COMPARE), null, 'no redirect loop on compare');
 for (const p of paths) assert.equal(resolve(managedSecurityHref(p)), null, `no redirect on ${p}`);

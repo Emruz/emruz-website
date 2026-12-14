@@ -56,7 +56,8 @@ const nextConfig: NextConfig = {
       // /products is the overview of Emruz's own products again (#186); its old 308 to /services is gone.
       // #183: managed security pages are services resold from WhiteDog Cyber, so they moved from /products to
       // /services/managed-security. Every old path (compare and each family or service) answers 308.
-      { source: "/products/:path+", destination: "/services/managed-security/:path+", permanent: true },
+      // The /products overview's own link preview images (opengraph-image, twitter-image) are not old paths (#186).
+      { source: "/products/:path((?!opengraph-image|twitter-image)[^/]+)", destination: "/services/managed-security/:path", permanent: true },
       // No overview page yet: the section opens on Compare. Temporary, so a page can take this path later.
       { source: "/services/managed-security", destination: "/services/managed-security/compare", permanent: false },
       // #180: account management moved to /account. Installed Motiv builds open /motiv/account (MANAGE_URL);

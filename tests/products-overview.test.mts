@@ -67,7 +67,8 @@ assert.doesNotMatch(page, /<Link[^>]*>[^<]*<Link/, 'no nested links');
 // ---------- Redirects: /products is a page; the managed security 308s stay ----------
 const config = read('next.config.ts');
 assert.doesNotMatch(config, /source: "\/products", destination/, 'no /products redirect');
-assert.match(config, /source: "\/products\/:path\+", destination: "\/services\/managed-security\/:path\+", permanent: true/);
+// The old managed security paths still 308, but not the overview's link preview images (tests/managed-security-paths.test.mts resolves them)
+assert.match(config, /source: "\/products\/:path\(\(\?!opengraph-image\|twitter-image\)\[\^\/\]\+\)", destination: "\/services\/managed-security\/:path", permanent: true/);
 
 // ---------- Links ----------
 const products = mainNav[0];

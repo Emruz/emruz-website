@@ -13,7 +13,7 @@ assert.equal(safeNext('/kits?x=1#pricing'), '/kits?x=1#pricing');
 for (const bad of ['//evil.com', '/\\evil.com', 'https://evil.com', 'evil.com', 'javascript:alert(1)', 42, ['/kits']]) {
   assert.equal(safeNext(bad), '/', `rejects ${String(bad)}`);
 }
-assert.equal(safeNext('//evil.com', '/motiv/account'), '/motiv/account', 'an explicit fallback still works');
+assert.equal(safeNext('//evil.com', '/account'), '/account', 'an explicit fallback still works');
 // Control characters, whitespace and backslashes anywhere (#160): new URL() strips a tab, so "/\t/x" was "//x"
 for (const bad of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '/\x00/evil.example', '/\x7F/evil.example', '/ /evil.example',
   '/\\evil.example', '/kits\\..\\x', '//evil.example', 'https://evil.example', '\t/evil.example', '/\u2028/evil.example']) {

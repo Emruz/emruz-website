@@ -1,6 +1,8 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { dropPublic, SALES } from '@/lib/server/public-names';
 import { accountForEmail } from '@/lib/server/accounts';
 import { isUuid } from '@/lib/server/api';
 import { PLANS, type Plan } from '@/lib/server/config';
@@ -31,6 +33,8 @@ function returnPath(form: FormData, fallback: string): string {
 
 /** Redirect to a page with a one-line message. */
 function back(path: string, msg: string): never {
+  // Lifetimes sold on /motiv come from a snapshot (#179)
+  after(() => dropPublic(SALES));
   const sep = path.includes('?') ? '&' : '?';
   redirect(`${path}${sep}msg=${encodeURIComponent(msg)}`);
 }
@@ -54,7 +58,7 @@ export async function revoke(form: FormData) {
   if (category === 'eula_misuse' && !note) fail(to, 'Write the evidence of the misuse in the note.');
 
   const [row] = await db()<(RevocableRow & { status: string })[]>`
-    select id, customer_email, plan, stripe_subscription_id, status from subscriptions where id = ${id}`;
+    select id, customer_email, plan, stripe_subscription_id, status, edition from subscriptions where id = ${id}`;
   if (!row) fail('/admin/motiv', 'Licence not found.');
   if (row.status === 'revoked') fail(to, 'Already revoked.');
 

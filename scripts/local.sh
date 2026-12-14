@@ -24,6 +24,11 @@ have="$(node -v | sed 's/^v//; s/\..*//')"
 [ "$have" = "$want" ] || fail "Node $want is expected, this is $(node -v). Install it with: brew install node@$want"
 node -v
 
+step "emruz-brand"
+# vendor/emruz-brand is a git submodule (#101): fetch it after a fresh clone or when the pin moved
+git submodule update --init vendor/emruz-brand
+scripts/brand-pin.sh
+
 step "Packages"
 if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
   npm install --no-fund --no-audit

@@ -11,8 +11,8 @@ const PAGES = [
   'src/app/motiv/page.tsx',
   'src/app/motiv/brain/page.tsx',
   'src/app/kits/page.tsx',
-  'src/app/motiv/security/page.tsx',
-  'src/app/motiv/privacy/page.tsx',
+  'src/app/security/page.tsx',
+  'src/app/privacy/page.tsx',
   'src/app/motiv/brain/restore/page.tsx',
 ];
 const REVIEWED = [...PAGES, 'src/content/products.ts', 'src/content/kits.ts', 'src/content/brain.ts'];
@@ -87,11 +87,11 @@ for (const key of ['full', 'not_open']) {
 }
 const kitsPage = read('src/app/kits/page.tsx');
 assert.match(kitsPage, /owned: '[^']*\. Find it in your account/, 'the owned notice gives a next step');
-assert.match(kitsPage, /no_upgrade: '[^']*\. Choose Buy or Subscribe/, 'the no_upgrade notice gives a next step');
+assert.doesNotMatch(kitsPage, /use_upgrade|no_upgrade/, 'no upgrade notices: the upgrade plan is gone (#164)');
 
 const { buyLabel } = await import('../src/content/kits.ts');
-assert.equal(buyLabel({ pack: 'all', name: 'All kits' }, 'once'), 'Buy All kits', 'the bundle is named All kits');
-assert.equal(buyLabel({ pack: 'all', name: 'All kits' }, 'lifetime'), 'Buy All kits with lifetime updates', 'lifetime label matches the FAQ limit');
+assert.equal(buyLabel({ pack: 'all', name: 'Kit Pass' }, 'once'), 'Buy Emruz Kit Pass', 'the bundle is the Emruz Kit Pass (#139)');
+assert.equal(buyLabel({ pack: 'all', name: 'Kit Pass' }, 'lifetime'), 'Buy Emruz Kit Pass with lifetime updates', 'lifetime label matches the FAQ limit');
 
 for (const f of REVIEWED) assert.doesNotMatch(read(f), /testing kit/i, `${f}: the free Release Kit skills are called free skills`);
 

@@ -133,23 +133,25 @@ const data = await import('../src/lib/privacy/data.ts');
   // Banner on every page, footer link, server-side consent with GPC
   assert.match(read('src/app/layout.tsx'), /<CookieBanner \/>/);
   const footer = read('src/components/Footer.tsx');
-  assert.match(footer, /label: 'Cookie settings', href: '\/cookies'/);
-  assert.match(footer, /label: 'Privacy requests', href: '\/privacy\/request'/);
+  assert.match(footer, /legal: FOOTER_LEGAL/);
+  assert.match(read('src/content/legal.ts'), /label: 'Cookie settings', href: '\/cookies'/);
+  // #184: Privacy requests moved from the footer to the Legal menu on legal pages
+  assert.match(read('src/content/legal.ts'), /label: 'Privacy requests', href: '\/privacy\/request'/);
   const priv = flat(read('src/lib/server/privacy.ts'));
   assert.match(priv, /consentState\(jar\.get\(CONSENT_COOKIE\)\?\.value, h\.get\('sec-gpc'\)\)/);
   assert.match(priv, /httpOnly: true, secure: IS_PROD, sameSite: 'lax'/);
 
   // Export and delete: step-up, no impersonation; deletion is a request for an admin
-  const exp = flat(read('src/app/account/export/route.ts'));
+  const exp = flat(read('src/app/profile/export/route.ts'));
   assert.match(exp, /if \(a\.impersonatedBy\)/);
   assert.match(exp, /if \(needsStepUp\(a\)\)/);
   assert.match(exp, /'cache-control': 'no-store'/);
-  const del = flat(read('src/app/account/delete/actions.ts'));
+  const del = flat(read('src/app/profile/delete/actions.ts'));
   assert.match(del, /if \(a\.impersonatedBy\) throw/);
   assert.match(del, /if \(needsStepUp\(a\)\) redirect/);
   assert.match(del, /kind: 'delete'.*a\.id, \);/, 'files a request tied to the account');
   assert.doesNotMatch(del, /eraseSubject|delete from/, 'nothing is deleted from the account page');
-  assert.match(read('src/app/account/delete/page.tsx'), /requireRecentSignIn\(a, '\/account\/delete'\)/);
+  assert.match(read('src/app/profile/delete/page.tsx'), /requireRecentSignIn\(a, '\/profile\/delete'\)/);
   assert.match(priv, /values \(\$\{r\.kind\}, \$\{accountId \? 'account' : 'form'\}/);
 
   // Erased accounts can't keep a session

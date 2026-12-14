@@ -11,7 +11,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function motivProEmail(subscriptionId: string, intro?: string) {
   const download = `${SITE_URL}/motiv/download`;
   const activate = `${SITE_URL}/activate`;
-  const account = `${SITE_URL}/motiv/account`;
+  const account = `${SITE_URL}/account`;
   const subject = 'Your Motiv Pro subscription is ready';
 
   const text = `Your Motiv Pro subscription is ready!
@@ -56,7 +56,7 @@ ${introHtml}
 <li>Paste your subscription ID (above) into Motiv.</li>
 </ul>
 <h2 style="margin:24px 0 12px;font-size:18px;color:#111827">Manage your subscription</h2>
-<p style="${p}">View your plan, computers and receipts at <a href="${account}" style="${a}">emruz.com/motiv/account</a>.</p>
+<p style="${p}">View your plan, computers and receipts at <a href="${account}" style="${a}">emruz.com/account</a>.</p>
 <p style="margin:24px 0 0;font-size:16px;line-height:1.5;color:#374151">Enjoy Motiv Pro!<br>The Emruz Team</p>
 </div></body></html>`;
 

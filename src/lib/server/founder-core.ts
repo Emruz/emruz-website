@@ -2,8 +2,8 @@
 // day, set per offer on /admin/settings. Pure functions; tests load this file directly.
 import 'server-only';
 
-/** The offers that sell a lifetime. Emruz Suite joins this list once it exists. */
-export const FOUNDER_OFFERS = ['motiv', 'brain', 'brain_beta', 'kits'] as const;
+/** The offers that sell a lifetime. suite: the Emruz Suite founder reservation (#140). */
+export const FOUNDER_OFFERS = ['motiv', 'brain', 'brain_beta', 'kits', 'suite'] as const;
 export type FounderOffer = (typeof FOUNDER_OFFERS)[number];
 
 /** Places and last day of one offer, from site settings. */
@@ -41,7 +41,7 @@ export function founderDay(until: string): string {
   return new Date(`${until}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-/** How many years of the yearly plan the lifetime costs, to one decimal: 299 / 99 is "3", 549 / 189 is "2.9". */
+/** How many years of the yearly plan the lifetime costs, to one decimal: 299 / 99 is "3", 699 / 249 is "2.8". */
 export function yearsOfYearly(lifetime: number, yearly: number): string {
   if (!(lifetime > 0) || !(yearly > 0)) return '';
   return String(Math.round((lifetime / yearly) * 10) / 10);

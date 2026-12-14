@@ -1,16 +1,16 @@
-// Motiv security and data sheet (#133): /motiv/security lists every outbound connection the
-// Motiv app makes, agrees with /motiv/privacy, is linked from the Motiv pages and prints cleanly.
+// Motiv security and data sheet (#133): /security#motiv (#184, formerly /motiv/security) lists every outbound
+// connection the Motiv app makes, agrees with /privacy#motiv, is linked from the Motiv pages and prints cleanly.
 // The connection list was checked against Emruz/motiv main; update both pages when Motiv adds one.
 // Run: npm test
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const read = (p: string) => readFileSync(p, 'utf8');
-const PAGE = 'src/app/motiv/security/page.tsx';
-assert.ok(existsSync(PAGE), '/motiv/security exists');
+const PAGE = 'src/app/security/page.tsx';
+assert.ok(existsSync(PAGE), '/security exists');
 
 const sheet = read(PAGE);
-const privacy = read('src/app/motiv/privacy/page.tsx');
+const privacy = read('src/app/privacy/page.tsx');
 
 // Every outbound host found in the Motiv code is on the sheet
 for (const host of [
@@ -55,9 +55,9 @@ for (const [re, what] of [
   [/Find on LinkedIn/, 'LinkedIn'],
   [/participant names/, 'participant names to the AI provider'],
   [/doesn&apos;t encrypt/, 'no encryption at rest'],
-  [/href="\/motiv\/security"/, 'a link to the sheet'],
+  [/legalHref\('security', 'motiv'\)/, 'a link to the sheet'],
 ] as const) {
-  assert.match(privacy, re, `/motiv/privacy covers ${what}`);
+  assert.match(privacy, re, `/privacy#motiv covers ${what}`);
 }
 // Motiv reads Teams attendance reports, not Teams transcripts; voiceprints are in Settings > Contacts.
 assert.doesNotMatch(privacy, /Teams transcripts/, 'no claim that Motiv reads Teams transcripts');
@@ -77,18 +77,17 @@ assert.doesNotMatch(sheet, /\b14 days\b/, 'no hard-coded lease length');
 // The home privacy card names participant names like the policy
 assert.match(read('src/content/products.ts'), /transcript text, participant names and your Assistant questions/);
 
-// Linked from /motiv, /motiv/privacy, the footer, the legal sidebar, site search and the sitemap
-assert.match(read('src/app/motiv/page.tsx'), /href="\/motiv\/security"/, '/motiv links the sheet');
+// Linked from /motiv, the Legal menu, site search and the sitemap
+assert.match(read('src/app/motiv/page.tsx'), /href="\/security#motiv"/, '/motiv links the sheet');
 const motivPage = read('src/app/motiv/page.tsx');
 const faq = motivPage.slice(motivPage.indexOf('<section id="faq"'));
 assert.ok(faq.length > 100, '/motiv has a Questions section with id="faq"');
 assert.match(motivPage, /\{ label: 'Questions', href: '#faq' \}/, 'the /motiv section links include Questions');
-assert.match(faq, /Can my security team review it\?[\s\S]*href="\/motiv\/security"/, 'the /motiv FAQ links the sheet');
+assert.match(faq, /Can my security team review it\?[\s\S]*href="\/security#motiv"/, 'the /motiv FAQ links the sheet');
 assert.match(faq, /up to \{leaseDays\} days/, 'the FAQ offline period follows the lease setting');
-assert.match(read('src/components/Footer.tsx'), /href: '\/motiv\/security'/, 'footer links the sheet');
-assert.match(read('src/components/LegalPage.tsx'), /href: '\/motiv\/security'/, 'legal sidebar links the sheet');
-assert.match(read('src/content/navigation.ts'), /href: '\/motiv\/security'/, 'site search knows the sheet');
-assert.match(read('src/app/sitemap.ts'), /\/motiv\/security/, 'sitemap lists the sheet');
+assert.match(read('src/content/legal.ts'), /href: '\/security'/, 'Legal menu links the page');
+assert.match(read('src/content/navigation.ts'), /href: '\/security'/, 'site search knows the page');
+assert.match(read('src/app/sitemap.ts'), /\/security`/, 'sitemap lists the page');
 
 // Print-friendly: the page is a print sheet and the print rules hide the site around it
 assert.match(sheet, /className="print-sheet"/, 'the page is marked as a print sheet');

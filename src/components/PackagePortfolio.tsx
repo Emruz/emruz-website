@@ -26,9 +26,9 @@ const familyStyle: Record<FamilySlug, string> = {
 };
 
 interface Props {
-  /** Compact preview: no filters or expansion; cards link to their product page */
+  /** Compact preview: no filters or expansion; cards link to their family page */
   preview?: boolean;
-  /** Show only one product family (its product page) */
+  /** Show only one family (its family page) */
   family?: FamilySlug;
   /** Family filter buttons (full comparison only) */
   filters?: boolean;
@@ -38,7 +38,7 @@ export default function PackagePortfolio({ preview = false, family, filters = fa
   const [filter, setFilter] = useState<FamilySlug | 'All'>('All');
   const [open, setOpen] = useState<string | null>(null);
 
-  // Open the package named in the URL hash (e.g. /products/xdr#XDR-ES)
+  // Open the package named in the URL hash (e.g. /services/managed-security/xdr#XDR-ES)
   useEffect(() => {
     if (preview) return;
     const openFromHash = () => {
@@ -65,7 +65,7 @@ export default function PackagePortfolio({ preview = false, family, filters = fa
   return (
     <div>
       {filters && !family && !preview && (
-        <div role="group" aria-label="Filter by product" className="flex flex-wrap gap-2 mb-6">
+        <div role="group" aria-label="Filter by service" className="flex flex-wrap gap-2 mb-6">
           {(['All', ...families.map((f) => f.slug)] as const).map((f) => (
             <button
               key={f}

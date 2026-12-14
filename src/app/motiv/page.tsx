@@ -3,7 +3,7 @@ import { Check, Lock, Cpu, EyeOff, CalendarCheck } from 'lucide-react';
 import { DetailHeader, Container, WorksWith } from '@/components';
 import { MOTIV_DOWNLOAD_URL, motivFree, motivPlans, motivPremium, motivPrivacy } from '@/content/products';
 import { siteSettings } from '@/lib/server/settings';
-import { motivLifetimeOffer } from '@/lib/server/founder';
+import { publicMotivLifetime } from '@/lib/server/public-data';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -23,7 +23,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
   const { lifetime: notice } = await searchParams;
   const { motivSalesOpen: salesOpen, motivLeaseDays: leaseDays } = await siteSettings();
   // Founder lifetime (#138): places left and last day; closed when either runs out
-  const founder = await motivLifetimeOffer().catch(() => null);
+  const founder = await publicMotivLifetime().catch(() => null);
   const privacy = motivPrivacy(leaseDays);
   return (
     <>
@@ -35,7 +35,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
         title="Motiv"
         summary="Record, transcribe and summarize your meetings on your own computer."
         primaryCta={salesOpen ? { label: 'Get Pro', href: '#plans' } : { label: 'Get notified at launch', href: '/contact?topic=motiv' }}
-        secondaryCta={salesOpen ? { label: 'Download Motiv', href: MOTIV_DOWNLOAD_URL } : { label: 'Open your account', href: '/motiv/account' }}
+        secondaryCta={salesOpen ? { label: 'Download Motiv', href: MOTIV_DOWNLOAD_URL } : { label: 'Open your account', href: '/account' }}
         sections={[
           { label: 'Overview', href: '#overview' },
           { label: 'Privacy', href: '#privacy' },
@@ -72,8 +72,9 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-8">
             <h2 className="text-2xl md:text-3xl font-bold text-heading">Private by default</h2>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Link href="/motiv/privacy" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
-              <Link href="/motiv/security" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data sheet →</Link>
+              <Link href="/privacy#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
+              <Link href="/security#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data sheet →</Link>
+              <Link href="/eula#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">License agreement →</Link>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -176,13 +177,13 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           {salesOpen && (
             <p className="mt-4 text-sm text-muted">
               By buying, you agree to the <Link href="/terms" className="underline">terms of service</Link> and the{' '}
-              <Link href="/motiv/eula" className="underline">Motiv license agreement</Link>.
+              <Link href="/eula#motiv" className="underline">Motiv license agreement</Link>.
             </p>
           )}
           <p className="mt-6 text-sm text-muted">
             Register a computer by signing in on emruz.com and entering the code Motiv shows you, or by pasting your
             subscription ID. Manage billing and devices from{' '}
-            <Link href="/motiv/account" className="underline">your account</Link>.
+            <Link href="/account" className="underline">your account</Link>.
           </p>
           {!salesOpen && (
             <Link
@@ -215,9 +216,9 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
             <div>
               <dt className="font-semibold text-heading">Can my security team review it?</dt>
               <dd className="mt-1 text-body">
-                Yes. The <Link href="/motiv/security" className="underline">security and data sheet</Link> lists every connection Motiv
+                Yes. The <Link href="/security#motiv" className="underline">security and data sheet</Link> lists every connection Motiv
                 makes, what each one sends, what is stored where and how to turn each one off. The{' '}
-                <Link href="/motiv/privacy" className="underline">Motiv privacy policy</Link> covers the same ground in full.
+                <Link href="/privacy#motiv" className="underline">Motiv privacy policy</Link> covers the same ground in full.
               </dd>
             </div>
             <div>

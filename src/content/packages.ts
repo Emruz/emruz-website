@@ -1,11 +1,19 @@
 /**
  * Managed security Service Package Portfolio.
  *
- * Product families (EDR, MDR, XDR, ΔDR), each in one or more editions. Each
+ * Managed security families (EDR, MDR, XDR, ΔDR), resold from WhiteDog Cyber, each in one or more editions. Each
  * edition lists exactly what it includes; editions are not strictly cumulative. Capability inclusion per tier is DRAFT and must be confirmed
  * against the approved delivery mapping before launch (see
  * docs/content-verification.md). No pricing, SLAs or vendor names here.
  */
+
+/**
+ * Managed security pages live under Services, because they are services resold from WhiteDog Cyber (#183).
+ * The old /products paths answer 308 here (next.config.ts).
+ */
+export const MANAGED_SECURITY_PATH = '/services/managed-security';
+export const MANAGED_SECURITY_COMPARE = `${MANAGED_SECURITY_PATH}/compare`;
+export const managedSecurityHref = (path: string) => `${MANAGED_SECURITY_PATH}/${path}`;
 
 export type CapabilityCode =
   | 'EPP'
@@ -64,7 +72,7 @@ export type FamilySlug = 'EDR' | 'MDR' | 'XDR' | 'DDR';
 
 export interface ProductFamily {
   slug: FamilySlug;
-  /** URL segment under /products */
+  /** URL segment under /services/managed-security */
   path: string;
   /** Display name; DDR is shown as ΔDR */
   label: string;
@@ -74,7 +82,7 @@ export interface ProductFamily {
   bestFor: string;
 }
 
-/** Managed security product families. Delivered with WhiteDog Cyber. */
+/** Managed security families: services resold from WhiteDog Cyber, not Emruz products (#183). */
 export const families: ProductFamily[] = [
   {
     slug: 'EDR',
@@ -125,11 +133,11 @@ export const displayCode = (code: string) => code.replace(/^DDR/, 'ΔDR');
 
 /** Where a package's details live: its family page, opened to that package. */
 export const packageHref = (pkg: { code: string; family: FamilySlug }) =>
-  `/products/${familyBySlug(pkg.family).path}#${pkg.code}`;
+  `${managedSecurityHref(familyBySlug(pkg.family).path)}#${pkg.code}`;
 
-export const POWERED_BY = 'Powered by WhiteDog Cyber';
+export const POWERED_BY = 'Resold from and powered by WhiteDog Cyber';
 /** Shown on every edition instead of a SOC capability brick */
-export const SOC_LINE = 'Monitored and managed by our 24x7 SOC';
+export const SOC_LINE = "Monitored and managed by WhiteDog Cyber's 24x7 SOC";
 
 export interface ServicePackage {
   code: string;
@@ -421,11 +429,11 @@ export const addOns: AddOn[] = [
   },
 ];
 
-/* ---------- Individual service lines (pages under /products) ---------- */
+/* ---------- Individual service lines (pages under /services/managed-security) ---------- */
 
 export interface AddOnLine {
   slug: AddOnFamily;
-  /** URL segment under /products */
+  /** URL segment under /services/managed-security */
   path: string;
   label: string;
   name: string;
@@ -705,7 +713,7 @@ export const addOnLines: AddOnLine[] = [
 ];
 
 export const addOnLineByPath = (path: string) => addOnLines.find((l) => l.path === path);
-export const addOnHref = (a: { family: AddOnFamily }) => `/products/${addOnLines.find((l) => l.slug === a.family)!.path}`;
+export const addOnHref = (a: { family: AddOnFamily }) => managedSecurityHref(addOnLines.find((l) => l.slug === a.family)!.path);
 
 /**
  * The Managed Security tile, shared by the home page and the Services page so
@@ -714,7 +722,7 @@ export const addOnHref = (a: { family: AddOnFamily }) => `/products/${addOnLines
 export const MANAGED_SECURITY_CARD = {
   title: 'Managed Security',
   description: `${SOC_LINE}, at the level of protection you need.`,
-  href: '/products/compare',
+  href: MANAGED_SECURITY_COMPARE,
   benefits: ['EDR, MDR, XDR and ΔDR editions, plus individual services', 'Grow from endpoint protection to identity and data risk', 'Compare every edition side by side'],
   color: 'slate' as const,
   ctaLabel: 'Compare editions',

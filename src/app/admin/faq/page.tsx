@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import { notFound } from 'next/navigation';
 import LiveSearch from '@/components/LiveSearch';
 import { Container, DetailHeader } from '@/components';
@@ -30,7 +31,7 @@ export default async function KbAdmin({ searchParams }: { searchParams: Promise<
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Admin', href: '/admin/motiv' }, { label: 'Knowledge base' }]}
         title="Knowledge base"
-        summary="What the Questions chat, Motiv and Motiv Brain answer from. Edits are saved to the emruz-kb draft; publishing makes a signed version."
+        summary={`What the ${ASSISTANT_NAME} chat, Motiv and Motiv Brain answer from. Edits are saved to the emruz-kb draft; publishing makes a signed version.`}
       />
       <section className="py-8">
         <Container className="space-y-8">

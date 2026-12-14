@@ -1,6 +1,7 @@
 import { permanentRedirect } from 'next/navigation';
+import { MANAGED_SECURITY_COMPARE } from '@/content/packages';
 
-// The package portfolio moved under Products.
+// The package portfolio lives at Services > Managed Security > Compare (#183).
 export default function OldPackagesPage() {
-  permanentRedirect('/products/compare');
+  permanentRedirect(MANAGED_SECURITY_COMPARE);
 }

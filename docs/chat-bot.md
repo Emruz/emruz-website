@@ -2,7 +2,7 @@
 
 The code is a portable module in `src/modules/chat` (#99); see `chat-module.md` for the host adapter and embedding on other sites.
 
-The "Questions?" button on every page answers from the knowledge base and the text of the public pages. There is no AI model,
+The "Questions?" button on every page opens the chat, named from emruz-brand (`brand.md`). It answers from the knowledge base and the text of the public pages. There is no AI model,
 no outside service and no third-party domain: search is Postgres full-text search with a synonyms list.
 
 ## Knowledge base

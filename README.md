@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 Fonts are self-hosted from `public/fonts` and declared in `src/app/globals.css`: Outfit for headings and Source Sans 3 for body text, both under the SIL Open Font License (license texts next to the files). Body text uses Source Sans 3 after `npm run ship` merges #161.
 
+## Brand
+
+The assistant name and the emruz.com brand come from Emruz/emruz-brand, a git submodule at `vendor/emruz-brand` read at build time by `src/lib/brand.ts`; never type them in `src`. After cloning run `git submodule update --init vendor/emruz-brand` (`npm run local` does it). CI warns and `npm run ship` stops when the pin is behind the newest emruz-brand release. How to bump the pin: `docs/brand.md` (#101, live after `npm run ship` merges the batch).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
@@ -48,17 +52,25 @@ After opening the pull request, ship polls it every 15 seconds and prints the ch
 
 Waiting lists, founder's offers, the Motiv Brain beta and updates: see `docs/launches.md` (needs `LAUNCH_TICK_SECRET`).
 
+Emruz Suite (Motiv Pro, Motiv Brain and Kit Pass in one purchase, `/suite`): see `docs/suite.md` (#140, live after `npm run ship` merges the batch).
+
 ## Email and bot checks
 
 Every email is logged by kind on `/admin/email`, low-priority email stops at the daily budget on `/admin/settings`, and public forms that send email (newsletter, waiting list, contact, privacy requests, email sign-in, chat leads) have a bot check with no outside service; failed checks are counted by reason on `/admin/email` (#158, live after the batch ships). The chat lead form takes one request per address a week and its confirmation is held by the budget (#160, live after `npm run ship` merges the batch). `/signin` offers Google and Microsoft only; the email link form shows on the local dev server or with `/signin?method=email` (#154). Adding, removing or changing the default email on an account needs approval from the current default address, and support changes it from **Admin → Accounts** when the mailbox is lost (#157, live after the batch ships). See `docs/email.md`.
 
 ## Site settings
 
-Sales switches, lease length, seats, the kits release hold and contact and alert addresses are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).
+Signed-in pages (#180, live after `npm run ship` merges the batch): `/profile` is about the person (name and photo, email addresses, sign-in methods, connected apps, export at `/profile/export`, delete at `/profile/delete`); `/account` is what they bought (Motiv Pro and Emruz Suite subscriptions with computers, kits, billing, finding a purchase made with another email). `/motiv/account` only redirects to `/account` for installed Motiv builds until Emruz/motiv#118 ships.
+
+Public pages read settings, places sold, offers, updates and insights from snapshots in Netlify Blobs, and the launch job reads a flag there, so the database can sleep between visits (#179, live after `npm run ship` merges the batch). See `docs/database-sleep.md`.
+
+Sales switches, lease length, seats, the kits release hold, contact and alert addresses and the idle sign-out period for admin, workbench and partner pages (#177, live after `npm run ship` merges the batch) are changed on `/admin/settings`, not in Netlify. See `docs/site-settings.md`. Motiv and kits prices are found in Stripe by lookup key, so there are no price settings (`docs/motiv-backend-setup.md`, `docs/emruz-kits-mcp.md`).
 
 ## SCF content
 
-The "Questions?" chat bot answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search plus a small local model that matches by meaning (`npm run model:fetch` downloads it; the build does this first); no outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
+The "Questions?" chat bot (named from emruz-brand, see `docs/brand.md`) answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search plus a small local model that matches by meaning (`npm run model:fetch` downloads it; the build does this first); no outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
+
+Legal pages: one privacy policy (`/privacy`), one license agreement (`/eula`) and one security and data page (`/security`), each with a section per product; the old `/motiv/privacy`, `/motiv/eula`, `/motiv/security` and `/kits/security` answer 308 to their section. See `docs/legal-pages.md` (#184, live after `npm run ship` merges the batch).
 
 Obligation views use the Secure Controls Framework (CC BY-ND 4.0) unmodified. Refresh it with `python3 scripts/scf-import.py <workbook.xlsx>`; see `docs/scf.md`.
 

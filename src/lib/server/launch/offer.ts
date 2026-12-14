@@ -2,6 +2,8 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { accountForEmail } from '../accounts';
 import { SITE_URL } from '../config';
+import { markLaunch } from './flag';
+import { dropPublic, OFFERS } from '../public-names';
 import { securityEvent } from '../alerts';
 import { db, logEvent, rateLimit } from '../db';
 import { sendEmail, sendEmailBatch } from '../email';
@@ -15,6 +17,8 @@ import {
 import { founderEnd, founderExpired, founderLeft, founderOpen, type FounderOffer, type FounderTerms } from '../founder-core';
 import { createLicence, deliverLicence, revokeLicences } from './licences';
 import { checkLink, signedLink } from './links';
+import { grantSuiteLifetime, revokeSuiteForInvoice } from '../suite';
+import { SUITE_PRODUCT } from '../suite-core';
 
 /**
  * The founder's offer (#114): a lifetime licence reserved now with a card saved in Stripe
@@ -51,8 +55,11 @@ export interface OfferView {
   left: number;
 }
 
-/** Site settings key for a launch product's founder terms. Emruz Suite is added here once it exists. */
-const FOUNDER_KEY: Record<string, FounderOffer> = { 'motiv-brain': 'brain' };
+/** Site settings key for a launch product's founder terms. */
+const FOUNDER_KEY: Record<string, FounderOffer> = { 'motiv-brain': 'brain', [SUITE_PRODUCT]: 'suite' };
+
+/** The product page a launch product's reservation returns to. */
+export const productPath = (product: string) => (product === 'motiv-brain' ? '/motiv/brain' : product === SUITE_PRODUCT ? '/suite' : '/');
 /** Settings key for a launch product's beta tester lifetime (#138). */
 const BETA_FOUNDER_KEY: Record<string, FounderOffer> = { 'motiv-brain': 'brain_beta' };
 
@@ -151,7 +158,7 @@ export async function startReservation(product: string, account: { id: string; e
     metadata: { product, kind: 'reservation' },
     setup_intent_data: { metadata: { product, kind: 'reservation' } },
     success_url: `${SITE_URL}/reserve/thanks?product=${product}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${SITE_URL}/${product === 'motiv-brain' ? 'motiv/brain' : ''}#founder`,
+    cancel_url: `${SITE_URL}${productPath(product)}#founder`,
   });
   return { ok: true, url: session.url! };
 }
@@ -287,6 +294,8 @@ export async function cancelReservation(id: unknown, sig: unknown): Promise<Canc
     return { ok: false, reason: any ? 'not_cancellable' : 'not_found' };
   }
   await detachCard(r.stripe_payment_method_id);
+  // A place is free again on the product page (#179)
+  await dropPublic(OFFERS);
   const name = (await waitlistProduct(r.product))?.name ?? r.product;
   await logEvent('reservation_cancelled', { product: r.product }, { actor: 'founder' });
   await mailSafely(r.email, `Your ${name} reservation is cancelled`, `Your founder's reservation for ${name} is cancelled. Your card has been removed and nothing was charged.\n\nEmruz`);
@@ -379,6 +388,8 @@ export async function closeOffer(product: string, subject: string, body: string,
   const name = (await waitlistProduct(product))?.name ?? product;
   const { sent, failed } = await sendAnnouncement(updated, name);
   const unsent = await unannounced(product);
+  // The launch job starts checking this offer at its charge time (#179)
+  await markLaunch(product, chargeAt);
   await logEvent('offer_closed', { product, chargeAt: chargeAt.toISOString(), sent, failed, unsent }, { actor });
   return { ok: true, sent, failed, unsent };
 }
@@ -485,6 +496,8 @@ type LicenceTarget = { id: string; product: string; email: string; account_id: s
 async function issueFounderLicence(r: LicenceTarget, invoiceId: string | null) {
   const payments = invoiceId ? await stripe().invoicePayments.list({ invoice: invoiceId, limit: 1 }).catch(() => null) : null;
   const paymentIntent = sid(payments?.data[0]?.payment?.payment_intent);
+  // Emruz Suite (#140): a lifetime suite subscription (Motiv Pro and Brain lease, every kit pack), not a licence key
+  if (r.product === SUITE_PRODUCT) return grantSuiteLifetime(r, invoiceId, paymentIntent);
   const { key, created } = await createLicence(
     { product: r.product, email: r.email, accountId: r.account_id, kind: 'lifetime', source: 'founder', reservationId: r.id, invoiceId, paymentIntent },
     'stripe',
@@ -604,7 +617,9 @@ export async function revokeLicencesForPayment(paymentIntent: string | null, cat
   if (n) return n;
   const payments = await stripe().invoicePayments.list({ payment: { type: 'payment_intent', payment_intent: paymentIntent }, limit: 1 });
   const invoiceId = sid(payments.data[0]?.invoice);
-  return invoiceId ? revokeLicences({ invoiceId }, category) : 0;
+  if (!invoiceId) return 0;
+  // An Emruz Suite founder lifetime is a subscription, found through its reservation (#140)
+  return (await revokeLicences({ invoiceId }, category)) + (await revokeSuiteForInvoice(invoiceId, category));
 }
 
 /**
@@ -733,6 +748,7 @@ async function tickOffer(o: Offer, now: number, more: () => boolean, out: TickOu
       select r.id, r.product, r.email, r.account_id, r.invoice_id from reservations r
       where r.product = ${o.product} and r.status = 'paid' and r.charged_at < now() - interval '10 minutes'
         and not exists (select 1 from product_licences l where l.reservation_id = r.id)
+        and not exists (select 1 from subscriptions s where s.reservation_id = r.id)
       order by r.charged_at limit ${BATCH}`;
     for (const r of orphans) {
       if (!more()) break;

@@ -1,8 +1,10 @@
 import 'server-only';
 import { db } from '../db';
 import { securityEvent } from '../alerts';
-import type { ClientRecord, CodeRecord, GrantRecord, OAuthStore, RefreshUse } from './oauth-core';
+import { siteSettings } from '../settings';
+import { REFRESH_TTL_SECONDS, type AppLimit, type ClientRecord, type CodeRecord, type GrantRecord, type OAuthStore, type RefreshUse } from './oauth-core';
 import type { Entitlement } from './content-core';
+import { suiteKitsFor } from '../suite';
 
 /** Postgres storage for the OAuth server (migration 021). */
 export const oauthStore: OAuthStore = {
@@ -26,6 +28,18 @@ export const oauthStore: OAuthStore = {
     return r
       ? { codeHash, accountId: r.account_id, clientId: r.client_id, redirectUri: r.redirect_uri, codeChallenge: r.code_challenge, scope: r.scope, expiresAt: new Date(r.expires_at).getTime() }
       : null;
+  },
+  async appLimit(accountId: string): Promise<AppLimit | null> {
+    const [life] = await db()<{ n: number }[]>`
+      select count(*)::int as n from kit_entitlements where account_id = ${accountId} and kind = 'lifetime' and revoked_at is null`;
+    // An Emruz Suite lifetime includes the kits lifetime, with the same connected-app limit (#140)
+    if (!life.n && !(await suiteKitsFor(accountId)).some((e) => e.kind === 'lifetime')) return null;
+    // A grant unused for longer than a refresh token lives can't be used again, so it doesn't count
+    const [g] = await db()<{ n: number }[]>`
+      select count(*)::int as n from oauth_grants
+      where account_id = ${accountId} and revoked_at is null
+        and coalesce(last_used_at, created_at) > now() - make_interval(secs => ${REFRESH_TTL_SECONDS})`;
+    return { cap: (await siteSettings()).kitsLifetimeApps, active: g.n };
   },
   async createGrant(accountId: string, clientId: string, scope: string) {
     const [r] = await db()<{ id: string }[]>`
@@ -69,20 +83,25 @@ export const oauthStore: OAuthStore = {
   },
 };
 
-/** Active entitlements, read fresh on every MCP call. */
+/** Active entitlements, read fresh on every MCP call. An Emruz Suite grants every pack while it grants a Motiv lease (#140). */
 export async function entitlementsFor(accountId: string): Promise<(Entitlement & { kind: OwnedKit['kind'] })[]> {
-  const rows = await db()<{ pack: string; through_ref: string | null; kind: OwnedKit['kind'] }[]>`
-    select pack, through_ref, kind from kit_entitlements where account_id = ${accountId} and revoked_at is null`;
-  return rows.map((r) => ({ pack: r.pack, throughRef: r.through_ref, kind: r.kind }));
+  const [rows, suite] = await Promise.all([
+    db()<{ pack: string; through_ref: string | null; kind: OwnedKit['kind'] }[]>`
+      select pack, through_ref, kind from kit_entitlements where account_id = ${accountId} and revoked_at is null`,
+    suiteKitsFor(accountId),
+  ]);
+  return [...rows.map((r) => ({ pack: r.pack, throughRef: r.through_ref, kind: r.kind })), ...suite];
 }
 
 export interface OwnedKit {
   id: string;
   pack: string;
   throughRef: string | null;
-  kind: 'once' | 'upgrade' | 'subscription' | 'lifetime' | null;
+  kind: 'once' | 'subscription' | 'lifetime' | null;
   /** A Stripe customer, so billing can be managed in the Customer Portal. */
   billing: boolean;
+  /** Included with Emruz Suite (#140); billing is managed with the suite under Motiv. */
+  suite?: boolean;
 }
 
 /** The account's active kits, for the account page (#68). */
@@ -90,7 +109,8 @@ export async function ownedKits(accountId: string): Promise<OwnedKit[]> {
   const rows = await db()<{ id: string; pack: string; through_ref: string | null; kind: OwnedKit['kind']; stripe_customer_id: string | null }[]>`
     select id, pack, through_ref, kind, stripe_customer_id from kit_entitlements
     where account_id = ${accountId} and revoked_at is null order by granted_at`;
-  return rows.map((r) => ({ id: r.id, pack: r.pack, throughRef: r.through_ref, kind: r.kind, billing: r.kind === 'subscription' && !!r.stripe_customer_id }));
+  const suite = (await suiteKitsFor(accountId)).map((e) => ({ id: 'suite', pack: e.pack, throughRef: null, kind: e.kind, billing: false, suite: true }));
+  return [...rows.map((r) => ({ id: r.id, pack: r.pack, throughRef: r.through_ref, kind: r.kind, billing: r.kind === 'subscription' && !!r.stripe_customer_id })), ...suite];
 }
 
 export interface ConnectedApp {

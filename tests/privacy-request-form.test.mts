@@ -173,8 +173,8 @@ const deletes = () => state.queries.filter((q) => /delete from privacy_requests/
 
 // ---------- Account page: never held, but a held answer still maps to the retry message ----------
 {
-  const acct = read('src/app/account/delete/actions.ts');
-  assert.match(acct, /out === 'busy' \? '\/account\/delete\?error=failed'/);
+  const acct = read('src/app/profile/delete/actions.ts');
+  assert.match(acct, /out === 'busy' \? '\/profile\/delete\?error=failed'/);
 }
 
 // ---------- Account page: own address, always sent ----------

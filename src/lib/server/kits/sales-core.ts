@@ -11,9 +11,10 @@ function compareRefs(a: string, b: string): number {
   return 0;
 }
 
-export const KIT_PLANS = ['once', 'upgrade', 'month', 'year', 'lifetime'] as const;
+/** No upgrade plan since #164: one-time stays at the release bought; subscribe for new releases. */
+export const KIT_PLANS = ['once', 'month', 'year', 'lifetime'] as const;
 export type KitPlan = (typeof KIT_PLANS)[number];
-export type KitKind = 'once' | 'upgrade' | 'subscription' | 'lifetime';
+export type KitKind = 'once' | 'subscription' | 'lifetime';
 
 export const isKitPlan = (v: unknown): v is KitPlan => typeof v === 'string' && (KIT_PLANS as readonly string[]).includes(v);
 export const isSubscriptionPlan = (p: KitPlan) => p === 'month' || p === 'year';
@@ -22,7 +23,7 @@ export const kindFor = (p: KitPlan): KitKind => (isSubscriptionPlan(p) ? 'subscr
 export type SubscriptionType = 'monthly' | 'annual';
 export const subscriptionType = (p: KitPlan): SubscriptionType | null => (p === 'month' ? 'monthly' : p === 'year' ? 'annual' : null);
 /** One-time purchases held at the release bought; lifetime and subscriptions follow new releases. */
-export const heldAtRelease = (p: KitPlan) => p === 'once' || p === 'upgrade';
+export const heldAtRelease = (p: KitPlan) => p === 'once';
 /** The founder lifetime is on the all-kits bundle only. */
 export const LIFETIME_PACK = 'all';
 
@@ -40,12 +41,12 @@ export interface OwnedEntitlement {
 }
 
 /** What an account has for one pack, counting the "all" bundle. */
-export type Holding = { state: 'none' } | { state: 'latest' } | { state: 'held'; ref: string; upgradable: boolean };
+export type Holding = { state: 'none' } | { state: 'latest' } | { state: 'held'; ref: string; own: boolean };
 
 /**
  * latest: always current (a subscription or open grant), or held at the latest release.
- * held: held at an older release; upgradable when an own entitlement for this pack
- * (or "all" for the bundle) is the one held, so the upgrade price applies.
+ * held: held at an older release; own when an entitlement for this pack (or "all" for the
+ * bundle) is the one held, not the bundle covering a single kit.
  */
 export function holding(pack: string, ents: OwnedEntitlement[], latest: string): Holding {
   const covering = ents.filter((e) => e.pack === pack || e.pack === 'all');
@@ -53,11 +54,11 @@ export function holding(pack: string, ents: OwnedEntitlement[], latest: string):
   if (covering.some((e) => e.throughRef === null || compareRefs(e.throughRef, latest) >= 0)) return { state: 'latest' };
   const own = ents.filter((e) => e.pack === pack && e.throughRef !== null);
   const best = (list: OwnedEntitlement[]) => list.map((e) => e.throughRef!).sort((a, b) => compareRefs(b, a))[0];
-  if (own.length) return { state: 'held', ref: best(own), upgradable: true };
-  return { state: 'held', ref: best(covering), upgradable: false };
+  if (own.length) return { state: 'held', ref: best(own), own: true };
+  return { state: 'held', ref: best(covering), own: false };
 }
 
-export type BuyCheck = { ok: true } | { ok: false; reason: 'unknown_pack' | 'owned' | 'use_upgrade' | 'no_upgrade' | 'lifetime_closed' };
+export type BuyCheck = { ok: true } | { ok: false; reason: 'unknown_pack' | 'owned' | 'lifetime_closed' };
 
 /** The founder lifetime (#138): open through `until` (UTC) and while fewer than `cap` have bought. */
 export function lifetimeOpen(until: string | null, sold: number, cap: number, now: Date): boolean {
@@ -68,7 +69,8 @@ export function lifetimeOpen(until: string | null, sold: number, cap: number, no
 
 /**
  * Whether an account may start this checkout. `lifetimeOffer` says whether the
- * founder lifetime is open. A subscriber may move to lifetime.
+ * founder lifetime is open. A subscriber may move to lifetime. An owner of an older release
+ * buys the kit again at the full price or subscribes; a kit owner pays the full Kit Pass price (#164).
  */
 export function canBuy(pack: string, plan: KitPlan, ents: OwnedEntitlement[], latest: string, manifestPacks: string[], lifetimeOffer = false): BuyCheck {
   if (!sellablePacks(manifestPacks).includes(pack)) return { ok: false, reason: 'unknown_pack' };
@@ -78,11 +80,10 @@ export function canBuy(pack: string, plan: KitPlan, ents: OwnedEntitlement[], la
     return lifetimeOffer ? { ok: true } : { ok: false, reason: 'lifetime_closed' };
   }
   const h = holding(pack, ents, latest);
-  if (plan === 'upgrade') return h.state === 'held' && h.upgradable ? { ok: true } : { ok: false, reason: 'no_upgrade' };
   if (h.state === 'latest') return { ok: false, reason: 'owned' };
-  if (plan === 'once' && h.state === 'held' && h.upgradable) return { ok: false, reason: 'use_upgrade' };
   return { ok: true };
 }
 
 /** Subscription statuses that end access. past_due keeps access while Stripe retries. */
 export const subscriptionEnded = (status: string) => status === 'canceled' || status === 'unpaid' || status === 'incomplete_expired';
+

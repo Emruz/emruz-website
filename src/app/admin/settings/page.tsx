@@ -11,7 +11,7 @@ import { saveSettings } from './actions';
 
 export const metadata = { title: 'Site settings', robots: { index: false } };
 
-const GROUPS = ['Emruz kits', 'Motiv', 'Founder lifetimes', 'Stripe', 'Email', 'Knowledge base'] as const;
+const GROUPS = ['Emruz kits', 'Motiv', 'Emruz Suite', 'Founder lifetimes', 'Stripe', 'Email', 'Knowledge base', 'Sign-in'] as const;
 
 function Field({ def, value, tags }: { def: SettingDef; value: string | null; tags: string[] }) {
   const id = `s-${def.key}`;
@@ -74,7 +74,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
       <DetailHeader
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Admin', href: '/admin/motiv' }, { label: 'Site settings' }]}
         title="Site settings"
-        summary="Business settings, changed here without a redeploy. A change is live within 30 seconds. Empty uses the default."
+        summary="Business settings, changed here without a redeploy. A change is live everywhere within a minute. Empty uses the default."
       />
       <fieldset disabled={locked} className="contents"><section className="py-8">
         <Container>

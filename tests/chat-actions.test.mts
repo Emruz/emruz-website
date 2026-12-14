@@ -30,11 +30,11 @@ assert.equal(checkFaq({ key: 'k', question: 'Q', answer: 'A', actions: ['open-th
   const signedOut = offerActions(['motiv-pricing', 'subscriptions', 'bogus', 'motiv-pricing', 'page:/kits'], { signedIn: false }, signInHref);
   assert.deepEqual(signedOut.map((a) => a.id), ['motiv-pricing', 'subscriptions', 'page:/kits'], 'unknown and repeated actions dropped');
   const subs = signedOut.find((a) => a.id === 'subscriptions')!;
-  assert.equal(subs.href, '/signin?next=%2Fmotiv%2Faccount', 'signed out: sign in, then back to subscriptions');
+  assert.equal(subs.href, '/signin?next=%2Faccount%23subscriptions', 'signed out: sign in, then back to subscriptions');
   assert.equal(subs.label, 'Sign in');
   assert.equal(signedOut.find((a) => a.id === 'page:/kits')!.href, '/kits');
   const signedIn = offerActions(['subscriptions'], { signedIn: true }, signInHref);
-  assert.equal(signedIn[0].href, '/motiv/account');
+  assert.equal(signedIn[0].href, '/account#subscriptions');
   assert.equal(signedIn[0].label, 'Open my subscriptions');
   assert.equal(offerActions(['request-call'], { signedIn: false }, signInHref)[0].form, 'call');
   assert.equal(offerActions(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((p) => `page:/${p}`), { signedIn: true }, signInHref).length, 5, 'at most five');

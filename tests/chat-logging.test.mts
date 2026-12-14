@@ -110,7 +110,7 @@ assert.equal(EVENT_WINDOW_HOURS, 24);
   assert.match(widget, /kind: 'click', target/);
 
   const policy = flat(read('src/app/privacy/page.tsx'));
-  for (const s of ['Questions chat', 'emruz_chat', 'Chat logs: 13 months', 'only if you allow improvement cookies', 'link these to your account']) {
+  for (const s of ['{ASSISTANT_NAME} chat', 'emruz_chat', 'Chat logs: 13 months', 'only if you allow improvement cookies', 'link these to your account']) {
     assert.ok(policy.includes(s), `policy mentions ${s}`);
   }
   assert.doesNotMatch(policy, /None today/, 'the improvement cookie is listed');

@@ -14,7 +14,7 @@ export async function viewAs(form: FormData) {
   if (!isUuid(target) || target === admin!.id) redirect('/admin/users');
   await startImpersonation(admin!, target);
   await logEvent('switch_user_started', {}, { accountId: target, actor: `admin:${admin!.email}` });
-  redirect('/motiv/account');
+  redirect('/account');
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

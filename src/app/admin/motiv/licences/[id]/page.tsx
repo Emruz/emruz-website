@@ -43,7 +43,7 @@ export default async function LicencePage({
           { label: s.customer_email, href: `/admin/motiv/customers/${encodeURIComponent(s.customer_email)}` },
           { label: planLabel[s.plan] },
         ]}
-        title={`${planLabel[s.plan]} licence`}
+        title={`${s.edition === 'suite' ? 'Emruz Suite ' : ''}${planLabel[s.plan]} licence`}
         summary={`${s.customer_email} · bought ${fmtDate(s.created_at)}`}
       />
       <fieldset disabled={locked} className="contents"><section className="py-8">

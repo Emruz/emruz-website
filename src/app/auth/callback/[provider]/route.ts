@@ -31,7 +31,7 @@ async function handle(req: Request, provider: string, params: URLSearchParams) {
   } catch {
     pending = null;
   }
-  const back = (error: string, next = '/motiv/account') =>
+  const back = (error: string, next = '/profile#signin') =>
     NextResponse.redirect(new URL(`/signin?error=${encodeURIComponent(error)}&next=${encodeURIComponent(next)}`, SITE_URL), 303);
 
   const failure = (reason: string) => securityEvent('signin_failure', { provider, reason: reason.slice(0, 200), ip: clientIp(req) });

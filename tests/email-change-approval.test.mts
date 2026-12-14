@@ -250,7 +250,7 @@ const change = (o: Record<string, unknown> = {}) => ({
 
 // Wiring
 {
-  const actions = read('src/app/account/actions.ts');
+  const actions = read('src/app/profile/actions.ts');
   for (const fn of ['addEmailAddress', 'makeDefaultEmail', 'removeEmailAddress']) {
     const body = actions.slice(actions.indexOf(`export async function ${fn}`)).split('\nexport ')[0];
     assert.match(body, /requireRecentSignIn\(a, /, `${fn} needs a recent sign-in`);
@@ -260,7 +260,7 @@ const change = (o: Record<string, unknown> = {}) => ({
   assert.match(actions, /rateLimit\(`email-change:\$\{a\.id\}`, 5, 3600\)/, 'rate limit kept');
 
   const verify = read('src/app/auth/verify/confirm/route.ts');
-  assert.match(verify, /t\.purpose === 'change_email' \|\| t\.purpose === 'add_email'\) return to\('\/account\?email=expired/, 'old change links refused');
+  assert.match(verify, /t\.purpose === 'change_email' \|\| t\.purpose === 'add_email'\) return to\('\/profile\?email=expired/, 'old change links refused');
   assert.ok(!verify.includes('addEmail('));
 
   const route = read('src/app/auth/email-change/confirm/route.ts');

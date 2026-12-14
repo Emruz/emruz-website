@@ -1,6 +1,6 @@
 # Site settings (#74)
 
-Business settings live in the database (`site_settings`, migration 027) and are changed on `/admin/settings`. A change is live within 30 seconds, with no redeploy. Changing them needs an admin who signed in recently. Every change is recorded in the `events` table (kind `setting_changed`, with who, the old value and the new value) and listed under Recent changes on the page. An empty field uses the default.
+Business settings live in the database (`site_settings`, migration 027) and are changed on `/admin/settings`. A change is live within a minute, with no redeploy: pages read the settings from a snapshot in Netlify Blobs so a page view doesn't wake the database (#179, `docs/database-sleep.md`). Changing them needs an admin who signed in recently. Every change is recorded in the `events` table (kind `setting_changed`, with who, the old value and the new value) and listed under Recent changes on the page. An empty field uses the default.
 
 | Setting | Replaces | Default | Checked |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Motiv sales open | `MOTIV_SALES_OPEN` | Off | On or off |
 | Windows installer signed | none (#116) | Off | On or off. Off shows the SmartScreen note on `/motiv/download`; turn it on once the Windows build is code-signed |
 | Computers per new licence | `MOTIV_DEFAULT_SEATS` | 2 | 1 to 50 |
-| Lease length (days) | `MOTIV_LEASE_DAYS` | 30 | 1 to 60. `/motiv`, home and `/motiv/security` show this as the offline period |
+| Lease length (days) | `MOTIV_LEASE_DAYS` | 30 | 1 to 60. `/motiv`, home and `/security#motiv` show this as the offline period |
 | Past-due grace (days) | `MOTIV_PAST_DUE_GRACE_DAYS` | 7 | 0 to 30 |
 | Motiv Pro lifetime places (#138) | None (new) | 152 | 1 to 9999. Counts every Motiv Pro lifetime bought through Stripe, refunded or not, including those bought before #138; staff grants don't count |
 | Motiv Pro lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day ends the offer |
@@ -28,9 +28,14 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Support requests to (#96) | None (new) | support@emruz.com | One email address |
 | Daily email budget (#149) | None (new) | 80 | 0 to 9999. Once today's sends (UTC day, as Resend counts) reach it, newsletter and waiting list confirmations, chat emails, notices and alerts wait; sign-in links, receipts and licences still go. See `/admin/email` |
 | Hold the knowledge base at release (#98) | None (new) | Not held (newest release) | A release this site has read, like v2026.11.3 |
+| Idle sign-out (minutes) (#177) | None (new) | 30 | 5 to 480. Group **Sign-in**. See below |
 | Chat digest to (#97) | None (new) | Not set (security alert addresses, or `ADMIN_EMAILS`) | Up to 20 addresses, comma-separated |
 
-The eight founder lifetime settings (#138) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. Emruz Suite gets its own pair once it exists.
+The ten founder lifetime settings (#138, #140) are grouped as **Founder lifetimes**. Every lifetime is a founder offer: it stops selling at its places or after its last day, whichever comes first, and the pages that sell it show the places left and the last day. **Emruz Suite founder places** and **last day** (#140, 152 and 2027-12-21) limit the suite founder reservations.
+
+**Emruz Suite monthly and yearly on sale** (#140, group **Emruz Suite**, default off) shows the Subscribe buttons on `/suite`. Turn it on at Motiv Brain's release. See `docs/suite.md`. The group also holds **Kits lifetime connected apps** (#164, default 3): the most apps an account holding the kits lifetime can have connected at once.
+
+**Idle sign-out (minutes)** (#177): admin, workbench and partner pages sign out after this many minutes with no typing, clicking or scrolling in any open tab of the site (tabs share the last activity through `localStorage`). The tab saves unsaved form changes, ends the session on the server (`POST /auth/signout`) and goes to `/signin?reauth=1`, which returns to the page and restores the changes. A page reads the period from `/api/me` when it loads, so a change applies to each page from its next load. Admin sessions still end on the server after 2 hours with no requests and 12 hours after sign-in, whatever this is set to. So that an admin typing on one page doesn't hit the 2-hour limit, input within 15 minutes of it sends one `POST /api/session/touch`, which slides the session and returns the new end; an idle tab sends nothing, and the 12-hour limit can't be extended this way. These pages don't poll: they ask `/api/me` on load, before a submit and on tab focus (at most once a minute), and a timer shows the "sign in again" banner when the session or step-up ends.
 
 The kits launch date (#71) is stored here too, as `kits_launch_date`, and is set on `/admin/kits`.
 

@@ -1,4 +1,5 @@
 import { DetailHeader, Container } from '@/components';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import { confirmChatLead } from './actions';
 
 export const metadata = { title: 'Confirm your request', robots: { index: false } };
@@ -28,7 +29,7 @@ export default async function ConfirmChatLeadPage({
             </p>
           ) : sp.error ? (
             <p role="alert" className="max-w-2xl p-4 rounded-lg bg-danger-surface border border-danger-line text-danger-strong">
-              This link has expired or was already used. You can ask again from the Questions chat or the contact page.
+              This link has expired or was already used. You can ask again from the {ASSISTANT_NAME} chat or the contact page.
             </p>
           ) : (
             <form action={confirmChatLead}>

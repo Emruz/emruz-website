@@ -1,8 +1,12 @@
 import Link from 'next/link';
+import { ASSISTANT_NAME } from '@/lib/brand';
 import { chooseCookies } from '@/app/cookies/actions';
 import { currentConsent } from '@/lib/server/privacy';
 
-/** First-visit cookie choice. Hidden once a choice is stored or the browser sends GPC. */
+/** First-visit cookie choice. Hidden once a choice is stored or the browser sends GPC.
+ *  Both choices share one style and size (#181): refusing is as easy and as visible as allowing. */
+const CHOICE = 'min-h-11 flex-1 rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface';
+
 export default async function CookieBanner() {
   const consent = await currentConsent();
   if (!consent.showBanner) return null;
@@ -14,21 +18,22 @@ export default async function CookieBanner() {
       >
         <p className="text-sm text-body sm:flex-1">
           We use necessary cookies to keep you signed in and remember this choice. With your permission we&apos;d also
-          use improvement cookies to understand how the site is used. No third parties.{' '}
+          use an improvement cookie to link the questions you ask in the {ASSISTANT_NAME} chat from this browser. No third
+          parties.{' '}
           <Link href="/cookies" className="font-semibold text-primary hover:underline">Cookie settings</Link>
         </p>
         <div className="mt-3 flex gap-2 sm:mt-0 sm:shrink-0">
           <button
             name="improve"
             value="0"
-            className="flex-1 rounded-lg border border-input px-4 py-2 text-sm font-semibold text-heading hover:bg-surface"
+            className={CHOICE}
           >
             Necessary only
           </button>
           <button
             name="improve"
             value="1"
-            className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+            className={CHOICE}
           >
             Allow all
           </button>

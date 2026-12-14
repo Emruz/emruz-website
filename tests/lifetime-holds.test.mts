@@ -52,7 +52,7 @@ const h = await import('../src/lib/server/lifetime-holds.ts');
 
 // ---------- Text and time ----------
 assert.equal(core.HOLD_MINUTES, 9);
-assert.equal(core.holdText(new Date('2027-01-01T15:47:30Z')), 'Your founder place is held for 9 minutes, until 15:47 UTC. Complete payment by then.');
+assert.equal(core.holdText(new Date('2027-01-01T15:47:30Z')), 'Your founder place is held for 9 minutes, until 15:47 UTC. Complete payment by then. If you pay later and the last places have sold, we refund you in full automatically.');
 
 // ---------- Holding a place ----------
 {

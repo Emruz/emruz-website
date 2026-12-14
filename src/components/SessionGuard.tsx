@@ -2,24 +2,29 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import {
+  accountEmail, delayUntil, draftFate, dueAt, focusCheckDue, guarded, idleDeadline, idleMs, lapsed, ownerTag, shareActivity, touchDue,
+  type Draft, type Me,
+} from '@/lib/session-timers';
 
 /*
- * Admin and workbench pages ask for a fresh sign-in before sensitive changes.
+ * Admin, workbench and partner pages ask for a fresh sign-in before sensitive changes.
  * This keeps whatever is typed into forms on those pages, checks the sign-in
  * before a form is submitted, and if it has lapsed sends the user to sign in
  * and puts their changes back when they return. It also warns ahead of time.
+ *
+ * No polling (#177): /api/me is asked on page load, on submit and on tab focus (at
+ * most once a minute). Its answer says when the session and step-up end, and a timer
+ * shows the banner then. A tab with no input in any tab for the idle period set on
+ * /admin/settings signs out on the server and goes to sign-in. While someone is working,
+ * input close to the server's idle limit sends one /api/session/touch to keep it alive.
+ * Drafts are tagged with the account that typed them and put back only for that account, so an
+ * idle sign-out never shows one person's unsaved changes to the next person on the browser.
  */
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-type Draft = { at: number; values: Record<string, string | boolean> };
-type Me = { account: unknown; isAdmin?: boolean; stepUp?: boolean };
-
-const TTL = 24 * 3600_000;
 const PASS = 'guardPass';
 
-const guarded = (path: string) => path.startsWith('/admin') || path.startsWith('/workbench');
-/** Pages whose actions need a recent sign-in, not just a session. */
-const stepUpPath = (path: string) => path.startsWith('/admin') || path.startsWith('/workbench/staff');
 
 const fieldsOf = (form: HTMLFormElement) =>
   Array.from(form.elements).filter(
@@ -37,10 +42,12 @@ const keyFor = (form: HTMLFormElement) => {
   return `emruz-draft:${location.pathname}${location.search}:${form.id || i}`;
 };
 
-function read(key: string): Draft | null {
+/** Who is signed in on this page (a tag, not the email), once /api/me has answered. */
+let owner: string | null = null;
+
+function read(key: string): Partial<Draft> | null {
   try {
-    const d = JSON.parse(localStorage.getItem(key) || 'null') as Draft | null;
-    return d && Date.now() - d.at < TTL ? d : null;
+    return JSON.parse(localStorage.getItem(key) || 'null') as Partial<Draft> | null;
   } catch {
     return null;
   }
@@ -59,7 +66,7 @@ function save(form: HTMLFormElement) {
     } else values[el.name] = el.value;
   }
   try {
-    localStorage.setItem(keyFor(form), JSON.stringify({ at: Date.now(), values }));
+    localStorage.setItem(keyFor(form), JSON.stringify({ at: Date.now(), who: owner, values } satisfies Draft));
   } catch {}
 }
 
@@ -79,11 +86,14 @@ function restore(): string[] {
   for (const form of formsOf()) {
     const key = keyFor(form);
     const d = read(key);
-    if (!d) continue;
+    const fate = draftFate(d, owner);
+    if (fate === 'drop') clear(key);
+    const values = fate === 'restore' ? d?.values : undefined;
+    if (!values) continue;
     let changed = false;
     for (const el of fieldsOf(form)) {
-      if (!(el.name in d.values)) continue;
-      const v = d.values[el.name];
+      if (!(el.name in values)) continue;
+      const v = values[el.name];
       if (el instanceof HTMLInputElement && el.type === 'radio') {
         if (v === el.value && !el.checked) {
           setField(el, v);
@@ -103,16 +113,46 @@ function restore(): string[] {
   return keys;
 }
 
-async function me(): Promise<Me | null> {
+/** When this page last asked /api/me, for the focus throttle. */
+let lastCheck = 0;
+/** The answer being fetched, shared by callers within a second (page load asks from two places). */
+let inFlight: Promise<Me | null> | null = null;
+
+async function ask(): Promise<Me | null> {
+  let m: Me | null = null;
   try {
     const r = await fetch('/api/me', { cache: 'no-store' });
-    return (await r.json()) as Me;
+    m = (await r.json()) as Me;
   } catch {
     return null;
   }
+  // Keep the last known owner when the answer says signed out: what is typed after the session
+  // ended still belongs to that account and comes back when it signs in again (review rev-1)
+  const email = accountEmail(m);
+  if (email) {
+    try {
+      owner = await ownerTag(email);
+    } catch {
+      /* keep the last known owner */
+    }
+  }
+  return m;
 }
 
-const lapsed = (m: Me | null, path: string) => !!m && (!m.account || (!!m.isAdmin && !!m.stepUp && stepUpPath(path)));
+function me(): Promise<Me | null> {
+  if (inFlight && Date.now() - lastCheck < 1_000) return inFlight;
+  lastCheck = Date.now();
+  inFlight = ask();
+  return inFlight;
+}
+
+const store = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
 const signInUrl = () => `/signin?reauth=1&next=${encodeURIComponent(location.pathname + location.search)}`;
 
 export default function SessionGuard() {
@@ -124,8 +164,17 @@ export default function SessionGuard() {
   // Bring back unsaved changes after a sign-in
   useEffect(() => {
     if (!on) return;
-    const t = setTimeout(() => setRestored(restore()), 50);
-    return () => clearTimeout(t);
+    // Wait for who is signed in, so only their own drafts come back
+    let stop = false;
+    const t = setTimeout(() => {
+      void me().then(() => {
+        if (!stop) setRestored(restore());
+      });
+    }, 50);
+    return () => {
+      stop = true;
+      clearTimeout(t);
+    };
   }, [on, path]);
 
   // Keep drafts and check the sign-in before submitting
@@ -165,22 +214,95 @@ export default function SessionGuard() {
     };
   }, [on]);
 
-  // Warn before a change would hit the sign-in check
+  // Warn when the session or step-up ends, and sign out an idle tab. Timers only, no polling.
   useEffect(() => {
     if (!on) return;
     let stop = false;
+    let signingOut = false;
+    let answer: Me | null = null;
+    let own = Date.now();
+    let dueTimer: ReturnType<typeof setTimeout> | undefined;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastTouch = 0;
+    let stuck = false;
+
+    const signOut = async () => {
+      if (signingOut) return;
+      signingOut = true;
+      for (const form of formsOf()) if (fieldsOf(form).length) save(form);
+      try {
+        await fetch('/auth/signout', { method: 'POST', redirect: 'manual', cache: 'no-store' });
+      } catch {}
+      location.href = signInUrl();
+    };
+    const armDue = () => {
+      clearTimeout(dueTimer);
+      const at = dueAt(answer, location.pathname);
+      if (at === null) return;
+      dueTimer = setTimeout(() => (Date.now() >= at ? setDue(true) : armDue()), delayUntil(at));
+    };
+    const armIdle = () => {
+      clearTimeout(idleTimer);
+      const idle = idleMs(answer);
+      if (idle === null || stop) return;
+      const at = idleDeadline(own, store(), idle);
+      if (Date.now() >= at) {
+        void signOut();
+        return;
+      }
+      idleTimer = setTimeout(armIdle, delayUntil(at));
+    };
     const check = async () => {
       const m = await me();
-      if (!stop) setDue(lapsed(m, location.pathname));
+      if (stop) return;
+      answer = m;
+      stuck = false;
+      setDue(lapsed(m, location.pathname));
+      armDue();
+      armIdle();
     };
-    check();
-    const t = setInterval(check, 60_000);
-    const vis = () => document.visibilityState === 'visible' && check();
-    document.addEventListener('visibilitychange', vis);
+    const touch = async () => {
+      const before = answer?.expiresAt;
+      lastTouch = Date.now();
+      try {
+        const r = await fetch('/api/session/touch', { method: 'POST', cache: 'no-store' });
+        const t = (await r.json()) as { account: unknown; expiresAt?: string };
+        if (stop || !answer || !r.ok) return;
+        if (!t.account) {
+          answer = { account: null };
+          setDue(true);
+          return;
+        }
+        // An end that didn't move is an absolute limit: stop trying
+        stuck = !t.expiresAt || !before || Date.parse(t.expiresAt) <= Date.parse(before);
+        answer = { ...answer, expiresAt: t.expiresAt };
+        armDue();
+      } catch {}
+    };
+    const active = () => {
+      own = Date.now();
+      shareActivity(store(), own);
+      if (!signingOut && touchDue(answer, lastTouch, stuck, own)) void touch();
+    };
+    const back = () => {
+      if (document.visibilityState !== 'visible') return;
+      armIdle();
+      if (!signingOut && focusCheckDue(lastCheck)) void check();
+    };
+
+    active();
+    void check();
+    const events = ['pointerdown', 'keydown', 'input', 'wheel', 'scroll', 'touchstart'] as const;
+    for (const e of events) window.addEventListener(e, active, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
     return () => {
       stop = true;
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', vis);
+      clearTimeout(dueTimer);
+      clearTimeout(idleTimer);
+      for (const e of events) window.removeEventListener(e, active, { capture: true });
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
     };
   }, [on, path]);
 

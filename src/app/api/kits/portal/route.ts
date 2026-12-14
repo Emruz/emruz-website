@@ -10,9 +10,9 @@ import { stripe } from '@/lib/server/stripe';
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return new NextResponse('Forbidden', { status: 403 });
   const account = await currentAccount();
-  if (!account) return NextResponse.redirect(new URL('/signin?next=%2Fmotiv%2Faccount%23kits', SITE_URL), 303);
+  if (!account) return NextResponse.redirect(new URL('/signin?next=%2Faccount%23kits', SITE_URL), 303);
   const id = String((await req.formData()).get('entitlement') || '');
-  const home = NextResponse.redirect(new URL('/motiv/account#kits', SITE_URL), 303);
+  const home = NextResponse.redirect(new URL('/account#kits', SITE_URL), 303);
   if (!isUuid(id) || account.impersonatedBy) return home;
   const [row] = await db()<{ stripe_customer_id: string | null }[]>`
     select stripe_customer_id from kit_entitlements where id = ${id} and account_id = ${account.id}`;
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   try {
     const portal = await stripe().billingPortal.sessions.create({
       customer: row.stripe_customer_id,
-      return_url: `${SITE_URL}/motiv/account#kits`,
+      return_url: `${SITE_URL}/account#kits`,
     });
     return NextResponse.redirect(portal.url, 303);
   } catch (e) {

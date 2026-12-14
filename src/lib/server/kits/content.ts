@@ -137,6 +137,7 @@ async function fetchBundle(ref: string): Promise<Bundle> {
   }
   const v = validateManifest(parsed);
   if (!v.ok) throw new Error(v.problem);
+  for (const w of v.warnings) console.warn(`kits ${ref} manifest: ${w}`);
   for (const item of v.manifest.items) {
     if (!files.has(`${item.path}/SKILL.md`)) throw new Error(`${item.name} has no SKILL.md in the archive`);
   }
@@ -289,6 +290,6 @@ export async function readFile(item: ManifestItem, ref: string, rel: string): Pr
 
 /** "release" → "Emruz Release Kit" */
 export function packTitle(pack: string): string {
-  if (pack === 'all') return 'all Emruz kits';
+  if (pack === 'all') return 'Emruz Kit Pass';
   return `Emruz ${pack.charAt(0).toUpperCase()}${pack.slice(1)} Kit`;
 }

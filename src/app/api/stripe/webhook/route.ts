@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { db } from '@/lib/server/db';
+import { dropPublic, OFFERS, SALES } from '@/lib/server/public-names';
 import {
   stripe,
   onCheckoutCompleted,
@@ -84,5 +85,7 @@ export async function POST(req: Request) {
     await securityEvent('webhook_failure', { type: event.type, id: event.id, error: e instanceof Error ? e.message : String(e) });
     return new NextResponse('Handler failed', { status: 500 });
   }
+  // Purchases, reservations and refunds change what public pages show from snapshots (#179)
+  await dropPublic(SALES, OFFERS);
   return NextResponse.json({ received: true });
 }

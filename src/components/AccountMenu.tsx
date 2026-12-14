@@ -7,6 +7,7 @@ import { signInHref } from '@/lib/signin-next';
 import { ChevronDown, LogIn } from 'lucide-react';
 import { initials } from '@/lib/initials';
 import MenuPanel from './MenuPanel';
+import { ASSISTANT_NAME } from '@/lib/brand';
 
 export { initials };
 
@@ -67,11 +68,10 @@ export function Avatar({ me, size = 'md' }: { me: NonNullable<Me['account']>; si
 
 export function accountLinks(me: Me) {
   const links = [
-    { label: 'Your profile', href: '/account' },
-    { label: 'Your account', href: '/motiv/account' },
-    { label: 'Subscriptions', href: '/motiv/account#subscriptions' },
+    // #180: the profile is about the person, the account is what they bought
+    { label: 'Your profile', href: '/profile' },
+    { label: 'Your account', href: '/account' },
     { label: 'Register a computer', href: '/activate' },
-    { label: 'Sign-in methods', href: '/motiv/account#signin' },
     { label: 'Self-assessments', href: '/assessments/self/history' },
     ...(me.isClient ? [{ label: 'Client portal', href: '/portal' }] : []),
     // Assessors and leads; admins reach it from the Admin menu
@@ -105,7 +105,7 @@ export function adminLinks(me: Me | null): AdminLink[] {
     { label: 'Messages', href: '/admin/messages', description: 'Contact form submissions' },
     { label: 'Email', href: '/admin/email', description: 'Emails sent per day by kind, and the daily budget' },
     { label: 'Knowledge base', href: '/admin/faq', description: 'What the chat and the apps answer, and what people asked' },
-    { label: 'Chat leads', href: '/admin/leads', description: 'Details and call requests from the Questions chat' },
+    { label: 'Chat leads', href: '/admin/leads', description: `Details and call requests from the ${ASSISTANT_NAME} chat` },
     { label: 'Chat customers', href: '/admin/chat', description: 'Organizations that run the chat, their usage, and suspend' },
     { label: 'Ask Emruz', href: '/admin/ask', description: 'Support questions sent from the apps' },
     { label: 'Privacy', href: '/admin/privacy', description: 'Data requests and deletions' },

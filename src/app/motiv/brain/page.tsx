@@ -3,9 +3,8 @@ import { Container, DetailHeader } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
 import { brainBackup, brainFaq, brainPrivacy, brainTogether, brainWhat } from '@/content/brain';
 import { dollars, NOTICE_DAYS } from '@/lib/server/launch/core';
-import { offerView } from '@/lib/server/launch/offer';
+import { publicOfferView, publicUpdates } from '@/lib/server/public-data';
 import { founderDay, yearsOfYearly } from '@/lib/server/founder-core';
-import { updates } from '@/lib/server/launch/updates';
 import { fmtDate } from '@/lib/server/queries';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -51,7 +50,7 @@ function withCode(text: string) {
 
 export default async function BrainPage({ searchParams }: { searchParams: Promise<{ reserve?: string }> }) {
   const { reserve } = await searchParams;
-  const [view, posts] = await Promise.all([offerView(PRODUCT).catch(() => null), updates(PRODUCT, true).catch(() => [])]);
+  const [view, posts] = await Promise.all([publicOfferView(PRODUCT).catch(() => null), publicUpdates(PRODUCT).catch(() => [])]);
   const o = view?.offer;
   const showFounder = view && (view.phase === 'open' || view.phase === 'closing');
   // Every lifetime is a founder offer (#138): no regular lifetime, so the founder price is compared to the yearly plan
@@ -134,6 +133,11 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
                 <p className="mt-1 text-sm text-body">{p.text}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/privacy#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">Motiv Brain privacy policy →</Link>
+            <Link href="/security#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data →</Link>
+            <Link href="/eula#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">License agreement →</Link>
           </div>
         </Container>
       </section>

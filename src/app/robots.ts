@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin', '/api', '/_next', '/auth', '/activate', '/signin', '/motiv/account', '/motiv/thanks'],
+      disallow: ['/admin', '/api', '/_next', '/auth', '/activate', '/signin', '/account', '/profile', '/motiv/thanks'],
     },
     sitemap: 'https://emruz.com/sitemap.xml',
   };

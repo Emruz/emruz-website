@@ -1,0 +1,217 @@
+{
+  "header": {
+    "triage": "full: novelty and blast radius",
+    "roles": [
+      "ux-researcher",
+      "enterprise-buyer",
+      "pricing-strategist",
+      "product-designer",
+      "support-engineer",
+      "red-team"
+    ],
+    "rounds": 1,
+    "left_out": [],
+    "dropped_text": [],
+    "extra_keys": [
+      {
+        "role": "pricing-strategist",
+        "key": "note"
+      }
+    ]
+  },
+  "monoculture": {
+    "warning": false,
+    "shared_reason": null
+  },
+  "discipline": {
+    "generic": [],
+    "repeated": [
+      {
+        "reason": "Coming merges reservation and nothing-to-do states",
+        "roles": [
+          "ux-researcher",
+          "pricing-strategist",
+          "product-designer",
+          "support-engineer"
+        ]
+      },
+      {
+        "reason": "Workbench section is a dead end without a call to action",
+        "roles": [
+          "ux-researcher",
+          "product-designer"
+        ]
+      }
+    ]
+  },
+  "vetoes": [],
+  "choices": [
+    {
+      "role": "ux-researcher",
+      "option": "C",
+      "confidence": "medium",
+      "round": 1
+    },
+    {
+      "role": "enterprise-buyer",
+      "option": "C",
+      "confidence": "medium",
+      "round": 1
+    },
+    {
+      "role": "pricing-strategist",
+      "option": "C",
+      "confidence": "medium",
+      "round": 1
+    },
+    {
+      "role": "product-designer",
+      "option": "C",
+      "confidence": "medium",
+      "round": 1
+    },
+    {
+      "role": "support-engineer",
+      "option": "C",
+      "confidence": "medium",
+      "round": 1
+    }
+  ],
+  "counts": {
+    "A": 0,
+    "B": 0,
+    "C": 5
+  },
+  "challenges": [
+    {
+      "source": "ux-researcher",
+      "type": "self_attack",
+      "text": "small self-selected sample easy to over-read",
+      "status": "Unanswered"
+    },
+    {
+      "source": "enterprise-buyer",
+      "type": "self_attack",
+      "text": "invites questionnaires the owner can't answer yet",
+      "status": "Unanswered"
+    },
+    {
+      "source": "pricing-strategist",
+      "type": "self_attack",
+      "text": "costly sales-led channel pulls a solo owner from self-serve",
+      "status": "Unanswered"
+    },
+    {
+      "source": "product-designer",
+      "type": "self_attack",
+      "text": "breaks the one-rule pattern; no persona",
+      "status": "Answered",
+      "answering_role": "ux-researcher",
+      "quote": "Consultants who write in become interview candidates for validating the Workbench persona"
+    },
+    {
+      "source": "support-engineer",
+      "type": "self_attack",
+      "text": "contact link with no response time",
+      "status": "Unanswered"
+    },
+    {
+      "source": "ux-researcher",
+      "type": "steelman",
+      "text": "A: two labels scan faster",
+      "status": "Answered",
+      "answering_role": "product-designer",
+      "quote": "Users can't tell those two states apart without reading the body text"
+    },
+    {
+      "source": "pricing-strategist",
+      "type": "steelman",
+      "text": "A: fewer changes, no early pricing promises",
+      "status": "Answered",
+      "answering_role": "support-engineer",
+      "quote": "'Coming' covers both 'pay a reservation now' and 'nothing to do'"
+    },
+    {
+      "source": "enterprise-buyer",
+      "type": "steelman",
+      "text": "B: no pre-release statements to be held to",
+      "status": "Answered",
+      "answering_role": "support-engineer",
+      "quote": "Interest still arrives. It just comes through untraceable channels"
+    },
+    {
+      "source": "product-designer",
+      "type": "steelman",
+      "text": "B: one rule, fewest states",
+      "status": "Answered",
+      "answering_role": "ux-researcher",
+      "quote": "the Workbench card is a dead end"
+    },
+    {
+      "source": "support-engineer",
+      "type": "steelman",
+      "text": "B: no channel support can't staff",
+      "status": "Unanswered"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "A: Coming read as soon; Workbench leads unrecorded",
+      "status": "Answered",
+      "answering_role": "product-designer",
+      "quote": "use it, reserve it, or wait"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "B: Reserve now is a sales verb; stale at Brain release; Suite live prices",
+      "status": "Unanswered"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "C: untagged leads go cold; waiting list in disguise",
+      "status": "Unanswered"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "blind spot: beta status for Brain",
+      "status": "Unanswered"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "blind spot: NIST CSF claims on no other page",
+      "status": "Unanswered"
+    },
+    {
+      "source": "red-team",
+      "type": "red_team",
+      "text": "blind spot: overlap with Emruz assessment services",
+      "status": "Unanswered"
+    }
+  ],
+  "round2": "not run: C 5, next 0, not tied or one apart",
+  "dissent": [],
+  "risks": [
+    "untagged /contact leads",
+    "Reserve now read as action or charge",
+    "static labels stale at Brain release",
+    "Suite price and checkout",
+    "early security and DPA questions"
+  ],
+  "flip_conditions": [
+    "/contact can't carry a Workbench topic: B",
+    "nobody answers within days: B",
+    "Suite checkout or price not ready: Suite out of reservation status",
+    "Brain release inside one deploy: middle status short-lived",
+    "Workbench deprioritized beyond a year: B"
+  ],
+  "questions": [
+    "who answers Workbench enquiries, how fast, what data-handling answer",
+    "Brain beta on the card",
+    "Suite reservation open live",
+    "Workbench packaging"
+  ]
+}

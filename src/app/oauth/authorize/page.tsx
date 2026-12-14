@@ -1,9 +1,10 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { Container, DetailHeader } from '@/components';
 import { ipFromHeaders } from '@/lib/server/api';
 import { rules } from '@/lib/server/kits/limits';
-import { checkAuthorize } from '@/lib/server/kits/oauth-core';
+import { appLimitReached, checkAuthorize } from '@/lib/server/kits/oauth-core';
 import { limited, serverConfig } from '@/lib/server/kits/server';
 import { hostOf, oauthStore } from '@/lib/server/kits/store';
 import { currentAccount } from '@/lib/server/session';
@@ -56,6 +57,17 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   }
   if (check.kind === 'fatal') return shell(<Problem text={check.message} />);
   if (account.impersonatedBy) return shell(<Problem text="You are viewing as another user. Switch back to your own account to connect an app." />);
+
+  // One person per kits lifetime (#164): no new app past the cap until one is disconnected
+  const limit = await oauthStore.appLimit?.(account.id);
+  if (appLimitReached(limit)) {
+    return shell(
+      <div className="max-w-xl space-y-4">
+        <Problem text={`Your kits lifetime is for one person, with up to ${limit.cap} connected ${limit.cap === 1 ? 'app' : 'apps'} at a time, and ${limit.active} ${limit.active === 1 ? 'is' : 'are'} connected. Disconnect one you no longer use, then connect again from your app.`} />
+        <Link href="/profile#apps" className="inline-block text-sm font-semibold text-primary hover:underline">See your connected apps</Link>
+      </div>,
+    );
+  }
 
   const { client, redirectUri } = check.req;
   return shell(

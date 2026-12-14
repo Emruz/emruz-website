@@ -18,7 +18,7 @@ import {
 import Link from 'next/link';
 import PackagePortfolio from '@/components/PackagePortfolio';
 import IndividualServices from '@/components/IndividualServices';
-import { MANAGED_SECURITY_CARD } from '@/content/packages';
+import { MANAGED_SECURITY_CARD, MANAGED_SECURITY_COMPARE } from '@/content/packages';
 
 
 export const metadata = {
@@ -158,7 +158,7 @@ export default function Services() {
               <h2 className="text-2xl md:text-3xl font-bold text-heading">Managed security packages</h2>
               <p className="text-body mt-1">EDR, MDR, XDR and ΔDR: eleven editions from endpoint protection to full detect, defend and respond with compliance reporting.</p>
             </div>
-            <Link href="/products/compare" className="text-primary font-semibold hover:text-primary-hover whitespace-nowrap">
+            <Link href={MANAGED_SECURITY_COMPARE} className="text-primary font-semibold hover:text-primary-hover whitespace-nowrap">
               Compare all packages →
             </Link>
           </div>

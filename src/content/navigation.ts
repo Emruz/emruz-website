@@ -20,9 +20,20 @@ export interface NavGroup {
 
 // Software first, then the business offer (#113). The business menu keeps every /services URL.
 // Self-Assessment is a plain link in the business menu, not a filled header button (#141).
+// Products (#186, owner 2026-12-14): one menu for Emruz's own products, opening on the /products overview.
 export const mainNav: NavGroup[] = [
-  { label: 'Motiv', href: '/motiv' },
-  { label: 'Kits', href: '/kits' },
+  {
+    label: 'Products',
+    href: '/products',
+    children: [
+      { label: 'Motiv', href: '/motiv', description: 'Meetings recorded and summarized on your own computer' },
+      { label: 'Motiv Brain', href: '/motiv/brain', description: 'Private, local memory for your AI tools' },
+      { label: 'Emruz kits', href: '/kits', description: 'Claude skills for releases, business checks, decks and technical decisions' },
+      { label: 'Emruz Suite', href: '/suite', description: 'Motiv Pro, Motiv Brain and the Emruz Kit Pass in one purchase' },
+      { label: 'Partner Workbench', href: '/products#workbench', description: 'Assessments for your clients. Not released yet.' },
+    ],
+    overview: { label: 'All products', href: '/products' },
+  },
   {
     label: 'For businesses',
     href: '/services',
@@ -35,8 +46,8 @@ export const mainNav: NavGroup[] = [
       { label: 'AI Advisory & Enablement', href: '/services/ai', description: 'AI strategy, governance and team enablement' },
       {
         label: 'Managed Security',
-        href: '/products/compare',
-        description: 'EDR, MDR, XDR, ΔDR and individual services. Powered by WhiteDog Cyber.',
+        href: '/services/managed-security/compare',
+        description: 'EDR, MDR, XDR, ΔDR and individual services, resold from WhiteDog Cyber.',
         divider: true,
       },
       { label: 'Assessments', href: '/assessments', description: 'Security, cloud and AI diagnostics with a clear roadmap' },
@@ -54,9 +65,11 @@ export function sitePages(): NavLink[] {
   const extra: NavLink[] = [
     { label: 'Download Motiv', href: '/motiv/download' },
     { label: 'Motiv Brain', href: '/motiv/brain' },
-    { label: 'Motiv security and data', href: '/motiv/security' },
-    { label: 'Kits security and data', href: '/kits/security' },
-    { label: 'Your account', href: '/motiv/account' },
+    { label: 'Emruz Suite', href: '/suite' },
+    { label: 'Security and data', href: '/security' },
+    { label: 'License agreement (EULA)', href: '/eula' },
+    { label: 'Your account', href: '/account' },
+    { label: 'Your profile', href: '/profile' },
     { label: 'Sign in', href: '/signin' },
     { label: 'Privacy policy', href: '/privacy' },
     { label: 'Terms of service', href: '/terms' },

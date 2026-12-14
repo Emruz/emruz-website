@@ -145,17 +145,19 @@ assert.match(page, /primaryCta=\{\{ label: 'Start free', href: '#connect' \}\}/)
 assert.doesNotMatch(page, /primaryCta=\{[^}]*See prices/, 'See prices is not the primary');
 assert.match(page, /id="overview"[\s\S]*Start free[\s\S]*id="how"/, 'start free in the banner');
 assert.doesNotMatch(page.slice(page.indexOf('id="overview"'), page.indexOf('id="how"')), /BuyButton|lifetime/, 'no second all-kits offer in the banner');
-assert.match(page, /Start with the free skills: testing, plus name, trademark and open-source license checks/);
+assert.match(page, /\{FREE_KIT_SUMMARY\} Each kit below lists its free skills\./, 'the banner card is the Free Kit (#139)');
 // One all-kits card: lifetime and this release side by side, each with its difference
 assert.match(page, /lifetime=\{o\.pack === BUNDLE_PACK \? lifetime : null\}/, 'lifetime only on the all-kits card');
-assert.match(page, /Every release of every pack, including packs added later, while Emruz offers the kits\./);
-assert.match(page, /upgrade to a later one for \$\{offer\.prices\.upgrade\}/);
+assert.match(page, /Every release of every pack while Emruz offers the kits\./);
+assert.match(page, /\{lifetimeTerms\(lifetime\.apps\)\.map/, 'the lifetime terms on the card, before checkout (#164)');
+assert.match(page, /subscribe to get later ones/, 'buy once points to subscribing for later releases (#164)');
+assert.doesNotMatch(page, /prices\.upgrade|plan="upgrade"/, 'no upgrade plan (#164)');
 // Named buttons: no bare Buy or Subscribe, no aria-label overriding the visible name
 assert.match(page, /\{buyLabel\(offer, plan\)\}/);
 assert.doesNotMatch(page, /label="(Buy|Subscribe|Upgrade)"/);
 assert.doesNotMatch(page.slice(page.indexOf('function BuyButton'), page.indexOf('const BUY_FORM')), /aria-label/);
 {
-  const plans = ['once', 'upgrade', 'month', 'year'] as const;
+  const plans = ['once', 'month', 'year'] as const;
   const names = kitOffers.flatMap((o) => plans.map((p) => buyLabel(o, p)));
   names.push(buyLabel(kitOffers.find((o) => o.pack === BUNDLE_PACK)!, 'lifetime'));
   assert.equal(new Set(names).size, names.length, 'every buy and subscribe control has a unique name');
@@ -191,9 +193,9 @@ assert.deepEqual(kitOffers.filter((o) => o.pack !== BUNDLE_PACK).map((o) => o.pa
 assert.match(page, /kits\.map[\s\S]*id="bundle"[\s\S]*card\(bundle, false, true\)/, 'bundle full width after the four kits');
 assert.doesNotMatch(page, /name="trigger"/, 'no question on /kits: Stripe Checkout asks it (#86)');
 assert.match(page, /name="offer"/);
-assert.match(page, /href="\/kits\/security"/);
+assert.match(page, /href="\/security#kits"/);
 assert.match(page, /id="overview"/, 'overview band like the Motiv page');
-assert.match(page, /skills in the Release Kit are free to use/, 'Free to start says which skills are free');
+assert.match(page, /The \{FREE_KIT_NAME\} is 2 to 3 skills from every kit/, 'Free to start says which skills are free (#139)');
 assert.match(page, /kitResults\.length > 0 &&/, 'results hidden until there are published results');
 
 // Results: no placeholder claims. Each one links to where the customer published it.
@@ -205,12 +207,12 @@ for (const r of kitResults) {
 }
 
 // ---------- Security statement ----------
-const security = readFileSync('src/app/kits/security/page.tsx', 'utf8');
+const security = readFileSync('src/app/security/page.tsx', 'utf8');
 for (const topic of ['OAuth 2.1', 'PKCE', 'read-only', 'ACCESS_TTL_SECONDS', 'REFRESH_TTL_SECONDS', 'What is stored', 'Audit log', 'LIMITS.', 'Hosting']) {
   assert.ok(security.includes(topic), `security statement covers ${topic}`);
 }
-assert.match(readFileSync('src/app/oauth/authorize/Consent.tsx', 'utf8'), /href="\/kits\/security"/, 'linked from the consent page');
-assert.match(readFileSync('src/app/sitemap.ts', 'utf8'), /\/kits\/security`/);
+assert.match(readFileSync('src/app/oauth/authorize/Consent.tsx', 'utf8'), /href="\/security#kits"/, 'linked from the consent page');
+assert.match(readFileSync('src/app/sitemap.ts', 'utf8'), /\/security`/);
 
 // ---------- Excluded emails, managed on /admin/kits ----------
 const actions = readFileSync('src/app/admin/kits/actions.ts', 'utf8');

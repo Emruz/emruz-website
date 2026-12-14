@@ -80,5 +80,11 @@ export function pickBot(opts: { routes: Route[]; path: string | null; forced: st
 }
 
 /** Customer versions: v1, v2... */
+/** Give the bot with key `defaultKey` the host's assistant name (#101); unchanged when either is missing. */
+export function brandedBots<B extends { key: string; name: string }>(bots: B[], defaultKey: string | null, name: string | null): B[] {
+  if (!defaultKey || !name) return bots;
+  return bots.map((b) => (b.key === defaultKey ? { ...b, name } : b));
+}
+
 export const DB_VERSION = /^v[1-9][0-9]{0,5}$/;
 export const nextDbVersion = (published: string[]) => `v${Math.max(0, ...published.filter((v) => DB_VERSION.test(v)).map((v) => Number(v.slice(1)))) + 1}`;

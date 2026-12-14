@@ -1,7 +1,8 @@
 import { PageHeader, SectionIntro, Container, Card, CTABanner } from '@/components';
 import Link from 'next/link';
 import { ArrowRight, Calendar } from 'lucide-react';
-import { monthYear, publishedInsights } from '@/lib/server/insights';
+import { monthYear } from '@/lib/server/insights';
+import { publicInsights } from '@/lib/server/public-data';
 import { subscribeAction } from '@/app/newsletter/actions';
 import BotCheck from '@/components/BotCheck';
 
@@ -22,7 +23,7 @@ const notices: Record<string, string> = {
 
 export default async function Insights({ searchParams }: { searchParams: Promise<{ newsletter?: string }> }) {
   const notice = notices[(await searchParams).newsletter || ''];
-  const insights = await publishedInsights();
+  const insights = await publicInsights();
 
   return (
     <>

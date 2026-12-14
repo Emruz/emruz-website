@@ -1,4 +1,5 @@
 import { kitOffers } from './kits';
+import { ASSISTANT_NAME } from '../lib/brand';
 
 /** GitHub release page: every file, checksums and older versions */
 export const MOTIV_RELEASES_URL = 'https://github.com/Emruz/motiv-releases/releases/';
@@ -103,7 +104,7 @@ export const softwareProducts: SoftwareProduct[] = [
       src: '/home/motiv.png',
       width: 1329,
       height: 700,
-      alt: 'Motiv showing a recorded meeting: the transcript, the AI summary with attendees and a progress summary, and Odi answering a question about the meeting.',
+      alt: `Motiv showing a recorded meeting: the transcript, the AI summary with attendees and a progress summary, and ${ASSISTANT_NAME} answering a question about the meeting.`,
     },
   },
   {
@@ -120,7 +121,7 @@ export const softwareProducts: SoftwareProduct[] = [
     name: 'Emruz kits',
     href: '/kits',
     value: 'Claude skills that check releases, validate a business, build decks and help you make technical decisions on evidence.',
-    price: `Free to start. Kits from $${kitsFromUsd}.`,
+    price: `Free Kit to start. Kits from $${kitsFromUsd}, or the Kit Pass for all of them.`,
     linkLabel: 'See the kits',
     screenshot: {
       src: '/home/kits.png',
@@ -130,3 +131,108 @@ export const softwareProducts: SoftwareProduct[] = [
     },
   },
 ];
+
+/** Status on the /products overview (#186). Labels approved by the owner, 2026-12-14 (PM panel products-overview). */
+export type OverviewStatus = 'available' | 'founder' | 'not-released';
+
+export const OVERVIEW_STATUS_LABEL: Record<OverviewStatus, string> = {
+  available: 'Available',
+  founder: 'Founder reservations open',
+  'not-released': 'Not released yet',
+};
+
+/** Contact link for Partner Workbench interest: the topic lands in the message and its email subject. */
+export const WORKBENCH_CONTACT_HREF = '/contact?topic=Partner%20Workbench';
+
+export interface OverviewProduct {
+  slug: 'motiv' | 'motiv-brain' | 'kits' | 'suite' | 'workbench';
+  name: string;
+  /** The product's own page; Partner Workbench opens its section on /products until it has a page. */
+  href: string;
+  linkLabel: string;
+  value: string;
+  audience: string;
+  /** Extra line from the product's own page */
+  note?: string;
+  /** Price line, only for products on sale (from motivPlans and kitOffers) */
+  price?: string;
+  /** Founder reservation link, shown while the founder offer is open */
+  reserveHref?: string;
+}
+
+const softwareBySlug = (slug: SoftwareProduct['slug']) => softwareProducts.find((p) => p.slug === slug)!;
+
+/** Every Emruz product on /products (#186), in this order. Managed security is a service, not listed here. */
+export const overviewProducts: OverviewProduct[] = [
+  {
+    slug: 'motiv',
+    name: 'Motiv',
+    href: '/motiv',
+    linkLabel: 'See Motiv',
+    value: softwareBySlug('motiv').value,
+    audience: 'For people on client calls who want their meetings recorded and summarized on their own computer.',
+    price: softwareBySlug('motiv').price,
+  },
+  {
+    slug: 'motiv-brain',
+    name: 'Motiv Brain',
+    href: '/motiv/brain',
+    linkLabel: 'See Motiv Brain',
+    value: softwareBySlug('motiv-brain').value,
+    audience: "For people who use AI tools every day and keep re-explaining who they are and what they're working on.",
+    note: 'Planned as a desktop app. A small group is testing the command-line version.',
+    reserveHref: '/motiv/brain#founder',
+  },
+  {
+    slug: 'kits',
+    name: 'Emruz kits',
+    href: '/kits',
+    linkLabel: 'See the kits',
+    value: softwareBySlug('kits').value,
+    audience: 'For founders and developers building with AI coding tools.',
+    price: softwareBySlug('kits').price,
+  },
+  {
+    slug: 'suite',
+    name: 'Emruz Suite',
+    href: '/suite',
+    linkLabel: 'See Emruz Suite',
+    value: 'Motiv Pro, Motiv Brain and the Emruz Kit Pass in one purchase.',
+    audience: 'For one person who wants all of them.',
+    reserveHref: '/suite#founder',
+  },
+  {
+    slug: 'workbench',
+    name: 'Partner Workbench',
+    href: '/products#workbench',
+    linkLabel: 'About Partner Workbench',
+    value:
+      'Plan the assessment, collect answers and evidence, score maturity against NIST CSF 2.0, and produce the report in one place.',
+    audience: 'For security consultants and service providers who run assessments for their clients.',
+  },
+];
+
+/** What the overview needs to know about sales and founder offers right now. */
+export interface OverviewState {
+  suiteOnSale: boolean;
+  brainFounderOpen: boolean;
+  suiteFounderOpen: boolean;
+}
+
+/**
+ * A product's status on /products. Brain and the Suite follow the same founder offer and sales setting their own
+ * pages read, so the overview changes with them, without a deploy.
+ */
+export function overviewStatus(slug: OverviewProduct['slug'], s: OverviewState): OverviewStatus {
+  switch (slug) {
+    case 'motiv':
+    case 'kits':
+      return 'available';
+    case 'suite':
+      return s.suiteOnSale ? 'available' : s.suiteFounderOpen ? 'founder' : 'not-released';
+    case 'motiv-brain':
+      return s.brainFounderOpen ? 'founder' : 'not-released';
+    case 'workbench':
+      return 'not-released';
+  }
+}

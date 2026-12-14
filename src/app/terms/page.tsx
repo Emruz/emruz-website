@@ -3,22 +3,22 @@ import LegalPage, { COPYRIGHT_YEAR, LEGAL_CONTACT, LEGAL_PARTY, SECURITY_CONTACT
 
 export const metadata = {
   title: 'Terms of service',
-  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions, Motiv Brain reservations and Emruz kits.',
+  description: 'Terms for using emruz.com, Emruz accounts, Motiv subscriptions, Motiv Brain reservations, Emruz kits and Emruz Suite.',
 };
 
 export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations and Emruz kits."
-      updated="10 December 2026"
+      summary="The terms for using emruz.com, your Emruz account, Motiv subscriptions, Motiv Brain reservations, Emruz kits and Emruz Suite."
+      updated="13 December 2026"
       path="/terms"
     >
       <p>
         These terms are an agreement between you and {LEGAL_PARTY} (&quot;Emruz&quot;, &quot;we&quot;,
-        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits. If you
+        &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits or Emruz Suite. If you
         use them for an organization, you agree on its behalf and confirm you have authority to do so. Use of the
-        Motiv app itself is also governed by the <Link href="/motiv/eula">Motiv license agreement (EULA)</Link>, and
+        Motiv app itself is also governed by the <Link href="/eula#motiv">license agreement (EULA)</Link>, and
         our <Link href="/privacy">privacy policy</Link> explains how we handle personal information.
       </p>
 
@@ -34,9 +34,10 @@ export default function TermsPage() {
         those services instead of these terms.
       </p>
 
-      <h3>Managed security products</h3>
+      <h3>Managed security services</h3>
       <p>
-        Our managed security products (EDR, MDR, XDR and ΔDR) are powered by WhiteDog Cyber. Their use is governed by
+        EDR, MDR, XDR, ΔDR and the individual managed security services on this site are WhiteDog Cyber services that
+        Emruz resells; they are not Emruz products. Their use is governed by
         your service agreement with Emruz and by WhiteDog Cyber&apos;s terms and conditions, available at{' '}
         <a href={WHITEDOG_LEGAL_URL}>{WHITEDOG_LEGAL_URL.replace('https://', '')}</a>. If those terms conflict with
         your agreement with Emruz, your agreement with Emruz controls as between you and us.
@@ -50,7 +51,7 @@ export default function TermsPage() {
         it; that access is logged.
       </p>
 
-      <h2>3. Motiv subscriptions</h2>
+      <h2 id="motiv">3. Motiv subscriptions</h2>
       <h3>Plans</h3>
       <table>
         <thead>
@@ -80,7 +81,7 @@ export default function TermsPage() {
 
       <h3>Cancelling</h3>
       <p>
-        Cancel any time from your <Link href="/motiv/account">account page</Link> (Billing &amp; receipts). Pro
+        Cancel any time from your <Link href="/account">account page</Link> (Billing &amp; receipts). Pro
         stays on until the end of the period you&apos;ve paid for, then stops. Cancelling doesn&apos;t delete
         anything in Motiv; free features and your meetings keep working.
       </p>
@@ -91,6 +92,13 @@ export default function TermsPage() {
         within 14 days of your first purchase of a plan for a full refund. Renewals aren&apos;t refunded, but you can
         cancel at any time to stop the next one. A refund ends the subscription and Pro stops. Nothing here limits
         a refund right you have under the law where you live.
+      </p>
+      <p>
+        Consumers in the EU and the UK have a legal right to withdraw from an online purchase within 14 days of the
+        contract. Our 14-day full refund covers that right and doesn&apos;t ask you to pay for the days you used. To
+        withdraw, email <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a> with your name, email and the
+        purchase; a clear statement is enough and no form is needed. The same applies to Motiv Brain, the kits and
+        Emruz Suite.
       </p>
 
       <h3 id="lifetime">Lifetime plan</h3>
@@ -213,28 +221,41 @@ export default function TermsPage() {
         your Emruz account. Prices are shown on the <Link href="/kits">kits page</Link> and at checkout, in US dollars,
         with sales tax, VAT or GST added where it applies. Payments are processed by Stripe.
       </p>
+      <p>
+        The Free Kit is a set of 2 to 3 skills from every kit, free to use with an Emruz account. The Emruz Kit Pass
+        is every kit in one purchase, including packs added after you buy. Free Kit users get help through the
+        documentation and self-serve pages; email support is for paying customers.
+      </p>
 
       <h3>One-time purchase</h3>
       <p>
-        A one-time purchase gives you the kit as of the release you bought, with no renewal. When a later release
-        comes out, you can upgrade to it for the lower upgrade price shown on the kits page, or keep the release you
-        have.
+        A one-time purchase gives you the kit as of the release you bought, with no renewal. To get later releases,
+        subscribe. A one-time purchase of a kit doesn&apos;t count toward the price of the Emruz Kit Pass.
       </p>
 
       <h3>Subscription</h3>
       <p>
         A subscription is billed monthly or yearly and renews automatically, charged to your payment method, until you
         cancel. It always includes the latest release. Cancel any time from your account; access continues to the end
-        of the period you paid for, then the kit stops working. Free skills keep working.
+        of the period you paid for, then the kit stops working. Free skills keep working. You can switch to another
+        kit or to the Emruz Kit Pass from your account; Stripe charges or credits the difference for the rest of the
+        period.
       </p>
 
       <h3 id="kits-lifetime">Founder lifetime</h3>
       <p>
-        The kits founder lifetime is a single payment for All kits. It includes every release of every pack while
+        The kits founder lifetime is a single payment for the Emruz Kit Pass. It includes every release of every pack while
         Emruz offers the kits, including packs added after you buy, with no further payments. Like every lifetime plan
         (see <a href="#lifetime">Lifetime plan</a>), it is a founder offer with limited places and closes on the date shown on
         the kits page, or sooner if the places run out. Buying it does not cancel a kits subscription; cancel that
         from your account.
+      </p>
+      <p>
+        The founder lifetime is for one person. It can be used from a limited number of connected apps at a time,
+        shown on the kits page and at checkout; to connect another app, disconnect one from your account. Support is
+        by email and the emruz.com website, on a best-effort basis, with no response time promised. If Emruz stops
+        offering the kits, you keep running what you have (see <a href="#kits-end">End of service</a>), support ends,
+        and no refund is due.
       </p>
 
       <h3>One person per purchase</h3>
@@ -245,10 +266,11 @@ export default function TermsPage() {
 
       <h3>Refunds</h3>
       <p>
-        You can get a full refund within 14 days of a first purchase of a kit or plan.{' '}
+        Every kits purchase, including the founder lifetime and the first payment of a subscription, has a 14-day
+        money-back guarantee: if you&apos;re not satisfied, you get a full refund when you ask within 14 days of buying.{' '}
         <Link href="/contact?topic=kits">Contact us</Link> to ask for one. Access to that purchase ends when it is
-        refunded. Renewals and upgrades aren&apos;t refunded, but you can cancel a subscription at any time to stop the
-        next renewal. Nothing here limits a refund right you have under the law where you live.
+        refunded. Renewals and plan switches aren&apos;t refunded, but you can cancel a subscription at any time to stop
+        the next renewal. Nothing here limits a refund right you have under the law where you live.
       </p>
 
       <h3 id="kits-end">End of service</h3>
@@ -274,7 +296,62 @@ export default function TermsPage() {
         checking it and for how you use it.
       </p>
 
-      <h2>6. Copyright and trademarks</h2>
+      <h2 id="suite">6. Emruz Suite</h2>
+      <p>
+        Emruz Suite is Motiv Pro, Motiv Brain and Kit Pass (every Emruz kit, including packs added later) in one
+        purchase, for one person. You get one subscription ID for Motiv Pro and Motiv Brain, and the kits on the Emruz
+        account you buy with. Motiv Brain is not released yet: the suite is sold from its release, and before that only
+        as a founder&apos;s reservation.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Plan</th>
+            <th>Price</th>
+            <th>Billing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Monthly</td><td>$29 per month</td><td>Renews automatically every month</td></tr>
+          <tr><td>Yearly</td><td>$279 per year</td><td>Renews automatically every year</td></tr>
+          <tr><td>Founder lifetime</td><td>$799 once</td><td>Reserved now, charged at Motiv Brain&apos;s release; limited places, reserved until its closing date</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>
+          <strong>Renewals and cancelling.</strong> Monthly and yearly plans renew and cancel as in{' '}
+          <Link href="#motiv">Motiv subscriptions</Link>. Cancelling ends Motiv Pro, Motiv Brain and the kits together at
+          the end of the period you paid for.
+        </li>
+        <li>
+          <strong>Refunds.</strong> You can ask for a full refund within 14 days of your first purchase, or of the founder
+          charge, by writing to <a href={`mailto:${SUPPORT_CONTACT}`}>{SUPPORT_CONTACT}</a>. Renewals aren&apos;t
+          refunded. A refund or chargeback ends all three products. Nothing here limits a refund right you have under
+          the law where you live.
+        </li>
+        <li>
+          <strong>Founder lifetime.</strong> It is a founder offer like every lifetime plan, reserved on the same terms as
+          a <a href="#brain">Motiv Brain founder&apos;s reservation</a>: nothing is charged until Motiv Brain is released,
+          you can cancel at no cost before the charge, and the price is locked. Once paid, Motiv Pro and Motiv Brain
+          follow the <a href="#lifetime">lifetime plan</a> terms and the kits follow the{' '}
+          <a href="#kits-lifetime">kits founder lifetime</a> terms, including its limit on connected apps.
+        </li>
+        <li>
+          <strong>Computers and accounts.</strong> The subscription ID works on the same number of computers as a Motiv
+          Pro subscription. The kits belong to the Emruz account that bought the suite and must not be shared.
+        </li>
+        <li>
+          <strong>End of service.</strong> If Emruz stops offering one of the three products, you keep what you have of it
+          with no further updates, like every Emruz product: <a href="#lifetime">Motiv</a> and Motiv Brain as in section 3,
+          and <a href="#kits-end">the kits</a> as in section 5. The other two carry on as before.
+        </li>
+        <li>
+          <strong>Suspension.</strong> The suspension and revocation terms of each product apply. Ending the suite for
+          misuse ends all three products.
+        </li>
+      </ul>
+
+      <h2>7. Copyright and trademarks</h2>
       <p>
         © {COPYRIGHT_YEAR} {LEGAL_PARTY}. All rights reserved. The content, design and code of emruz.com, and the Motiv
         software, are protected by copyright. You may view the site and print or save pages for your own reference;
@@ -297,7 +374,7 @@ export default function TermsPage() {
         details.
       </p>
 
-      <h2>7. Disclaimers</h2>
+      <h2>8. Disclaimers</h2>
       <p>
         The site, Motiv and the kits are provided &quot;as is&quot; and &quot;as available&quot;. To the extent the law allows,
         we disclaim all implied warranties, including merchantability, fitness for a particular purpose and
@@ -305,7 +382,7 @@ export default function TermsPage() {
         important.
       </p>
 
-      <h2>8. Limitation of liability</h2>
+      <h2>9. Limitation of liability</h2>
       <p>
         To the extent the law allows, Emruz isn&apos;t liable for indirect, incidental, special, consequential or
         punitive damages, or for lost profits, revenue or data. Our total liability for any claim about the site, Motiv or
@@ -313,29 +390,29 @@ export default function TermsPage() {
         allow these limits, so they may not all apply to you.
       </p>
 
-      <h2>9. Ending these terms</h2>
+      <h2>10. Ending these terms</h2>
       <p>
         You can stop using the site and close your account at any time by emailing us. We may suspend or close
         accounts that break these terms. Sections that by their nature should survive (such as payment owed,
         disclaimers and limits of liability) continue after these terms end.
       </p>
 
-      <h2>10. Law and disputes</h2>
+      <h2>11. Law and disputes</h2>
       <p>
         These terms are governed by the laws of the State of California, USA, without regard to conflict-of-law rules.
         Disputes will be resolved in the state or federal courts located in Santa Clara County, California, and you and
-        we consent to their jurisdiction. If you are a consumer, you keep any protections the law where you live
-        gives you.
+        we consent to their jurisdiction. If you are a consumer, you keep the protections the law where you live gives
+        you, and you can bring a claim in the courts there.
       </p>
 
-      <h2>11. Changes to these terms</h2>
+      <h2>12. Changes to these terms</h2>
       <p>
         We may update these terms. We&apos;ll post the new version here and update the date above, and we&apos;ll email
         account holders about material changes before they take effect. Continuing to use the site or your
         subscription after that means you accept the new terms.
       </p>
 
-      <h2>12. Contact</h2>
+      <h2>13. Contact</h2>
       <p>
         {LEGAL_PARTY}, Santa Clara, California, USA. <a href={`mailto:${LEGAL_CONTACT}`}>{LEGAL_CONTACT}</a>
       </p>

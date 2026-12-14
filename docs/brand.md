@@ -7,7 +7,7 @@ The assistant name and the emruz.com brand come from [Emruz/emruz-brand](https:/
 | File | Read by | Used for |
 |---|---|---|
 | `vendor/emruz-brand/shared.json` (`assistant_name`) | `src/lib/brand.ts` (`ASSISTANT_NAME`) | The emruz.com chat's name, screenshot alt text |
-| `vendor/emruz-brand/products/emruz/brand.json` | `src/lib/brand.ts` (`BRAND`, `BRAND_NAME`) | The chat's site name; `tests/brand.test.mts` checks the color tokens and heading font in `src/app/globals.css` still match it |
+| `vendor/emruz-brand/products/emruz/brand.json` | `src/lib/brand.ts` (`BRAND`, `BRAND_NAME`) | The chat's site name; `tests/brand.test.mts` checks the color tokens and the heading and body fonts in `src/app/globals.css` still match it |
 
 Both are JSON imports, read at build time. Nothing is fetched at runtime, so the site works offline.
 
@@ -32,12 +32,12 @@ git submodule update --init vendor/emruz-brand
 ```zsh
 gh release view --repo Emruz/emruz-brand --json tagName --jq .tagName
 git -C vendor/emruz-brand fetch --tags
-git -C vendor/emruz-brand checkout v26.12.5
+git -C vendor/emruz-brand checkout v26.12.6
 git add vendor/emruz-brand
 npm test
 ```
 
-Use the tag the first command prints in place of v26.12.5. Read that release's CHANGELOG first: a renamed or removed key breaks the JSON import, and a changed color or font needs `src/app/globals.css` updated in the same commit (the test says which token). Commit with the issue number. Tags use the vYY.MM.N form; don't pin the older v20YY.MM.N or motiv-v tags.
+Use the tag the first command prints in place of v26.12.6. Read that release's CHANGELOG first: a renamed or removed key breaks the JSON import, and a changed color or font needs `src/app/globals.css` updated in the same commit (the test says which token). Commit with the issue number. Tags use the vYY.MM.N form; don't pin the older v20YY.MM.N or motiv-v tags.
 
 ## If emruz-brand becomes private
 

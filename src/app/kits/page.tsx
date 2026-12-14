@@ -372,7 +372,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           {open && (
             <p className="mt-4 text-sm text-muted">
               {account ? '' : "You'll be asked to sign in first, so the kit is linked to the account you connect with. "}
-              By buying, you agree to the <Link href="/terms#kits" className="underline">kits terms</Link> in our terms of service.
+              By buying, you agree to the <Link href="/terms#kits" className="underline">kits terms</Link> in our terms of service and
+              the <Link href="/eula#kits" className="underline">kits license</Link>.
             </p>
           )}
           <p className="mt-4 text-sm text-body">

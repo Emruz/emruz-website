@@ -130,6 +130,7 @@ const brain = read('src/app/motiv/brain/page.tsx');
 for (const h of ['/privacy#brain', '/security#brain', '/eula#brain']) assert.ok(brain.includes(`href="${h}"`), `/motiv/brain links ${h}`);
 const kits = read('src/app/kits/page.tsx');
 for (const h of ['/security#kits', '/eula#kits']) assert.ok(kits.includes(`href="${h}"`), `/kits links ${h}`);
+assert.match(kits.replace(/\s+/g, ' '), /By buying, you agree to the <Link href="\/terms#kits"[^>]*>kits terms<\/Link> in our terms of service and the <Link href="\/eula#kits"[^>]*>kits license<\/Link>\./, 'the kits buy line names the terms and the license');
 assert.match(read('src/app/oauth/authorize/Consent.tsx'), /href="\/security#kits"/, 'kits consent page links its section');
 
 const sitemap = read('src/app/sitemap.ts');

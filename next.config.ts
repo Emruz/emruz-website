@@ -63,6 +63,12 @@ const nextConfig: NextConfig = {
       // #180: account management moved to /account. Installed Motiv builds open /motiv/account (MANAGE_URL);
       // remove this once every tester runs a Motiv release with Emruz/motiv#118
       { source: "/motiv/account", destination: "/account", permanent: false },
+      // #184: one Privacy, one EULA and one Security document with a section per product. The old per-product
+      // pages answer 308 to their section (LEGACY_LEGAL_REDIRECTS in src/content/legal.ts; the test keeps them equal).
+      { source: "/motiv/privacy", destination: "/privacy#motiv", permanent: true },
+      { source: "/motiv/eula", destination: "/eula#motiv", permanent: true },
+      { source: "/motiv/security", destination: "/security#motiv", permanent: true },
+      { source: "/kits/security", destination: "/security#kits", permanent: true },
     ];
   },
 };

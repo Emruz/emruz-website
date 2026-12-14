@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import Logo from './Logo';
+import { FOOTER_LEGAL } from '@/content/legal';
 
 /** Footer (#181): Products lists Emruz's own software; Services has three links (all services, assessments,
  *  managed security) in place of the consulting, managed security and individual services columns. */
@@ -23,14 +24,7 @@ export default function Footer() {
       { label: 'Assessments', href: '/assessments' },
       { label: 'Managed Security', href: '/services/managed-security/compare' },
     ],
-    legal: [
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Cookie settings', href: '/cookies' },
-      { label: 'Privacy requests', href: '/privacy/request' },
-      { label: 'Terms', href: '/terms' },
-      { label: 'Motiv EULA', href: '/motiv/eula' },
-      { label: 'Motiv security', href: '/motiv/security' },
-    ],
+    legal: FOOTER_LEGAL,
   };
 
   return (

@@ -193,7 +193,7 @@ assert.deepEqual(kitOffers.filter((o) => o.pack !== BUNDLE_PACK).map((o) => o.pa
 assert.match(page, /kits\.map[\s\S]*id="bundle"[\s\S]*card\(bundle, false, true\)/, 'bundle full width after the four kits');
 assert.doesNotMatch(page, /name="trigger"/, 'no question on /kits: Stripe Checkout asks it (#86)');
 assert.match(page, /name="offer"/);
-assert.match(page, /href="\/kits\/security"/);
+assert.match(page, /href="\/security#kits"/);
 assert.match(page, /id="overview"/, 'overview band like the Motiv page');
 assert.match(page, /The \{FREE_KIT_NAME\} is 2 to 3 skills from every kit/, 'Free to start says which skills are free (#139)');
 assert.match(page, /kitResults\.length > 0 &&/, 'results hidden until there are published results');
@@ -207,12 +207,12 @@ for (const r of kitResults) {
 }
 
 // ---------- Security statement ----------
-const security = readFileSync('src/app/kits/security/page.tsx', 'utf8');
+const security = readFileSync('src/app/security/page.tsx', 'utf8');
 for (const topic of ['OAuth 2.1', 'PKCE', 'read-only', 'ACCESS_TTL_SECONDS', 'REFRESH_TTL_SECONDS', 'What is stored', 'Audit log', 'LIMITS.', 'Hosting']) {
   assert.ok(security.includes(topic), `security statement covers ${topic}`);
 }
-assert.match(readFileSync('src/app/oauth/authorize/Consent.tsx', 'utf8'), /href="\/kits\/security"/, 'linked from the consent page');
-assert.match(readFileSync('src/app/sitemap.ts', 'utf8'), /\/kits\/security`/);
+assert.match(readFileSync('src/app/oauth/authorize/Consent.tsx', 'utf8'), /href="\/security#kits"/, 'linked from the consent page');
+assert.match(readFileSync('src/app/sitemap.ts', 'utf8'), /\/security`/);
 
 // ---------- Excluded emails, managed on /admin/kits ----------
 const actions = readFileSync('src/app/admin/kits/actions.ts', 'utf8');

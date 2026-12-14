@@ -9,7 +9,7 @@ Business settings live in the database (`site_settings`, migration 027) and are 
 | Motiv sales open | `MOTIV_SALES_OPEN` | Off | On or off |
 | Windows installer signed | none (#116) | Off | On or off. Off shows the SmartScreen note on `/motiv/download`; turn it on once the Windows build is code-signed |
 | Computers per new licence | `MOTIV_DEFAULT_SEATS` | 2 | 1 to 50 |
-| Lease length (days) | `MOTIV_LEASE_DAYS` | 30 | 1 to 60. `/motiv`, home and `/motiv/security` show this as the offline period |
+| Lease length (days) | `MOTIV_LEASE_DAYS` | 30 | 1 to 60. `/motiv`, home and `/security#motiv` show this as the offline period |
 | Past-due grace (days) | `MOTIV_PAST_DUE_GRACE_DAYS` | 7 | 0 to 30 |
 | Motiv Pro lifetime places (#138) | None (new) | 152 | 1 to 9999. Counts every Motiv Pro lifetime bought through Stripe, refunded or not, including those bought before #138; staff grants don't count |
 | Motiv Pro lifetime last day (#138) | None (new) | 2027-12-21 | A real day (UTC); a past day ends the offer |

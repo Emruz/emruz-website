@@ -133,8 +133,10 @@ const data = await import('../src/lib/privacy/data.ts');
   // Banner on every page, footer link, server-side consent with GPC
   assert.match(read('src/app/layout.tsx'), /<CookieBanner \/>/);
   const footer = read('src/components/Footer.tsx');
-  assert.match(footer, /label: 'Cookie settings', href: '\/cookies'/);
-  assert.match(footer, /label: 'Privacy requests', href: '\/privacy\/request'/);
+  assert.match(footer, /legal: FOOTER_LEGAL/);
+  assert.match(read('src/content/legal.ts'), /label: 'Cookie settings', href: '\/cookies'/);
+  // #184: Privacy requests moved from the footer to the Legal menu on legal pages
+  assert.match(read('src/content/legal.ts'), /label: 'Privacy requests', href: '\/privacy\/request'/);
   const priv = flat(read('src/lib/server/privacy.ts'));
   assert.match(priv, /consentState\(jar\.get\(CONSENT_COOKIE\)\?\.value, h\.get\('sec-gpc'\)\)/);
   assert.match(priv, /httpOnly: true, secure: IS_PROD, sameSite: 'lax'/);

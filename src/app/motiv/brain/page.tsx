@@ -134,6 +134,11 @@ export default async function BrainPage({ searchParams }: { searchParams: Promis
               </div>
             ))}
           </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/privacy#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">Motiv Brain privacy policy →</Link>
+            <Link href="/security#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data →</Link>
+            <Link href="/eula#brain" className="text-sm font-semibold text-primary hover:text-primary-hover">License agreement →</Link>
+          </div>
         </Container>
       </section>
 

@@ -70,6 +70,8 @@ Sales switches, lease length, seats, the kits release hold, contact and alert ad
 
 The "Questions?" chat bot (named from emruz-brand, see `docs/brand.md`) answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search plus a small local model that matches by meaning (`npm run model:fetch` downloads it; the build does this first); no outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
 
+Legal pages: one privacy policy (`/privacy`), one license agreement (`/eula`) and one security and data page (`/security`), each with a section per product; the old `/motiv/privacy`, `/motiv/eula`, `/motiv/security` and `/kits/security` answer 308 to their section. See `docs/legal-pages.md` (#184, live after `npm run ship` merges the batch).
+
 Obligation views use the Secure Controls Framework (CC BY-ND 4.0) unmodified. Refresh it with `python3 scripts/scf-import.py <workbook.xlsx>`; see `docs/scf.md`.
 
 ## Tests

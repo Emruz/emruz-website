@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LEGAL_MENU, LEGAL_SECTIONS } from '@/content/legal';
 import DetailHeader from './DetailHeader';
 import Container from './Container';
 
@@ -11,14 +12,6 @@ export const INFO_CONTACT = 'info@emruz.com';
 export const COPYRIGHT_YEAR = 2026;
 export const WHITEDOG_LEGAL_URL = 'https://www.whitedogcyber.com/legal';
 
-const related = [
-  { label: 'Privacy policy', href: '/privacy' },
-  { label: 'Terms of service', href: '/terms' },
-  { label: 'Motiv privacy policy', href: '/motiv/privacy' },
-  { label: 'Motiv license agreement (EULA)', href: '/motiv/eula' },
-  { label: 'Motiv security and data sheet', href: '/motiv/security' },
-  { label: 'Kits security and data statement', href: '/kits/security' },
-];
 
 interface Props {
   title: string;
@@ -26,11 +19,13 @@ interface Props {
   updated: string;
   path: string;
   parent?: { label: string; href: string };
+  /** Show the product section links (#184) under the date. */
+  sections?: boolean;
   children: React.ReactNode;
 }
 
-/** Shared layout for the legal pages: compact header, readable column, related links. */
-export default function LegalPage({ title, summary, updated, path, parent, children }: Props) {
+/** Shared layout for the legal pages: compact header, readable column, the Legal menu (#184). */
+export default function LegalPage({ title, summary, updated, path, parent, sections, children }: Props) {
   return (
     <>
       <DetailHeader
@@ -43,12 +38,22 @@ export default function LegalPage({ title, summary, updated, path, parent, child
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-10">
             <article className="legal max-w-3xl text-body leading-relaxed">
               <p className="text-sm text-muted">Last updated: {updated}</p>
+              {sections && (
+                <nav aria-label="Products" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  <span className="text-muted">Products:</span>
+                  {LEGAL_SECTIONS.map((s) => (
+                    <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary hover:text-primary-hover md:min-h-0">
+                      {s.label}
+                    </a>
+                  ))}
+                </nav>
+              )}
               {children}
             </article>
             <aside className="lg:sticky lg:top-24 self-start">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Legal</h2>
               <ul className="space-y-2 text-sm">
-                {related.map((r) => (
+                {LEGAL_MENU.map((r) => (
                   <li key={r.href}>
                     {r.href === path ? (
                       <span className="font-semibold text-heading">{r.label}</span>

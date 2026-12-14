@@ -270,7 +270,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           { label: 'Connect', href: '#connect' },
           { label: 'Prices', href: '#pricing' },
           ...(kitResults.length ? [{ label: 'Results', href: '#results' }] : []),
-          { label: 'Security', href: '/kits/security' },
+          { label: 'Security', href: '/security#kits' },
           { label: 'Questions', href: '#faq' },
         ]}
       />
@@ -377,7 +377,8 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
           )}
           <p className="mt-4 text-sm text-body">
             Buying for a company? Read how the kits server signs you in and handles data in the{' '}
-            <Link href="/kits/security" className="font-semibold text-primary underline">security and data statement</Link>.
+            <Link href="/security#kits" className="font-semibold text-primary underline">security and data page</Link>, and the kits
+            license in the <Link href="/eula#kits" className="font-semibold text-primary underline">license agreement</Link>.
           </p>
         </Container>
       </section>
@@ -450,7 +451,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
             <div>
               <dt className="font-semibold text-heading">Can my security team review it?</dt>
               <dd className="mt-1 text-body">
-                Yes. The <Link href="/kits/security" className="underline">security and data statement</Link> covers sign-in, what apps can
+                Yes. The <Link href="/security#kits" className="underline">security and data page</Link> covers sign-in, what apps can
                 do, token lifetimes, what is stored, the audit log, rate limits and hosting.
               </dd>
             </div>
@@ -458,7 +459,7 @@ export default async function KitsPage({ searchParams }: { searchParams: Promise
               <dt className="font-semibold text-heading">What support comes with the {FREE_KIT_NAME}?</dt>
               <dd className="mt-1 text-body">
                 {FREE_KIT_NAME} users get help from the connect steps on this page, the{' '}
-                <Link href="/kits/security" className="underline">security and data statement</Link> and the skill instructions themselves. Email
+                <Link href="/security#kits" className="underline">security and data page</Link> and the skill instructions themselves. Email
                 support is for paying customers.
               </dd>
             </div>

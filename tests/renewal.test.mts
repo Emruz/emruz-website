@@ -33,7 +33,7 @@ const holds = await import('../src/lib/server/lifetime-holds-core.ts');
 assert.match(holds.holdText(new Date('2027-01-01T15:47:30Z')), /If you pay later and the last places have sold, we refund you in full automatically\./);
 
 // EULA names every connection Motiv makes, and the terms give EU and UK consumers their withdrawal right and home courts
-const eula = read('src/app/motiv/eula/page.tsx').replace(/\s+/g, ' ');
+const eula = read('src/app/eula/page.tsx').replace(/\s+/g, ' ');
 assert.match(eula, /A lifetime plan doesn&apos;t pause\./);
 assert.match(eula, /check for updates \(you can turn this off in About Motiv\)/);
 assert.match(eula, /crash report, problem report or feature suggestion only when you choose to/);

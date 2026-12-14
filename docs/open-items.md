@@ -10,7 +10,7 @@ Tick items off as they are done. Grouped by when they're needed.
 - [ ] **Turn sales tax back on** on /admin/settings (it is off only for sandbox testing).
 - [ ] **Customer portal** configured in live mode (payment methods, invoice history, cancel).
 - [ ] **Tax registrations** confirmed with your accountant (California and any other states or countries where you must collect).
-- [ ] **Legal review** of /privacy, /terms, /motiv/privacy and /motiv/eula (drafted and live), then update PRIVACY_POLICY.md and EULA.md in the Motiv repo to match.
+- [ ] **Legal review** of /privacy, /terms, /eula and /security (drafted and live; one document each with a section per product since #184), then update PRIVACY_POLICY.md and EULA.md in the Motiv repo to match.
 - [ ] **Stripe public details:** add https://emruz.com/terms and https://emruz.com/privacy under Settings > Public details (live and sandbox).
 - [ ] **Open sales:** turn on Motiv sales open on /admin/settings.
 - [ ] **Downloads.** Signed and notarized Mac build, Windows build, and download links on the account page.

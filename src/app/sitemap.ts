@@ -84,13 +84,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/motiv/security`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/kits/security`,
+      url: `${baseUrl}/security`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
@@ -144,13 +138,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     {
-      url: `${baseUrl}/motiv/privacy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/motiv/eula`,
+      url: `${baseUrl}/eula`,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 0.3,

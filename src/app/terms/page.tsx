@@ -18,7 +18,7 @@ export default function TermsPage() {
         These terms are an agreement between you and {LEGAL_PARTY} (&quot;Emruz&quot;, &quot;we&quot;,
         &quot;us&quot;). They apply when you use emruz.com, create an account, buy a Motiv subscription, reserve or test Motiv Brain, or buy Emruz kits or Emruz Suite. If you
         use them for an organization, you agree on its behalf and confirm you have authority to do so. Use of the
-        Motiv app itself is also governed by the <Link href="/motiv/eula">Motiv license agreement (EULA)</Link>, and
+        Motiv app itself is also governed by the <Link href="/eula#motiv">license agreement (EULA)</Link>, and
         our <Link href="/privacy">privacy policy</Link> explains how we handle personal information.
       </p>
 

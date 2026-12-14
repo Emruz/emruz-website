@@ -60,7 +60,7 @@ export default function Consent({
       {kits && (
         <p className="text-sm text-body">
           How sign-in, tokens and your data are handled:{' '}
-          <a href="/kits/security" target="_blank" rel="noopener" className="font-semibold text-primary underline">kits security and data statement</a>.
+          <a href="/security#kits" target="_blank" rel="noopener" className="font-semibold text-primary underline">kits security and data page</a>.
         </p>
       )}
       <p className="text-sm text-body break-words">

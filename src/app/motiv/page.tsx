@@ -72,8 +72,9 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-8">
             <h2 className="text-2xl md:text-3xl font-bold text-heading">Private by default</h2>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Link href="/motiv/privacy" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
-              <Link href="/motiv/security" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data sheet →</Link>
+              <Link href="/privacy#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">Read the Motiv privacy policy →</Link>
+              <Link href="/security#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">Security and data sheet →</Link>
+              <Link href="/eula#motiv" className="text-sm font-semibold text-primary hover:text-primary-hover">License agreement →</Link>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -176,7 +177,7 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
           {salesOpen && (
             <p className="mt-4 text-sm text-muted">
               By buying, you agree to the <Link href="/terms" className="underline">terms of service</Link> and the{' '}
-              <Link href="/motiv/eula" className="underline">Motiv license agreement</Link>.
+              <Link href="/eula#motiv" className="underline">Motiv license agreement</Link>.
             </p>
           )}
           <p className="mt-6 text-sm text-muted">
@@ -215,9 +216,9 @@ export default async function MotivPage({ searchParams }: { searchParams: Promis
             <div>
               <dt className="font-semibold text-heading">Can my security team review it?</dt>
               <dd className="mt-1 text-body">
-                Yes. The <Link href="/motiv/security" className="underline">security and data sheet</Link> lists every connection Motiv
+                Yes. The <Link href="/security#motiv" className="underline">security and data sheet</Link> lists every connection Motiv
                 makes, what each one sends, what is stored where and how to turn each one off. The{' '}
-                <Link href="/motiv/privacy" className="underline">Motiv privacy policy</Link> covers the same ground in full.
+                <Link href="/privacy#motiv" className="underline">Motiv privacy policy</Link> covers the same ground in full.
               </dd>
             </div>
             <div>

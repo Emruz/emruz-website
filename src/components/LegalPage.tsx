@@ -39,7 +39,7 @@ export default function LegalPage({ title, summary, updated, path, parent, secti
             <article className="legal max-w-3xl text-body leading-relaxed">
               <p className="text-sm text-muted">Last updated: {updated}</p>
               {sections && (
-                <nav aria-label="Products" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                <nav aria-label="Products" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   <span className="text-muted">Products:</span>
                   {LEGAL_SECTIONS.map((s) => (
                     <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 items-center font-semibold text-primary hover:text-primary-hover md:min-h-0">

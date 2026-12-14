@@ -2,6 +2,7 @@ import 'server-only';
 import type { ChatHost } from '@/modules/chat/host';
 import { audiencesFor } from '@/modules/chat/core';
 import sitemap from '@/app/sitemap';
+import { ASSISTANT_NAME, BRAND_NAME } from '@/lib/brand';
 import { renderMarkdown } from '@/lib/markdown';
 import { signInHref } from '@/lib/signin-next';
 import { IS_PROD, SITE_URL } from './config';
@@ -24,7 +25,8 @@ import { oauthStore } from './kits/store';
  */
 const host: ChatHost = {
   siteKey: 'emruz',
-  siteName: 'Emruz',
+  siteName: BRAND_NAME,
+  assistantName: ASSISTANT_NAME,
   siteUrl: SITE_URL,
   isProd: IS_PROD,
   db,

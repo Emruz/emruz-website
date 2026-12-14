@@ -72,7 +72,7 @@ const gateRecord = (dir: string, head: string) => run('bash', [gate, 'record', h
 
 // --- Scripts run directly (CI and ship.sh call them by path) keep their execute bit ---
 {
-  const modes = run('git', ['ls-files', '-s', 'scripts/ship-gate.sh', 'scripts/ship.sh', 'scripts/release-name.sh', 'scripts/install-hooks.sh', '.githooks/pre-commit', '.githooks/pre-push'], repoRoot).out;
+  const modes = run('git', ['ls-files', '-s', 'scripts/ship-gate.sh', 'scripts/ship.sh', 'scripts/release-name.sh', 'scripts/install-hooks.sh', 'scripts/brand-pin.sh', '.githooks/pre-commit', '.githooks/pre-push'], repoRoot).out;
   for (const line of modes.trim().split('\n')) assert.match(line, /^100755 /, `not executable in git: ${line}`);
 }
 
@@ -283,6 +283,9 @@ const run_ = (name: string, status: string, conclusion = '') => ({ __typename: '
   const [dir] = repo();
   mkdirSync(join(dir, 'scripts'));
   for (const f of ['ship.sh', 'issue.sh', 'ship-gate.sh', 'release-name.sh']) copyFileSync(join(repoRoot, 'scripts', f), join(dir, 'scripts', f));
+  // The brand pin check needs the network; tests/brand.test.mts covers it (#101)
+  write(dir, 'scripts/brand-pin.sh', '#!/usr/bin/env bash\nexit 0\n');
+  chmodSync(join(dir, 'scripts/brand-pin.sh'), 0o755);
   write(dir, 'package.json', '{"version":"26.11.1"}\n');
   write(dir, 'CHANGELOG.md', '## v26.11.1\n');
   git(dir, 'add', '-A');

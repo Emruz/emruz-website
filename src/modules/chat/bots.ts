@@ -1,6 +1,6 @@
 import 'server-only';
-import { db } from './host';
-import { COLOR, pickBot, type Route } from './routing';
+import { assistantName, db, siteKey } from './host';
+import { brandedBots, COLOR, pickBot, type Route } from './routing';
 import type { ChatSite } from './sites';
 
 /**
@@ -63,7 +63,9 @@ export async function siteBots(site: Pick<ChatSite, 'key' | 'org'>): Promise<Sit
     where r.site = ${site.key} order by r.position`;
   const [d] = await sql<{ key: string }[]>`
     select b.key from chat_sites s join chat_bots b on b.id = s.default_bot and b.org = s.org where s.key = ${site.key}`;
-  const v = { bots, routes, fallback: d?.key ?? bots[0]?.key ?? null };
+  // The host's own site: its default bot shows the host's assistant name (#101, emruz-brand on emruz.com)
+  const named = brandedBots(bots, site.key === siteKey() ? (d?.key ?? null) : null, assistantName());
+  const v = { bots: named, routes, fallback: d?.key ?? bots[0]?.key ?? null };
   cache.set(site.key, { at: Date.now(), v });
   return v;
 }

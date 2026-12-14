@@ -1,5 +1,5 @@
 import 'server-only';
-import { db, logEvent, siteUrl } from './host';
+import { assistantName, db, logEvent, siteKey, siteUrl } from './host';
 import { clearBotCache } from './bots';
 import { clearSiteCache } from './sites';
 import { writable, type OrgCtx } from './org-admin';
@@ -104,15 +104,20 @@ export interface OrgBot {
   active: boolean;
   kbs: string[];
   usedBy: string[];
+  /** The name the chat shows instead of `name`: the host's assistant name on the host site's default bot (#101). */
+  shownName: string | null;
 }
 
 export async function orgBots(ctx: OrgCtx): Promise<OrgBot[]> {
-  return db()<OrgBot[]>`
+  const rows = await db()<(Omit<OrgBot, 'shownName'> & { hostDefault: boolean })[]>`
     select b.key, b.name, b.greeting, b.color, b.launcher, b.active,
+      exists (select 1 from chat_sites s where s.key = ${siteKey()} and s.org = b.org and s.default_bot = b.id) as "hostDefault",
       coalesce((select array_agg(k.key order by array_position(b.kbs, k.id)) from chat_kbs k where k.id = any(b.kbs) and k.org = b.org), '{}') as kbs,
       coalesce((select array_agg(distinct s.key) from chat_sites s
         where s.org = b.org and (s.default_bot = b.id or exists (select 1 from chat_routes r where r.site = s.key and r.bot = b.id))), '{}') as "usedBy"
     from chat_bots b where b.org = ${ctx.org} order by b.name`;
+  const name = assistantName();
+  return rows.map(({ hostDefault, ...b }) => ({ ...b, shownName: hostDefault && name ? name : null }));
 }
 
 export async function orgKbChoices(ctx: OrgCtx): Promise<{ key: string; name: string }[]> {

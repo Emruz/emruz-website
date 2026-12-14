@@ -22,6 +22,7 @@ The admin pages (`src/app/admin/faq`, `/admin/leads`, `/admin/ask`) stay in the 
 The host provides one default export that implements `ChatHost` (see `host.ts`), and points the `@chat-host` path in `tsconfig.json` at it. On emruz.com that is `src/lib/server/chat-host.ts`:
 
 - `siteKey`, `siteName`, `siteUrl`, `isProd`
+- `assistantName`: the name the host site's default bot shows instead of its stored one, or null (#101)
 - `db()`: a `postgres` client on a database with migrations 031 to 036
 - `rateLimit`, `audit`, `sendEmail` (`lowPriority` for the lead confirmation, which emruz.com holds once the day's email budget is reached), `renderMarkdown` (sanitized), `signInHref`
 - `passesBotCheck(fields)`: the lead form's bot check (#160). The module's `ui/BotCheck.tsx` fetches its challenge from the host's `/api/bot-check`, so a host serves that route too
@@ -94,7 +95,7 @@ Since #100 the chat is multi-tenant:
 
 - **Organization** (`chat_orgs`): a customer, or Emruz itself (`kind = 'host'`). Only the host keeps audiences, actions, visitor tokens, Ask Emruz and the signed app API; customers' visitors are public. A site belongs to one organization (`chat_sites.org`). Setting an organization inactive stops all its sites.
 - **Knowledge base** (`chat_kbs`): `github` is emruz-kb (`kb_versions`, `kb_entries`, unchanged). Customers' are `db`: entries in `chat_kb_entries` under a `draft` version, published as `v1`, `v2`... (`chat_kb_versions`). `hold` serves an older version. The functions are in `kb-db.ts` (`saveDbEntry`, `removeDbEntry`, `saveDbSynonyms`, `publishDb`, `holdDb`); the customer admin pages come next.
-- **Bot** (`chat_bots`): name, greeting, header color and its knowledge bases in order. The first knowledge base that answers wins; when none does, the chat offers close matches from all of them. emruz.com's bot is `questions`.
+- **Bot** (`chat_bots`): name, greeting, header color and its knowledge bases in order. The first knowledge base that answers wins; when none does, the chat offers close matches from all of them. emruz.com's bot is `questions`; as the host site's default bot it shows the host's `assistantName` from `@chat-host` instead of its stored name (#101, emruz-brand; see `docs/brand.md`).
 - **Route** (`chat_routes`): per site, by position. `prefix` matches a path and everything under it (`/support` matches `/support/billing`, not `/supported`). `pattern` is a glob: `*` within one segment, `**` across segments. No match: the site's `default_bot`. A bot only answers on sites of its own organization.
 
 The widget sends the page path with each request, and the embed script sends the framing page's path again when a single-page site navigates (checked every second and on back and forward). `data-bot="KEY"` on the script tag forces one of the site's bots on that page. When the bot changes while the chat is open, it says "You're now asking Support." Every log and lead records its organization, site, bot and the knowledge base and version that answered.

@@ -21,7 +21,12 @@ export default function BotForm({ org, bot, kbs, disabled }: { org: string; bot:
           </div>
           <div>
             <label htmlFor="b-name" className={label}>Name</label>
-            <input id="b-name" name="name" defaultValue={bot?.name} required maxLength={60} placeholder="Support" className={input} />
+            <input id="b-name" name="name" defaultValue={bot?.name} required maxLength={60} placeholder="Support" className={input} aria-describedby={bot?.shownName ? 'b-name-help' : undefined} />
+            {bot?.shownName && (
+              <p id="b-name-help" className="mt-1 text-xs text-muted">
+                The chat shows {bot.shownName}, the assistant name from emruz-brand, because this bot is the site&apos;s default. This name is used only here.
+              </p>
+            )}
           </div>
         </div>
         <div>

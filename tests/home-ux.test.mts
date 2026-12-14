@@ -50,10 +50,10 @@ const privacySection = home.slice(home.indexOf('privacy-heading'), home.indexOf(
 assert.match(privacySection, />What Motiv keeps on your computer and what it sends<\/h2>/);
 assert.doesNotMatch(home, /What stays on your device/);
 
-// ---------- Motiv in the first screen: summary and Odi panes, preloaded ----------
+// ---------- Motiv in the first screen: summary and assistant panes, preloaded ----------
 const heroSection = home.slice(home.indexOf('<section aria-labelledby="hero-heading"'), home.indexOf('</section>'));
 assert.match(heroSection, /<Image\s+src="\/home\/motiv-hero\.png"\s+width=\{856\}\s+height=\{668\}/);
-assert.match(heroSection, /alt="Motiv showing the AI summary[^"]+Odi[^"]+"/);
+assert.match(heroSection, /alt=\{`Motiv showing the AI summary[^`]+\$\{ASSISTANT_NAME\}[^`]+`\}/);
 assert.match(heroSection, /\bpreload\b/);
 assert.match(heroSection, /lg:grid-cols-2/, 'right half from 1024px');
 const png = readFileSync(new URL('../public/home/motiv-hero.png', import.meta.url));

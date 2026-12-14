@@ -39,10 +39,18 @@ walk('src');
 assert.deepEqual(hits, [], `assistant name typed in src (use ASSISTANT_NAME from src/lib/brand.ts): ${hits.join(', ')}`);
 
 // ---------- Where the name shows ----------
-assert.match(read('src/app/layout.tsx'), /<ChatWidget assistantName=\{ASSISTANT_NAME\} \/>/, 'emruz.com chat falls back to the brand name');
-const widget = read('src/modules/chat/ui/ChatWidget.tsx');
-assert.match(widget, /\{bot\?\.name \?\? \(embed \? null : assistantName\) \?\? 'Questions'\}/, 'a set bot name wins; embedded on a customer site stays Questions');
-assert.match(read('src/lib/server/chat-host.ts'), /siteName: BRAND_NAME,/);
+// emruz.com's own default bot shows the brand name; other bots and other sites keep theirs
+const host = read('src/lib/server/chat-host.ts');
+assert.match(host, /siteName: BRAND_NAME,\n  assistantName: ASSISTANT_NAME,/);
+const { brandedBots } = await import('../src/modules/chat/routing.ts');
+const bots = [{ key: 'questions', name: 'Questions' }, { key: 'support', name: 'Support' }];
+assert.deepEqual(brandedBots(bots, 'questions', ASSISTANT_NAME).map((b) => b.name), [ASSISTANT_NAME, 'Support']);
+assert.equal(brandedBots(bots, null, ASSISTANT_NAME), bots, 'not the host site: names unchanged');
+assert.equal(brandedBots(bots, 'questions', null), bots, 'a host without an assistant name: names unchanged');
+const botsTs = read('src/modules/chat/bots.ts');
+assert.match(botsTs, /brandedBots\(bots, site\.key === siteKey\(\) \? \(d\?\.key \?\? null\) : null, assistantName\(\)\)/);
+assert.match(read('src/modules/chat/org-settings.ts'), /shownName: hostDefault && name \? name : null/);
+assert.match(read('src/app/chat-admin/BotForm.tsx'), /The chat shows \{bot\.shownName\}, the assistant name from emruz-brand/);
 for (const f of ['src/app/page.tsx', 'src/content/products.ts']) assert.match(read(f), /\$\{ASSISTANT_NAME\} answering/, `${f} screenshot alt`);
 
 // ---------- Site tokens still match brand.json (drift check) ----------

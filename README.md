@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 Fonts are self-hosted from `public/fonts` and declared in `src/app/globals.css`: Outfit for headings and Source Sans 3 for body text, both under the SIL Open Font License (license texts next to the files). Body text uses Source Sans 3 after `npm run ship` merges #161.
 
+## Brand
+
+The assistant name and the emruz.com brand come from Emruz/emruz-brand, a git submodule at `vendor/emruz-brand` read at build time by `src/lib/brand.ts`; never type them in `src`. After cloning run `git submodule update --init vendor/emruz-brand` (`npm run local` does it). CI warns and `npm run ship` stops when the pin is behind the newest emruz-brand release. How to bump the pin: `docs/brand.md` (#101, live after `npm run ship` merges the batch).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
@@ -64,7 +68,7 @@ Sales switches, lease length, seats, the kits release hold, contact and alert ad
 
 ## SCF content
 
-The "Questions?" chat bot answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search plus a small local model that matches by meaning (`npm run model:fetch` downloads it; the build does this first); no outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
+The "Questions?" chat bot (named from emruz-brand, see `docs/brand.md`) answers from the knowledge base in Emruz/emruz-kb and the text of the sitemap pages, with Postgres full-text search plus a small local model that matches by meaning (`npm run model:fetch` downloads it; the build does this first); no outside service. See `docs/chat-bot.md`. The knowledge base API for Motiv and Motiv Brain, signing and Ask Emruz are in `docs/kb-api.md`; set `KB_TOKEN`, `KB_SIGNING_KEY` and `KB_SIGNING_KID`. The chat is a portable module in `src/modules/chat` that other sites can embed; see `docs/chat-module.md` (`npm run chat:demo` to try the embed locally).
 
 Obligation views use the Secure Controls Framework (CC BY-ND 4.0) unmodified. Refresh it with `python3 scripts/scf-import.py <workbook.xlsx>`; see `docs/scf.md`.
 

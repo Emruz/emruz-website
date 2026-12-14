@@ -56,6 +56,10 @@ grep -qE "^## ${release//./\\.}([[:space:]]|$)" CHANGELOG.md 2>/dev/null ||
   fail "CHANGELOG.md has no section for $release. Add a \"## $release\" heading with a line for each change, then run npm run ship again."
 echo "CHANGELOG.md has $release."
 
+step "emruz-brand"
+# The brand pin must be the newest emruz-brand release (#101); docs/brand.md says how to bump
+scripts/brand-pin.sh --strict || fail "vendor/emruz-brand is not the newest emruz-brand release, or the check couldn't run. Bump it (docs/brand.md), commit, then run npm run ship again."
+
 step "Changes on $branch"
 record="LAUNCH/reviews/$(printf '%s' "$branch" | LC_ALL=C sed 's/[^A-Za-z0-9._-]/-/g').md"
 if [ -n "$(git status --porcelain)" ]; then

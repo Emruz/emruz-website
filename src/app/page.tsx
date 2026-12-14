@@ -4,6 +4,7 @@ import { Container } from '@/components';
 import WaitlistForm from '@/components/WaitlistForm';
 import { motivPrivacy, softwareProducts } from '@/content/products';
 import { siteSettings } from '@/lib/server/settings';
+import { ASSISTANT_NAME } from '@/lib/brand';
 
 // Home, software first (#113, panel product/ux/panel/home-layout, option A): what Emruz makes,
 // how they connect (#141: right under the hero; #181: after the products on phones), the three products, privacy, then one row for businesses and a short FAQ.
@@ -67,13 +68,13 @@ export default async function Home() {
               </Link>
               <p className="mt-3 text-sm text-body">{motiv.price}</p>
             </div>
-            {/* Motiv in the first screen (#181): the summary and Odi panes (transcript and sidebar cropped out),
+            {/* Motiv in the first screen (#181): the summary and assistant panes (transcript and sidebar cropped out),
                 right half on desktop, under the price line on phones */}
             <Image
               src="/home/motiv-hero.png"
               width={856}
               height={668}
-              alt="Motiv showing the AI summary of a recorded meeting, with attendees and a progress summary, and Odi answering a question about the meeting."
+              alt={`Motiv showing the AI summary of a recorded meeting, with attendees and a progress summary, and ${ASSISTANT_NAME} answering a question about the meeting.`}
               preload
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="h-auto w-full rounded-lg border border-line shadow-sm"

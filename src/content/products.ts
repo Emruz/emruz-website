@@ -1,4 +1,5 @@
 import { kitOffers } from './kits';
+import { ASSISTANT_NAME } from '../lib/brand';
 
 /** GitHub release page: every file, checksums and older versions */
 export const MOTIV_RELEASES_URL = 'https://github.com/Emruz/motiv-releases/releases/';
@@ -103,7 +104,7 @@ export const softwareProducts: SoftwareProduct[] = [
       src: '/home/motiv.png',
       width: 1329,
       height: 700,
-      alt: 'Motiv showing a recorded meeting: the transcript, the AI summary with attendees and a progress summary, and Odi answering a question about the meeting.',
+      alt: `Motiv showing a recorded meeting: the transcript, the AI summary with attendees and a progress summary, and ${ASSISTANT_NAME} answering a question about the meeting.`,
     },
   },
   {

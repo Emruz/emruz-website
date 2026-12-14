@@ -37,6 +37,11 @@ export interface ChatHost {
   siteKey: string;
   /** Shown to visitors, as in "Confirm your request to Emruz". */
   siteName: string;
+  /**
+   * The host's assistant name, or null. When set, the default bot of the host's own site
+   * (siteKey) shows this name instead of its stored one (#101: emruz.com reads it from emruz-brand).
+   */
+  assistantName: string | null;
   /** Public base URL, no trailing slash. */
   siteUrl: string;
   /** Production over https: secure cookies. */
@@ -94,6 +99,7 @@ export function sameOrigin(req: Request): boolean {
 export const db = () => chatHost().db();
 export const siteKey = () => chatHost().siteKey;
 export const siteUrl = () => chatHost().siteUrl;
+export const assistantName = () => chatHost().assistantName;
 export const isProd = () => chatHost().isProd;
 export const logEvent = (kind: string, detail: Record<string, unknown> = {}, ids: { accountId?: string | null; actor?: string | null } = {}) =>
   chatHost().audit(kind, detail, ids);

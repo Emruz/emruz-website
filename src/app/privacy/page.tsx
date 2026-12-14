@@ -111,9 +111,8 @@ export default function PrivacyPage() {
 
       <h3>When you use Ask Emruz</h3>
       <p>
-        If you use Ask Emruz in Motiv, Motiv Brain or on emruz.com, the app shows you exactly what will be sent before
-        you send it. We store only that, with your account, to answer you by email. Motiv and Motiv Brain never send
-        support questions to us on their own: they answer from a copy of our public help content on your computer.
+        If you use Ask Emruz on emruz.com, it shows you exactly what will be sent before you send it. We store only
+        that, with your account, to answer you by email.
       </p>
 
       <h3>Technical information</h3>

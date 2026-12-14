@@ -1,6 +1,6 @@
 # PR review: feature/186-products-overview
 
-Commit: 6710cdc1e157c97debf2cb9f550a66a2f7859e23
+Commit: 9985f3b5b23ad4ef21eb05d94cff9b51ebb270a2
 Base: 096850037c42bdd655896ab456ceb3ddf261df22
 Date: 2026-12-14
 Critical: 0
@@ -17,6 +17,7 @@ Low: 23
 - Sensitive paths touched: auth (/api/me fields, /api/session/touch, idle sign-out, SessionGuard drafts, kits connected-app limit, /profile and /account actions moved from /account and /motiv/account, auth redirect targets), payments (Emruz Suite checkout and webhook, duplicate suite refund, renewal consent, kit prices and the removed upgrade plan, suite founder lifetime, portal return URLs), data deletion (none new; /profile/delete and /profile/export moved with their checks).
 - Attribution: scripts/attribution_check.py not in this repo; checked by hand: all 46 commits authored and committed by Shahin Pirooz, no Co-Authored-By, Claude-Session or "Generated with" lines. Clean.
 - Also run on this branch 2026-12-14: testing-kit (type check, lint, npm audit 0 with and without --omit=dev, npm test 68 files; next typegen can't run in the Linux shell, run on the Mac before ship), web-app-security build mode on #180 to #186 (no new finding beyond F12 below), smoke check on the local dev server at 1280 and 375 (signed out banner text without cookies on /, /motiv, /products; signed in /profile, /account, account menu, /motiv/account to /account, /admin/settings, /admin/launch, /admin/kits; no sideways scroll, no console errors from the site).
+- Ship scan (semgrep, 2026-12-14) flagged src/lib/server/stripe.ts REVOKED_TEXT[category](name) as unsafe-dynamic-method: a false positive, since category is a RevokeCategory (fixed literals on the webhook and refund paths; the admin form checks isRevokeCategory at src/app/admin/motiv/actions.ts:57). Recorded as a nosemgrep exception with its reason in a comment-only commit (#140) after 6710cdc; reviewed by the reviewer, not the lanes.
 - Findings of the feature-159-voiceprint-clips record (Ship A, 6 Medium, 14 Low) are not touched by this branch and are carried as open, not re-verified; all are counted above.
 
 ## Findings

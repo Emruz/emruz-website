@@ -1,0 +1,3 @@
+[submodule "vendor/emruz-brand"]
+	path = vendor/emruz-brand
+	url = https://github.com/Emruz/emruz-brand.git

@@ -227,6 +227,7 @@ async function revokedEmail(row: RevocableRow, category: RevokeCategory) {
   const name = editionName(row.edition ?? 'pro');
   const also = row.edition === 'suite' ? `\n\nThis ends Motiv Pro, Motiv Brain and the kits included with it.` : '';
   try {
+    // nosemgrep: javascript.lang.security.audit.unsafe-dynamic-method category is a RevokeCategory: fixed literals from the webhook and refund paths, and the admin form checks it with isRevokeCategory
     await sendEmail(row.customer_email, `Your ${name} has ended`, `${REVOKED_TEXT[category](name)}${also}${billing}\n\nEmruz`);
   } catch (e) {
     // The licence is already revoked; record the failed notice so it is not missed

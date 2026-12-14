@@ -58,8 +58,9 @@ const css = read('src/app/globals.css');
 const token = (name: string) => css.match(new RegExp(`--color-${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1]?.toUpperCase();
 const pairs: [string, string][] = [['primary', 'primary'], ['accent', 'accent'], ['dark', 'dark'], ['text', 'heading'], ['body', 'body'], ['muted', 'muted'], ['background', 'page'], ['light', 'surface-tint']];
 for (const [b, c] of pairs) assert.equal(token(c), String(brandJson.colors[b]).toUpperCase(), `--color-${c} matches brand.json colors.${b}`);
-assert.match(css, new RegExp(`font-family: "${brandJson.fonts.heading.web}"`), 'heading font from brand.json');
-assert.match(css, new RegExp(`font-family: "${brandJson.fonts.body.web}"`), 'body font from brand.json');
+const bodyRule = css.match(/\nbody\s*\{([^}]*)\}/)?.[1] ?? '';
+assert.equal(bodyRule.match(/font-family:\s*([^;]+);/)?.[1].trim(), brandJson.web.font_stack.body, 'body rule uses brand.json web.font_stack.body');
+assert.match(css, new RegExp(`--font-sans:\\s*"${brandJson.fonts.heading.web}",`), 'headings use brand.json fonts.heading first');
 
 // ---------- CI and ship ----------
 for (const wf of ['.github/workflows/checks.yml', '.github/workflows/security.yml']) {
